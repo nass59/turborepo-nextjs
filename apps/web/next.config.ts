@@ -3,21 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
 	pageExtensions: ["ts", "tsx"],
 	reactStrictMode: true,
-	transpilePackages: ["@workspace/tailwind-config", "@workspace/design-system/components/ui"],
+	transpilePackages: ["@workspace/design-system/components/ui"],
 	images: {
 		remotePatterns: [
-			{
-				protocol: "https",
-				hostname: "turborepo-nextjs.vercel.app",
-			},
-			{
-				protocol: "https",
-				hostname: "avatars.githubusercontent.com",
-			},
-			{
-				protocol: "https",
-				hostname: "res.cloudinary.com",
-			},
 			{
 				protocol: "https",
 				hostname: "images.unsplash.com",
@@ -29,7 +17,7 @@ const nextConfig: NextConfig = {
 		],
 	},
 	experimental: {
-		optimizePackageImports: ["date-fns", "@headlessui/react"],
+		optimizePackageImports: ["date-fns"],
 	},
 };
 
