@@ -32,12 +32,6 @@ export const projectsRouter = createTRPCRouter({
 
 			return existingProject;
 		}),
-	getAll: protectedProcedure.query(async ({ ctx }) => {
-		return await prisma.project.findMany({
-			where: { userId: ctx.auth.userId },
-			orderBy: { updatedAt: "desc" },
-		});
-	}),
 	getMany: protectedProcedure.query(async ({ ctx }) => {
 		return await prisma.project.findMany({
 			where: { userId: ctx.auth.userId },
