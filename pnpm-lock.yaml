@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@inngest/agent-kit@0.9.0':
-    hash: b0d8c8d6398d1a1a5edfc62734581cb1edb1a9b4cf3c15497e8451a8dbc857e8
+    hash: 9b2b571610ce62daafc5d6b8c31b11888f497dca7136ee657c0b54e666a82294
     path: patches/@inngest__agent-kit@0.9.0.patch
 
 importers:
@@ -154,7 +154,7 @@ importers:
         version: 5.1.1(react-hook-form@7.62.0(react@19.1.0))
       '@inngest/agent-kit':
         specifier: 0.9.0
-        version: 0.9.0(patch_hash=b0d8c8d6398d1a1a5edfc62734581cb1edb1a9b4cf3c15497e8451a8dbc857e8)(inngest@3.54.2(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(express@5.1.0)(next@15.5.29(@opentelemetry/api@1.10.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(typescript@5.8.3)(zod@3.25.76))
+        version: 0.9.0(patch_hash=9b2b571610ce62daafc5d6b8c31b11888f497dca7136ee657c0b54e666a82294)(inngest@3.54.2(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(express@5.1.0)(next@15.5.29(@opentelemetry/api@1.10.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(typescript@5.8.3)(zod@3.25.76))
       '@opentelemetry/winston-transport':
         specifier: ^0.16.0
         version: 0.16.0
@@ -6424,7 +6424,7 @@ snapshots:
   '@img/sharp-win32-x64@0.34.3':
     optional: true
 
-  '@inngest/agent-kit@0.9.0(patch_hash=b0d8c8d6398d1a1a5edfc62734581cb1edb1a9b4cf3c15497e8451a8dbc857e8)(inngest@3.54.2(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(express@5.1.0)(next@15.5.29(@opentelemetry/api@1.10.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(typescript@5.8.3)(zod@3.25.76))':
+  '@inngest/agent-kit@0.9.0(patch_hash=9b2b571610ce62daafc5d6b8c31b11888f497dca7136ee657c0b54e666a82294)(inngest@3.54.2(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(express@5.1.0)(next@15.5.29(@opentelemetry/api@1.10.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(typescript@5.8.3)(zod@3.25.76))':
     dependencies:
       '@dmitryrechkin/json-schema-to-zod': 1.0.1
       '@inngest/ai': 0.1.2

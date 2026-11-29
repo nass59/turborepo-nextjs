@@ -1,5 +1,5 @@
 diff --git a/dist/chunk-J76M4KLW.js b/dist/chunk-J76M4KLW.js
-index c000c3ccb432678b53efde79f8313ce83840a248..4400d39f0c22e8743c2c8d50f4fb8cf87255ecce 100644
+index c000c3ccb432678b53efde79f8313ce83840a248..1eab1d86c9e9d8106aeb2fdc85d0bc66ca8f452a 100644
 --- a/dist/chunk-J76M4KLW.js
 +++ b/dist/chunk-J76M4KLW.js
 @@ -182,7 +182,7 @@ var defaultResultFormatter = (r) => {
@@ -11,8 +11,13 @@ index c000c3ccb432678b53efde79f8313ce83840a248..4400d39f0c22e8743c2c8d50f4fb8cf8
  import { getAsyncCtx } from "inngest/experimental";
  import { ZodType } from "zod";
  var stringifyError = (e) => {
-@@ -196,7 +196,7 @@ var getStepTools = async () => {
-   return asyncCtx == null ? void 0 : asyncCtx.ctx.step;
+@@ -193,10 +193,11 @@ var stringifyError = (e) => {
+ };
+ var getStepTools = async () => {
+   const asyncCtx = await getAsyncCtx();
+-  return asyncCtx == null ? void 0 : asyncCtx.ctx.step;
++  const ctx = (asyncCtx == null ? void 0 : asyncCtx.ctx) ?? (asyncCtx == null ? void 0 : asyncCtx.execution == null ? void 0 : asyncCtx.execution.ctx);
++  return ctx == null ? void 0 : ctx.step;
  };
  var isInngestFn = (fn) => {
 -  if (fn instanceof InngestFunction) {
@@ -20,7 +25,7 @@ index c000c3ccb432678b53efde79f8313ce83840a248..4400d39f0c22e8743c2c8d50f4fb8cf8
      return true;
    }
    if (typeof fn === "object" && fn !== null && "createExecution" in fn && typeof fn.createExecution === "function") {
-@@ -264,8 +264,7 @@ import "@modelcontextprotocol/sdk/shared/transport.js";
+@@ -264,8 +265,7 @@ import "@modelcontextprotocol/sdk/shared/transport.js";
  import { ListToolsResultSchema } from "@modelcontextprotocol/sdk/types.js";
  import { EventSource } from "eventsource";
  import { referenceFunction } from "inngest";
@@ -31,7 +36,7 @@ index c000c3ccb432678b53efde79f8313ce83840a248..4400d39f0c22e8743c2c8d50f4fb8cf8
  
  // src/model.ts
 diff --git a/dist/index.cjs b/dist/index.cjs
-index 5f39b02bac2335f3b5ee0f4615dc4ae0e0433cc5..59a90d964b4d25c3d4f4022dc51bcf159835d966 100644
+index 5f39b02bac2335f3b5ee0f4615dc4ae0e0433cc5..7f895b342fed44e354a32abf7418b283cd19c4df 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
 @@ -94,8 +94,8 @@ var import_transport = require("@modelcontextprotocol/sdk/shared/transport.js");
@@ -54,8 +59,13 @@ index 5f39b02bac2335f3b5ee0f4615dc4ae0e0433cc5..59a90d964b4d25c3d4f4022dc51bcf15
  var import_experimental = require("inngest/experimental");
  var import_zod = require("zod");
  var stringifyError = (e) => {
-@@ -288,7 +288,7 @@ var getStepTools = async () => {
-   return asyncCtx == null ? void 0 : asyncCtx.ctx.step;
+@@ -285,10 +285,11 @@ var stringifyError = (e) => {
+ };
+ var getStepTools = async () => {
+   const asyncCtx = await (0, import_experimental.getAsyncCtx)();
+-  return asyncCtx == null ? void 0 : asyncCtx.ctx.step;
++  const ctx = (asyncCtx == null ? void 0 : asyncCtx.ctx) ?? (asyncCtx == null ? void 0 : asyncCtx.execution == null ? void 0 : asyncCtx.execution.ctx);
++  return ctx == null ? void 0 : ctx.step;
  };
  var isInngestFn = (fn) => {
 -  if (fn instanceof import_InngestFunction.InngestFunction) {
