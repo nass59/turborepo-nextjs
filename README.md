@@ -104,7 +104,7 @@ turborepo-nextjs/
 
 - **Node.js** 24.6.0+ (LTS recommended)
 - **pnpm** 10.14.0+
-- **PostgreSQL** database (NeonDB recommended, or local/Docker)
+- **Docker** for the local PostgreSQL database (`pnpm db:up`), or any existing PostgreSQL database (e.g. NeonDB): set `DATABASE_URL` and skip `pnpm db:up`
 
 ### **Quick Start**
 

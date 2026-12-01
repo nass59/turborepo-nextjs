@@ -3,7 +3,11 @@ import { PrismaClient } from "@/generated/prisma/client";
 
 const createPrismaClient = () =>
 	new PrismaClient({
-		adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+		adapter: new PrismaPg({
+			connectionString: process.env.DATABASE_URL,
+			// pg defaults to no connect timeout; keep the 5s bound Prisma 6 had.
+			connectionTimeoutMillis: 5_000,
+		}),
 	});
 
 const globalForPrisma = global as unknown as {
