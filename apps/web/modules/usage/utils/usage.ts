@@ -14,7 +14,7 @@ export const getUsageTracker = async () => {
 
 	const usageTracker = new RateLimiterPrisma({
 		storeClient: prisma,
-		tableName: "Usage",
+		tableName: "Credit",
 		points: hasProAccess ? PRO_POINTS : FREE_POINTS,
 		duration: DURATION,
 	});

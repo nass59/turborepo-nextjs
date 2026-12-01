@@ -120,8 +120,9 @@ pnpm install
 cp apps/web/.env.example apps/web/.env.local
 # Then edit apps/web/.env.local with your keys
 
-# 4. Set up database & generate Prisma client
-cd apps/web && pnpm prisma generate && pnpm prisma db push && cd ../..
+# 4. Start local Postgres (Docker) and apply migrations
+pnpm db:up
+pnpm db:migrate
 
 # 5. Start all development servers
 pnpm dev

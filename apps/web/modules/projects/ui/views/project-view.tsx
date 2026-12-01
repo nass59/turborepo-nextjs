@@ -17,7 +17,7 @@ import { CodeIcon, CrownIcon, EyeIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import type { Fragment } from "@/generated/prisma";
+import type { Fragment } from "@/generated/prisma/browser";
 import { FileExplorer } from "@/modules/projects/ui/components/file-explorer";
 import { FragmentWeb } from "@/modules/projects/ui/components/fragment-web";
 import { MessagesContainer } from "@/modules/projects/ui/components/messages-container";
