@@ -123,6 +123,9 @@ cp apps/web/.env.example apps/web/.env.local
 # 4. Start local Postgres (Docker) and apply migrations
 pnpm db:up
 pnpm db:migrate
+#    Existing database instead of Docker: its role needs CREATEDB (Prisma's shadow database).
+#    Database created earlier with `prisma db push`: back it up first and do not
+#    accept a reset prompt from `db:migrate`; baseline it instead (https://pris.ly/d/migrate-baseline).
 
 # 5. Start all development servers
 pnpm dev
