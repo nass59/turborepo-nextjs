@@ -3,7 +3,7 @@ import { cn } from "@workspace/design-system/lib/utils";
 import { format } from "date-fns";
 import { ChevronRightIcon, Code2Icon } from "lucide-react";
 import Image from "next/image";
-import type { Fragment, MessageRole, MessageType } from "@/generated/prisma";
+import type { Fragment, MessageRole, MessageType } from "@/generated/prisma/browser";
 
 type MessageCardProps = {
 	content: string;

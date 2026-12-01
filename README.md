@@ -104,7 +104,7 @@ turborepo-nextjs/
 
 - **Node.js** 24.6.0+ (LTS recommended)
 - **pnpm** 10.14.0+
-- **PostgreSQL** database (NeonDB recommended, or local/Docker)
+- **Docker** for the local PostgreSQL database (`pnpm db:up`), or any existing PostgreSQL database (e.g. NeonDB): set `DATABASE_URL` and skip `pnpm db:up`
 
 ### **Quick Start**
 
@@ -120,8 +120,12 @@ pnpm install
 cp apps/web/.env.example apps/web/.env.local
 # Then edit apps/web/.env.local with your keys
 
-# 4. Set up database & generate Prisma client
-cd apps/web && pnpm prisma generate && pnpm prisma db push && cd ../..
+# 4. Start local Postgres (Docker) and apply migrations
+pnpm db:up
+pnpm db:migrate
+#    Existing database instead of Docker: its role needs CREATEDB (Prisma's shadow database).
+#    Database created earlier with `prisma db push`: back it up first and do not
+#    accept a reset prompt from `db:migrate`; baseline it instead (https://pris.ly/d/migrate-baseline).
 
 # 5. Start all development servers
 pnpm dev
