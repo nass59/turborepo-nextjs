@@ -21,8 +21,8 @@ const MAX_VALUE_LENGTH = 10_000;
 const formSchema = z.object({
 	value: z
 		.string()
-		.min(1, { message: "Value is required" })
-		.max(MAX_VALUE_LENGTH, { message: "Value is too long" }),
+		.min(1, { error: "Value is required" })
+		.max(MAX_VALUE_LENGTH, { error: "Value is too long" }),
 });
 
 export const MessageForm = ({ projectId }: Props) => {

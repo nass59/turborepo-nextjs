@@ -8,7 +8,10 @@ import {
 	openai,
 	type Tool,
 } from "@inngest/agent-kit";
-import { z } from "zod";
+// @inngest/agent-kit 0.9 converts tool parameters with zod-to-json-schema, which
+// only understands Zod 3 schemas (Zod 4 ones become an empty schema). Keep the
+// tool parameters on the Zod 3 compat API until agent-kit is upgraded (#108).
+import { z } from "zod/v3";
 import { prisma } from "@/lib/database-sql/db";
 import { FRAGMENT_TITLE_PROMPT, PROMPT, RESPONSE_PROMPT } from "@/prompts/prompts";
 import { inngest } from "./client";

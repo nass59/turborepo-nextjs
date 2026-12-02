@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 const formSchema = zObject({
 	username: zString().min(2, {
-		message: "Username must be at least 2 characters.",
+		error: "Username must be at least 2 characters.",
 	}),
 });
 

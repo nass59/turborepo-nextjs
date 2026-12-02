@@ -11,7 +11,7 @@ export const messagesRouter = createTRPCRouter({
 	getMany: protectedProcedure
 		.input(
 			z.object({
-				projectId: z.string().min(1, { message: "Project ID is required" }),
+				projectId: z.string().min(1, { error: "Project ID is required" }),
 			}),
 		)
 		.query(async ({ input, ctx }) => {
@@ -29,9 +29,9 @@ export const messagesRouter = createTRPCRouter({
 			z.object({
 				value: z
 					.string()
-					.min(1, { message: "Value cannot be empty" })
-					.max(MAX_VALUE_LENGTH, { message: "Value is too long" }),
-				projectId: z.string().min(1, { message: "Project ID is required" }),
+					.min(1, { error: "Value cannot be empty" })
+					.max(MAX_VALUE_LENGTH, { error: "Value is too long" }),
+				projectId: z.string().min(1, { error: "Project ID is required" }),
 			}),
 		)
 		.mutation(async ({ input, ctx }) => {
