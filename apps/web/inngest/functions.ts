@@ -4,6 +4,7 @@ import {
 	createNetwork,
 	createState,
 	createTool,
+	type AnyZodType,
 	type Message,
 	openai,
 	type Tool,
@@ -17,6 +18,28 @@ import { FRAGMENT_TITLE_PROMPT, PROMPT, RESPONSE_PROMPT } from "@/prompts/prompt
 import { inngest } from "./client";
 import { SANDBOX_TIMEOUT } from "./constants";
 import { getSandbox, lastAssistantMessageContent, parseAgentOutput } from "./utils";
+
+// agent-kit 0.9 types parameters against its own bundled Zod 3 copy, which is
+// too deep for TypeScript to compare with zod/v3. Cast at the boundary and type
+// each handler's input from its schema instead (#108 removes this).
+const toolParameters = (schema: z.ZodTypeAny) => schema as unknown as AnyZodType;
+
+const terminalParameters = z.object({
+	command: z.string(),
+});
+
+const createOrUpdateFilesParameters = z.object({
+	files: z.array(
+		z.object({
+			path: z.string(),
+			content: z.string(),
+		}),
+	),
+});
+
+const readFilesParameters = z.object({
+	files: z.array(z.string()),
+});
 
 const SANDBOX_PORT = 3000;
 const MAX_MESSAGES_PER_QUERY = 10;
@@ -79,10 +102,8 @@ export const codeAgentFunction = inngest.createFunction(
 				createTool({
 					name: "terminal",
 					description: "Use the terminal to run commands.",
-					parameters: z.object({
-						command: z.string(),
-					}),
-					handler: async ({ command }, { step: stepTool }) => {
+					parameters: toolParameters(terminalParameters),
+					handler: async ({ command }: z.infer<typeof terminalParameters>, { step: stepTool }) => {
 						return await stepTool?.run("terminal", async () => {
 							const buffers = { stdout: "", stderr: "" };
 
@@ -116,16 +137,9 @@ export const codeAgentFunction = inngest.createFunction(
 				createTool({
 					name: "createOrUpdateFiles",
 					description: "Create or update files in the sandbox.",
-					parameters: z.object({
-						files: z.array(
-							z.object({
-								path: z.string(),
-								content: z.string(),
-							}),
-						),
-					}),
+					parameters: toolParameters(createOrUpdateFilesParameters),
 					handler: async (
-						{ files },
+						{ files }: z.infer<typeof createOrUpdateFilesParameters>,
 						{ step: stepTool, network: handlerNetwork }: Tool.Options<AgentState>,
 					) => {
 						const newFiles = await stepTool?.run("createOrUpdateFiles", async () => {
@@ -152,10 +166,8 @@ export const codeAgentFunction = inngest.createFunction(
 				createTool({
 					name: "readFiles",
 					description: "Read files from the sandbox.",
-					parameters: z.object({
-						files: z.array(z.string()),
-					}),
-					handler: async ({ files }, { step: stepTool }) => {
+					parameters: toolParameters(readFilesParameters),
+					handler: async ({ files }: z.infer<typeof readFilesParameters>, { step: stepTool }) => {
 						return await stepTool?.run("readFiles", async () => {
 							try {
 								const sandbox = await getSandbox(sandboxId);
