@@ -79,7 +79,7 @@ turborepo-nextjs/
 │   │   ├── trpc/               # tRPC setup & routers
 │   │   ├── inngest/            # Background job definitions
 │   │   ├── prisma/             # Database schema & migrations (PostgreSQL)
-│   │   ├── middleware.ts       # Auth protection (Clerk)
+│   │   ├── proxy.ts            # Auth protection (Clerk)
 │   │   └── env.mjs             # Type-safe environment variables
 │   │
 │   └── storybook/              # Component playground (60+ stories)
