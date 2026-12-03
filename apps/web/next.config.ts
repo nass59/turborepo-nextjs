@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
 	pageExtensions: ["ts", "tsx"],
 	reactStrictMode: true,
+	reactCompiler: true,
 	transpilePackages: ["@workspace/design-system/components/ui"],
 	images: {
 		remotePatterns: [
