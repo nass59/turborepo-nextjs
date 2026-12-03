@@ -12,7 +12,7 @@ export const projectsRouter = createTRPCRouter({
 	getOne: protectedProcedure
 		.input(
 			z.object({
-				id: z.string().min(1, { message: "Id is required" }),
+				id: z.string().min(1, { error: "Id is required" }),
 			}),
 		)
 		.query(async ({ input, ctx }) => {
@@ -43,8 +43,8 @@ export const projectsRouter = createTRPCRouter({
 			z.object({
 				value: z
 					.string()
-					.min(1, { message: "Value cannot be empty" })
-					.max(MAX_VALUE_LENGTH, { message: "Value is too long" }),
+					.min(1, { error: "Value cannot be empty" })
+					.max(MAX_VALUE_LENGTH, { error: "Value is too long" }),
 			}),
 		)
 		.mutation(async ({ input, ctx }) => {
