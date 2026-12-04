@@ -1,4 +1,4 @@
-import { SignedIn, SignedOut, SignInButton, SignUpButton } from "@clerk/nextjs";
+import { Show, SignInButton, SignUpButton } from "@clerk/nextjs";
 import { Button } from "@workspace/design-system/components/ui/button";
 import { UserControl } from "@/components/user-control";
 
@@ -9,7 +9,7 @@ export const SiteHeaderAuth = () => (
 		data-a11y="authentication-buttons"
 	>
 		<li>
-			<SignedOut>
+			<Show when="signed-out">
 				<div className="flex gap-2">
 					<SignUpButton>
 						<Button size="sm" variant="outline">
@@ -20,12 +20,12 @@ export const SiteHeaderAuth = () => (
 						<Button size="sm">Sign in</Button>
 					</SignInButton>
 				</div>
-			</SignedOut>
+			</Show>
 		</li>
 		<li>
-			<SignedIn>
+			<Show when="signed-in">
 				<UserControl showName />
-			</SignedIn>
+			</Show>
 		</li>
 	</ul>
 );

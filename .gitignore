@@ -41,3 +41,6 @@ yarn-error.log*
 
 # Vscode
 !.vscode
+
+# Clerk keyless mode (holds the secret key of the unclaimed dev instance)
+.clerk/
