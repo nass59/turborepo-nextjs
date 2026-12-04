@@ -1,7 +1,7 @@
 "use client";
 
 import { PricingTable } from "@clerk/nextjs";
-import { dark } from "@clerk/themes";
+import { dark } from "@clerk/ui/themes";
 import Image from "next/image";
 import { useCurrentTheme } from "@/hooks/use-current-theme";
 
@@ -20,7 +20,7 @@ export default function Page() {
 				</p>
 				<PricingTable
 					appearance={{
-						baseTheme: currentTheme === "dark" ? dark : undefined,
+						theme: currentTheme === "dark" ? dark : undefined,
 						elements: {
 							cardBox: "border! shadow-none! rounded-lg!",
 						},

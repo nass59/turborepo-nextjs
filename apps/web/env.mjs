@@ -3,7 +3,10 @@ import { z } from "zod";
 
 export const env = createEnv({
 	server: {
-		CLERK_SECRET_KEY: z.string().min(1),
+		// Optional in the schema. Local dev still needs keys:
+		// `npx -y clerk@latest init --accountless` writes keyless development keys
+		// to an env file (no Clerk account needed).
+		CLERK_SECRET_KEY: z.string().min(1).optional(),
 		DATABASE_URL: z.string().min(1),
 		OPENAI_API_KEY: z.string().min(1),
 		E2B_API_KEY: z.string().min(1),
@@ -14,12 +17,14 @@ export const env = createEnv({
 	},
 	client: {
 		NEXT_PUBLIC_APP_URL: z.string().min(1),
-		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1),
+		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
 		NEXT_PUBLIC_CLERK_SIGN_IN_URL: z.string().min(1),
 		NEXT_PUBLIC_CLERK_SIGN_UP_URL: z.string().min(1),
 		NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL: z.string().min(1),
 		NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL: z.string().min(1),
 	},
+	// Treat `KEY=` lines copied from .env.example as unset.
+	emptyStringAsUndefined: true,
 	runtimeEnv: {
 		CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
 		DATABASE_URL: process.env.DATABASE_URL,

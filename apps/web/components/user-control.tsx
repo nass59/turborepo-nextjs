@@ -1,7 +1,7 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { dark } from "@clerk/themes";
+import { dark } from "@clerk/ui/themes";
 import { useCurrentTheme } from "@/hooks/use-current-theme";
 
 type Props = {
@@ -19,7 +19,7 @@ export const UserControl = ({ showName }: Props) => {
 					userButtonAvatarBox: "rounded-md! size-8!",
 					userButtonTrigger: "rounded-md!",
 				},
-				baseTheme: currentTheme === "dark" ? dark : undefined,
+				theme: currentTheme === "dark" ? dark : undefined,
 			}}
 			showName={showName}
 		/>
