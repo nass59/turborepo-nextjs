@@ -3,8 +3,8 @@ import { z } from "zod";
 
 export const env = createEnv({
 	server: {
-		// Optional in development: Clerk keyless mode reads keys from `.clerk/keyless.json`,
-		// created by `npx -y clerk@latest init` (no Clerk account needed).
+		// Optional in the schema. Local dev still needs keys: `npx -y clerk@latest init`
+		// writes keyless development keys to an env file (no Clerk account needed).
 		CLERK_SECRET_KEY: z.string().min(1).optional(),
 		DATABASE_URL: z.string().min(1),
 		OPENAI_API_KEY: z.string().min(1),
