@@ -9,7 +9,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "next dev",
-		"dev:all": "concurrently \"pnpm dev:webhook\" \"pnpm dev\"",
+		"dev:inngest": "npx --yes inngest-cli@latest dev -u http://localhost:3000/api/inngest --no-discovery",
 		"build": "next build",
 		"postinstall": "prisma generate",
 		"start": "next start",

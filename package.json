@@ -3,7 +3,7 @@
 	"private": true,
 	"scripts": {
 		"build": "turbo run build",
-		"dev": "turbo run dev",
+		"dev": "turbo run dev dev:inngest",
 		"lint": "vp check",
 		"format": "vp check --fix",
 		"typecheck": "turbo run typecheck",

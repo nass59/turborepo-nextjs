@@ -134,6 +134,7 @@ pnpm dev
 **That's it!** Your apps will be running:
 - 🌐 Web app: [localhost:3000](http://localhost:3000)
 - 📚 Storybook: [localhost:6006](http://localhost:6006)
+- ⚡ Inngest Dev Server: [localhost:8288](http://localhost:8288) (needs `INNGEST_DEV=1` in `apps/web/.env.local`)
 
 ---
 
