@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getExperiment, listExperiments } from "@/lib/experiments";
 
 export function generateStaticParams() {
@@ -23,8 +24,17 @@ export async function generateMetadata({
 	return { title: `${current.title} · ${entry.experiment.title}`, description: current.text };
 }
 
-/** The Step itself is drawn by the Experiment layout; this segment only gives it a URL. */
-export default async function StepPage({ params }: PageProps<"/[experiment]/[step]">) {
+/** Rejects unknown Steps. Inside Suspense, so the shared App Shell never depends on the URL. */
+async function StepGuard({ params }: PageProps<"/[experiment]/[step]">) {
 	await find(params);
 	return null;
+}
+
+/** The Step itself is drawn by the Experiment layout; this segment only gives it a URL. */
+export default function StepPage(props: PageProps<"/[experiment]/[step]">) {
+	return (
+		<Suspense>
+			<StepGuard {...props} />
+		</Suspense>
+	);
 }
