@@ -7,23 +7,26 @@
 		},
 		{
 			"type": "shell-received",
-			"t": 3.7,
+			"t": 8,
 			"data": {
-				"bytes": 960
+				"bytes": 974,
+				"product": "Mechanical keyboard, 89 €",
+				"fallback": "Checking stock…"
 			}
 		},
 		{
 			"type": "hole-received",
-			"t": 612.2,
+			"t": 618.4,
 			"data": {
-				"bytes": 9381
+				"bytes": 9435,
+				"stock": "15 left in stock"
 			}
 		},
 		{
 			"type": "response-end",
-			"t": 613.3,
+			"t": 619.9,
 			"data": {
-				"bytes": 9395
+				"bytes": 9449
 			}
 		}
 	]

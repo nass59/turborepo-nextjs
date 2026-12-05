@@ -12,6 +12,13 @@ const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
 const round = (ms: number) => Math.round(ms * 10) / 10;
 
+/** Visible text of the element with this id, once it's in the HTML received so far. */
+const textOf = (html: string, id: string) =>
+	html
+		.match(new RegExp(`id="${id}"[^>]*>(.*?)</`, "s"))?.[1]
+		?.replace(/<!-- -->/g, "")
+		.trim();
+
 async function measure(): Promise<Trace> {
 	const start = performance.now();
 	const events: Trace["events"] = [{ type: "request-start", t: 0, data: {} }];
@@ -21,8 +28,12 @@ async function measure(): Promise<Trace> {
 	let html = "";
 	let bytes = 0;
 	const marks = [
-		{ type: "shell-received", marker: 'id="shell"' },
-		{ type: "hole-received", marker: 'id="hole"' },
+		{
+			type: "shell-received",
+			marker: 'id="shell"',
+			read: () => ({ product: textOf(html, "shell"), fallback: textOf(html, "fallback") }),
+		},
+		{ type: "hole-received", marker: 'id="hole"', read: () => ({ stock: textOf(html, "hole") }) },
 	];
 	const reader = res.body.getReader();
 	for (;;) {
@@ -33,7 +44,7 @@ async function measure(): Promise<Trace> {
 		html += decoder.decode(chunk, { stream: true });
 		for (const mark of marks) {
 			if (html.includes(mark.marker) && !events.some((e) => e.type === mark.type)) {
-				events.push({ type: mark.type, t, data: { bytes } });
+				events.push({ type: mark.type, t, data: { bytes, ...mark.read() } });
 			}
 		}
 	}

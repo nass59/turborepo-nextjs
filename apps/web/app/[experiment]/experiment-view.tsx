@@ -101,6 +101,25 @@ export function ExperimentView(props: Props) {
 								<Inline text={step.notice} />
 							</aside>
 						)}
+						{step.docs?.length ? (
+							<div className="text-sm">
+								<p className="text-muted-foreground">Read more in the docs:</p>
+								<ul className="mt-1 list-inside list-disc">
+									{step.docs.map((doc) => (
+										<li key={doc.url}>
+											<a
+												className="underline underline-offset-2"
+												href={doc.url}
+												rel="noreferrer"
+												target="_blank"
+											>
+												{doc.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						) : null}
 						<nav aria-label="Step" className="flex gap-2 pt-2">
 							{n > 1 && (
 								<Link className="rounded-md border px-3 py-1.5 text-sm" href={href(n - 1)}>

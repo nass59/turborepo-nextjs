@@ -53,10 +53,12 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 			problems.push(`Step ${n + 1}: lines ${outside.join(", ")} are outside ${experiment.code}`);
 	});
 	await Promise.all(
-		experiment.sources.map(async ({ url }) => {
-			const status = await sourceStatus(url).catch((error: Error) => error.message);
-			if (status !== 200) problems.push(`Source ${url} returned ${status}`);
-		}),
+		[...experiment.sources, ...experiment.steps.flatMap((s) => s.docs ?? [])].map(
+			async ({ url }) => {
+				const status = await sourceStatus(url).catch((error: Error) => error.message);
+				if (status !== 200) problems.push(`Source ${url} returned ${status}`);
+			},
+		),
 	);
 	console.log(
 		`Tested On: ${Object.entries(testedOn)

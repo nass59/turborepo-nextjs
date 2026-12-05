@@ -32,6 +32,8 @@ export type Step = {
 	lines: number[];
 	/** Event types whose timings the "So far" panel shows. */
 	soFar: string[];
+	/** Documentation sections that explain this Step's idea, linked as "Read more". */
+	docs?: Source[];
 };
 
 export type Source = { title: string; url: string };

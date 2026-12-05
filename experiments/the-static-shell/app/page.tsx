@@ -5,7 +5,7 @@ export default function Page() {
 	return (
 		<main>
 			<Product />
-			<Suspense fallback={<p>Checking stock…</p>}>
+			<Suspense fallback={<p id="fallback">Checking stock…</p>}>
 				<Stock />
 			</Suspense>
 		</main>
