@@ -1,39 +1,61 @@
-# AI App Builder Starter
+# Turborepo Next.js
 
-A showcase starter where a signed-in user describes an app in plain language and a coding agent builds it live in a cloud sandbox.
+A learning site where each topic from Next.js, Turborepo, Vercel and AI is explored step by step and demonstrated live on the site itself.
 
-## Building
+## Language
 
-**Project**:
-One app a user is building, made of the conversation that shapes it.
-_Avoid_: Workspace, app, session
+**Experiment**:
+The single unit of content: one topic explained in numbered Steps over a Visualization, with a Demo and links to its Sources.
+_Avoid_: Post, article, lesson, tutorial
 
-**Prompt**:
-The plain-language request a user sends to start or continue a Project.
-_Avoid_: Value, query, instruction
+**Live Experiment**:
+An Experiment whose Demo a visitor can Run on the site.
+_Avoid_: Interactive experiment, dynamic experiment
 
-**Message**:
-One turn in a Project's conversation, sent either by the user or by the assistant.
-_Avoid_: Chat, reply
+**Recorded Experiment**:
+An Experiment that offers no Run and shows only its Reference Trace, labelled with the versions it was recorded on.
+_Avoid_: Static experiment, offline experiment
 
-**Fragment**:
-The runnable result attached to a successful assistant Message: a live preview and the generated files.
-_Avoid_: Artifact, output, snapshot
+**Step**:
+One numbered stage of an Experiment, anchored to a kind of event in the Trace, viewed on its own.
+_Avoid_: Slide, page, section
 
-**Generation**:
-One run of the coding agent in response to a Prompt, ending in either a Fragment or an error Message.
-_Avoid_: Job, run, task
+**Source**:
+An official reference an Experiment is based on, such as a docs page, a blog post or a post on X.
+_Avoid_: Reference, citation, link
 
-**Sandbox**:
-The isolated cloud machine where a Generation writes and serves the app.
-_Avoid_: Container, VM, environment
+**Demo**:
+The real code an Experiment is about, whose execution produces a Trace.
+_Avoid_: Example, sandbox, playground
 
-## Access
+**Run**:
+One execution of a Demo, started by a visitor, that produces a Trace.
+_Avoid_: Execution, request, call
 
-**Plan**:
-The subscription tier a user is on, either Free or Pro, which sets their Credit allowance.
-_Avoid_: Tier, subscription, package
+**Trace**:
+The ordered, timed events a Run emits, such as shell sent, cache hit, task finished or token received.
+_Avoid_: Log, events, telemetry
 
-**Credit**:
-The unit a user spends to start a Generation; each Plan grants a fixed number per 30-day window.
-_Avoid_: Point, token, usage
+**Visualization**:
+The animated stage of an Experiment that draws a Trace; Steps walk through it and a Run feeds it live.
+_Avoid_: Animation, diagram, illustration
+
+**Reference Trace**:
+The Trace recorded when an Experiment is written, shown by default and stored with the Experiment.
+_Avoid_: Fixture, sample, snapshot
+
+**Replay**:
+The Reference Trace played through the Visualization in place of a live Run when the live quota is reached, always labelled as such.
+_Avoid_: Mock, fake, cache
+
+**Retest**:
+Running an Experiment's Demo again on newer framework versions to refresh its Reference Trace and Tested On, or to reveal what broke.
+_Avoid_: Upgrade, bump, regression test
+
+**Tag**:
+A label naming a technology an Experiment covers, such as nextjs, turborepo, vercel or ai; an Experiment has several.
+_Avoid_: Track, category, topic
+
+**Tested On**:
+The exact framework versions an Experiment was last verified against.
+_Avoid_: Date, last updated, compatibility

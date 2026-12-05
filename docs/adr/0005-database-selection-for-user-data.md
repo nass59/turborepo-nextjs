@@ -1,6 +1,6 @@
 # 0005: Database Selection for User Data
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0012](0012-experiment-site-replaces-app-builder.md)
 **Date:** 2025-08-25
 **Deciders:** Project Team
 

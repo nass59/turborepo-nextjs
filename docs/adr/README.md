@@ -10,12 +10,17 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 | [0002](0002-turborepo-monorepo-management.md) | Use Turborepo for Monorepo Management | ✅ Accepted | 2025-01-25 | High |
 | [0003](0003-biome-linting-formatting.md) | Use Biome for Linting and Formatting | ✅ Accepted | 2025-01-25 | Medium |
 | [0004](0004-testing-strategy-proposal.md) | Choose Testing Strategy | 🔄 Proposed | 2025-01-25 | High |
-| [0005](0005-database-selection-for-user-data.md) | Database Selection for User Data | 🔄 Proposed | 2025-01-25 | High |
-| [0006](0006-authentication-flow-implementation.md) | Authentication Flow Implementation | 🔄 Proposed | 2025-01-25 | High |
+| [0005](0005-database-selection-for-user-data.md) | Database Selection for User Data | ⛔ Superseded by 0012 | 2025-01-25 | High |
+| [0006](0006-authentication-flow-implementation.md) | Authentication Flow Implementation | ⛔ Superseded by 0012 | 2025-01-25 | High |
 | [0007](0007-error-handling-strategy.md) | Error Handling Strategy | 🔄 Proposed | 2025-01-25 | High |
 | [0008](0008-state-management-strategy.md) | State Management Strategy | 🔄 Proposed | 2025-01-25 | Medium |
 | [0009](0009-performance-monitoring-and-observability.md) | Performance Monitoring and Observability | 🔄 Proposed | 2025-01-25 | High |
 | [0010](0010-api-design-standards.md) | API Design Standards | 🔄 Proposed | 2025-01-25 | High |
+| [0011](0011-adoption-of-data-a11y-attributes.md) | Adoption of `data-a11y` Attributes | ✅ Accepted | 2025-08-29 | Medium |
+| [0012](0012-experiment-site-replaces-app-builder.md) | Replace the AI App Builder with a static Experiment site | ✅ Accepted | 2026-12-05 | High |
+| [0013](0013-trace-driven-visualization.md) | Visualizations are driven by real Traces | ✅ Accepted | 2026-12-05 | High |
+| [0014](0014-ai-drafted-human-merged.md) | AI drafts Experiments, a human merges them | ✅ Accepted | 2026-12-05 | High |
+| [0015](0015-one-package-per-experiment.md) | One Turborepo package per Experiment | ✅ Accepted | 2026-12-05 | High |
 
 ## ADR Statuses
 

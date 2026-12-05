@@ -1,6 +1,6 @@
 # 0006: Authentication Flow Implementation
 
-**Status:** Proposed
+**Status:** Superseded by [ADR-0012](0012-experiment-site-replaces-app-builder.md)
 **Date:** 2025-08-25
 **Deciders:** [List of people involved]
 
