@@ -1,0 +1,67 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { type Experiment, parseTrace, resolveSteps } from "./index.ts";
+
+const FRAMEWORKS = ["next", "turbo", "ai"];
+
+/** Load an Experiment package: its definition, Reference Trace, Demo code and Tested On versions. */
+export async function loadExperiment(dir: string) {
+	const experiment: Experiment = (await import(pathToFileURL(join(dir, "experiment.ts")).href))
+		.default;
+	const trace: unknown = JSON.parse(readFileSync(join(dir, "reference-trace.json"), "utf8"));
+	const code = readFileSync(join(dir, experiment.code), "utf8");
+	return { experiment, trace, code, testedOn: testedOn(dir) };
+}
+
+/** The installed version of each framework the Experiment package depends on. */
+export function testedOn(dir: string): Record<string, string> {
+	const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+	const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+	const require = createRequire(join(dir, "package.json"));
+	const versions: Record<string, string> = {};
+	for (const name of FRAMEWORKS.filter((f) => f in deps)) {
+		versions[name] = JSON.parse(
+			readFileSync(require.resolve(`${name}/package.json`), "utf8"),
+		).version;
+	}
+	if (Object.keys(versions).length === 0) {
+		throw new Error(`Tested On is empty: depend on one of ${FRAMEWORKS.join(", ")}`);
+	}
+	return versions;
+}
+
+async function sourceStatus(url: string) {
+	const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(15_000) });
+	return res.status;
+}
+
+/** Every problem that should block an Experiment from merging. Empty means it passes. */
+export async function checkExperiment(dir: string): Promise<string[]> {
+	const problems: string[] = [];
+	const { experiment, trace, code, testedOn } = await loadExperiment(dir);
+	try {
+		resolveSteps(experiment.steps, parseTrace(trace, experiment.vocabulary), experiment.vocabulary);
+	} catch (error) {
+		problems.push(`Reference Trace: ${(error as Error).message}`);
+	}
+	const lineCount = code.split("\n").length;
+	experiment.steps.forEach((step, n) => {
+		const outside = step.lines.filter((l) => l < 1 || l > lineCount);
+		if (outside.length)
+			problems.push(`Step ${n + 1}: lines ${outside.join(", ")} are outside ${experiment.code}`);
+	});
+	await Promise.all(
+		experiment.sources.map(async ({ url }) => {
+			const status = await sourceStatus(url).catch((error: Error) => error.message);
+			if (status !== 200) problems.push(`Source ${url} returned ${status}`);
+		}),
+	);
+	console.log(
+		`Tested On: ${Object.entries(testedOn)
+			.map(([n, v]) => `${n}@${v}`)
+			.join(", ")}`,
+	);
+	return problems;
+}

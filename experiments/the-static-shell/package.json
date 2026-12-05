@@ -1,0 +1,26 @@
+{
+	"name": "@experiments/the-static-shell",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"record": "node record.ts",
+		"check": "node ../../packages/trace/src/check-cli.ts",
+		"test": "vp test",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"next": "^16.5.0",
+		"react": "~19.2.9",
+		"react-dom": "~19.2.9"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.15",
+		"@types/react": "~19.2.18",
+		"@types/react-dom": "~19.2.7",
+		"@workspace/trace": "workspace:*",
+		"@workspace/typescript-config": "workspace:*",
+		"typescript": "^5.8.3",
+		"vite-plus": "^1.8.0"
+	}
+}

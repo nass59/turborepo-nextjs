@@ -13,7 +13,9 @@
 		"clean": "git clean -xdf node_modules",
 		"ai:analyze": "pnpm run typecheck && pnpm run lint && echo 'AI Analysis Complete'",
 		"debug:next": "NODE_OPTIONS='--inspect' pnpm --filter=web dev",
-		"debug:storybook": "NODE_OPTIONS='--inspect' pnpm --filter=storybook dev"
+		"debug:storybook": "NODE_OPTIONS='--inspect' pnpm --filter=storybook dev",
+		"test": "turbo run test",
+		"check:experiments": "turbo run check"
 	},
 	"devDependencies": {
 		"sherif": "^1.6.1",

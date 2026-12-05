@@ -8,17 +8,19 @@
 	},
 	"type": "module",
 	"scripts": {
-		"dev": "next dev",
-		"build": "next build",
+		"dev": "node scripts/registry.ts && next dev",
+		"build": "node scripts/registry.ts && next build",
 		"start": "next start",
 		"clean": "git clean -xdf .cache .turbo node_modules",
-		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
+		"typecheck": "node scripts/registry.ts && tsc --noEmit --emitDeclarationOnly false",
+		"registry": "node scripts/registry.ts"
 	},
 	"dependencies": {
 		"@ui-sdk/core": "0.1.0-beta.24",
 		"@ui-sdk/react": "0.1.0-beta.24",
 		"@vercel/analytics": "^1.5.0",
 		"@workspace/design-system": "workspace:*",
+		"@workspace/trace": "workspace:*",
 		"next": "^16.5.0",
 		"next-themes": "^0.4.6",
 		"react": "~19.2.9",

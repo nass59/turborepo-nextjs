@@ -144,6 +144,9 @@ importers:
       '@workspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
+      '@workspace/trace':
+        specifier: workspace:*
+        version: link:../../packages/trace
       next:
         specifier: ^16.5.0
         version: 16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -184,6 +187,40 @@ importers:
       typescript:
         specifier: ^5.8.3
         version: 5.8.3
+
+  experiments/the-static-shell:
+    dependencies:
+      next:
+        specifier: ^16.5.0
+        version: 16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      react:
+        specifier: ~19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: ~19.2.9
+        version: 19.2.9(react@19.2.9)
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.15
+        version: 24.0.15
+      '@types/react':
+        specifier: ~19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: ~19.2.7
+        version: 19.2.7(@types/react@19.2.18)
+      '@workspace/trace':
+        specifier: workspace:*
+        version: link:../../packages/trace
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+      vite-plus:
+        specifier: ^1.8.0
+        version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/ui@5.1.1(vitest@5.1.1))(jiti@2.6.1)(playwright@1.54.2)(terser@5.44.0)(tsx@4.20.6)(typescript@5.8.3)(yaml@2.9.1)
 
   packages/design-system:
     dependencies:
@@ -359,6 +396,22 @@ importers:
       tailwindcss:
         specifier: ^4.1.16
         version: 4.1.16
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+
+  packages/trace:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.15
+        version: 24.0.15
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
       typescript:
         specifier: ^5.8.3
         version: 5.8.3

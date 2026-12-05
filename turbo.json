@@ -24,6 +24,19 @@
 		"//#check-dependencies": {},
 		"//#clean": {
 			"cache": false
+		},
+		"check": {
+			"dependsOn": ["^typecheck"],
+			"inputs": ["$TURBO_DEFAULT$", "!.next/**"],
+			"outputs": []
+		},
+		"test": {
+			"inputs": ["$TURBO_DEFAULT$", "!.next/**"],
+			"outputs": []
+		},
+		"record": {
+			"cache": false,
+			"outputs": ["reference-trace.json"]
 		}
 	}
 }

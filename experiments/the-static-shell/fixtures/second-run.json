@@ -1,0 +1,30 @@
+{
+	"events": [
+		{
+			"type": "request-start",
+			"t": 0,
+			"data": {}
+		},
+		{
+			"type": "shell-received",
+			"t": 3.7,
+			"data": {
+				"bytes": 960
+			}
+		},
+		{
+			"type": "hole-received",
+			"t": 612.2,
+			"data": {
+				"bytes": 9381
+			}
+		},
+		{
+			"type": "response-end",
+			"t": 613.3,
+			"data": {
+				"bytes": 9395
+			}
+		}
+	]
+}
