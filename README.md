@@ -17,7 +17,7 @@ Clear separation between presentation, business logic, and data. Feature modules
 End-to-end type safety with tRPC—from database queries to API responses to client components. If it compiles, it works.
 
 ### **Production Ready**
-Includes authentication (Clerk), background jobs (Inngest), database (PostgreSQL + Prisma on NeonDB), AI integration (OpenAI + E2B sandboxes), and comprehensive error handling.
+Includes authentication (Clerk), background jobs (Inngest), database (PostgreSQL + Prisma on NeonDB), AI integration (Claude + E2B sandboxes), and comprehensive error handling.
 
 ---
 
@@ -50,7 +50,7 @@ Includes authentication (Clerk), background jobs (Inngest), database (PostgreSQL
 - **[Storybook](https://storybook.js.org/)** — Component documentation & visual testing
 
 ### **AI & Integrations**
-- **[OpenAI](https://openai.com/)** — GPT integration for intelligent features
+- **[Anthropic](https://www.anthropic.com/)** — Claude runs the coding agent
 - **[E2B Code Interpreter](https://e2b.dev/)** — Sandboxed code execution
 - **[Cloudinary](https://cloudinary.com/)** — Media management & optimization
 

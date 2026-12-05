@@ -40,7 +40,7 @@ Rationale for no barrels:
 If a future need for grouped exports emerges (e.g., IDE ergonomics), prefer generating typed import snippets or using path aliases over barrels.
 
 ## 3. Data, Env, Auth
-**Env:** Schema validated in `apps/web/env.mjs` with `@t3-oss/env-nextjs` + zod; always import from `@/env` instead of `process.env`. Server vars: `CLERK_SECRET_KEY`, `DATABASE_URL`, `OPENAI_API_KEY`, `E2B_API_KEY`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`. Client vars (prefixed `NEXT_PUBLIC_`): Clerk keys, `APP_URL`. When adding new env vars: (1) add to `env.mjs` schema + `runtimeEnv`, (2) if build-time required, add to `turbo.json` `build.env` array.
+**Env:** Schema validated in `apps/web/env.mjs` with `@t3-oss/env-nextjs` + zod; always import from `@/env` instead of `process.env`. Server vars: `CLERK_SECRET_KEY`, `DATABASE_URL`, `ANTHROPIC_API_KEY`, `E2B_API_KEY`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`. Client vars (prefixed `NEXT_PUBLIC_`): Clerk keys, `APP_URL`. When adding new env vars: (1) add to `env.mjs` schema + `runtimeEnv`, (2) if build-time required, add to `turbo.json` `build.env` array.
 
 **Database:** PostgreSQL + Prisma (ADR 0005). Hosted on NeonDB (serverless Postgres). Schema in `apps/web/prisma/schema.prisma`. Connection string from `env.DATABASE_URL`. Use `prisma generate` to update client, `prisma db push` for schema sync, `prisma migrate dev` for migrations.
 

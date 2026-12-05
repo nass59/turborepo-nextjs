@@ -2,10 +2,10 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { inngest } from "@/inngest/client";
 import { prisma } from "@/lib/database-sql/db";
-import { consumeCredits } from "@/modules/usage/utils/usage";
+import { consumeCredits } from "@/modules/credits/utils/credits";
 import { createTRPCRouter, protectedProcedure } from "@/trpc/init";
 
-const MAX_VALUE_LENGTH = 10_000;
+const MAX_PROMPT_LENGTH = 10_000;
 
 export const messagesRouter = createTRPCRouter({
 	getMany: protectedProcedure
@@ -27,10 +27,10 @@ export const messagesRouter = createTRPCRouter({
 	create: protectedProcedure
 		.input(
 			z.object({
-				value: z
+				prompt: z
 					.string()
-					.min(1, { error: "Value cannot be empty" })
-					.max(MAX_VALUE_LENGTH, { error: "Value is too long" }),
+					.min(1, { error: "Prompt cannot be empty" })
+					.max(MAX_PROMPT_LENGTH, { error: "Prompt is too long" }),
 				projectId: z.string().min(1, { error: "Project ID is required" }),
 			}),
 		)
@@ -62,23 +62,23 @@ export const messagesRouter = createTRPCRouter({
 
 				throw new TRPCError({
 					code: "TOO_MANY_REQUESTS",
-					message: "You have exceeded your usage limits.",
+					message: "You have run out of credits.",
 				});
 			}
 
 			const createdMessage = await prisma.message.create({
 				data: {
 					projectId: existingProject.id,
-					content: input.value,
+					content: input.prompt,
 					role: "USER",
 					type: "RESULT",
 				},
 			});
 
 			await inngest.send({
-				name: "code-agent/run",
+				name: "generation/requested",
 				data: {
-					value: input.value,
+					prompt: input.prompt,
 					projectId: existingProject.id,
 				},
 			});

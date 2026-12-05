@@ -10,7 +10,7 @@ import { useTRPC } from "@/trpc/client";
 
 export const HomeClient = () => {
 	const router = useRouter();
-	const [value, setValue] = useState("");
+	const [prompt, setPrompt] = useState("");
 	const trpc = useTRPC();
 
 	const createProject = useMutation(
@@ -27,8 +27,8 @@ export const HomeClient = () => {
 	return (
 		<div className="flex max-w-7xl items-center justify-center">
 			<div className="mx-auto flex flex-col items-center justify-center gap-y-4">
-				<Input onChange={(e) => setValue(e.target.value)} value={value} />
-				<Button disabled={createProject.isPending} onClick={() => createProject.mutate({ value })}>
+				<Input onChange={(e) => setPrompt(e.target.value)} value={prompt} />
+				<Button disabled={createProject.isPending} onClick={() => createProject.mutate({ prompt })}>
 					Submit
 				</Button>
 			</div>

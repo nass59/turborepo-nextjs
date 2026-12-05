@@ -16,13 +16,13 @@ import { z } from "zod";
 import { PROJECT_TEMPLATES } from "@/modules/home/constants";
 import { useTRPC } from "@/trpc/client";
 
-const MAX_VALUE_LENGTH = 10_000;
+const MAX_PROMPT_LENGTH = 10_000;
 
 const formSchema = z.object({
-	value: z
+	prompt: z
 		.string()
-		.min(1, { error: "Value is required" })
-		.max(MAX_VALUE_LENGTH, { error: "Value is too long" }),
+		.min(1, { error: "Prompt is required" })
+		.max(MAX_PROMPT_LENGTH, { error: "Prompt is too long" }),
 });
 
 export const ProjectForm = () => {
@@ -35,14 +35,14 @@ export const ProjectForm = () => {
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
-		defaultValues: { value: "" },
+		defaultValues: { prompt: "" },
 	});
 
 	const createProject = useMutation(
 		trpc.projects.create.mutationOptions({
 			onSuccess: (data) => {
 				queryClient.invalidateQueries(trpc.projects.getMany.queryOptions());
-				queryClient.invalidateQueries(trpc.usage.status.queryOptions());
+				queryClient.invalidateQueries(trpc.credits.status.queryOptions());
 				router.push(`/projects/${data.id}`);
 			},
 			onError: (error) => {
@@ -62,12 +62,12 @@ export const ProjectForm = () => {
 
 	const onSubmit = async (values: z.infer<typeof formSchema>) => {
 		await createProject.mutateAsync({
-			value: values.value,
+			prompt: values.prompt,
 		});
 	};
 
-	const onSelectTemplate = (value: string) => {
-		form.setValue("value", value, {
+	const onSelectTemplate = (prompt: string) => {
+		form.setValue("prompt", prompt, {
 			shouldTouch: true,
 			shouldDirty: true,
 			shouldValidate: true,
@@ -89,7 +89,7 @@ export const ProjectForm = () => {
 				>
 					<FormField
 						control={form.control}
-						name="value"
+						name="prompt"
 						render={({ field }) => (
 							<TextareaAutoSize
 								{...field}

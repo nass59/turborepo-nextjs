@@ -8,11 +8,11 @@ import Link from "next/link";
 import { useMemo } from "react";
 
 type Props = {
-	points: number;
+	credits: number;
 	msBeforeNext: number;
 };
 
-export const Usage = ({ points, msBeforeNext }: Props) => {
+export const Credits = ({ credits, msBeforeNext }: Props) => {
 	const { has } = useAuth();
 	const hasProAccess = has?.({ plan: "pro" });
 
@@ -35,7 +35,7 @@ export const Usage = ({ points, msBeforeNext }: Props) => {
 			<div className="flex items-center gap-x-2">
 				<div>
 					<p className="text-sm">
-						{points} {hasProAccess ? "" : "free"} credits remaining
+						{credits} {hasProAccess ? "" : "free"} credits remaining
 					</p>
 					<p className="text-muted-foreground text-xs">Resets in {resetTime}</p>
 				</div>

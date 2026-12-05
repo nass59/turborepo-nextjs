@@ -10,19 +10,19 @@ import { useForm } from "react-hook-form";
 import TextareaAutoSize from "react-textarea-autosize";
 import { z } from "zod";
 import { useTRPC } from "@/trpc/client";
-import { Usage } from "./usage";
+import { Credits } from "./credits";
 
 type Props = {
 	projectId: string;
 };
 
-const MAX_VALUE_LENGTH = 10_000;
+const MAX_PROMPT_LENGTH = 10_000;
 
 const formSchema = z.object({
-	value: z
+	prompt: z
 		.string()
-		.min(1, { error: "Value is required" })
-		.max(MAX_VALUE_LENGTH, { error: "Value is too long" }),
+		.min(1, { error: "Prompt is required" })
+		.max(MAX_PROMPT_LENGTH, { error: "Prompt is too long" }),
 });
 
 export const MessageForm = ({ projectId }: Props) => {
@@ -31,11 +31,11 @@ export const MessageForm = ({ projectId }: Props) => {
 	const trpc = useTRPC();
 	const queryClient = useQueryClient();
 
-	const { data: usage } = useQuery(trpc.usage.status.queryOptions());
+	const { data: credits } = useQuery(trpc.credits.status.queryOptions());
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
-		defaultValues: { value: "" },
+		defaultValues: { prompt: "" },
 	});
 
 	const createMessage = useMutation(
@@ -43,7 +43,7 @@ export const MessageForm = ({ projectId }: Props) => {
 			onSuccess: () => {
 				form.reset();
 				queryClient.invalidateQueries(trpc.messages.getMany.queryOptions({ projectId }));
-				queryClient.invalidateQueries(trpc.usage.status.queryOptions());
+				queryClient.invalidateQueries(trpc.credits.status.queryOptions());
 			},
 			onError: (error) => {
 				toast.error(error.message);
@@ -53,18 +53,20 @@ export const MessageForm = ({ projectId }: Props) => {
 
 	const onSubmit = async (values: z.infer<typeof formSchema>) => {
 		await createMessage.mutateAsync({
-			value: values.value,
+			prompt: values.prompt,
 			projectId,
 		});
 	};
 
 	const isPending = createMessage.isPending;
 	const isButtonDisabled = isPending || !form.formState.isValid;
-	const showUsage = !!usage;
+	const showCredits = !!credits;
 
 	return (
 		<Form {...form}>
-			{showUsage && <Usage msBeforeNext={usage.msBeforeNext} points={usage.remainingPoints} />}
+			{showCredits && (
+				<Credits credits={credits.remainingCredits} msBeforeNext={credits.msBeforeNext} />
+			)}
 			<form
 				className={cn(
 					"relative rounded-xl border bg-sidebar p-4 pt-1 transition-all dark:bg-sidebar",
@@ -74,7 +76,7 @@ export const MessageForm = ({ projectId }: Props) => {
 			>
 				<FormField
 					control={form.control}
-					name="value"
+					name="prompt"
 					render={({ field }) => (
 						<TextareaAutoSize
 							{...field}

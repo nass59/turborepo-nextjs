@@ -3,10 +3,10 @@ import { generateSlug } from "random-word-slugs";
 import { z } from "zod";
 import { inngest } from "@/inngest/client";
 import { prisma } from "@/lib/database-sql/db";
-import { consumeCredits } from "@/modules/usage/utils/usage";
+import { consumeCredits } from "@/modules/credits/utils/credits";
 import { createTRPCRouter, protectedProcedure } from "@/trpc/init";
 
-const MAX_VALUE_LENGTH = 10_000;
+const MAX_PROMPT_LENGTH = 10_000;
 
 export const projectsRouter = createTRPCRouter({
 	getOne: protectedProcedure
@@ -41,10 +41,10 @@ export const projectsRouter = createTRPCRouter({
 	create: protectedProcedure
 		.input(
 			z.object({
-				value: z
+				prompt: z
 					.string()
-					.min(1, { error: "Value cannot be empty" })
-					.max(MAX_VALUE_LENGTH, { error: "Value is too long" }),
+					.min(1, { error: "Prompt cannot be empty" })
+					.max(MAX_PROMPT_LENGTH, { error: "Prompt is too long" }),
 			}),
 		)
 		.mutation(async ({ input, ctx }) => {
@@ -61,7 +61,7 @@ export const projectsRouter = createTRPCRouter({
 
 				throw new TRPCError({
 					code: "TOO_MANY_REQUESTS",
-					message: "You have exceeded your usage limits.",
+					message: "You have run out of credits.",
 				});
 			}
 
@@ -71,7 +71,7 @@ export const projectsRouter = createTRPCRouter({
 					name: generateSlug(2, { format: "kebab" }),
 					messages: {
 						create: {
-							content: input.value,
+							content: input.prompt,
 							role: "USER",
 							type: "RESULT",
 						},
@@ -80,9 +80,9 @@ export const projectsRouter = createTRPCRouter({
 			});
 
 			await inngest.send({
-				name: "code-agent/run",
+				name: "generation/requested",
 				data: {
-					value: input.value,
+					prompt: input.prompt,
 					projectId: createdProject.id,
 				},
 			});

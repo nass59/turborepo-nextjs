@@ -1,28 +1,33 @@
 import { Sandbox } from "@e2b/code-interpreter";
 import {
+	anthropic,
 	createAgent,
 	createNetwork,
 	createState,
 	createTool,
-	type AnyZodType,
 	type Message,
-	openai,
 	type Tool,
 } from "@inngest/agent-kit";
-// @inngest/agent-kit 0.9 converts tool parameters with zod-to-json-schema, which
-// only understands Zod 3 schemas (Zod 4 ones become an empty schema). Keep the
-// tool parameters on the Zod 3 compat API until agent-kit is upgraded (#108).
-import { z } from "zod/v3";
+import { z } from "zod";
 import { prisma } from "@/lib/database-sql/db";
 import { FRAGMENT_TITLE_PROMPT, PROMPT, RESPONSE_PROMPT } from "@/prompts/prompts";
 import { inngest } from "./client";
 import { SANDBOX_TIMEOUT } from "./constants";
 import { getSandbox, lastAssistantMessageContent, parseAgentOutput } from "./utils";
 
-// agent-kit 0.9 types parameters against its own bundled Zod 3 copy, which is
-// too deep for TypeScript to compare with zod/v3. Cast at the boundary and type
-// each handler's input from its schema instead (#108 removes this).
-const toolParameters = (schema: z.ZodTypeAny) => schema as unknown as AnyZodType;
+// agent-kit 0.13's Anthropic adapter only forwards `max_tokens` and fails on
+// `thinking` blocks, so use models that do not think unless asked to.
+// Claude Sonnet runs the coding agent; Claude Haiku writes the Fragment title
+// and the reply.
+const CODING_MODEL = anthropic({
+	model: "claude-sonnet-4-6",
+	defaultParameters: { max_tokens: 16_000 },
+});
+
+const SUMMARY_MODEL = anthropic({
+	model: "claude-haiku-4-5",
+	defaultParameters: { max_tokens: 1024 },
+});
 
 const terminalParameters = z.object({
 	command: z.string(),
@@ -50,9 +55,8 @@ type AgentState = {
 	files: { [path: string]: string };
 };
 
-export const codeAgentFunction = inngest.createFunction(
-	{ id: "code-agent" },
-	{ event: "code-agent/run" },
+export const generationFunction = inngest.createFunction(
+	{ id: "generation", triggers: [{ event: "generation/requested" }] },
 	async ({ event, step }) => {
 		const sandboxId = await step.run("get-sandbox-id", async () => {
 			const sandbox = await Sandbox.create("techship-vibe-nextjs-test-2");
@@ -94,15 +98,12 @@ export const codeAgentFunction = inngest.createFunction(
 			name: "code-agent",
 			description: "An export coding agent.",
 			system: PROMPT,
-			model: openai({
-				model: "gpt-4.1",
-				defaultParameters: { temperature: 0.1 },
-			}),
+			model: CODING_MODEL,
 			tools: [
 				createTool({
 					name: "terminal",
 					description: "Use the terminal to run commands.",
-					parameters: toolParameters(terminalParameters),
+					parameters: terminalParameters,
 					handler: async ({ command }: z.infer<typeof terminalParameters>, { step: stepTool }) => {
 						return await stepTool?.run("terminal", async () => {
 							const buffers = { stdout: "", stderr: "" };
@@ -137,7 +138,7 @@ export const codeAgentFunction = inngest.createFunction(
 				createTool({
 					name: "createOrUpdateFiles",
 					description: "Create or update files in the sandbox.",
-					parameters: toolParameters(createOrUpdateFilesParameters),
+					parameters: createOrUpdateFilesParameters,
 					handler: async (
 						{ files }: z.infer<typeof createOrUpdateFilesParameters>,
 						{ step: stepTool, network: handlerNetwork }: Tool.Options<AgentState>,
@@ -166,7 +167,7 @@ export const codeAgentFunction = inngest.createFunction(
 				createTool({
 					name: "readFiles",
 					description: "Read files from the sandbox.",
-					parameters: toolParameters(readFilesParameters),
+					parameters: readFilesParameters,
 					handler: async ({ files }: z.infer<typeof readFilesParameters>, { step: stepTool }) => {
 						return await stepTool?.run("readFiles", async () => {
 							try {
@@ -219,24 +220,20 @@ export const codeAgentFunction = inngest.createFunction(
 			},
 		});
 
-		const result = await network.run(event.data.value, { state });
+		const result = await network.run(event.data.prompt, { state });
 
 		const fragmentTitleGenerator = createAgent<AgentState>({
 			name: "fragment-title-generator",
 			description: "Generates a short title for a code fragment.",
 			system: FRAGMENT_TITLE_PROMPT,
-			model: openai({
-				model: "gpt-4o",
-			}),
+			model: SUMMARY_MODEL,
 		});
 
 		const responseGenerator = createAgent<AgentState>({
 			name: "response-generator",
 			description: "Generates a response.",
 			system: RESPONSE_PROMPT,
-			model: openai({
-				model: "gpt-4o",
-			}),
+			model: SUMMARY_MODEL,
 		});
 
 		const { output: fragmentTitleOutput } = await fragmentTitleGenerator.run(
