@@ -12,7 +12,7 @@
 		"build": "node scripts/registry.ts && next build",
 		"start": "next start",
 		"clean": "git clean -xdf .cache .turbo node_modules",
-		"typecheck": "node scripts/registry.ts && tsc --noEmit --emitDeclarationOnly false",
+		"typecheck": "node scripts/registry.ts && next typegen && tsc --noEmit --emitDeclarationOnly false",
 		"registry": "node scripts/registry.ts"
 	},
 	"dependencies": {
