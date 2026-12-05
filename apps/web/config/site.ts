@@ -1,7 +1,6 @@
 export const siteConfig = {
-	name: "TechShip - Next.js & React Tech Blog",
-	description:
-		"Latest updates, articles, and insights about NextJS, React, TypeScript, and modern web development.",
+	name: "Turborepo Next.js",
+	description: "Experiments that show Next.js, Turborepo, Vercel and AI at work, step by step.",
 	url: "https://turborepo-nextjs.vercel.app",
 	ogImage: "https://turborepo-nextjs.vercel.app/og.jpg",
 	author: "@nass190",
