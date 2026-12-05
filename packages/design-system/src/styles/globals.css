@@ -1,7 +1,9 @@
 /** biome-ignore-all lint/correctness/noInvalidPositionAtImportRule: design */
 @source "../";
 
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
 
 @plugin "tailwindcss-animate";
 
