@@ -3,12 +3,10 @@
 	"private": true,
 	"scripts": {
 		"build": "turbo run build",
-		"dev": "turbo run dev dev:inngest",
+		"dev": "turbo run dev",
 		"lint": "vp check",
 		"format": "vp check --fix",
 		"typecheck": "turbo run typecheck",
-		"db:up": "docker compose up -d --wait",
-		"db:migrate": "pnpm --filter=web db:migrate",
 		"check-dependencies": "sherif",
 		"bump-deps": "npx npm-check-updates --deep -u -x geist && pnpm install",
 		"bump-ui": "pnpm dlx shadcn@canary add --all --overwrite -c packages/design-system",

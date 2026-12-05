@@ -3,11 +3,7 @@ packages:
   - packages/*
 
 onlyBuiltDependencies:
-  - "@clerk/shared"
   - "@swc/core"
   - "@tailwindcss/oxide"
   - esbuild
   - sharp
-
-patchedDependencies:
-  "@inngest/agent-kit@0.9.0": patches/@inngest__agent-kit@0.9.0.patch
