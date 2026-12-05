@@ -23,7 +23,7 @@ describe("Trace contract on The static shell", () => {
 		const resolved = resolveSteps(steps, parseTrace(referenceTrace, vocabulary), vocabulary);
 		const shell = referenceTrace.events.find((e) => e.type === "shell-received");
 		expect(resolved.map((s) => s.anchor)).toEqual(steps.map((s) => s.anchor));
-		expect(resolved[2]?.values.at(-1)).toEqual({
+		expect(resolved[1]?.values.at(-1)).toEqual({
 			type: "shell-received",
 			label: "Shell received",
 			t: shell?.t,
@@ -35,7 +35,7 @@ describe("Trace contract on The static shell", () => {
 			events: referenceTrace.events.filter((e) => e.type !== "hole-received"),
 		};
 		expect(() => resolveSteps(steps, parseTrace(withoutHole, vocabulary), vocabulary)).toThrow(
-			/Step 5 "The hole streams in": anchor "hole-received"/,
+			/Step 4 "The hole streams in": anchor "hole-received"/,
 		);
 	});
 

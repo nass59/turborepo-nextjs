@@ -38,6 +38,8 @@ const experiment: Experiment = {
 	title: "The static shell",
 	summary:
 		"How Next.js sends the unchanging part of a page instantly and streams the fresh part into the same response.",
+	intro:
+		"Most pages mix two kinds of content: parts that are the same for every visitor, like a product name, and parts that must be fresh on every request, like a stock count. If the server builds the whole page on each request, every visitor waits for the slowest part. Next.js splits the page instead. The unchanging parts are rendered once, when the site is built, into ready-made HTML called the static shell. The fresh parts leave a hole in that shell, and the server fills it in on each request. Every number and every piece of text below comes from a real request to the Demo, recorded with `next start`.",
 	published: "2026-12-05",
 	tags: ["nextjs"],
 	sources: [
@@ -58,22 +60,12 @@ const experiment: Experiment = {
 	code: "app/page.tsx",
 	steps: [
 		{
-			title: "What's a static shell?",
-			text: "Most pages mix two kinds of content: parts that are the same for every visitor, like a product name, and parts that must be fresh on every request, like a stock count. If the server builds the whole page on each request, every visitor waits for the slowest part. Next.js splits the page instead. The unchanging parts are rendered once, when the site is built, into ready-made HTML called the static shell. The fresh parts leave a hole in that shell, and the server fills it in on each request.",
-			notice:
-				"Every number and every piece of text on this page comes from a real request to the Demo below, recorded with `next start`.",
-			anchor: "request-start",
-			lines: [],
-			soFar: [],
-			docs: [docs.staticShell, docs.ppr],
-		},
-		{
 			title: "One request",
 			text: "The browser asks for the page. The page is made of two components: `Product` shows the product name and price, which are the same for everyone, and `Stock` shows how many are left, which must be fresh on every request.",
 			anchor: "request-start",
 			lines: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
 			soFar: ["request-start"],
-			docs: [docs.prerendering],
+			docs: [docs.staticShell, docs.ppr, docs.prerendering],
 		},
 		{
 			title: "The shell arrives",

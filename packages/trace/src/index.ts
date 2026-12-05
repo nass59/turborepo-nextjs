@@ -41,6 +41,8 @@ export type Source = { title: string; url: string };
 export type Experiment = {
 	title: string;
 	summary: string;
+	/** Plain-language explanation of the topic, shown under the title for readers new to it. */
+	intro: string;
 	/** ISO date, used to order Experiments newest first. */
 	published: string;
 	tags: string[];

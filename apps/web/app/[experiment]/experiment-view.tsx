@@ -8,6 +8,7 @@ import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
 type Props = {
 	slug: string;
 	title: string;
+	intro: string;
 	steps: ResolvedStep[];
 	trace: Trace;
 	vocabulary: Vocabulary;
@@ -32,7 +33,7 @@ const Inline = ({ text }: { text: string }) =>
 	);
 
 export function ExperimentView(props: Props) {
-	const { slug, title, steps, trace, vocabulary, code, codePath, testedOn, sources } = props;
+	const { slug, title, intro, steps, trace, vocabulary, code, codePath, testedOn, sources } = props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
 	const step = steps[n - 1] ?? steps[0];
@@ -66,13 +67,18 @@ export function ExperimentView(props: Props) {
 
 	return (
 		<div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-8">
-			<header className="flex flex-wrap items-baseline justify-between gap-2">
-				<h1 className="font-bold text-2xl tracking-tight">{title}</h1>
-				<p className="text-muted-foreground text-sm">
-					Tested on{" "}
-					{Object.entries(testedOn)
-						.map(([name, version]) => `${name}@${version}`)
-						.join(", ")}
+			<header className="space-y-3">
+				<div className="flex flex-wrap items-baseline justify-between gap-2">
+					<h1 className="font-bold text-2xl tracking-tight">{title}</h1>
+					<p className="text-muted-foreground text-sm">
+						Tested on{" "}
+						{Object.entries(testedOn)
+							.map(([name, version]) => `${name}@${version}`)
+							.join(", ")}
+					</p>
+				</div>
+				<p className="max-w-3xl text-muted-foreground leading-relaxed">
+					<Inline text={intro} />
 				</p>
 			</header>
 
