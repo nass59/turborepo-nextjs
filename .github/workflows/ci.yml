@@ -21,6 +21,9 @@ jobs:
       TURBO_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v5
+        with:
+          # `--affected` compares against the base branch
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
@@ -48,6 +51,12 @@ jobs:
 
       - name: Build
         run: pnpm build --cache-dir=.turbo/cache
+
+      - name: Check affected Experiments
+        run: pnpm turbo run check --affected --cache-dir=.turbo/cache
+
+      - name: Test
+        run: pnpm turbo run test --cache-dir=.turbo/cache
 
       - name: Sherif
         run: pnpm check-dependencies

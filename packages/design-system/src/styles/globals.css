@@ -1,5 +1,6 @@
 /** biome-ignore-all lint/correctness/noInvalidPositionAtImportRule: design */
 @source "../";
+@source "../../../../experiments";
 
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";

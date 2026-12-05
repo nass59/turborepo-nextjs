@@ -1,0 +1,33 @@
+{
+	"events": [
+		{
+			"type": "request-start",
+			"t": 0,
+			"data": {}
+		},
+		{
+			"type": "shell-received",
+			"t": 6.4,
+			"data": {
+				"bytes": 974,
+				"product": "Mechanical keyboard, 89 €",
+				"fallback": "Checking stock…"
+			}
+		},
+		{
+			"type": "hole-received",
+			"t": 616.5,
+			"data": {
+				"bytes": 9435,
+				"stock": "17 left in stock"
+			}
+		},
+		{
+			"type": "response-end",
+			"t": 618.5,
+			"data": {
+				"bytes": 9449
+			}
+		}
+	]
+}

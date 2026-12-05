@@ -5,7 +5,8 @@
 		"paths": {
 			"@/*": ["./*"],
 			"@workspace/design-system/*": ["../../packages/design-system/src/*"]
-		}
+		},
+		"allowImportingTsExtensions": true
 	},
 	"include": ["next-env.d.ts", "next.config.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
 	"exclude": ["node_modules"]

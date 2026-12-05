@@ -1,0 +1,100 @@
+import { z } from "zod";
+
+/** One timed event of a Trace. `t` is milliseconds since the Run started. */
+export const traceEventSchema = z.object({
+	type: z.string().min(1),
+	t: z.number().nonnegative(),
+	data: z.record(z.string(), z.unknown()).default({}),
+});
+
+export const traceSchema = z.object({
+	events: z
+		.array(traceEventSchema)
+		.min(1)
+		.refine((events) => events.every((e, i) => i === 0 || e.t >= (events[i - 1]?.t ?? 0)), {
+			message: "events must be ordered by t",
+		}),
+});
+
+export type TraceEvent = z.infer<typeof traceEventSchema>;
+export type Trace = z.infer<typeof traceSchema>;
+
+/** The event types an Experiment's Demo emits, mapped to their display label. */
+export type Vocabulary = Record<string, string>;
+
+export type Step = {
+	title: string;
+	text: string;
+	notice?: string;
+	/** Event type the Step anchors on: its first occurrence in the Trace. */
+	anchor: string;
+	/** 1-based lines of the Demo code to highlight. */
+	lines: number[];
+	/** Event types whose timings the "So far" panel shows. */
+	soFar: string[];
+	/** Documentation sections that explain this Step's idea, linked as "Read more". */
+	docs?: Source[];
+};
+
+export type Source = { title: string; url: string };
+
+export type Experiment = {
+	title: string;
+	summary: string;
+	/** Plain-language explanation of the topic, shown under the title for readers new to it. */
+	intro: string;
+	/** ISO date, used to order Experiments newest first. */
+	published: string;
+	tags: string[];
+	sources: Source[];
+	vocabulary: Vocabulary;
+	/** Path of the Demo file shown in the code panel, relative to the Experiment package. */
+	code: string;
+	steps: Step[];
+};
+
+export type SoFarValue = { type: string; label: string; t: number };
+
+export type ResolvedStep = Step & {
+	/** Index of the anchor event in the Trace. */
+	at: number;
+	values: SoFarValue[];
+};
+
+/** Parse a Trace and check every event type belongs to the vocabulary. Throws on failure. */
+export function parseTrace(input: unknown, vocabulary: Vocabulary): Trace {
+	const trace = traceSchema.parse(input);
+	const unknown = trace.events.find((e) => !(e.type in vocabulary));
+	if (unknown) {
+		throw new Error(`Trace event type "${unknown.type}" is not in the vocabulary`);
+	}
+	return trace;
+}
+
+/**
+ * Anchor every Step on the first event of its type, and read its "So far" values
+ * from the events up to that anchor. Throws if an anchor or value is missing.
+ */
+export function resolveSteps(steps: Step[], trace: Trace, vocabulary: Vocabulary): ResolvedStep[] {
+	const firstAt = (type: string, until = trace.events.length - 1) =>
+		trace.events.findIndex((e, i) => i <= until && e.type === type);
+
+	return steps.map((step, n) => {
+		const at = firstAt(step.anchor);
+		if (at === -1) {
+			throw new Error(`Step ${n + 1} "${step.title}": anchor "${step.anchor}" is not in the Trace`);
+		}
+		const values = step.soFar.map((type) => {
+			const i = firstAt(type, at);
+			const event = trace.events[i];
+			if (!event) {
+				throw new Error(`Step ${n + 1} "${step.title}": "${type}" has not happened by its anchor`);
+			}
+			return { type, label: vocabulary[type] ?? type, t: event.t };
+		});
+		return { ...step, at, values };
+	});
+}
+
+/** What every Experiment's Visualization receives: the whole Trace and the current Step. */
+export type VisualizationProps = { trace: Trace; step: ResolvedStep; vocabulary: Vocabulary };

@@ -3,7 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-12-05
 
-Each Experiment is a workspace package, `experiments/<slug>/`, holding its Steps (`steps.mdx`), its Demo code (imported by `apps/web`), its `reference-trace.json`, and a `package.json` with two tasks: `record` (run the Demo, write the Trace) and `check` (anchors present, Sources reachable). Tested On is read from that `package.json`'s `next` / `turbo` / `ai` versions, so it can't drift. One folder = one Experiment = one pull request, the easiest unit for an agent to draft and a human to review. The site also uses Turborepo the way it teaches it: CI runs `turbo run check --affected`, and the daily Retest is a cached `turbo run record`.
+Each Experiment is a workspace package, `experiments/<slug>/`, holding its definition and Steps (`experiment.ts`), its Demo code, its Visualization (`visualization.tsx`, imported by `apps/web`), its `reference-trace.json`, and a `package.json` with two tasks: `record` (run the Demo, write the Trace) and `check` (anchors present, Sources reachable). Tested On is read from that `package.json`'s `next` / `turbo` / `ai` versions, so it can't drift. One folder = one Experiment = one pull request, the easiest unit for an agent to draft and a human to review. The site also uses Turborepo the way it teaches it: CI runs `turbo run check --affected`, and the daily Retest is a cached `turbo run record`.
 
 ## Considered Options
 
@@ -12,4 +12,4 @@ Each Experiment is a workspace package, `experiments/<slug>/`, holding its Steps
 
 ## Consequences
 
-`apps/web` must discover Experiment packages at build time (a generated registry or a workspace glob).
+`apps/web` discovers Experiment packages at build time: a script writes a generated registry from `experiments/*`, so adding an Experiment needs no edit to the web app. Steps are typed data rather than MDX, so `check` can validate them; MDX can come back if a Step needs rich components.

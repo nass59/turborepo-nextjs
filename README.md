@@ -24,6 +24,9 @@ pnpm typecheck            # Type check the workspace
 pnpm lint                 # Lint and format check with Vite+ (vp check)
 pnpm format               # Fix formatting with Vite+
 pnpm check-dependencies   # Validate the workspace with Sherif
+pnpm test                 # Run the Vitest suites (vp test)
+pnpm check:experiments    # Check every Experiment: Trace, anchors, Sources
+pnpm --filter @experiments/<slug> record   # Re-record an Experiment's Reference Trace
 ```
 
 ## Structure
@@ -31,7 +34,9 @@ pnpm check-dependencies   # Validate the workspace with Sherif
 ```
 apps/web                    Next.js site
 apps/storybook              Component playground
+experiments/*               One package per Experiment: Steps, Demo, Visualization, Reference Trace
 packages/design-system      Shared UI (shadcn components, ui-sdk styles)
+packages/trace              Trace contract: schema, Step resolution, the shared check
 packages/typescript-config  Shared TypeScript configs
 ```
 
