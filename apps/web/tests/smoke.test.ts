@@ -18,15 +18,16 @@ afterAll(async () => {
 	stop();
 });
 
-// Every local `next start` 404s on the Vercel Analytics script; nothing else is allowed.
-const allowed = (url: string) => url.includes("/_vercel/insights/script.js");
+/** Every local `next start` 404s on the Vercel Analytics script; nothing else is allowed. */
+const allowed = (url: string, text: string) =>
+	url === `${origin}/_vercel/insights/script.js` && text.includes("404");
 
 /** Opens a page that records console errors and saves a screenshot if the test fails. Closed with the browser. */
 async function open(name: string) {
 	const page = await browser.newPage();
 	const errors: string[] = [];
 	page.on("console", (msg) => {
-		if (msg.type() === "error" && !allowed(msg.location().url)) errors.push(msg.text());
+		if (msg.type() === "error" && !allowed(msg.location().url, msg.text())) errors.push(msg.text());
 	});
 	page.on("pageerror", (error) => errors.push(error.message));
 	onTestFailed(async () => {
@@ -62,9 +63,12 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 		await done.first().waitFor({ timeout: 20_000 });
 		expect(await page.getByText(/^Run failed/).count()).toBe(0);
 
-		await page.keyboard.press("ArrowRight");
-		await page.waitForURL(`${origin}/${slug}/2`);
-		expect(await page.locator('[data-trace="run"]').count()).toBe(1);
+		// A one-Step Experiment has nowhere to move to; the Run is still checked above.
+		if (experiment.steps.length > 1) {
+			await page.keyboard.press("ArrowRight");
+			await page.waitForURL(`${origin}/${slug}/2`);
+			expect(await page.locator('[data-trace="run"]').count()).toBe(1);
+		}
 		expect(errors).toEqual([]);
 	});
 });
