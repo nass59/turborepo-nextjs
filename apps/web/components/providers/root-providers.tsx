@@ -1,6 +1,5 @@
 "use client";
 
-import { Toaster } from "@workspace/design-system/components/ui/sonner";
 import type { PropsWithChildren } from "react";
 import { Analytics } from "@/components/analytics";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
@@ -15,7 +14,6 @@ export const RootProviders = ({ children }: PropsWithChildren) => (
 	<ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange forcedTheme="dark">
 		{children}
 		<Analytics />
-		<Toaster />
 		{!isProd && <TailwindIndicator />}
 	</ThemeProvider>
 );

@@ -1,3 +1,5 @@
+@layer ui-sdk;
+
 /** biome-ignore-all lint/correctness/noInvalidPositionAtImportRule: design */
 @source "../";
 @source "../../../../experiments";
@@ -5,8 +7,8 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
-
-@plugin "tailwindcss-animate";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
