@@ -22,7 +22,7 @@ export default function ExperimentLayout(props: LayoutProps<"/[experiment]">) {
 async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 	const entry = getExperiment((await params).experiment);
 	if (!entry) notFound();
-	const { slug, experiment, trace, steps, code, testedOn, Visualization } = entry;
+	const { slug, experiment, trace, steps, code, testedOn, Visualization, live } = entry;
 
 	return (
 		<ExperimentView
@@ -33,6 +33,7 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 			steps={steps}
 			testedOn={testedOn}
 			intro={experiment.intro}
+			live={Boolean(live)}
 			title={experiment.title}
 			trace={trace}
 			Visualization={Visualization}

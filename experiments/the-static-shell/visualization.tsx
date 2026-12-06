@@ -10,6 +10,7 @@ export default function Visualization({ trace, step, vocabulary }: Visualization
 	const shell = seen.find((e) => e.type === "shell-received");
 	const hole = seen.find((e) => e.type === "hole-received");
 	const total = trace.events.at(-1)?.t || 1;
+	const url = text(trace.events[0], "url");
 
 	return (
 		<div className="flex w-full max-w-xl flex-col gap-8">
@@ -18,7 +19,7 @@ export default function Visualization({ trace, step, vocabulary }: Visualization
 					<span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
 					<span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
 					<span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
-					<span className="ml-2 font-mono text-muted-foreground text-xs">localhost:3210/</span>
+					<span className="ml-2 truncate font-mono text-muted-foreground text-xs">{url}</span>
 				</div>
 				<div className="min-h-40 space-y-4 p-6">
 					{!shell && <p className="text-muted-foreground text-sm">Waiting for the server…</p>}

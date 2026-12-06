@@ -1,9 +1,19 @@
 "use client";
 
-import type { ResolvedStep, Source, Trace, VisualizationProps, Vocabulary } from "@workspace/trace";
+import {
+	parseTrace,
+	type ResolvedStep,
+	resolveSteps,
+	type Source,
+	type Step,
+	type Trace,
+	type TraceEvent,
+	type VisualizationProps,
+	type Vocabulary,
+} from "@workspace/trace";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
-import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
+import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 
 type Props = {
 	slug: string;
@@ -16,6 +26,8 @@ type Props = {
 	codePath: string;
 	testedOn: Record<string, string>;
 	sources: Source[];
+	/** A Live Experiment offers "Run live"; its Run endpoint is /api/run/<slug>. */
+	live: boolean;
 	Visualization: ComponentType<VisualizationProps>;
 	children: ReactNode;
 };
@@ -32,11 +44,38 @@ const Inline = ({ text }: { text: string }) =>
 		),
 	);
 
+type LiveRun =
+	| { status: "idle" }
+	| { status: "running" }
+	| { status: "failed"; error: string }
+	| { status: "done"; trace: Trace; steps: ResolvedStep[]; shown: boolean };
+
+/** Starts a Run and validates the streamed Trace with the shared contract. Throws if it's broken. */
+async function startRun(slug: string, steps: Step[], vocabulary: Vocabulary) {
+	const res = await fetch(`/api/run/${slug}`, { cache: "no-store" });
+	if (!res.ok) throw new Error(`the Run endpoint returned ${res.status}`);
+	const lines = (await res.text()).split("\n").filter(Boolean);
+	const trace = parseTrace({ events: lines.map((l) => JSON.parse(l) as TraceEvent) }, vocabulary);
+	return { trace, steps: resolveSteps(steps, trace, vocabulary) };
+}
+
 export function ExperimentView(props: Props) {
-	const { slug, title, intro, steps, trace, vocabulary, code, codePath, testedOn, sources } = props;
+	const { slug, title, intro, vocabulary, code, codePath, testedOn, sources, live } = props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
+	const [run, setRun] = useState<LiveRun>({ status: "idle" });
+	const showingRun = run.status === "done" && run.shown;
+	const { trace, steps } = showingRun ? run : props;
 	const step = steps[n - 1] ?? steps[0];
+
+	const onRun = async () => {
+		setRun({ status: "running" });
+		try {
+			setRun({ status: "done", shown: true, ...(await startRun(slug, props.steps, vocabulary)) });
+		} catch (error) {
+			setRun({ status: "failed", error: (error as Error).message });
+		}
+	};
 	const href = (to: number) => `/${slug}/${to}`;
 	// Where repeated key presses are heading, ahead of the URL catching up.
 	const heading = useRef(n);
@@ -83,11 +122,51 @@ export function ExperimentView(props: Props) {
 			</header>
 
 			<div className="grid flex-1 gap-6 lg:grid-cols-[1fr_22rem]">
-				<section
-					aria-label="Visualization"
-					className="flex min-h-72 items-center justify-center rounded-xl border p-6"
-				>
-					<props.Visualization step={step} trace={trace} vocabulary={vocabulary} />
+				<section aria-label="Visualization" className="flex min-h-72 flex-col rounded-xl border">
+					<div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm">
+						<p aria-live="polite" data-trace={showingRun ? "run" : "reference"}>
+							{showingRun ? (
+								<span className="font-medium text-emerald-500">
+									Your Run · {trace.events.at(-1)?.t} ms, just now
+								</span>
+							) : (
+								<span className="text-muted-foreground">
+									Reference Trace · recorded when this Experiment was written
+								</span>
+							)}
+							{run.status === "failed" && (
+								<span className="block text-red-500">Run failed: {run.error}</span>
+							)}
+						</p>
+						{live && (
+							<div className="flex gap-2">
+								{run.status === "done" && (
+									<button
+										className="rounded-md border px-3 py-1 text-sm"
+										onClick={() => setRun({ ...run, shown: !run.shown })}
+										type="button"
+									>
+										{run.shown ? "Show Reference Trace" : "Show your Run"}
+									</button>
+								)}
+								<button
+									className="rounded-md bg-foreground px-3 py-1 text-background text-sm disabled:opacity-60"
+									disabled={run.status === "running"}
+									onClick={onRun}
+									type="button"
+								>
+									{run.status === "running"
+										? "Running…"
+										: run.status === "done"
+											? "Run again"
+											: "Run live"}
+								</button>
+							</div>
+						)}
+					</div>
+					<div className="flex flex-1 items-center justify-center p-6">
+						<props.Visualization step={step} trace={trace} vocabulary={vocabulary} />
+					</div>
 				</section>
 
 				<div className="flex flex-col gap-6">

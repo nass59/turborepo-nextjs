@@ -187,6 +187,9 @@ importers:
       typescript:
         specifier: ^5.8.3
         version: 5.8.3
+      vite-plus:
+        specifier: ^1.8.0
+        version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/ui@5.1.1(vitest@5.1.1))(jiti@2.6.1)(playwright@1.54.2)(terser@5.44.0)(tsx@4.20.6)(typescript@5.8.3)(yaml@2.9.1)
 
   experiments/the-static-shell:
     dependencies:

@@ -98,3 +98,9 @@ export function resolveSteps(steps: Step[], trace: Trace, vocabulary: Vocabulary
 
 /** What every Experiment's Visualization receives: the whole Trace and the current Step. */
 export type VisualizationProps = { trace: Trace; step: ResolvedStep; vocabulary: Vocabulary };
+
+/**
+ * How a Live Experiment runs its Demo: request the Demo at `url` and yield its Trace events
+ * as they happen. A Live Experiment package exports it as `run` from `run.ts`.
+ */
+export type RunDemo = (url: URL, headers?: HeadersInit) => AsyncIterable<TraceEvent>;

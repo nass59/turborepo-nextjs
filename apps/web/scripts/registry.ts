@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadExperiment } from "@workspace/trace/check";
 
@@ -14,9 +14,19 @@ const imports: string[] = [];
 const entries: string[] = [];
 for (const [i, slug] of slugs.entries()) {
 	const { experiment, trace, code, testedOn } = await loadExperiment(join(root, slug));
-	imports.push(`import Visualization${i} from "../../../experiments/${slug}/visualization";`);
+	const dir = `../../../experiments/${slug}`;
+	imports.push(`import Visualization${i} from "${dir}/visualization";`);
+	// A Live Experiment exports `run` from run.ts; its Demo page is served at /demos/<slug>.
+	let live = "";
+	if (existsSync(join(root, slug, "run.ts"))) {
+		imports.push(
+			`import { run as run${i} } from "${dir}/run";`,
+			`import Demo${i} from "${dir}/app/page";`,
+		);
+		live = `, live: { run: run${i}, Demo: Demo${i} }`;
+	}
 	entries.push(
-		`{ slug: ${JSON.stringify(slug)}, ...${JSON.stringify({ experiment, trace, code, testedOn })}, Visualization: Visualization${i} }`,
+		`{ slug: ${JSON.stringify(slug)}, ...${JSON.stringify({ experiment, trace, code, testedOn })}, Visualization: Visualization${i}${live} }`,
 	);
 }
 

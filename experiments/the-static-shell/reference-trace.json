@@ -3,11 +3,13 @@
 		{
 			"type": "request-start",
 			"t": 0,
-			"data": {}
+			"data": {
+				"url": "localhost:3210/"
+			}
 		},
 		{
 			"type": "shell-received",
-			"t": 6.4,
+			"t": 5.2,
 			"data": {
 				"bytes": 974,
 				"product": "Mechanical keyboard, 89 €",
@@ -16,17 +18,17 @@
 		},
 		{
 			"type": "hole-received",
-			"t": 616.5,
+			"t": 610.1,
 			"data": {
-				"bytes": 9435,
-				"stock": "17 left in stock"
+				"bytes": 9433,
+				"stock": "0 left in stock"
 			}
 		},
 		{
 			"type": "response-end",
-			"t": 618.5,
+			"t": 610.5,
 			"data": {
-				"bytes": 9449
+				"bytes": 9447
 			}
 		}
 	]
