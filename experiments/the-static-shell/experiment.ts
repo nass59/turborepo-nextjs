@@ -39,7 +39,7 @@ const experiment: Experiment = {
 	summary:
 		"How Next.js sends the unchanging part of a page instantly and streams the fresh part into the same response.",
 	intro:
-		"Most pages mix two kinds of content: parts that are the same for every visitor, like a product name, and parts that must be fresh on every request, like a stock count. If the server builds the whole page on each request, every visitor waits for the slowest part. Next.js splits the page instead. The unchanging parts are rendered once, when the site is built, into ready-made HTML called the static shell. The fresh parts leave a hole in that shell, and the server fills it in on each request. Every number and every piece of text below comes from a real request to the Demo, recorded with `next start`.",
+		"Most pages mix two kinds of content: parts that are the same for every visitor, like a product name, and parts that must be fresh on every request, like a stock count. If the server builds the whole page on each request, every visitor waits for the slowest part. Next.js splits the page instead. The unchanging parts are rendered once, when the site is built, into ready-made HTML called the static shell. The fresh parts leave a hole in that shell, and the server fills it in on each request. Every number and every piece of text below comes from a real request to the Demo: by default one recorded with `next start`, or your own request once you press Run live.",
 	published: "2026-12-05",
 	tags: ["nextjs"],
 	sources: [

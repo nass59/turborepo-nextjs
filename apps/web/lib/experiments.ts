@@ -1,6 +1,7 @@
 import {
 	type Experiment,
 	parseTrace,
+	type RunDemo,
 	resolveSteps,
 	type VisualizationProps,
 } from "@workspace/trace";
@@ -14,12 +15,23 @@ export type RegistryEntry = {
 	code: string;
 	testedOn: Record<string, string>;
 	Visualization: ComponentType<VisualizationProps>;
+	/** Only on a Live Experiment: how to Run its Demo, and the Demo page the Run requests. */
+	live?: { run: RunDemo; Demo: ComponentType };
 };
 
 /** Every Experiment, newest first. */
 export function listExperiments() {
 	return [...registry].sort((a, b) => b.experiment.published.localeCompare(a.experiment.published));
 }
+
+/** The Live Experiment with this slug, or undefined if there is none. */
+export function getLiveExperiment(slug: string) {
+	const entry = registry.find((e) => e.slug === slug);
+	return entry?.live ? { ...entry, live: entry.live } : undefined;
+}
+
+/** The path the site serves a Live Experiment's Demo page on. */
+export const demoPath = (slug: string) => `/demos/${slug}`;
 
 /** One Experiment with its Reference Trace validated and its Steps resolved. Throws if broken. */
 export function getExperiment(slug: string) {
