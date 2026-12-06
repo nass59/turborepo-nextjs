@@ -8,7 +8,8 @@
 				".env*",
 				"$TURBO_ROOT$/experiments/**",
 				"!$TURBO_ROOT$/experiments/*/.next/**"
-			]
+			],
+			"outputs": [".next/**", "!.next/cache/**", "generated/**"]
 		},
 		"typecheck": {
 			"inputs": [
