@@ -97,7 +97,7 @@ function Layer({ on, children }: { on: boolean; children: ReactNode }) {
 	return (
 		<div
 			aria-hidden={!on}
-			className={`[grid-area:1/1] transition-[opacity,transform,filter] duration-200 ease-out ${on ? "opacity-100" : "pointer-events-none opacity-0 motion-safe:translate-y-1 motion-safe:blur-[2px]"}`}
+			className={`[grid-area:1/1] transition-[opacity,translate,filter] duration-200 ease-out ${on ? "opacity-100" : "pointer-events-none opacity-0 motion-safe:translate-y-1 motion-safe:blur-[2px]"}`}
 			inert={!on}
 		>
 			{children}

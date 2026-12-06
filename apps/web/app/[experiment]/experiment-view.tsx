@@ -281,14 +281,16 @@ export function ExperimentView(props: Props) {
 						const dim = highlighted.size > 0 && !on;
 						return (
 							<div
-								className={`flex border-l-2 px-4 transition-[background-color,border-color,opacity] duration-200 ease-out ${on ? "border-primary bg-primary/15 dark:bg-primary/10" : "border-transparent"} ${dim ? "opacity-60" : ""}`}
+								className={`flex border-l-2 px-4 transition-[background-color,border-color,opacity] duration-200 ease-out ${on ? "border-primary bg-primary/15 dark:bg-primary/10" : "border-transparent"}`}
 								data-highlighted={on || undefined}
 								key={`${i + 1}`}
 							>
 								<span aria-hidden className="w-8 shrink-0 select-none text-muted-foreground">
 									{i + 1}
 								</span>
-								<code className="rounded-none bg-transparent p-0 [font-size:inherit]">
+								<code
+									className={`rounded-none bg-transparent p-0 transition-opacity duration-200 ease-out [font-size:inherit] ${dim ? "opacity-60" : ""}`}
+								>
 									{line.length === 0
 										? " "
 										: line.map((token, j) => (
@@ -323,7 +325,7 @@ export function ExperimentView(props: Props) {
 				aria-label="Steps"
 				className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/80 backdrop-blur-md"
 			>
-				<div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-3 md:px-10">
+				<div className="mx-auto flex max-w-[90rem] items-center gap-2 px-4 py-3 sm:gap-3 md:px-10">
 					<StepLink disabled={n === 1} href={href(n - 1)} label={`Previous: ${label(n - 1)}`}>
 						<ArrowLeft aria-hidden />
 					</StepLink>
@@ -333,13 +335,13 @@ export function ExperimentView(props: Props) {
 								{i > 0 && (
 									<span
 										aria-hidden
-										className={`h-0.5 w-3 rounded-full transition-colors duration-200 sm:w-6 ${i < n ? "bg-foreground" : "bg-border"}`}
+										className={`h-0.5 w-2 rounded-full transition-colors duration-200 sm:w-6 ${i < n ? "bg-foreground" : "bg-border"}`}
 									/>
 								)}
 								<Link
 									aria-current={i + 1 === n ? "step" : undefined}
 									aria-label={label(i + 1)}
-									className="group grid size-8 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									className="group grid size-7 place-items-center rounded-full sm:size-8 outline-none focus-visible:ring-2 focus-visible:ring-ring"
 									href={href(i + 1)}
 								>
 									<span
