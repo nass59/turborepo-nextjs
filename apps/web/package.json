@@ -22,6 +22,7 @@
 		"@vercel/analytics": "^1.5.0",
 		"@workspace/design-system": "workspace:*",
 		"@workspace/trace": "workspace:*",
+		"lucide-react": "^0.525.0",
 		"next": "^16.5.0",
 		"next-themes": "^0.4.6",
 		"react": "~19.2.9",

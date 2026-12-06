@@ -11,6 +11,10 @@ import {
 	type VisualizationProps,
 	type Vocabulary,
 } from "@workspace/trace";
+import { Button, buttonVariants } from "@workspace/design-system/components/ui/button";
+import { Kbd } from "@workspace/design-system/components/ui/kbd";
+import { cn } from "@workspace/design-system/lib/utils";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
@@ -101,15 +105,15 @@ export function ExperimentView(props: Props) {
 	});
 
 	if (!step) return null;
-	const next = steps[n];
 	const highlighted = new Set(step.lines);
+	const label = (to: number) => `Step ${to}: ${steps[to - 1]?.title}`;
 
 	return (
-		<div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-8">
-			<header className="space-y-3">
-				<div className="flex flex-wrap items-baseline justify-between gap-2">
-					<h1 className="font-bold text-2xl tracking-tight">{title}</h1>
-					<p className="text-muted-foreground text-sm">
+		<div className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-6 px-4 pt-6 pb-28 md:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+			<header className="space-y-3 lg:col-start-1">
+				<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+					<h1 className="font-semibold text-2xl tracking-tight">{title}</h1>
+					<p className="font-mono text-muted-foreground text-xs">
 						Tested on{" "}
 						{Object.entries(testedOn)
 							.map(([name, version]) => `${name}@${version}`)
@@ -121,124 +125,107 @@ export function ExperimentView(props: Props) {
 				</p>
 			</header>
 
-			<div className="grid flex-1 gap-6 lg:grid-cols-[1fr_22rem]">
-				<section aria-label="Visualization" className="flex min-h-72 flex-col rounded-xl border">
-					<div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm">
-						<p aria-live="polite" data-trace={showingRun ? "run" : "reference"}>
-							{showingRun ? (
-								<span className="font-medium text-emerald-500">
-									Your Run · {trace.events.at(-1)?.t} ms, just now
-								</span>
-							) : (
-								<span className="text-muted-foreground">
-									Reference Trace · recorded when this Experiment was written
-								</span>
-							)}
-							{run.status === "failed" && (
-								<span className="block text-red-500">Run failed: {run.error}</span>
-							)}
-						</p>
-						{live && (
-							<div className="flex gap-2">
-								{run.status === "done" && (
-									<button
-										className="rounded-md border px-3 py-1 text-sm"
-										onClick={() => setRun({ ...run, shown: !run.shown })}
-										type="button"
-									>
-										{run.shown ? "Show Reference Trace" : "Show your Run"}
-									</button>
-								)}
-								<button
-									className="rounded-md bg-foreground px-3 py-1 text-background text-sm disabled:opacity-60"
-									disabled={run.status === "running"}
-									onClick={onRun}
-									type="button"
-								>
-									{run.status === "running"
-										? "Running…"
-										: run.status === "done"
-											? "Run again"
-											: "Run live"}
-								</button>
-							</div>
+			<section
+				aria-label="Visualization"
+				className="flex min-h-80 flex-col overflow-hidden rounded-xl border bg-card lg:col-start-1"
+			>
+				<div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm">
+					<p aria-live="polite" data-trace={showingRun ? "run" : "reference"}>
+						{showingRun ? (
+							<span className="font-medium text-emerald-700 dark:text-emerald-400">
+								Your Run · {trace.events.at(-1)?.t} ms, just now
+							</span>
+						) : (
+							<span className="text-muted-foreground">
+								Reference Trace · recorded when this Experiment was written
+							</span>
 						)}
-					</div>
-					<div className="flex flex-1 items-center justify-center p-6">
-						<props.Visualization step={step} trace={trace} vocabulary={vocabulary} />
-					</div>
+						{run.status === "failed" && (
+							<span className="block text-destructive">Run failed: {run.error}</span>
+						)}
+					</p>
+					{live && (
+						<div className="flex gap-2">
+							{run.status === "done" && (
+								<Button
+									onClick={() => setRun({ ...run, shown: !run.shown })}
+									size="sm"
+									variant="outline"
+								>
+									{run.shown ? "Show Reference Trace" : "Show your Run"}
+								</Button>
+							)}
+							<Button disabled={run.status === "running"} onClick={onRun} size="sm">
+								{run.status === "running"
+									? "Running…"
+									: run.status === "done"
+										? "Run again"
+										: "Run live"}
+							</Button>
+						</div>
+					)}
+				</div>
+				<div className="flex flex-1 items-center justify-center p-6">
+					<props.Visualization step={step} trace={trace} vocabulary={vocabulary} />
+				</div>
+			</section>
+
+			<aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
+				<section aria-labelledby="step-title" className="space-y-3">
+					<p className="font-mono text-muted-foreground text-xs">
+						Step {n} of {steps.length}
+					</p>
+					<h2 className="font-semibold text-xl tracking-tight" id="step-title">
+						{step.title}
+					</h2>
+					<p className="leading-relaxed">
+						<Inline text={step.text} />
+					</p>
+					{step.notice && (
+						<p className="rounded-lg border-amber-500 border-l-2 bg-amber-500/10 px-3 py-2 text-sm">
+							<Inline text={step.notice} />
+						</p>
+					)}
+					{step.docs?.length ? (
+						<div className="text-sm">
+							<p className="text-muted-foreground">Read more in the docs</p>
+							<ul className="mt-1 space-y-1">
+								{step.docs.map((doc) => (
+									<li key={doc.url}>
+										<a
+											className="underline decoration-muted-foreground/50 underline-offset-4 transition-colors hover:decoration-foreground"
+											href={doc.url}
+											rel="noreferrer"
+											target="_blank"
+										>
+											{doc.title}
+										</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					) : null}
 				</section>
 
-				<div className="flex flex-col gap-6">
-					<section aria-labelledby="step-title" className="space-y-3">
-						<p className="text-muted-foreground text-sm">
-							Step {n} of {steps.length}
-						</p>
-						<h2 className="font-semibold text-xl" id="step-title">
-							{step.title}
-						</h2>
-						<p className="leading-relaxed">
-							<Inline text={step.text} />
-						</p>
-						{step.notice && (
-							<aside className="rounded-lg border-amber-500 border-l-4 bg-amber-500/10 p-3 text-sm">
-								<strong>Notice: </strong>
-								<Inline text={step.notice} />
-							</aside>
-						)}
-						{step.docs?.length ? (
-							<div className="text-sm">
-								<p className="text-muted-foreground">Read more in the docs:</p>
-								<ul className="mt-1 list-inside list-disc">
-									{step.docs.map((doc) => (
-										<li key={doc.url}>
-											<a
-												className="underline underline-offset-2"
-												href={doc.url}
-												rel="noreferrer"
-												target="_blank"
-											>
-												{doc.title}
-											</a>
-										</li>
-									))}
-								</ul>
+				<section aria-labelledby="so-far-title" className="rounded-xl border bg-card p-4">
+					<h2 className="mb-2 font-medium text-sm" id="so-far-title">
+						So far
+					</h2>
+					<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+						{step.values.map((value) => (
+							<div className="contents" key={value.type}>
+								<dt className="text-muted-foreground">{value.label}</dt>
+								<dd className="text-right font-mono tabular-nums">{value.t} ms</dd>
 							</div>
-						) : null}
-						<nav aria-label="Step" className="flex gap-2 pt-2">
-							{n > 1 && (
-								<Link className="rounded-md border px-3 py-1.5 text-sm" href={href(n - 1)}>
-									Back
-								</Link>
-							)}
-							{next && (
-								<Link
-									className="rounded-md bg-foreground px-3 py-1.5 text-background text-sm"
-									href={href(n + 1)}
-								>
-									Next: {next.title}
-								</Link>
-							)}
-						</nav>
-					</section>
+						))}
+					</dl>
+				</section>
+			</aside>
 
-					<section aria-labelledby="so-far-title" className="rounded-lg border p-4">
-						<h2 className="mb-2 font-semibold text-sm" id="so-far-title">
-							So far
-						</h2>
-						<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
-							{step.values.map((value) => (
-								<div className="contents" key={value.type}>
-									<dt className="text-muted-foreground">{value.label}</dt>
-									<dd className="text-right font-mono tabular-nums">{value.t} ms</dd>
-								</div>
-							))}
-						</dl>
-					</section>
-				</div>
-			</div>
-
-			<section aria-label={`Code: ${codePath}`} className="overflow-x-auto rounded-xl border">
+			<section
+				aria-label={`Code: ${codePath}`}
+				className="overflow-x-auto rounded-xl border bg-card lg:col-start-1"
+			>
 				<p className="border-b px-4 py-2 font-mono text-muted-foreground text-xs">{codePath}</p>
 				<pre className="py-2 font-mono text-sm">
 					{code
@@ -248,49 +235,108 @@ export function ExperimentView(props: Props) {
 							const on = highlighted.has(i + 1);
 							return (
 								<div
-									className={`flex px-4 transition-colors ${on ? "bg-amber-500/15" : ""}`}
+									className={`flex border-l-2 px-4 transition-colors duration-200 ease-out ${on ? "border-amber-500 bg-amber-500/10" : "border-transparent"}`}
 									data-highlighted={on || undefined}
 									key={`${i + 1}`}
 								>
 									<span aria-hidden className="w-8 shrink-0 select-none text-muted-foreground">
 										{i + 1}
 									</span>
-									<code>{line || " "}</code>
+									<code className="rounded-none bg-transparent p-0 [font-size:inherit]">
+										{line || " "}
+									</code>
 								</div>
 							);
 						})}
 				</pre>
 			</section>
 
-			<footer className="flex flex-col gap-4">
-				<nav aria-label="Steps">
-					<ol className="flex flex-wrap gap-2">
+			<footer className="text-muted-foreground text-sm lg:col-start-1">
+				Sources:{" "}
+				{sources.map((source, i) => (
+					<span key={source.url}>
+						{i > 0 && " · "}
+						<a className="underline underline-offset-4" href={source.url}>
+							{source.title}
+						</a>
+					</span>
+				))}
+			</footer>
+
+			<nav
+				aria-label="Steps"
+				className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/85 backdrop-blur-md"
+			>
+				<div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:px-8">
+					<StepLink disabled={n === 1} href={href(n - 1)} label={`Previous: ${label(n - 1)}`}>
+						<ArrowLeft aria-hidden />
+					</StepLink>
+					<ol className="flex items-center">
 						{steps.map((s, i) => (
-							<li key={s.title}>
+							<li className="flex items-center" key={s.title}>
+								{i > 0 && (
+									<span
+										aria-hidden
+										className={`h-px w-3 transition-colors duration-200 sm:w-6 ${i < n ? "bg-foreground" : "bg-border"}`}
+									/>
+								)}
 								<Link
 									aria-current={i + 1 === n ? "step" : undefined}
-									className="block rounded-md border px-3 py-1.5 text-sm aria-[current=step]:bg-foreground aria-[current=step]:text-background"
+									aria-label={label(i + 1)}
+									className="group grid size-7 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
 									href={href(i + 1)}
 								>
-									{i + 1}. {s.title}
+									<span
+										className={`size-2.5 rounded-full transition-[background-color,box-shadow] duration-200 group-aria-[current=step]:ring-4 group-aria-[current=step]:ring-foreground/15 ${i < n ? "bg-foreground" : "bg-border group-hover:bg-muted-foreground"}`}
+									/>
 								</Link>
 							</li>
 						))}
 					</ol>
-				</nav>
-				<p className="text-muted-foreground text-sm">
-					Sources:{" "}
-					{sources.map((source, i) => (
-						<span key={source.url}>
-							{i > 0 && " · "}
-							<a className="underline underline-offset-2" href={source.url}>
-								{source.title}
-							</a>
+					<StepLink
+						disabled={n === steps.length}
+						href={href(n + 1)}
+						label={`Next: ${label(n + 1)}`}
+					>
+						<ArrowRight aria-hidden />
+					</StepLink>
+					<p className="ml-auto hidden min-w-0 items-center gap-1.5 text-muted-foreground text-xs sm:flex">
+						<span className="truncate">{step.title}</span>
+						<span aria-hidden className="mx-1">
+							·
 						</span>
-					))}
-				</p>
-			</footer>
+						<Kbd>←</Kbd>
+						<Kbd>→</Kbd>
+						<span className="sr-only">Use the arrow keys to move between Steps</span>
+					</p>
+				</div>
+			</nav>
 			{props.children}
 		</div>
+	);
+}
+
+function StepLink({
+	disabled,
+	href,
+	label,
+	children,
+}: {
+	disabled: boolean;
+	href: string;
+	label: string;
+	children: ReactNode;
+}) {
+	const className = cn(buttonVariants({ size: "icon", variant: "outline" }));
+	if (disabled)
+		return (
+			<span aria-hidden className={`${className} opacity-40`}>
+				{children}
+			</span>
+		);
+	return (
+		<Link aria-label={label} className={className} href={href}>
+			{children}
+		</Link>
 	);
 }
