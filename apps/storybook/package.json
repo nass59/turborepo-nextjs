@@ -11,17 +11,9 @@
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"dependencies": {
-		"@hookform/resolvers": "^5.1.1",
 		"@workspace/design-system": "workspace:*",
-		"date-fns": "^4.1.0",
-		"input-otp": "^1.4.2",
-		"lucide-react": "^0.525.0",
 		"react": "~19.2.9",
-		"react-dom": "~19.2.9",
-		"react-hook-form": "^7.62.0",
-		"recharts": "^2.15.4",
-		"sonner": "^2.0.7",
-		"zod": "^4.6.7"
+		"react-dom": "~19.2.9"
 	},
 	"devDependencies": {
 		"@chromatic-com/storybook": "^4.1.1",

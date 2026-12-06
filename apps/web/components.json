@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ui.shadcn.com/schema.json",
-	"style": "new-york",
+	"style": "ui-sdk-nova",
 	"rsc": true,
 	"tsx": true,
 	"tailwind": {
@@ -16,5 +16,8 @@
 		"ui": "@workspace/design-system/components/ui",
 		"utils": "@workspace/design-system/lib/utils"
 	},
-	"iconLibrary": "lucide"
+	"iconLibrary": "lucide",
+	"rtl": false,
+	"menuColor": "default",
+	"menuAccent": "subtle"
 }
