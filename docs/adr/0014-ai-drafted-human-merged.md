@@ -13,4 +13,4 @@ A daily scheduled agent reads the Next.js blog, Turborepo blog and Vercel change
 
 ## Consequences
 
-Every pull request must pass these machine checks: the build passes, the Demo runs, the Reference Trace is recorded, every Step's anchor exists in the Trace, and the Sources return 200. A Retest that breaks opens an issue instead of a pull request, and that issue is often a new Experiment in itself.
+Every pull request must pass these machine checks: the build passes, the Demo runs, the Reference Trace is recorded, every Step's anchor exists in the Trace, every Step page renders in a browser without console errors, a Live Experiment's Run reaches the Visualization (ADR 0016), and the Sources return 200. A Retest that breaks opens an issue instead of a pull request, and that issue is often a new Experiment in itself.
