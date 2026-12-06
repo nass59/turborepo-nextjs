@@ -13,38 +13,38 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
-	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.145 0 0);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.97 0 0);
-	--secondary-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.556 0 0);
-	--accent: oklch(0.97 0 0);
-	--accent-foreground: oklch(0.205 0 0);
+	--background: #f8f8f5;
+	--foreground: #181811;
+	--card: #ffffff;
+	--card-foreground: #181811;
+	--popover: #ffffff;
+	--popover-foreground: #181811;
+	--primary: #f9f506;
+	--primary-foreground: #181811;
+	--secondary: #f5f5f0;
+	--secondary-foreground: #181811;
+	--muted: #f0f0eb;
+	--muted-foreground: #6b6a43;
+	--accent: #f5f5f0;
+	--accent-foreground: #181811;
 	--destructive: oklch(0.577 0.245 27.325);
 	--destructive-foreground: oklch(1 0 0);
-	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
-	--ring: oklch(0.708 0 0);
+	--border: #e5e5dc;
+	--input: #e5e5dc;
+	--ring: #d0cc00;
 	--chart-1: oklch(0.87 0 0);
 	--chart-2: oklch(0.556 0 0);
 	--chart-3: oklch(0.439 0 0);
 	--chart-4: oklch(0.371 0 0);
 	--chart-5: oklch(0.269 0 0);
-	--sidebar: oklch(0.985 0 0);
-	--sidebar-foreground: oklch(0.145 0 0);
-	--sidebar-primary: oklch(0.205 0 0);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.97 0 0);
-	--sidebar-accent-foreground: oklch(0.205 0 0);
-	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
+	--sidebar: #ffffff;
+	--sidebar-foreground: #181811;
+	--sidebar-primary: #f9f506;
+	--sidebar-primary-foreground: #181811;
+	--sidebar-accent: #f5f5f0;
+	--sidebar-accent-foreground: #181811;
+	--sidebar-border: #e5e5dc;
+	--sidebar-ring: #d0cc00;
 	--font-sans:
 		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 		"Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
@@ -53,7 +53,7 @@
 	--font-mono:
 		ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
 		monospace;
-	--radius: 0.625rem;
+	--radius: 1rem;
 	--shadow-x: 0;
 	--shadow-y: 1px;
 	--shadow-blur: 3px;
@@ -70,41 +70,44 @@
 	--shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
 	--tracking-normal: 0em;
 	--spacing: 0.25rem;
+	/* The stage floor, under the raised Visualization. */
+	--canvas: #f0f0eb;
+	--dots: rgb(140 139 95 / 0.25);
 }
 
 .dark {
-	--background: oklch(0.145 0 0);
-	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.205 0 0);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.205 0 0);
-	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.922 0 0);
-	--primary-foreground: oklch(0.205 0 0);
-	--secondary: oklch(0.269 0 0);
-	--secondary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.269 0 0);
-	--muted-foreground: oklch(0.708 0 0);
-	--accent: oklch(0.269 0 0);
-	--accent-foreground: oklch(0.985 0 0);
+	--background: #161612;
+	--foreground: #f5f5f0;
+	--card: #1c1c19;
+	--card-foreground: #f5f5f0;
+	--popover: #1c1c19;
+	--popover-foreground: #f5f5f0;
+	--primary: #f9f506;
+	--primary-foreground: #161612;
+	--secondary: #2a2a24;
+	--secondary-foreground: #f5f5f0;
+	--muted: #2a2a24;
+	--muted-foreground: #8c8b5f;
+	--accent: #2a2a24;
+	--accent-foreground: #f5f5f0;
 	--destructive: oklch(0.704 0.191 22.216);
 	--destructive-foreground: oklch(1 0 0);
-	--border: oklch(1 0 0 / 10%);
-	--input: oklch(1 0 0 / 15%);
-	--ring: oklch(0.556 0 0);
+	--border: #33332a;
+	--input: #33332a;
+	--ring: #f9f506;
 	--chart-1: oklch(0.87 0 0);
 	--chart-2: oklch(0.556 0 0);
 	--chart-3: oklch(0.439 0 0);
 	--chart-4: oklch(0.371 0 0);
 	--chart-5: oklch(0.269 0 0);
-	--sidebar: oklch(0.205 0 0);
-	--sidebar-foreground: oklch(0.985 0 0);
-	--sidebar-primary: oklch(0.488 0.243 264.376);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.269 0 0);
-	--sidebar-accent-foreground: oklch(0.985 0 0);
-	--sidebar-border: oklch(1 0 0 / 10%);
-	--sidebar-ring: oklch(0.556 0 0);
+	--sidebar: #161612;
+	--sidebar-foreground: #f5f5f0;
+	--sidebar-primary: #f9f506;
+	--sidebar-primary-foreground: #161612;
+	--sidebar-accent: #2a2a24;
+	--sidebar-accent-foreground: #f5f5f0;
+	--sidebar-border: #33332a;
+	--sidebar-ring: #f9f506;
 	--font-sans:
 		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 		"Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
@@ -128,9 +131,13 @@
 	--shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
 	--shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
 	--shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+	--canvas: #0c0c0a;
+	--dots: rgb(249 245 6 / 0.12);
 }
 
 @theme inline {
+	--color-canvas: var(--canvas);
+	--color-dots: var(--dots);
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
@@ -184,7 +191,8 @@
 }
 
 @theme {
-	--font-sans: var(--font-geist-sans);
+	--font-sans: var(--font-spline-sans);
+	--font-mono: var(--font-jetbrains-mono);
 	/* Stronger than Tailwind's defaults: UI motion should start fast. */
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

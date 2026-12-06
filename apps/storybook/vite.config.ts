@@ -12,6 +12,8 @@ const dirname =
 // https://vitejs.dev/config/
 export default defineConfig({
 	plugins: [react(), tailwindcss(), tsconfigPaths()],
+	// Found late otherwise: Vite reloads mid-run and the first cold run of the story tests fails.
+	optimizeDeps: { include: ["react"] },
 	test: {
 		projects: [
 			{

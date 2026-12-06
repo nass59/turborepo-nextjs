@@ -28,12 +28,14 @@ export default function Visualization({ trace, step, vocabulary }: Visualization
 
 	return (
 		<div className="flex w-full max-w-xl flex-col gap-8">
-			<figure className="overflow-hidden rounded-lg border bg-background">
-				<div className="flex items-center gap-1.5 border-b bg-muted/50 px-3 py-2">
-					<span className="size-2.5 rounded-full bg-foreground/20" />
-					<span className="size-2.5 rounded-full bg-foreground/20" />
-					<span className="size-2.5 rounded-full bg-foreground/20" />
-					<span className="ml-2 truncate font-mono text-muted-foreground text-xs">{url}</span>
+			<figure className="overflow-hidden rounded-2xl border bg-card shadow-lg">
+				<div className="flex items-center gap-1.5 border-b bg-secondary px-4 py-2.5">
+					<span className="size-2.5 rounded-full bg-[#ff5f57]" />
+					<span className="size-2.5 rounded-full bg-[#febc2e]" />
+					<span className="size-2.5 rounded-full bg-[#28c840]" />
+					<span className="ml-2 truncate rounded-full bg-card px-3 py-0.5 font-mono text-muted-foreground text-xs">
+						{url}
+					</span>
 				</div>
 				<div className="grid gap-4 p-6">
 					<Slot>
@@ -104,10 +106,10 @@ function Layer({ on, children }: { on: boolean; children: ReactNode }) {
 }
 
 const tones = {
-	shell: "border-sky-600/50 text-sky-700 dark:border-sky-500/60 dark:text-sky-400",
-	fallback:
-		"border-dashed border-amber-600/60 text-amber-700 dark:border-amber-500/60 dark:text-amber-400",
-	hole: "border-emerald-600/50 text-emerald-700 dark:border-emerald-500/60 dark:text-emerald-400",
+	shell:
+		"border-[#00696c]/40 bg-[#00696c]/5 text-[#00696c] dark:border-[#7dd5d7]/40 dark:text-[#7dd5d7]",
+	fallback: "border-dashed border-[#7a785f]/60 text-[#616038] dark:text-[#cbc998]",
+	hole: "border-primary bg-primary/10 text-[#636100] shadow-[0_0_20px_rgb(249_245_6/0.15)] dark:text-primary",
 };
 
 function Part({
@@ -120,8 +122,8 @@ function Part({
 	children: ReactNode;
 }) {
 	return (
-		<div className={`rounded-md border p-3 ${tones[tone]}`}>
-			<p className="mb-1 text-[0.7rem] uppercase tracking-wide">{label}</p>
+		<div className={`rounded-xl border p-3.5 ${tones[tone]}`}>
+			<p className="mb-1 font-mono font-medium text-[0.7rem] uppercase tracking-wider">{label}</p>
 			<div className="text-foreground">{children}</div>
 		</div>
 	);

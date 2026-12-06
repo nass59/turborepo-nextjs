@@ -1,9 +1,14 @@
-import { Geist } from "next/font/google";
+import { JetBrains_Mono, Spline_Sans } from "next/font/google";
 
 /**
  * Centralized font configuration.
  */
-export const geistSans = Geist({
-	variable: "--font-geist-sans",
+export const splineSans = Spline_Sans({
+	variable: "--font-spline-sans",
+	subsets: ["latin"],
+});
+
+export const jetbrainsMono = JetBrains_Mono({
+	variable: "--font-jetbrains-mono",
 	subsets: ["latin"],
 });
