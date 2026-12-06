@@ -9,7 +9,7 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 | [0001](0001-typescript-strict-mode.md) | Use TypeScript with Strict Mode | ✅ Accepted | 2025-01-25 | High |
 | [0002](0002-turborepo-monorepo-management.md) | Use Turborepo for Monorepo Management | ✅ Accepted | 2025-01-25 | High |
 | [0003](0003-biome-linting-formatting.md) | Use Biome for Linting and Formatting | ✅ Accepted | 2025-01-25 | Medium |
-| [0004](0004-testing-strategy-proposal.md) | Choose Testing Strategy | 🔄 Proposed | 2025-01-25 | High |
+| [0004](0004-testing-strategy-proposal.md) | Choose Testing Strategy | ⛔ Superseded by 0016 | 2025-01-25 | High |
 | [0005](0005-database-selection-for-user-data.md) | Database Selection for User Data | ⛔ Superseded by 0012 | 2025-01-25 | High |
 | [0006](0006-authentication-flow-implementation.md) | Authentication Flow Implementation | ⛔ Superseded by 0012 | 2025-01-25 | High |
 | [0007](0007-error-handling-strategy.md) | Error Handling Strategy | 🔄 Proposed | 2025-01-25 | High |
@@ -21,6 +21,7 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 | [0013](0013-trace-driven-visualization.md) | Visualizations are driven by real Traces | ✅ Accepted | 2026-12-05 | High |
 | [0014](0014-ai-drafted-human-merged.md) | AI drafts Experiments, a human merges them | ✅ Accepted | 2026-12-05 | High |
 | [0015](0015-one-package-per-experiment.md) | One Turborepo package per Experiment | ✅ Accepted | 2026-12-05 | High |
+| [0016](0016-vitest-and-one-generic-smoke-check.md) | Vitest for everything, one generic browser smoke check | ✅ Accepted | 2026-12-06 | Medium |
 
 ## ADR Statuses
 

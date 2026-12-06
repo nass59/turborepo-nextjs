@@ -1,6 +1,6 @@
 # 0004: Choose Testing Strategy for Components and Applications
 
-**Status:** Proposed
+**Status:** Superseded by [ADR-0016](0016-vitest-and-one-generic-smoke-check.md)
 **Date:** 2025-01-25
 **Deciders:** Development Team
 
