@@ -55,8 +55,19 @@ jobs:
       - name: Check affected Experiments
         run: pnpm turbo run check --affected --cache-dir=.turbo/cache
 
+      - name: Install Chromium
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
       - name: Test
         run: pnpm turbo run test --cache-dir=.turbo/cache
+
+      - name: Upload smoke check screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshots
+          path: apps/web/test-results/
+          if-no-files-found: ignore
 
       - name: Sherif
         run: pnpm check-dependencies

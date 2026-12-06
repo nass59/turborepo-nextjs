@@ -1,41 +1,24 @@
-import { type ChildProcess, spawn } from "node:child_process";
-import { createRequire } from "node:module";
 import { parseTrace, resolveSteps, type TraceEvent } from "@workspace/trace";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { GET } from "@/app/api/run/[experiment]/route";
 import { getExperiment } from "@/lib/experiments";
+import { startServer } from "./server";
 
 // The Run requests the Demo page on the same site, so it is served by the production build
-// (`turbo run test` builds first) and the route handler is called directly against it.
+// and the route handler is called directly against it.
 const origin = "http://localhost:3212";
-const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
-let server: ChildProcess;
+let stop = () => {};
 
 beforeAll(async () => {
-	server = spawn(process.execPath, [next, "start", "-p", "3212"], {
-		cwd: `${import.meta.dirname}/..`,
-		stdio: "ignore",
-	});
-	for (let i = 0; i < 100; i++) {
-		if (server.exitCode !== null) throw new Error("next start exited: run `pnpm build` first");
-		if (
-			await fetch(origin).then(
-				() => true,
-				() => false,
-			)
-		)
-			return;
-		await new Promise((r) => setTimeout(r, 200));
-	}
-	throw new Error("next start did not answer");
+	({ stop } = await startServer(3212));
 });
 
-afterAll(() => {
-	server?.kill();
-});
+afterAll(() => stop());
 
 const callRun = (slug: string) =>
-	GET(new Request(`${origin}/api/run/${slug}`), { params: Promise.resolve({ experiment: slug }) });
+	GET(new Request(`${origin}/api/run/${slug}`), {
+		params: Promise.resolve({ experiment: slug }),
+	});
 
 describe("Run endpoint", () => {
 	it("runs The static shell and streams a Trace that is valid against the schema", async () => {

@@ -181,6 +181,9 @@ importers:
       babel-plugin-react-compiler:
         specifier: ^1.0.0
         version: 1.0.0
+      playwright:
+        specifier: ^1.54.2
+        version: 1.54.2
       postcss:
         specifier: ^8.5.6
         version: 8.5.6
