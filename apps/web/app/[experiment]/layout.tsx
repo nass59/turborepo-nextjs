@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getExperiment, listExperiments } from "@/lib/experiments";
+import { highlight } from "@/lib/highlight";
 import { ExperimentView } from "./experiment-view";
 
 export function generateStaticParams() {
@@ -23,10 +24,11 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 	const entry = getExperiment((await params).experiment);
 	if (!entry) notFound();
 	const { slug, experiment, trace, steps, code, testedOn, Visualization, live } = entry;
+	const lines = await highlight(code, experiment.code);
 
 	return (
 		<ExperimentView
-			code={code}
+			code={lines}
 			codePath={experiment.code}
 			slug={slug}
 			sources={experiment.sources}
@@ -34,6 +36,7 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 			testedOn={testedOn}
 			intro={experiment.intro}
 			live={Boolean(live)}
+			tags={experiment.tags}
 			title={experiment.title}
 			trace={trace}
 			Visualization={Visualization}

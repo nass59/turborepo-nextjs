@@ -22,11 +22,13 @@
 		"@vercel/analytics": "^1.5.0",
 		"@workspace/design-system": "workspace:*",
 		"@workspace/trace": "workspace:*",
+		"lucide-react": "^0.525.0",
 		"next": "^16.5.0",
 		"next-themes": "^0.4.6",
 		"react": "~19.2.9",
 		"react-dom": "~19.2.9",
 		"sharp": "^0.34.3",
+		"shiki": "^4.6.0",
 		"tailwindcss": "^4.1.16"
 	},
 	"devDependencies": {

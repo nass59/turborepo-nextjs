@@ -2,7 +2,7 @@ import { cn } from "@workspace/design-system/lib/utils";
 import type { Metadata, Viewport } from "next";
 import { A11ySkipLink } from "@/components/a11y-skip-link";
 import { RootProviders } from "@/components/providers/root-providers";
-import { geistSans } from "@/config/fonts";
+import { jetbrainsMono, splineSans } from "@/config/fonts";
 import { baseMetadata, baseViewport } from "@/config/metadata";
 import type { LayoutProps } from "@/types/common";
 
@@ -27,7 +27,11 @@ export const viewport: Viewport = baseViewport;
  */
 export default function RootLayout({ children }: LayoutProps) {
 	return (
-		<html className={cn(geistSans.variable, "antialiased")} lang="en" suppressHydrationWarning>
+		<html
+			className={cn(splineSans.variable, jetbrainsMono.variable, "font-sans antialiased")}
+			lang="en"
+			suppressHydrationWarning
+		>
 			<body className="flex min-h-screen flex-col" data-a11y="app-root">
 				{/* Skip link placed as the first focusable element inside body for accessibility */}
 				<A11ySkipLink />
