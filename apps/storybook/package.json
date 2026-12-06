@@ -40,7 +40,7 @@
 		"@workspace/typescript-config": "workspace:*",
 		"chromatic": "^13.1.2",
 		"cross-env": "^7.0.3",
-		"playwright": "^1.54.2",
+		"playwright": "^1.65.2",
 		"postcss": "^8.5.6",
 		"storybook": "^9.1.15",
 		"tailwindcss": "^4.1.16",
