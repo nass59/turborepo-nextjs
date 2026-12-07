@@ -35,7 +35,7 @@ export function Search({ experiments }: { experiments: ExperimentLink[] }) {
 				shortcut="mod+k"
 			>
 				<SearchIcon aria-hidden className="size-4" />
-				<span className="hidden sm:inline">Search Experiments…</span>
+				<span className="sr-only sm:not-sr-only">Search Experiments…</span>
 				<DialogShortcut className="ml-auto hidden rounded-sm bg-muted px-1.5 font-medium text-xs sm:inline" />
 			</DialogTrigger>
 			<DialogBackdrop />

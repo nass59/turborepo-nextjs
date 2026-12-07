@@ -93,6 +93,8 @@ export function ExperimentView(props: Props) {
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
 			const target = event.target as HTMLElement;
+			// A control that handled the arrow key itself, like the Tag chips, keeps it.
+			if (event.defaultPrevented) return;
 			if (event.metaKey || event.ctrlKey || event.altKey || target.isContentEditable) return;
 			if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 			const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];

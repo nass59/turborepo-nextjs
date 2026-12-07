@@ -16,7 +16,7 @@ export function TopBar() {
 				href="/"
 			>
 				<Image alt="" height={24} priority src="/logo.svg" width={27} />
-				<span className="hidden sm:inline">{siteConfig.name}</span>
+				<span className="sr-only sm:not-sr-only">{siteConfig.name}</span>
 			</Link>
 			<div className="ml-auto flex items-center gap-1">
 				<Search experiments={listExperimentLinks()} />

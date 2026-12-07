@@ -87,7 +87,7 @@ describe("Navigation", () => {
 		expect(errors).toEqual([]);
 	});
 
-	it("lists every Experiment once in the sidebar", async () => {
+	it.runIf(newest)("lists every Experiment once in the sidebar", async () => {
 		const { page, errors } = await open("sidebar");
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await goto(page, `/${newest?.slug}/1`);
