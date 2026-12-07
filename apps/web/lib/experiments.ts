@@ -7,6 +7,7 @@ import {
 } from "@workspace/trace";
 import type { ComponentType } from "react";
 import { registry } from "@/generated/experiments";
+import type { ExperimentLink } from "@/lib/navigation";
 
 export type RegistryEntry = {
 	slug: string;
@@ -40,4 +41,15 @@ export function getExperiment(slug: string) {
 	const { vocabulary, steps } = entry.experiment;
 	const trace = parseTrace(entry.trace, vocabulary);
 	return { ...entry, trace, steps: resolveSteps(steps, trace, vocabulary) };
+}
+
+/** Every Experiment as a link, newest first. */
+export function listExperimentLinks(): ExperimentLink[] {
+	return listExperiments().map(({ slug, experiment }) => ({
+		slug,
+		title: experiment.title,
+		published: experiment.published,
+		tags: experiment.tags,
+		steps: experiment.steps.map((step) => step.title),
+	}));
 }
