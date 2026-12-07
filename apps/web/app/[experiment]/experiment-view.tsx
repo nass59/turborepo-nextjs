@@ -192,7 +192,7 @@ export function ExperimentView(props: Props) {
 				</div>
 			</section>
 
-			<aside className="flex flex-col gap-6 lg:sticky lg:top-8 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
+			<aside className="flex flex-col gap-6 lg:sticky lg:top-22 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
 				<section aria-labelledby="step-title" className="space-y-4">
 					<p className="font-mono font-medium text-muted-foreground text-xs uppercase tracking-widest">
 						Step {n} of {steps.length}
@@ -323,7 +323,7 @@ export function ExperimentView(props: Props) {
 
 			<nav
 				aria-label="Steps"
-				className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/80 backdrop-blur-md"
+				className="fixed inset-x-0 bottom-0 z-10 border-t lg:left-64 bg-background/80 backdrop-blur-md"
 			>
 				<div className="mx-auto flex max-w-[90rem] items-center gap-2 px-4 py-3 sm:gap-3 md:px-10">
 					<StepLink disabled={n === 1} href={href(n - 1)} label={`Previous: ${label(n - 1)}`}>

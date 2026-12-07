@@ -1,0 +1,16 @@
+/** What the sidebar and search need to know about an Experiment: plain data, safe to send to the client. */
+export type ExperimentLink = {
+	slug: string;
+	title: string;
+	published: string;
+	tags: string[];
+	steps: string[];
+};
+
+/** Every Tag in use, sorted. */
+export const listTags = (experiments: ExperimentLink[]) =>
+	[...new Set(experiments.flatMap((e) => e.tags))].sort();
+
+/** The Experiments with at least one of the chosen Tags, each once, in their given order. No Tags keeps them all. */
+export const filterByTags = <T extends { tags: string[] }>(experiments: T[], tags: string[]) =>
+	tags.length === 0 ? experiments : experiments.filter((e) => e.tags.some((t) => tags.includes(t)));

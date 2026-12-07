@@ -72,3 +72,44 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 		expect(errors).toEqual([]);
 	});
 });
+
+describe("Navigation", () => {
+	const experiments = listExperiments();
+	const newest = experiments[0];
+
+	it.runIf(newest)("/ shows the newest Experiment at Step 1", async () => {
+		const { page, errors } = await open("home");
+		expect(await goto(page, "/")).toBe(200);
+		expect(page.url()).toBe(`${origin}/${newest?.slug}/1`);
+		expect(await page.locator("#step-title").textContent()).toBe(
+			newest?.experiment.steps[0]?.title,
+		);
+		expect(errors).toEqual([]);
+	});
+
+	it("lists every Experiment once in the sidebar", async () => {
+		const { page, errors } = await open("sidebar");
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await goto(page, `/${newest?.slug}/1`);
+		const sidebar = page.getByRole("navigation", { name: "Experiments" });
+		const titles = await sidebar.getByRole("listitem").allTextContents();
+		expect(titles).toHaveLength(experiments.length);
+		expect(errors).toEqual([]);
+	});
+
+	it.runIf(newest && newest.experiment.steps.length > 1)(
+		"⌘K search opens a Step by its title",
+		async () => {
+			const { page, errors } = await open("search");
+			await goto(page, `/${newest?.slug}/1`);
+			await page.keyboard.press("ControlOrMeta+k");
+			const input = page.getByRole("combobox", { name: "Search Experiments, Tags and Steps" });
+			await input.waitFor();
+			const last = newest?.experiment.steps.length ?? 1;
+			await input.fill(newest?.experiment.steps[last - 1]?.title ?? "");
+			await page.keyboard.press("Enter");
+			await page.waitForURL(`${origin}/${newest?.slug}/${last}`);
+			expect(errors).toEqual([]);
+		},
+	);
+});

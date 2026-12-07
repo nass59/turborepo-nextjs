@@ -2,8 +2,11 @@ import { cn } from "@workspace/design-system/lib/utils";
 import type { Metadata, Viewport } from "next";
 import { A11ySkipLink } from "@/components/a11y-skip-link";
 import { RootProviders } from "@/components/providers/root-providers";
+import { Sidebar } from "@/components/sidebar";
+import { TopBar } from "@/components/top-bar";
 import { jetbrainsMono, splineSans } from "@/config/fonts";
 import { baseMetadata, baseViewport } from "@/config/metadata";
+import { listExperimentLinks } from "@/lib/experiments";
 import type { LayoutProps } from "@/types/common";
 
 import "@workspace/design-system/styles/globals.css";
@@ -37,16 +40,20 @@ export default function RootLayout({ children }: LayoutProps) {
 				<A11ySkipLink />
 				{/* Wrap the application in global providers */}
 				<RootProviders>
-					<main
-						// Use aria-label for robustness even if header/site-title changes.
-						aria-label="Main content"
-						className="flex flex-1 flex-col"
-						data-a11y="main"
-						id="main-content"
-						tabIndex={-1}
-					>
-						{children}
-					</main>
+					<TopBar />
+					<div className="flex flex-1">
+						<Sidebar experiments={listExperimentLinks()} />
+						<main
+							// Use aria-label for robustness even if header/site-title changes.
+							aria-label="Main content"
+							className="flex min-w-0 flex-1 flex-col"
+							data-a11y="main"
+							id="main-content"
+							tabIndex={-1}
+						>
+							{children}
+						</main>
+					</div>
 				</RootProviders>
 			</body>
 		</html>
