@@ -21,7 +21,7 @@ export function TopBar() {
 			<div className="ml-auto flex items-center gap-1">
 				<Search experiments={listExperimentLinks()} />
 				<ThemeToggle />
-				<IconLink href="/rss.xml" label="RSS feed">
+				<IconLink href="/feed.xml" label="RSS feed">
 					<RssIcon aria-hidden />
 				</IconLink>
 				<IconLink href={siteConfig.links.github} label="GitHub">
