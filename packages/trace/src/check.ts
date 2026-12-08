@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { type Experiment, parseTrace, resolveSteps } from "./index.ts";
 
 const FRAMEWORKS = ["next", "turbo", "ai"];
+const INTRO_MAX = 240;
 
 /** Load an Experiment package: its definition, Reference Trace, Demo code and Tested On versions. */
 export async function loadExperiment(dir: string) {
@@ -46,6 +47,9 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 	} catch (error) {
 		problems.push(`Reference Trace: ${(error as Error).message}`);
 	}
+	// ponytail: a character cap, so the intro stays readable at a glance; the Steps carry the detail.
+	if (experiment.intro.length > INTRO_MAX)
+		problems.push(`Intro is ${experiment.intro.length} characters, keep it under ${INTRO_MAX}`);
 	const lineCount = code.split("\n").length;
 	experiment.steps.forEach((step, n) => {
 		const outside = step.lines.filter((l) => l < 1 || l > lineCount);

@@ -11,6 +11,7 @@ import {
 	type VisualizationProps,
 	type Vocabulary,
 } from "@workspace/trace";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { Button, buttonVariants } from "@workspace/design-system/components/ui/button";
 import { Kbd } from "@workspace/design-system/components/ui/kbd";
@@ -123,149 +124,281 @@ export function ExperimentView(props: Props) {
 		return () => window.removeEventListener("keydown", onKey);
 	});
 
+	// Keep the Step's highlighted lines in view inside the code box, without scrolling the page.
+	const codeBox = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const box = codeBox.current;
+		const line = box?.querySelector<HTMLElement>("[data-highlighted]");
+		if (box && line) box.scrollTop = line.offsetTop - box.clientHeight / 4;
+	}, [n, showingRun]);
+
 	if (!step) return null;
 	const highlighted = new Set(step.lines);
-	const label = (to: number) => `Step ${to}: ${steps[to - 1]?.title}`;
+	const next = steps[n];
 
 	return (
-		<div className="mx-auto grid w-full max-w-[90rem] flex-1 content-start gap-6 px-4 pt-8 pb-28 md:px-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem]">
-			<header className="space-y-4 lg:col-start-1">
-				<ul aria-label="Tags" className="flex flex-wrap gap-2">
-					{tags.map((tag) => (
-						<li className="rounded-full bg-secondary px-3 py-1 font-semibold text-xs" key={tag}>
-							{tag}
-						</li>
-					))}
-					{Object.entries(testedOn).map(([name, version]) => (
-						<li
-							className="rounded-full bg-secondary px-3 py-1 font-mono text-muted-foreground text-xs"
-							key={name}
-						>
-							Tested on {name}@{version}
-						</li>
-					))}
-				</ul>
-				<h1 className="font-bold text-3xl tracking-[-0.02em] md:text-4xl">{title}</h1>
-				<p className="max-w-3xl text-muted-foreground leading-relaxed">
-					<Inline text={intro} />
+		<div className="flex flex-1 flex-col lg:h-[calc(100dvh-3.5rem)] lg:flex-none lg:flex-row lg:overflow-hidden">
+			<div className="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-6">
+				<p className="text-muted-foreground text-sm">
+					Experiments <span aria-hidden>/</span> {tags[0]} <span aria-hidden>/</span>{" "}
+					<span className="font-medium text-foreground">{title}</span>
 				</p>
-				<div className="flex flex-wrap gap-2">
-					<Toggle
-						className={cn(buttonVariants({ size: "sm", variant: "secondary" }), "group")}
-						onPressedChange={() => updateVisitor((visitor) => toggleBookmark(visitor, slug))}
-						pressed={bookmarked}
-					>
-						<Bookmark
-							aria-hidden
-							className="group-data-pressed:fill-current"
-							data-icon="inline-start"
-						/>
-						Bookmark
-					</Toggle>
-					<a
-						className={buttonVariants({ size: "sm", variant: "ghost" })}
-						href={`${siteConfig.links.discussions}?discussions_q=${encodeURIComponent(`"${title}"`)}`}
-						rel="noreferrer"
-						target="_blank"
-					>
-						<MessagesSquare aria-hidden data-icon="inline-start" />
-						Discuss on GitHub
-					</a>
-				</div>
-			</header>
-
-			<section
-				aria-label="Visualization"
-				className="flex min-h-[30rem] flex-col overflow-hidden rounded-[2rem] border bg-card shadow-sm lg:col-start-1"
-			>
-				<div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-5 py-2.5">
-					<p
-						aria-live="polite"
-						className="flex items-center gap-2 font-mono text-xs"
-						data-trace={showingRun ? "run" : "reference"}
-					>
-						{showingRun ? (
-							<>
-								<span aria-hidden className="size-2 rounded-full bg-emerald-500" />
-								<span>Your Run · {trace.events.at(-1)?.t} ms, just now</span>
-							</>
-						) : (
-							<>
-								<span aria-hidden className="size-2 rounded-full bg-muted-foreground/50" />
-								<span className="text-muted-foreground">
-									Reference Trace · recorded when this Experiment was written
-								</span>
-							</>
-						)}
-						{run.status === "failed" && (
-							<span className="text-destructive">Run failed: {run.error}</span>
-						)}
-					</p>
-					{live && (
-						<div className="flex gap-2">
-							{run.status === "done" && (
-								<Button
-									onClick={() => setRun({ ...run, shown: !run.shown })}
-									size="sm"
-									variant="secondary"
-								>
-									{run.shown ? "Show Reference Trace" : "Show your Run"}
-								</Button>
+				<section
+					aria-label="Visualization"
+					className="flex min-h-[30rem] flex-1 flex-col overflow-hidden rounded-[2rem] border bg-card shadow-sm"
+				>
+					<div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-5 py-2.5">
+						<p
+							aria-live="polite"
+							className="flex items-center gap-2 font-mono text-xs"
+							data-trace={showingRun ? "run" : "reference"}
+						>
+							{showingRun ? (
+								<>
+									<span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+									<span>Your Run · {trace.events.at(-1)?.t} ms, just now</span>
+								</>
+							) : (
+								<>
+									<span aria-hidden className="size-2 rounded-full bg-muted-foreground/50" />
+									<span className="text-muted-foreground">
+										Reference Trace · recorded when this Experiment was written
+									</span>
+								</>
 							)}
-							<Button disabled={run.status === "running"} onClick={onRun} size="sm">
-								{run.status === "done" ? (
-									<RotateCcw aria-hidden data-icon="inline-start" />
-								) : (
-									<Play aria-hidden data-icon="inline-start" />
+							{run.status === "failed" && (
+								<span className="text-destructive">Run failed: {run.error}</span>
+							)}
+						</p>
+						{live && (
+							<div className="flex gap-2">
+								{run.status === "done" && (
+									<Button
+										onClick={() => setRun({ ...run, shown: !run.shown })}
+										size="sm"
+										variant="secondary"
+									>
+										{run.shown ? "Show Reference Trace" : "Show your Run"}
+									</Button>
 								)}
-								{run.status === "running"
-									? "Running…"
-									: run.status === "done"
-										? "Run again"
-										: "Run live"}
-							</Button>
+								<Button disabled={run.status === "running"} onClick={onRun} size="sm">
+									{run.status === "done" ? (
+										<RotateCcw aria-hidden data-icon="inline-start" />
+									) : (
+										<Play aria-hidden data-icon="inline-start" />
+									)}
+									{run.status === "running"
+										? "Running…"
+										: run.status === "done"
+											? "Run again"
+											: "Run live"}
+								</Button>
+							</div>
+						)}
+					</div>
+					<div className="flex flex-1 items-center justify-center overflow-auto bg-[radial-gradient(var(--color-dots)_1px,transparent_1px)] bg-canvas bg-size-[24px_24px] p-6 md:p-10">
+						<props.Visualization step={step} trace={trace} vocabulary={vocabulary} />
+					</div>
+					<nav aria-label="Steps" className="border-t px-4 pt-3 pb-4 md:px-6">
+						<div className="mb-2 flex items-center justify-between gap-3 text-xs">
+							<span className="font-mono font-medium text-muted-foreground uppercase tracking-widest">
+								In this Experiment
+							</span>
+							<span className="flex items-center gap-1 text-muted-foreground">
+								<Kbd>←</Kbd>
+								<Kbd>→</Kbd>
+								<span className="ml-1">to step</span>
+								<span className="ml-2 font-mono text-foreground">
+									Step {n} of {steps.length}
+								</span>
+								<span className="sr-only">Use the arrow keys to move between Steps</span>
+							</span>
 						</div>
-					)}
-				</div>
-				<div className="flex flex-1 items-center justify-center bg-[radial-gradient(var(--color-dots)_1px,transparent_1px)] bg-canvas bg-size-[24px_24px] p-6 md:p-10">
-					<props.Visualization step={step} trace={trace} vocabulary={vocabulary} />
-				</div>
-			</section>
+						<ol className="flex">
+							{steps.map((s, i) => (
+								<li className="relative flex min-w-0 flex-1 flex-col items-center" key={s.title}>
+									{i > 0 && (
+										<span
+											aria-hidden
+											className={`absolute top-3.5 right-1/2 h-0.5 w-full -translate-y-1/2 transition-colors duration-200 ${i < n ? "bg-foreground" : "bg-border"}`}
+										/>
+									)}
+									<Link
+										aria-current={i + 1 === n ? "step" : undefined}
+										className="group relative z-10 flex w-full min-w-0 flex-col items-center gap-1.5 rounded-lg px-1 no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
+										href={href(i + 1)}
+									>
+										<span
+											className={`grid size-7 place-items-center rounded-full border-2 font-mono font-semibold text-xs transition-[background-color,border-color,color,box-shadow] duration-200 ease-out group-aria-[current=step]:border-foreground group-aria-[current=step]:bg-primary group-aria-[current=step]:text-primary-foreground group-aria-[current=step]:shadow-[0_0_14px_rgb(249_245_6/0.6)] ${i < n ? "border-foreground bg-card" : "border-border bg-card text-muted-foreground group-hover:border-muted-foreground"}`}
+										>
+											{i + 1}
+										</span>
+										<span className="hidden w-full truncate text-center text-muted-foreground text-xs group-aria-[current=step]:font-semibold group-aria-[current=step]:text-foreground sm:block">
+											{s.title}
+										</span>
+										<span className="sr-only sm:hidden">{s.title}</span>
+									</Link>
+								</li>
+							))}
+						</ol>
+					</nav>
+				</section>
+			</div>
 
-			<aside className="flex flex-col gap-6 lg:sticky lg:top-22 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
-				<section aria-labelledby="step-title" className="space-y-4">
-					<p className="font-mono font-medium text-muted-foreground text-xs uppercase tracking-widest">
-						Step {n} of {steps.length}
-					</p>
-					<h2 className="font-bold text-2xl tracking-[-0.02em]" id="step-title">
-						{step.title}
-					</h2>
-					<p className="leading-relaxed">
-						<Inline text={step.text} />
-					</p>
-					{step.notice && (
-						<div className="flex gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm dark:border-primary/20 dark:bg-primary/5">
-							<Lightbulb
-								aria-hidden
-								className="mt-0.5 size-4 shrink-0 text-[#636100] dark:text-primary"
-							/>
-							<p>
-								<strong className="block font-semibold">Key point</strong>
-								<Inline text={step.notice} />
-							</p>
+			<aside className="flex min-h-0 flex-col border-t bg-background lg:w-[28rem] lg:shrink-0 lg:border-t-0 lg:border-l xl:w-[30rem]">
+				<div className="min-h-0 flex-1 space-y-5 p-6 lg:overflow-y-auto">
+					<header className="space-y-3">
+						<div className="flex items-start justify-between gap-3">
+							<h1 className="font-bold text-3xl tracking-[-0.02em]">{title}</h1>
+							<div className="flex shrink-0 gap-1">
+								<Toggle
+									aria-label="Bookmark"
+									className={cn(buttonVariants({ size: "icon", variant: "secondary" }), "group")}
+									onPressedChange={() => updateVisitor((visitor) => toggleBookmark(visitor, slug))}
+									pressed={bookmarked}
+								>
+									<Bookmark aria-hidden className="group-data-pressed:fill-current" />
+								</Toggle>
+								<a
+									aria-label="Discuss on GitHub"
+									className={buttonVariants({ size: "icon", variant: "secondary" })}
+									href={`${siteConfig.links.discussions}?discussions_q=${encodeURIComponent(`"${title}"`)}`}
+									rel="noreferrer"
+									target="_blank"
+								>
+									<MessagesSquare aria-hidden />
+								</a>
+							</div>
 						</div>
-					)}
-					{step.docs?.length ? (
-						<div className="space-y-2 text-sm">
-							<p className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
-								Read more in the docs
-							</p>
-							<ul className="space-y-1.5">
-								{step.docs.map((doc) => (
-									<li key={doc.url}>
+						<ul aria-label="Tags" className="flex flex-wrap gap-2">
+							{tags.map((tag) => (
+								<li className="rounded-full bg-secondary px-3 py-1 font-semibold text-xs" key={tag}>
+									{tag}
+								</li>
+							))}
+							{Object.entries(testedOn).map(([name, version]) => (
+								<li
+									className="rounded-full bg-secondary px-3 py-1 font-mono text-muted-foreground text-xs"
+									key={name}
+								>
+									Tested on {name}@{version}
+								</li>
+							))}
+						</ul>
+						<p className="text-muted-foreground text-sm leading-relaxed">
+							<Inline text={intro} />
+						</p>
+					</header>
+
+					<Tabs defaultValue="step">
+						<TabsList aria-label="Experiment" className="flex gap-6 border-b">
+							<TabsTab className={tab} value="step">
+								Step
+							</TabsTab>
+							<TabsTab className={tab} value="about">
+								About
+							</TabsTab>
+						</TabsList>
+
+						<TabsPanel className="space-y-5 pt-5 outline-none" value="step">
+							<section aria-labelledby="step-title" className="space-y-3">
+								<p className="font-mono font-medium text-muted-foreground text-xs uppercase tracking-widest">
+									Step {n} / {steps.length}
+								</p>
+								<h2 className="font-bold text-2xl tracking-[-0.02em]" id="step-title">
+									{step.title}
+								</h2>
+								<p className="leading-relaxed">
+									<Inline text={step.text} />
+								</p>
+								{step.notice && (
+									<div className="flex gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm dark:border-primary/20 dark:bg-primary/5">
+										<Lightbulb
+											aria-hidden
+											className="mt-0.5 size-4 shrink-0 text-[#636100] dark:text-primary"
+										/>
+										<p>
+											<strong className="block font-semibold">Key point</strong>
+											<Inline text={step.notice} />
+										</p>
+									</div>
+								)}
+							</section>
+
+							<section
+								aria-label={`Code: ${codePath}`}
+								className="overflow-hidden rounded-2xl border bg-[#f6f8fa] dark:bg-[#0d1117]"
+							>
+								<p className="border-b bg-secondary px-4 py-2 font-mono font-medium text-muted-foreground text-xs dark:bg-[#161b22]">
+									{codePath}
+								</p>
+								<div className="relative max-h-80 overflow-auto" ref={codeBox}>
+									<pre className="w-max min-w-full py-3 font-mono text-xs leading-6">
+										{code.map((line, i) => {
+											const on = highlighted.has(i + 1);
+											const dim = highlighted.size > 0 && !on;
+											return (
+												<div
+													className={`flex border-l-2 pr-4 pl-3 transition-[background-color,border-color] duration-200 ease-out ${on ? "border-primary bg-primary/15 dark:bg-primary/10" : "border-transparent"}`}
+													data-highlighted={on || undefined}
+													key={`${i + 1}`}
+												>
+													<span
+														aria-hidden
+														className="w-7 shrink-0 select-none text-muted-foreground"
+													>
+														{i + 1}
+													</span>
+													<code
+														className={`rounded-none bg-transparent p-0 transition-opacity duration-200 ease-out [font-size:inherit] ${dim ? "opacity-60" : ""}`}
+													>
+														{line.length === 0
+															? " "
+															: line.map((token, j) => (
+																	<span
+																		className="text-(--shiki-light) dark:text-(--shiki-dark)"
+																		key={`${i}-${j}`}
+																		style={token.style}
+																	>
+																		{token.text}
+																	</span>
+																))}
+													</code>
+												</div>
+											);
+										})}
+									</pre>
+								</div>
+							</section>
+
+							<section aria-labelledby="so-far-title" className="rounded-2xl border bg-card p-5">
+								<h2
+									className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-widest"
+									id="so-far-title"
+								>
+									So far
+								</h2>
+								<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
+									{step.values.map((value) => (
+										<div className="contents" key={value.type}>
+											<dt>{value.label}</dt>
+											<dd className="text-right font-medium font-mono tabular-nums">
+												{value.t} ms
+											</dd>
+										</div>
+									))}
+								</dl>
+							</section>
+							{step.docs?.length ? (
+								<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+									<span className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+										Docs
+									</span>
+									{step.docs.map((doc) => (
 										<a
-											className="group inline-flex items-center gap-1 font-medium underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-foreground"
+											className="group inline-flex items-center gap-0.5 font-medium underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-foreground"
 											href={doc.url}
+											key={doc.url}
 											rel="noreferrer"
 											target="_blank"
 										>
@@ -275,167 +408,89 @@ export function ExperimentView(props: Props) {
 												className="size-3.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
 											/>
 										</a>
-									</li>
-								))}
-							</ul>
-						</div>
-					) : null}
-				</section>
+									))}
+								</p>
+							) : null}
+						</TabsPanel>
 
-				<section
-					aria-labelledby="so-far-title"
-					className="rounded-2xl border bg-card p-5 shadow-sm"
-				>
-					<h2
-						className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-widest"
-						id="so-far-title"
-					>
-						So far
-					</h2>
-					<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
-						{step.values.map((value) => (
-							<div className="contents" key={value.type}>
-								<dt>{value.label}</dt>
-								<dd className="text-right font-medium font-mono tabular-nums">{value.t} ms</dd>
-							</div>
-						))}
-					</dl>
-				</section>
+						<TabsPanel className="space-y-5 pt-5 text-sm outline-none" value="about">
+							<section className="space-y-2">
+								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+									Sources
+								</h2>
+								<ul className="space-y-1.5">
+									{sources.map((source) => (
+										<li key={source.url}>
+											<a
+												className="font-medium underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
+												href={source.url}
+											>
+												{source.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</section>
+							<section className="space-y-2">
+								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+									Tested on
+								</h2>
+								<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
+									{Object.entries(testedOn).map(([name, version]) => (
+										<div className="contents" key={name}>
+											<dt>{name}</dt>
+											<dd className="font-mono">{version}</dd>
+										</div>
+									))}
+								</dl>
+							</section>
+						</TabsPanel>
+					</Tabs>
+				</div>
+
+				<div className="sticky bottom-0 z-20 flex gap-2 border-t bg-background/90 p-4 backdrop-blur-md">
+					<StepLink disabled={n === 1} href={href(n - 1)}>
+						<ArrowLeft aria-hidden data-icon="inline-start" />
+						Back
+					</StepLink>
+					<StepLink disabled={!next} primary href={href(n + 1)}>
+						<span className="truncate">{next ? `Next: ${next.title}` : "Last Step"}</span>
+						<ArrowRight aria-hidden data-icon="inline-end" />
+					</StepLink>
+				</div>
 			</aside>
-
-			<section
-				aria-label={`Code: ${codePath}`}
-				className="overflow-hidden rounded-2xl border bg-[#f6f8fa] lg:col-start-1 dark:bg-[#0d1117]"
-			>
-				<div className="flex items-center justify-between border-b bg-secondary px-4 py-2.5 dark:bg-[#161b22]">
-					<p className="font-mono font-medium text-muted-foreground text-xs">{codePath}</p>
-					<span aria-hidden className="flex gap-1.5">
-						<span className="size-2.5 rounded-full bg-[#ff5f57]" />
-						<span className="size-2.5 rounded-full bg-[#febc2e]" />
-						<span className="size-2.5 rounded-full bg-[#28c840]" />
-					</span>
-				</div>
-				<pre className="overflow-x-auto py-3 font-mono text-[13px] leading-6">
-					{code.map((line, i) => {
-						const on = highlighted.has(i + 1);
-						const dim = highlighted.size > 0 && !on;
-						return (
-							<div
-								className={`flex border-l-2 px-4 transition-[background-color,border-color,opacity] duration-200 ease-out ${on ? "border-primary bg-primary/15 dark:bg-primary/10" : "border-transparent"}`}
-								data-highlighted={on || undefined}
-								key={`${i + 1}`}
-							>
-								<span aria-hidden className="w-8 shrink-0 select-none text-muted-foreground">
-									{i + 1}
-								</span>
-								<code
-									className={`rounded-none bg-transparent p-0 transition-opacity duration-200 ease-out [font-size:inherit] ${dim ? "opacity-60" : ""}`}
-								>
-									{line.length === 0
-										? " "
-										: line.map((token, j) => (
-												<span
-													className="text-(--shiki-light) dark:text-(--shiki-dark)"
-													key={`${i}-${j}`}
-													style={token.style}
-												>
-													{token.text}
-												</span>
-											))}
-								</code>
-							</div>
-						);
-					})}
-				</pre>
-			</section>
-
-			<footer className="text-muted-foreground text-sm lg:col-start-1">
-				<span className="font-semibold text-xs uppercase tracking-widest">Sources</span>{" "}
-				{sources.map((source, i) => (
-					<span key={source.url}>
-						{i > 0 && " · "}
-						<a className="underline underline-offset-4 hover:text-foreground" href={source.url}>
-							{source.title}
-						</a>
-					</span>
-				))}
-			</footer>
-
-			<nav
-				aria-label="Steps"
-				className="fixed inset-x-0 bottom-0 z-10 border-t lg:left-64 bg-background/80 backdrop-blur-md"
-			>
-				<div className="mx-auto flex max-w-[90rem] items-center gap-2 px-4 py-3 sm:gap-3 md:px-10">
-					<StepLink disabled={n === 1} href={href(n - 1)} label={`Previous: ${label(n - 1)}`}>
-						<ArrowLeft aria-hidden />
-					</StepLink>
-					<ol className="flex items-center">
-						{steps.map((s, i) => (
-							<li className="flex items-center" key={s.title}>
-								{i > 0 && (
-									<span
-										aria-hidden
-										className={`h-0.5 w-2 rounded-full transition-colors duration-200 sm:w-6 ${i < n ? "bg-foreground" : "bg-border"}`}
-									/>
-								)}
-								<Link
-									aria-current={i + 1 === n ? "step" : undefined}
-									aria-label={label(i + 1)}
-									className="group grid size-7 place-items-center rounded-full sm:size-8 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-									href={href(i + 1)}
-								>
-									<span
-										className={`size-2.5 rounded-full transition-[background-color,box-shadow,transform] duration-200 ease-out group-aria-[current=step]:scale-125 group-aria-[current=step]:bg-primary group-aria-[current=step]:shadow-[0_0_0_3px_var(--color-foreground),0_0_14px_rgb(249_245_6/0.6)] ${i < n ? "bg-foreground" : "bg-border group-hover:bg-muted-foreground"}`}
-									/>
-								</Link>
-							</li>
-						))}
-					</ol>
-					<StepLink
-						disabled={n === steps.length}
-						href={href(n + 1)}
-						label={`Next: ${label(n + 1)}`}
-					>
-						<ArrowRight aria-hidden />
-					</StepLink>
-					<p className="ml-auto hidden min-w-0 items-center gap-2 text-sm sm:flex">
-						<span className="font-mono text-muted-foreground text-xs">
-							{n}/{steps.length}
-						</span>
-						<span className="truncate font-medium">{step.title}</span>
-						<span className="ml-2 flex gap-1">
-							<Kbd>←</Kbd>
-							<Kbd>→</Kbd>
-						</span>
-						<span className="sr-only">Use the arrow keys to move between Steps</span>
-					</p>
-				</div>
-			</nav>
 			{props.children}
 		</div>
 	);
 }
 
+const tab =
+	"-mb-px border-transparent border-b-2 pb-2 font-semibold text-muted-foreground text-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-primary aria-selected:text-foreground";
+
 function StepLink({
+	primary,
 	disabled,
 	href,
-	label,
 	children,
 }: {
+	primary?: boolean;
 	disabled: boolean;
 	href: string;
-	label: string;
 	children: ReactNode;
 }) {
-	const className = cn(buttonVariants({ size: "icon-lg", variant: "secondary" }));
+	const className = cn(
+		buttonVariants({ size: "lg", variant: primary ? "default" : "secondary" }),
+		"no-underline",
+		primary && "flex-1 justify-between",
+	);
 	if (disabled)
 		return (
-			<span aria-hidden className={`${className} opacity-40`}>
+			<span aria-disabled className={`${className} opacity-40`}>
 				{children}
 			</span>
 		);
 	return (
-		<Link aria-label={label} className={className} href={href}>
+		<Link className={className} href={href}>
 			{children}
 		</Link>
 	);
