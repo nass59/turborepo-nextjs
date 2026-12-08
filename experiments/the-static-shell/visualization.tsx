@@ -18,9 +18,15 @@ const variants: Record<string, ComponentType<VisualizationProps>> = {
 			<Diorama {...props} />
 		</Suspense>
 	),
+	"anatomy-gl": (props) => (
+		<Suspense fallback={<Store {...props} />}>
+			<Glow {...props} />
+		</Suspense>
+	),
 };
-// three.js loads only when `?viz=3d` asks for it.
+// three.js loads only when `?viz=3d` asks for it, the shaders only for `?viz=anatomy-gl`.
 const Diorama = lazy(() => import("./diorama"));
+const Glow = lazy(() => import("./glow"));
 const onPopState = (change: () => void) => {
 	window.addEventListener("popstate", change);
 	return () => window.removeEventListener("popstate", change);

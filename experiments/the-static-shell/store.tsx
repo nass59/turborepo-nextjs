@@ -6,13 +6,13 @@ import * as k from "./iso/iso-kit";
 import { ms, story, TURN_MS, WALK } from "./story";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
-const W = 600;
-const H = 330;
-const FLOOR = { x: -156, y: -78, w: 320, d: 118, r: 6 };
-const WALL_H = 52;
-const DOOR = { x: 40, from: -44 }; // partition at x 40..44; the doorway is everything in front of `from`
+export const W = 600;
+export const H = 330;
+export const FLOOR = { x: -156, y: -78, w: 320, d: 118, r: 6 };
+export const WALL_H = 52;
+export const DOOR = { x: 40, from: -44 }; // partition at x 40..44; the doorway is everything in front of `from`
 const COUNTER = { x: -52, y: 8, w: 104, d: 16, r: 1.5 };
-const TOP_Z = 32; // counter top
+export const TOP_Z = 32; // counter top
 const CLERK = { x: 0, y: -8 }; // the clerk's place behind the counter
 const CUSTOMER = { x: -40, y: 33 }; // the visitor, on the mat in front of the counter
 const BROWSE = { x: -120, y: -16 }; // in front of the keyboard on show, just under the poster
@@ -21,8 +21,10 @@ const POSTER = { x: FLOOR.x + 4, y: 8, z: 50, w: 74, h: 30 };
 const AISLE = -34; // the walk to the stockroom runs along this line
 const RACK = { x: 104, y: -42 }; // where the clerk counts the boxes
 const TIMER = { x: 36, y: 16, r: 6, z: TOP_Z + 2.4 };
+export const SHELF = { x: 62, y: FLOOR.y + 6, w: 92, d: 14, h: 50 }; // the rack of keyboard boxes: the stock
+export const SERVED = { x: 47, y: 19 }; // the "served" lamp on the counter
 
-const P = k.fitProjection(
+export const P = k.fitProjection(
 	[...k.boxCorners(FLOOR, -6, 0), [FLOOR.x, FLOOR.y, WALL_H], [FLOOR.x + FLOOR.w, FLOOR.y, WALL_H]],
 	W,
 	H,
@@ -78,7 +80,7 @@ function floor() {
 function stockroom() {
 	const out: string[] = [];
 	// A four-post rack of three shelves, every shelf stacked with keyboard boxes: the stock.
-	const rack = { x: 62, y: FLOOR.y + 6, w: 92, d: 14 };
+	const rack = SHELF;
 	for (const x of [rack.x, rack.x + rack.w - 2.5]) {
 		out.push(box(x, rack.y, 2.5, 2.5, 0, 50));
 	}
@@ -230,12 +232,15 @@ function counter() {
 	const ticks = k.radialTicks(TIMER.x, TIMER.y, TIMER.r - 0.6, 40, 5, TIMER.z, [0.8, 1.7], P);
 	out.push(L(ticks.minor, { tone: "lo" }), L(ticks.major, { tone: "mid" }));
 	out.push(L(k.ring(TIMER.x, TIMER.y, 0.8, TIMER.z, P, 12), { tone: "mid" }));
-	out.push(S(k.cylinder(47, 19, 2.6, TOP_Z, 1.4, P, 20), { tone: "mid" }));
+	out.push(S(k.cylinder(SERVED.x, SERVED.y, 2.6, TOP_Z, 1.4, P, 20), { tone: "mid" }));
 	return out.join("");
 }
 
 const lamp = (on: boolean) =>
-	S(k.cylinder(47, 19, 1.8, TOP_Z + 1.4, 2.4, P, 20, 0.5), { tone: on ? "hi" : "lo", lit: on });
+	S(k.cylinder(SERVED.x, SERVED.y, 1.8, TOP_Z + 1.4, 2.4, P, 20, 0.5), {
+		tone: on ? "hi" : "lo",
+		lit: on,
+	});
 
 const ART = {
 	floor: floor(),
@@ -333,7 +338,7 @@ function Walk({
  * A computer store. The visitor asks for the keyboard; the one on show, with its price, is there from the start (the shell).
  * The clerk says to wait (the fallback), walks to the stockroom and comes back with the count, to the same counter (the hole).
  */
-export default function Store(props: VisualizationProps) {
+export default function Store({ overlay, ...props }: VisualizationProps & { overlay?: ReactNode }) {
 	const {
 		stage,
 		shellIn,
@@ -426,6 +431,7 @@ export default function Store(props: VisualizationProps) {
 							<g dangerouslySetInnerHTML={html(ART.customer)} />
 						</Walk>
 					</svg>
+					{overlay}
 					{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
 					<Say at={SAYS.customer} on={stage === 0}>
 						Is the <b className="text-[var(--shop-shell)]">{product.split(",")[0]}</b> still
