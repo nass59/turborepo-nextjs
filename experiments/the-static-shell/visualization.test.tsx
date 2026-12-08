@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import slowRun from "./fixtures/slow-run.json" with { type: "json" };
-import Store from "./store.tsx";
+import Store from "./visualization.tsx";
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 
 const { steps, vocabulary } = experiment;

@@ -10,18 +10,14 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@react-three/drei": "^10.7.9",
-		"@react-three/fiber": "^9.8.2",
 		"next": "^16.5.0",
 		"react": "~19.2.9",
-		"react-dom": "~19.2.9",
-		"three": "^0.187.0"
+		"react-dom": "~19.2.9"
 	},
 	"devDependencies": {
 		"@types/node": "^24.0.15",
 		"@types/react": "~19.2.18",
 		"@types/react-dom": "~19.2.7",
-		"@types/three": "^0.187.0",
 		"@workspace/trace": "workspace:*",
 		"@workspace/typescript-config": "workspace:*",
 		"typescript": "^5.8.3",

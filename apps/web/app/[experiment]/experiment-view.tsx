@@ -28,14 +28,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
-import {
-	type ComponentType,
-	type ReactNode,
-	useEffect,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from "react";
+import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { reachStep, toggleBookmark, updateVisitor, useVisitor } from "@/lib/visitor";
 
@@ -85,9 +78,6 @@ async function startRun(slug: string, steps: Step[], vocabulary: Vocabulary) {
 	return { trace, steps: resolveSteps(steps, trace, vocabulary) };
 }
 
-// Only Next.js navigations change the query here, and they re-render the view anyway.
-const noSubscribe = () => () => {};
-
 export function ExperimentView(props: Props) {
 	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, sources, live } = props;
 	const router = useRouter();
@@ -105,14 +95,7 @@ export function ExperimentView(props: Props) {
 			setRun({ status: "failed", error: (error as Error).message });
 		}
 	};
-	// The query (like a prototype's `?viz=`) follows the visitor from Step to Step. Read after
-	// hydration, so the prerendered shell stays the same for every URL.
-	const search = useSyncExternalStore(
-		noSubscribe,
-		() => window.location.search,
-		() => "",
-	);
-	const href = (to: number) => `/${slug}/${to}${search}`;
+	const href = (to: number) => `/${slug}/${to}`;
 	// Where repeated key presses are heading, ahead of the URL catching up.
 	const heading = useRef(n);
 
