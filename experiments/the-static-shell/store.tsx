@@ -4,7 +4,6 @@ import type { TraceEvent, VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import * as k from "./iso/iso-kit";
 import experiment from "./experiment";
-import { MiniPage } from "./swimlane";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -16,7 +15,9 @@ const COUNTER = { x: -52, y: 8, w: 104, d: 16, r: 1.5 };
 const TOP_Z = 32; // counter top
 const CLERK = { x: 0, y: -8 }; // the clerk's place behind the counter
 const CUSTOMER = { x: -40, y: 33 }; // the visitor, on the mat in front of the counter
-const BROWSE = { x: -120, y: -14 }; // where the visitor stands to look at the keyboard on show
+const BROWSE = { x: -88, y: -41 }; // beside the keyboard on show, clear of the poster
+// The page, as a poster on the left wall: 74 wide, 30 tall, its top-left corner here. Local units are world units.
+const POSTER = { x: FLOOR.x + 4, y: 8, z: 50, w: 74, h: 30 };
 const AISLE = -34; // the walk to the stockroom runs along this line
 const RACK = { x: 104, y: -42 }; // where the clerk counts the boxes
 const TIMER = { x: 36, y: 16, r: 6, z: TOP_Z + 2.4 };
@@ -246,6 +247,17 @@ const ART = {
 	customer: customer(),
 	counter: counter(),
 };
+const POSTER_AT = k.sideMatrix([POSTER.x + 1.2, POSTER.y], POSTER.z, P, "right");
+const POSTER_FRAME = S(
+	k.slabOf(
+		{ x: POSTER.x, y: POSTER.y - POSTER.w - 1, w: 1.2, d: POSTER.w + 2, r: 0.4 },
+		POSTER.z - POSTER.h - 1,
+		POSTER.h + 2,
+		P,
+		2,
+	),
+	{ tone: "mid" },
+);
 const TIMER_AT = k.topMatrix([TIMER.x, TIMER.y], TIMER.z + 0.2, P);
 
 const html = (markup: string) => ({ __html: markup });
@@ -260,7 +272,6 @@ const pin = (x: number, y: number, z: number): CSSProperties => {
 };
 const SAYS = {
 	customer: pin(CUSTOMER.x, CUSTOMER.y, 46),
-	browsing: pin(BROWSE.x, BROWSE.y, 46),
 	clerk: pin(CLERK.x, CLERK.y, 46),
 	rack: pin(RACK.x, RACK.y, 46),
 };
@@ -375,7 +386,16 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 						role="img"
 						viewBox={`0 0 ${W} ${H}`}
 					>
-						<g dangerouslySetInnerHTML={html(ART.floor + ART.display + ART.stockroom)} />
+						<g dangerouslySetInnerHTML={html(ART.floor + POSTER_FRAME)} />
+						<Poster
+							fallback={text(shell, "fallback")}
+							hole={holeIn}
+							holeDelay={wait}
+							product={product}
+							shell={shellIn}
+							stock={stock}
+						/>
+						<g dangerouslySetInnerHTML={html(ART.display + ART.stockroom)} />
 						<Walk
 							first={[0, AISLE - CLERK.y, 0]}
 							leg={away ? WALK : back}
@@ -417,9 +437,6 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 						Is the <b className="text-[var(--shop-shell)]">{product.split(",")[0]}</b> still
 						available?
 					</Say>
-					<Say at={SAYS.browsing} delay={WALK * 2} on={browsing}>
-						<b className="text-[var(--shop-shell)]">{product}</b>
-					</Say>
 					{/* "One moment" is said at the counter just before leaving: it fades as the clerk walks off. */}
 					{away ? (
 						<Say at={SAYS.clerk} brief on>
@@ -439,20 +456,12 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 					</Say>
 				</div>
 			</div>
-			{/* The page as the visitor sees it, Step by Step. */}
-			<MiniPage
-				fallback={text(shell, "fallback")}
-				hole={holeIn}
-				product={product}
-				shell={shellIn}
-				stock={stock}
-			/>
 			<figcaption className="iso-legend">
 				<span className="iso-caption">
-					Teal was made at next build: the keyboard on show and its price, there at{" "}
-					{ms(shell?.t ?? 0)}. Olive is the fallback while the clerk is away. Yellow is made for
-					this request: the clerk counts in the stockroom and comes back to the same counter at{" "}
-					{ms(holeT)}.
+					The poster on the wall is the page the visitor sees. Teal was made at next build: the
+					keyboard on show and its price, there at {ms(shell?.t ?? 0)}. Olive is the fallback while
+					the clerk is away. Yellow is made for this request: the clerk counts in the stockroom and
+					comes back to the same counter at {ms(holeT)}.
 				</span>
 			</figcaption>
 		</figure>
@@ -482,5 +491,94 @@ function Say({
 		>
 			{children}
 		</p>
+	);
+}
+
+/** The page the visitor sees, as a poster on the wall: drawn in the wall's plane, it changes with the Trace. */
+function Poster(props: {
+	shell: boolean;
+	hole: boolean;
+	holeDelay: number;
+	product: string;
+	fallback: string;
+	stock: string;
+}) {
+	const fade = (on: boolean, delay = 0): CSSProperties => ({
+		opacity: on ? 1 : 0,
+		transition: `opacity 300ms ease ${on ? delay : 0}ms`,
+	});
+	const line = { vectorEffect: "non-scaling-stroke" } as const;
+	return (
+		<g className="font-sans" transform={POSTER_AT}>
+			<rect
+				fill="var(--anatomy-card)"
+				height={POSTER.h}
+				rx="1.5"
+				stroke="var(--anatomy-mid)"
+				strokeWidth="0.6"
+				style={line}
+				width={POSTER.w}
+			/>
+			{[4, 7, 10].map((cx) => (
+				<circle cx={cx} cy="3" fill="var(--anatomy-lo)" key={cx} r="0.8" />
+			))}
+			<path d={`M0 5.5H${POSTER.w}`} stroke="var(--anatomy-lo)" strokeWidth="0.6" style={line} />
+			<text
+				className={motion}
+				fill="var(--anatomy-muted)"
+				fontSize="4.4"
+				style={fade(!props.shell)}
+				x="5"
+				y="14"
+			>
+				Waiting…
+			</text>
+			<g className={motion} style={fade(props.shell)}>
+				<rect
+					fill="var(--shop-shell)"
+					fillOpacity="0.15"
+					height="9"
+					rx="1.2"
+					width={POSTER.w - 6}
+					x="3"
+					y="8"
+				/>
+				<text fill="var(--shop-shell)" fontSize="5" fontWeight="700" x="5" y="14.4">
+					{props.product}
+				</text>
+			</g>
+			<g className={motion} style={fade(props.shell && !props.hole)}>
+				<rect
+					fill="none"
+					height="8.5"
+					rx="1.2"
+					stroke="var(--shop-fallback)"
+					strokeDasharray="1.5 1.5"
+					strokeWidth="0.8"
+					style={line}
+					width={POSTER.w - 6}
+					x="3"
+					y="19"
+				/>
+				<text fill="var(--shop-fallback)" fontSize="4.4" x="5" y="24.8">
+					{props.fallback}
+				</text>
+			</g>
+			{/* The stock line changes when the clerk is back at the counter, with the count. */}
+			<g className={motion} style={fade(props.hole, props.holeDelay)}>
+				<rect
+					fill="var(--shop-hole)"
+					fillOpacity="0.4"
+					height="8.5"
+					rx="1.2"
+					width={POSTER.w - 6}
+					x="3"
+					y="19"
+				/>
+				<text fill="var(--anatomy-strong)" fontSize="4.4" fontWeight="600" x="5" y="24.8">
+					{props.stock}
+				</text>
+			</g>
+		</g>
 	);
 }
