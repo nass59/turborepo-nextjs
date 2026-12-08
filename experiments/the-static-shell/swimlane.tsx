@@ -41,7 +41,7 @@ export default function Swimlane({ trace, step }: VisualizationProps) {
 	const holeIn = seen(hole);
 
 	return (
-		<div className="flex w-full max-w-[35rem] flex-col items-center gap-8">
+		<div className="flex w-full max-w-[44rem] flex-col items-center gap-8">
 			<svg
 				aria-label={`Timeline of one response: the shell arrives at ${ms(shellT)}, the stock count at ${ms(holeT)}, on the same connection.`}
 				className="w-full min-w-0 flex-1 overflow-visible font-mono text-[12px]"
@@ -256,7 +256,7 @@ function MiniPage(props: {
 	return (
 		<figure
 			aria-hidden
-			className="w-72 shrink-0 overflow-hidden rounded-xl border bg-card text-sm shadow-md"
+			className="w-80 shrink-0 overflow-hidden rounded-xl border bg-card text-base shadow-md"
 		>
 			<div className="flex gap-1 border-b bg-secondary px-2.5 py-2">
 				<span className="size-1.5 rounded-full bg-muted-foreground/40" />
