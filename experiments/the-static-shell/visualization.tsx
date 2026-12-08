@@ -1,12 +1,28 @@
 "use client";
 
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
-import type { ReactNode } from "react";
+import { type ComponentType, type ReactNode, useSyncExternalStore } from "react";
+import Swimlane from "./swimlane";
 
 const text = (event: TraceEvent | undefined, key: string) => String(event?.data[key] ?? "");
 
+// ponytail: prototype switch, unlisted. Delete it and the losing variants once a style wins (#154).
+const variants: Record<string, ComponentType<VisualizationProps>> = { "2d": Swimlane };
+const onPopState = (change: () => void) => {
+	window.addEventListener("popstate", change);
+	return () => window.removeEventListener("popstate", change);
+};
+const readViz = () => new URLSearchParams(window.location.search).get("viz") ?? "";
+
+/** `?viz=<name>` picks a prototype drawing; anything else draws the default one. */
+export default function Visualization(props: VisualizationProps) {
+	const viz = useSyncExternalStore(onPopState, readViz, () => "");
+	const Variant = variants[viz] ?? Browser;
+	return <Variant {...props} />;
+}
+
 /** What the visitor's browser shows at this Step, above a timeline of the real request. */
-export default function Visualization({ trace, step, vocabulary }: VisualizationProps) {
+function Browser({ trace, step, vocabulary }: VisualizationProps) {
 	const seen = trace.events.slice(0, step.at + 1);
 	const shell = seen.find((e) => e.type === "shell-received");
 	const hole = seen.find((e) => e.type === "hole-received");
