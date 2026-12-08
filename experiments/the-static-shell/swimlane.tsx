@@ -244,7 +244,7 @@ function Packet(props: {
 }
 
 /** The page in the visitor's browser, filling in as the response arrives. */
-function MiniPage(props: {
+export function MiniPage(props: {
 	shell: boolean;
 	hole: boolean;
 	product: string;

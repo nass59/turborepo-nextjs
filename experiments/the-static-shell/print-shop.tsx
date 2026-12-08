@@ -3,6 +3,7 @@
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
 import type { CSSProperties } from "react";
 import * as k from "./iso/iso-kit";
+import { MiniPage } from "./swimlane";
 
 // World units, x along the conveyor, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -323,6 +324,7 @@ export default function PrintShop({ trace, step, vocabulary }: VisualizationProp
 	const hole = find("hole-received");
 	const done = find("response-end");
 	const now = trace.events[step.at]?.t ?? 0;
+	const text = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
 	const holeT = hole?.t ?? now;
 	const shellIn = seen(shell);
 	const holeIn = seen(hole);
@@ -334,11 +336,11 @@ export default function PrintShop({ trace, step, vocabulary }: VisualizationProp
 	const readout = `${vocabulary[event?.type ?? ""] ?? ""} · ${ms(now)} · stamp ${ms(counted)}`;
 
 	return (
-		<figure className="iso w-full max-w-[56rem]">
+		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-6">
 			<style href="anatomy-iso" precedence="default">
 				{k.ISO_CSS}
 			</style>
-			<div className="iso-plate">
+			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">
 						Fig 1
@@ -422,6 +424,14 @@ export default function PrintShop({ trace, step, vocabulary }: VisualizationProp
 					/>
 				</svg>
 			</div>
+			{/* The sheet as the visitor sees it, Step by Step. */}
+			<MiniPage
+				fallback={text(shell, "fallback")}
+				hole={holeIn}
+				product={text(shell, "product")}
+				shell={shellIn}
+				stock={text(hole, "stock")}
+			/>
 			<figcaption className="iso-legend">
 				<span className="iso-caption">
 					The sheets on the left were printed at next build: that is the shell, and it leaves at{" "}
