@@ -494,7 +494,7 @@ function Say({
 	);
 }
 
-/** The page the visitor sees, as a poster on the wall: drawn in the wall's plane, it changes with the Trace. */
+/** The page the visitor sees, as a shop ad on the wall: drawn in the wall's plane, it changes with the Trace. */
 function Poster(props: {
 	shell: boolean;
 	hole: boolean;
@@ -508,6 +508,12 @@ function Poster(props: {
 		transition: `opacity 300ms ease ${on ? delay : 0}ms`,
 	});
 	const line = { vectorEffect: "non-scaling-stroke" } as const;
+	const [name = "", price = ""] = props.product.split(",").map((part) => part.trim());
+	const keys = [];
+	for (let row = 0; row < 3; row++)
+		for (let col = 0; col < 11; col++) keys.push([6.5 + col * 2.8, 19.5 + row * 2.2]);
+	// The stock sticker, tilted like one slapped on by hand.
+	const sticker = "rotate(-5 57 24)";
 	return (
 		<g className="font-sans" transform={POSTER_AT}>
 			<rect
@@ -519,63 +525,90 @@ function Poster(props: {
 				style={line}
 				width={POSTER.w}
 			/>
-			{[4, 7, 10].map((cx) => (
-				<circle cx={cx} cy="3" fill="var(--anatomy-lo)" key={cx} r="0.8" />
-			))}
-			<path d={`M0 5.5H${POSTER.w}`} stroke="var(--anatomy-lo)" strokeWidth="0.6" style={line} />
 			<text
 				className={motion}
 				fill="var(--anatomy-muted)"
 				fontSize="4.4"
 				style={fade(!props.shell)}
 				x="5"
-				y="14"
+				y="16"
 			>
 				Waiting…
 			</text>
 			<g className={motion} style={fade(props.shell)}>
 				<rect
 					fill="var(--shop-shell)"
-					fillOpacity="0.15"
-					height="9"
+					fillOpacity="0.12"
+					height={POSTER.h - 3}
 					rx="1.2"
-					width={POSTER.w - 6}
-					x="3"
-					y="8"
+					width={POSTER.w - 3}
+					x="1.5"
+					y="1.5"
 				/>
-				<text fill="var(--shop-shell)" fontSize="5" fontWeight="700" x="5" y="14.4">
-					{props.product}
+				<text fill="var(--shop-shell)" fontSize="4.4" fontWeight="800" x="4" y="8">
+					{name}
+				</text>
+				<text fill="var(--anatomy-muted)" fontSize="2.8" fontStyle="italic" x="4" y="13">
+					Clicky. Tactile. Yours.
+				</text>
+				{/* The keyboard, drawn flat. */}
+				<rect
+					fill="var(--anatomy-card)"
+					height="9.6"
+					rx="1"
+					stroke="var(--shop-shell)"
+					strokeWidth="0.6"
+					style={line}
+					width="34"
+					x="4"
+					y="17"
+				/>
+				{keys.map(([cx, cy]) => (
+					<rect
+						fill="var(--shop-shell)"
+						fillOpacity="0.6"
+						height="1.4"
+						key={`${cx}-${cy}`}
+						rx="0.3"
+						width="1.9"
+						x={(cx ?? 0) - 0.95}
+						y={(cy ?? 0) - 0.7}
+					/>
+				))}
+				{/* The price sticker. */}
+				<circle cx="63" cy="11.5" fill="var(--shop-shell)" r="6.2" />
+				<text
+					fill="var(--anatomy-card)"
+					fontSize="4.2"
+					fontWeight="800"
+					textAnchor="middle"
+					x="63"
+					y="13"
+				>
+					{price}
 				</text>
 			</g>
-			<g className={motion} style={fade(props.shell && !props.hole)}>
+			<g className={motion} style={fade(props.shell && !props.hole)} transform={sticker}>
 				<rect
-					fill="none"
-					height="8.5"
+					fill="var(--anatomy-card)"
+					height="6.4"
 					rx="1.2"
 					stroke="var(--shop-fallback)"
-					strokeDasharray="1.5 1.5"
+					strokeDasharray="1.2 1.2"
 					strokeWidth="0.8"
 					style={line}
-					width={POSTER.w - 6}
-					x="3"
-					y="19"
+					width="29"
+					x="42.5"
+					y="20.8"
 				/>
-				<text fill="var(--shop-fallback)" fontSize="4.4" x="5" y="24.8">
+				<text fill="var(--shop-fallback)" fontSize="3.4" textAnchor="middle" x="57" y="25.2">
 					{props.fallback}
 				</text>
 			</g>
-			{/* The stock line changes when the clerk is back at the counter, with the count. */}
-			<g className={motion} style={fade(props.hole, props.holeDelay)}>
-				<rect
-					fill="var(--shop-hole)"
-					fillOpacity="0.4"
-					height="8.5"
-					rx="1.2"
-					width={POSTER.w - 6}
-					x="3"
-					y="19"
-				/>
-				<text fill="var(--anatomy-strong)" fontSize="4.4" fontWeight="600" x="5" y="24.8">
+			{/* The stock sticker changes when the clerk is back at the counter, with the count. */}
+			<g className={motion} style={fade(props.hole, props.holeDelay)} transform={sticker}>
+				<rect fill="var(--shop-hole)" height="6.4" rx="1.2" width="29" x="42.5" y="20.8" />
+				<text fill="#1a1a1a" fontSize="3.6" fontWeight="800" textAnchor="middle" x="57" y="25.3">
 					{props.stock}
 				</text>
 			</g>
