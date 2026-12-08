@@ -112,7 +112,8 @@ describe("Navigation", () => {
 		// Reloading the current URL leaves its RSC prefetch open, so wait for the page, not the network.
 		await page.reload();
 		await marked.waitFor();
-		expect(await bookmark.getAttribute("aria-pressed")).toBe("true");
+		// The sidebar hydrates before the Experiment view: wait for the button's own state, don't read it once.
+		await page.getByRole("button", { name: "Bookmark", exact: true, pressed: true }).waitFor();
 		await bookmark.click();
 		await marked.waitFor({ state: "detached" });
 		expect(await bookmark.getAttribute("aria-pressed")).toBe("false");
