@@ -1,0 +1,51 @@
+import type { TraceEvent, VisualizationProps } from "@workspace/trace";
+import experiment from "./experiment";
+
+export const WALK = 700; // one leg of a walk that the Trace doesn't time
+export const TURN_MS = 1000; // one turn of the counter timer's needle
+export const ms = (t: number) => `${Math.round(t)} ms`;
+
+/**
+ * The computer-store story at one Step, read from the Trace: every drawing of the store tells this.
+ * The visitor asks for the keyboard; the one on show, with its price, is there from the start (the shell).
+ * The clerk says to wait (the fallback), walks to the stockroom and comes back with the count (the hole).
+ */
+export function story({ trace, step, vocabulary }: VisualizationProps) {
+	const find = (type: string) => trace.events.find((e) => e.type === type);
+	const seen = (e?: TraceEvent) => Boolean(e) && trace.events.indexOf(e as TraceEvent) <= step.at;
+	const text = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
+	const shell = find("shell-received");
+	const hole = find("hole-received");
+	const now = trace.events[step.at]?.t ?? 0;
+	const holeT = hole?.t ?? now;
+	const shellIn = seen(shell);
+	const holeIn = seen(hole);
+	const stock = text(hole, "stock");
+	const product = text(shell, "product");
+	const [name = "", price = ""] = product.split(",").map((part) => part.trim());
+	// The timer counts what the Trace says: a 900 ms Run turns it 0.9 of a turn, and the walk back takes as long.
+	const counted = Math.min(now, holeT);
+	const wait = Math.round(Math.max(300, counted * 1.4));
+	return {
+		// The shell and fallback Steps share one instant of the Trace; the story tells them one after the other.
+		stage: experiment.steps.findIndex((s) => s.title === step.title),
+		shellIn,
+		holeIn,
+		browsing: shellIn && !holeIn, // the visitor looks at the keyboard on show
+		done: seen(find("response-end")),
+		product,
+		name,
+		price,
+		fallback: text(shell, "fallback"),
+		stock,
+		inStock: Number.parseInt(stock, 10) > 0,
+		shellT: shell?.t ?? 0,
+		holeT,
+		counted,
+		wait,
+		back: Math.round(wait / 2),
+		readout: `${vocabulary[trace.events[step.at]?.type ?? ""] ?? ""} · ${ms(now)} · waited ${ms(counted)}`,
+	};
+}
+
+export type Story = ReturnType<typeof story>;
