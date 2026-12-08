@@ -150,7 +150,7 @@ function Scene({ s, still, theme }: { s: Story; still: boolean; theme: "light" |
 	const tint = TINT[theme];
 	const c = NEUTRAL[theme];
 	const away = s.browsing && s.stage >= 2;
-	// Each Step's news glows: the keyboard on show, the "checking" sticker, the box, then the lamp.
+	// Each Step's news glows: the keyboard on show, the box, then the lamp.
 	const glow = (stage: number) => (s.stage === stage ? 0.35 : 0);
 
 	// The same L-shaped walks as the anatomy store; coming home retraces them.
@@ -180,7 +180,7 @@ function Scene({ s, still, theme }: { s: Story; still: boolean; theme: "light" |
 			<Counter c={c} />
 			<Needle counted={s.counted} still={still} tint={tint} wait={s.wait} />
 			<Lamp c={c} on={s.done} tint={tint} />
-			<Poster glow={glow(2)} s={s} still={still} />
+			<Poster s={s} still={still} />
 			<Walker legs={clerk} rest={0} still={still}>
 				<Robot c={c} />
 				<Fade on={s.holeIn && s.inStock} still={still}>
@@ -640,7 +640,7 @@ const round = (
 	g.roundRect(x, y, w, h, r);
 };
 
-function Poster({ s, still, glow }: { s: Story; still: boolean; glow: number }) {
+function Poster({ s, still }: { s: Story; still: boolean }) {
 	// Printed on white paper, so it keeps its light-theme inks in both themes.
 	const tint = TINT.light;
 	const ad = useMemo(
@@ -705,12 +705,8 @@ function Poster({ s, still, glow }: { s: Story; still: boolean; glow: number }) 
 		<>
 			<mesh position={centre(POSTER.w / 2, POSTER.h / 2)} rotation={face}>
 				<planeGeometry args={[POSTER.w / U, POSTER.h / U]} />
-				<meshStandardMaterial
-					emissive="#ffffff"
-					emissiveIntensity={0.15}
-					map={ad}
-					roughness={0.9}
-				/>
+				{/* Unlit and not tone-mapped: a printed poster shows its own colours, at full strength. */}
+				<meshBasicMaterial map={ad} toneMapped={false} />
 			</mesh>
 			<Fade on={s.shellIn && !s.holeIn} still={still}>
 				<mesh
@@ -718,13 +714,7 @@ function Poster({ s, still, glow }: { s: Story; still: boolean; glow: number }) 
 					rotation={tilt}
 				>
 					<planeGeometry args={[30 / U, 7 / U]} />
-					<meshStandardMaterial
-						alphaTest={0.01}
-						emissive={tint.fallback}
-						emissiveIntensity={glow}
-						map={fallback}
-						transparent
-					/>
+					<meshBasicMaterial alphaTest={0.01} map={fallback} toneMapped={false} transparent />
 				</mesh>
 			</Fade>
 			<Fade delay={s.wait} on={s.holeIn} still={still}>
@@ -733,7 +723,7 @@ function Poster({ s, still, glow }: { s: Story; still: boolean; glow: number }) 
 					rotation={tilt}
 				>
 					<planeGeometry args={[30 / U, 7 / U]} />
-					<meshStandardMaterial alphaTest={0.01} map={stock} transparent />
+					<meshBasicMaterial alphaTest={0.01} map={stock} toneMapped={false} transparent />
 				</mesh>
 			</Fade>
 		</>
