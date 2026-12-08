@@ -36,7 +36,7 @@
 		"postcss": "^8.5.6",
 		"storybook": "^9.1.15",
 		"tailwindcss": "^4.1.16",
-		"typescript": "^5.8.3",
+		"typescript": "^7.0.2",
 		"vite": "^7.0.5",
 		"vite-tsconfig-paths": "^5.1.4",
 		"vitest": "^3.2.4"

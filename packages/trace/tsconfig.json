@@ -2,7 +2,8 @@
 	"extends": "@workspace/typescript-config/base.json",
 	"compilerOptions": {
 		"allowImportingTsExtensions": true,
-		"noEmit": true
+		"noEmit": true,
+		"types": ["node"]
 	},
 	"include": ["src"]
 }

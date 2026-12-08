@@ -1,7 +1,6 @@
 {
 	"extends": "@workspace/typescript-config/base.json",
 	"compilerOptions": {
-		"baseUrl": ".",
 		"module": "ESNext",
 		"moduleResolution": "Bundler",
 		"allowJs": true,
