@@ -1,0 +1,86 @@
+import { useSyncExternalStore } from "react";
+
+/**
+ * What the site remembers about a visitor, with no account (ADR 0012): the highest Step reached
+ * per Experiment and the bookmarked Experiments. Kept as plain data so it can move into accounts later.
+ */
+export type Visitor = {
+	progress: Record<string, number>;
+	bookmarks: string[];
+};
+
+export const KEY = "visitor:v1";
+const empty: Visitor = { progress: {}, bookmarks: [] };
+
+/** Reads stored data, falling back to nothing on a missing, broken or foreign value. */
+export function parseVisitor(raw: string | null): Visitor {
+	try {
+		const data = JSON.parse(raw ?? "null") as Partial<Visitor> | null;
+		const progress = Object.fromEntries(
+			Object.entries(data?.progress ?? {}).filter(
+				([, n]) => Number.isInteger(n) && (n as number) > 0,
+			),
+		) as Record<string, number>;
+		const bookmarks = Array.isArray(data?.bookmarks)
+			? data.bookmarks.filter((s): s is string => typeof s === "string")
+			: [];
+		return { progress, bookmarks };
+	} catch {
+		return empty;
+	}
+}
+
+/** Keeps the highest Step reached: going back to Step 1 never loses progress. */
+export const reachStep = (visitor: Visitor, slug: string, n: number): Visitor =>
+	n <= (visitor.progress[slug] ?? 0)
+		? visitor
+		: { ...visitor, progress: { ...visitor.progress, [slug]: n } };
+
+export const toggleBookmark = (visitor: Visitor, slug: string): Visitor => ({
+	...visitor,
+	bookmarks: visitor.bookmarks.includes(slug)
+		? visitor.bookmarks.filter((s) => s !== slug)
+		: [...visitor.bookmarks, slug],
+});
+
+// Storage can throw (private windows, blocked site data); the site then works without memory.
+function read() {
+	try {
+		return localStorage.getItem(KEY);
+	} catch {
+		return null;
+	}
+}
+
+const listeners = new Set<() => void>();
+let cache: { raw: string | null; visitor: Visitor } | undefined;
+
+function snapshot() {
+	const raw = read();
+	if (cache?.raw !== raw) cache = { raw, visitor: parseVisitor(raw) };
+	return cache.visitor;
+}
+
+function subscribe(listener: () => void) {
+	listeners.add(listener);
+	window.addEventListener("storage", listener);
+	return () => {
+		listeners.delete(listener);
+		window.removeEventListener("storage", listener);
+	};
+}
+
+export function updateVisitor(change: (visitor: Visitor) => Visitor) {
+	const before = snapshot();
+	const after = change(before);
+	if (after === before) return;
+	try {
+		localStorage.setItem(KEY, JSON.stringify(after));
+	} catch {
+		return;
+	}
+	for (const listener of listeners) listener();
+}
+
+/** The stored Visitor. Empty on the server and during hydration, so the markup always matches. */
+export const useVisitor = () => useSyncExternalStore(subscribe, snapshot, () => empty);
