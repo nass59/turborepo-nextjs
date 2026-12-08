@@ -225,7 +225,7 @@ export function ExperimentView(props: Props) {
 									)}
 									<Link
 										aria-current={i + 1 === n ? "step" : undefined}
-										className="group relative flex w-full min-w-0 flex-col items-center gap-1.5 rounded-lg px-1 no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
+										className="group relative z-10 flex w-full min-w-0 flex-col items-center gap-1.5 rounded-lg px-1 no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
 										href={href(i + 1)}
 									>
 										<span
@@ -448,7 +448,7 @@ export function ExperimentView(props: Props) {
 					</Tabs>
 				</div>
 
-				<div className="sticky bottom-0 flex gap-2 border-t bg-background/90 p-4 backdrop-blur-md">
+				<div className="sticky bottom-0 z-20 flex gap-2 border-t bg-background/90 p-4 backdrop-blur-md">
 					<StepLink disabled={n === 1} href={href(n - 1)}>
 						<ArrowLeft aria-hidden data-icon="inline-start" />
 						Back
