@@ -2,12 +2,16 @@
 
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
 import { type ComponentType, type ReactNode, useSyncExternalStore } from "react";
+import Store from "./store";
 import Swimlane from "./swimlane";
 
 const text = (event: TraceEvent | undefined, key: string) => String(event?.data[key] ?? "");
 
 // ponytail: prototype switch, unlisted. Delete it and the losing variants once a style wins (#154).
-const variants: Record<string, ComponentType<VisualizationProps>> = { "2d": Swimlane };
+const variants: Record<string, ComponentType<VisualizationProps>> = {
+	"2d": Swimlane,
+	anatomy: Store,
+};
 const onPopState = (change: () => void) => {
 	window.addEventListener("popstate", change);
 	return () => window.removeEventListener("popstate", change);

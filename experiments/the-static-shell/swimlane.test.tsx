@@ -18,9 +18,9 @@ describe("2D swimlane", () => {
 	it("draws a slower Run's hole later, with its own timing", () => {
 		const reference = draw(referenceTrace);
 		const slow = draw(slowRun);
-		expect(reference).toContain("610 ms");
+		expect(reference).toContain("616 ms");
 		expect(slow).toContain("900 ms");
-		expect(slow).not.toContain("610 ms");
+		expect(slow).not.toContain("616 ms");
 		// The hole packet sits further right on the same axis.
 		const holeX = (svg: string) =>
 			Number(/translate\(([\d.]+)px, 56px\)[^>]*>(?:(?!<\/g>).)*stock/.exec(svg)?.[1]);
