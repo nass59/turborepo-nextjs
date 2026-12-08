@@ -323,31 +323,6 @@ export function ExperimentView(props: Props) {
 										</p>
 									</div>
 								)}
-								{step.docs?.length ? (
-									<div className="space-y-2 text-sm">
-										<p className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
-											Read more in the docs
-										</p>
-										<ul className="space-y-1.5">
-											{step.docs.map((doc) => (
-												<li key={doc.url}>
-													<a
-														className="group inline-flex items-center gap-1 font-medium underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-foreground"
-														href={doc.url}
-														rel="noreferrer"
-														target="_blank"
-													>
-														{doc.title}
-														<ArrowUpRight
-															aria-hidden
-															className="size-3.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-														/>
-													</a>
-												</li>
-											))}
-										</ul>
-									</div>
-								) : null}
 							</section>
 
 							<section
@@ -414,6 +389,28 @@ export function ExperimentView(props: Props) {
 									))}
 								</dl>
 							</section>
+							{step.docs?.length ? (
+								<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+									<span className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+										Docs
+									</span>
+									{step.docs.map((doc) => (
+										<a
+											className="group inline-flex items-center gap-0.5 font-medium underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-foreground"
+											href={doc.url}
+											key={doc.url}
+											rel="noreferrer"
+											target="_blank"
+										>
+											{doc.title}
+											<ArrowUpRight
+												aria-hidden
+												className="size-3.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+											/>
+										</a>
+									))}
+								</p>
+							) : null}
 						</TabsPanel>
 
 						<TabsPanel className="space-y-5 pt-5 text-sm outline-none" value="about">
