@@ -525,17 +525,8 @@ function Poster(props: {
 				style={line}
 				width={POSTER.w}
 			/>
-			<text
-				className={motion}
-				fill="var(--anatomy-muted)"
-				fontSize="4.4"
-				style={fade(!props.shell)}
-				x="5"
-				y="16"
-			>
-				Waiting…
-			</text>
-			<g className={motion} style={fade(props.shell)}>
+			{/* The ad itself was printed at build: it hangs there from the start. Only the stock sticker changes. */}
+			<g>
 				<rect
 					fill="var(--shop-shell)"
 					fillOpacity="0.12"
