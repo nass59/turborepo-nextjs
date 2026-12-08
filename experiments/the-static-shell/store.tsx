@@ -3,23 +3,20 @@
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import * as k from "./iso/iso-kit";
+import experiment from "./experiment";
 import { MiniPage } from "./swimlane";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
 const W = 600;
-const H = 380;
+const H = 330;
 const FLOOR = { x: -156, y: -78, w: 320, d: 118, r: 6 };
 const WALL_H = 52;
 const DOOR = { x: 40, from: -44 }; // partition at x 40..44; the doorway is everything in front of `from`
 const COUNTER = { x: -52, y: 8, w: 104, d: 16, r: 1.5 };
 const TOP_Z = 32; // counter top
-const CARD = { x: -13, y: -5, w: 26, d: 10, r: 0.6 };
-const BOX = { x: 2, y: -3.5, w: 9, d: 7, r: 0.4 }; // the stock box on the card, in card units
-const NOTE = { x: -4, y: -3, w: 8, d: 6, r: 0.4 };
-const DISPENSER = { x: -46, y: 11, w: 30, d: 10, r: 1 };
-const MAT = { x: -2, y: 16 }; // where the card lands
 const CLERK = { x: 0, y: -8 }; // the clerk's place behind the counter
 const CUSTOMER = { x: -40, y: 33 }; // the visitor, on the mat in front of the counter
+const BROWSE = { x: -120, y: -14 }; // where the visitor stands to look at the keyboard on show
 const AISLE = -34; // the walk to the stockroom runs along this line
 const RACK = { x: 104, y: -42 }; // where the clerk counts the boxes
 const TIMER = { x: 36, y: 16, r: 6, z: TOP_Z + 2.4 };
@@ -29,17 +26,12 @@ const P = k.fitProjection(
 	[...k.boxCorners(FLOOR, -6, 0), [FLOOR.x, FLOOR.y, WALL_H], [FLOOR.x + FLOOR.w, FLOOR.y, WALL_H]],
 	W,
 	H,
-	{ pad: 22, azimuth: 36 },
+	{ pad: 4, azimuth: 36 },
 );
 const at = (x: number, y: number, z: number) => k.iso([x, y, z], P);
 const S = k.solidSvg;
 const L = k.lineSvg;
 const D = k.dotsSvg;
-const shift = (plan: k.Plan, dx: number, dy: number) => ({
-	...plan,
-	x: plan.x + dx,
-	y: plan.y + dy,
-});
 const box = (
 	x: number,
 	y: number,
@@ -131,8 +123,18 @@ function display() {
 	const plinth = { x: -142, y: -56, w: 44, d: 30, r: 2 };
 	const out = [S(k.slabOf(plinth, 0, 16, P, 4, 0.8), { tone: "mid" })];
 	out.push(L(k.sideSeam(plinth, 3, P), { tone: "faint" }));
-	const board = { x: -136, y: -48, w: 32, d: 12, r: 1.2 };
+	// The one engraved word: the product on show was made at build time.
+	const face = plinth.y + plinth.d;
+	out.push(
+		k.faceTextSvg(k.sideMatrix([plinth.x + 22, face], 10, P, "left"), "BUILD", {
+			size: 3.2,
+			tone: "lo",
+			anchor: "middle",
+		}),
+	);
+	out.push(D([at(plinth.x + 8, face, 8.8), at(plinth.x + 36, face, 8.8)], { size: 0.4 }));
 	out.push(`<g class="shop-shell">`);
+	const board = { x: -136, y: -48, w: 32, d: 12, r: 1.2 };
 	out.push(S(k.slabOf(board, 16, 2.6, P, 3, 0.5), { tone: "hi" }));
 	const keys = [];
 	for (let row = 0; row < 4; row++)
@@ -152,7 +154,7 @@ function display() {
 }
 
 function clerk() {
-	// A shop robot: a weighted base, a torso, a head with a visor, and a clipboard for the count.
+	// A shop robot: a weighted base, a torso, a head with a visor, and a clipboard.
 	const { x, y } = CLERK;
 	return [
 		`<path class="iso-halo" d="${k.haloOf({ x: x - 6, y: y - 6, w: 12, d: 12, r: 6 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`,
@@ -168,8 +170,14 @@ function clerk() {
 	].join("");
 }
 
+function carried() {
+	// One keyboard box from the rack, held up in front of the clerk: the stock, fetched for this request.
+	const plan = { x: CLERK.x - 8, y: CLERK.y + 7, w: 16, d: 6, r: 0.8 };
+	return `<g class="shop-hole">${S(k.slabOf(plan, 30, 6, P, 3, 0.5), { tone: "hi" })}${L(k.lineOnTop([plan.x + 2, plan.y + 3], [plan.x + 14, plan.y + 3], 36, P), { tone: "mid" })}</g>`;
+}
+
 function customer() {
-	// The visitor: shoes, legs, a coat, arms at the sides and a head turned to the counter.
+	// The visitor: shoes, legs, a coat, arms at the sides and a head.
 	const { x, y } = CUSTOMER;
 	const out = [
 		`<path class="iso-halo" d="${k.haloOf({ x: x - 6, y: y - 4, w: 12, d: 8, r: 4 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`,
@@ -203,24 +211,14 @@ function counter() {
 	for (const x of [-26, 0, 26])
 		out.push(L(k.segment([x, face, 8], [x, face, TOP_Z - 4], P), { tone: "faint" }));
 	out.push(S(k.slabOf(k.insetPlan(COUNTER, -1.5), TOP_Z - 2, 2, P, 3, 0.5), { tone: "mid" }));
-	// The card dispenser: product cards printed at next build.
-	out.push(S(k.slabOf(DISPENSER, TOP_Z, 3, P, 3, 0.4), { tone: "mid" }), `<g class="shop-shell">`);
-	for (let i = 0; i < 5; i++) {
-		out.push(
-			S(k.slabOf(shift(CARD, DISPENSER.x + 15, DISPENSER.y + 5), TOP_Z + 3 + i * 0.6, 0.6, P, 2), {
-				tone: i % 2 ? "mid" : "lo",
-				crease: "none",
-			}),
-		);
-	}
-	out.push("</g>");
-	// A felt mat for what the clerk hands over.
+	// A till at the left end: drawer, body, a tilted screen on a neck.
 	out.push(
-		S(k.slabOf({ x: MAT.x - 16, y: MAT.y - 7, w: 32, d: 14, r: 1.5 }, TOP_Z, 0.5, P, 3), {
-			tone: "lo",
-			crease: "none",
-		}),
+		S(k.slabOf({ x: -46, y: 10, w: 18, d: 12, r: 1 }, TOP_Z, 3, P, 3, 0.4), { tone: "mid" }),
 	);
+	out.push(
+		S(k.slabOf({ x: -44, y: 12, w: 14, d: 8, r: 1 }, TOP_Z + 3, 5, P, 3, 0.4), { tone: "mid" }),
+	);
+	out.push(D(k.dotGrid(-42, 14.5, 4, 2, 2.6, TOP_Z + 8, P), { size: 0.45, tone: "lo" }));
 	// The wait timer, and the "served" lamp's base.
 	out.push(
 		S(k.cylinder(TIMER.x, TIMER.y, TIMER.r + 1, TOP_Z, 2.4, P, 40, 0.4), {
@@ -236,70 +234,36 @@ function counter() {
 	return out.join("");
 }
 
-function counterFront() {
-	// The one engraved word: these cards were printed at build time.
-	const face = DISPENSER.y + DISPENSER.d;
-	return [
-		k.faceTextSvg(k.sideMatrix([DISPENSER.x + 15, face], TOP_Z + 2.4, P, "left"), "BUILD", {
-			size: 2,
-			tone: "lo",
-			anchor: "middle",
-		}),
-		D([at(DISPENSER.x + 3, face, TOP_Z + 1.5), at(DISPENSER.x + 27, face, TOP_Z + 1.5)], {
-			size: 0.35,
-		}),
-	].join("");
-}
-
 const lamp = (on: boolean) =>
 	S(k.cylinder(47, 19, 1.8, TOP_Z + 1.4, 2.4, P, 20, 0.5), { tone: on ? "hi" : "lo", lit: on });
-
-function card() {
-	const cx = DISPENSER.x + 15;
-	const cy = DISPENSER.y + 5;
-	const top = TOP_Z + 6.6;
-	const out = [S(k.slabOf(shift(CARD, cx, cy), TOP_Z + 6, 0.6, P, 2), { tone: "hi" })];
-	// Printed at build: the product name and price, as rule lines of text.
-	out.push(L(k.lineOnTop([cx - 11, cy - 2], [cx, cy - 2], top, P), { tone: "mid", free: true }));
-	out.push(
-		L(k.lineOnTop([cx - 11, cy + 1], [cx - 4, cy + 1], top, P), { tone: "mid", free: true }),
-	);
-	return { body: out.join(""), box: k.planOutline(shift(BOX, cx, cy), top, P, 2) };
-}
-
-function note() {
-	// Starts in the clerk's hand at the counter; lands in the card's box.
-	const x = CLERK.x;
-	const y = CLERK.y + 7;
-	const z = TOP_Z + 7.2;
-	const ink = [-1.5, 1.5]
-		.map((dy) => k.lineOnTop([x - 2.5, y + dy], [x + 2.5 - Math.abs(dy), y + dy], z + 0.4, P))
-		.join("");
-	return { body: S(k.slabOf(shift(NOTE, x, y), z, 0.4, P, 2), { tone: "hi", lit: true }), ink };
-}
 
 const ART = {
 	floor: floor(),
 	stockroom: stockroom(),
 	display: display(),
 	clerk: clerk(),
+	carried: carried(),
 	customer: customer(),
 	counter: counter(),
-	counterFront: counterFront(),
-	card: card(),
-	note: note(),
 };
 const TIMER_AT = k.topMatrix([TIMER.x, TIMER.y], TIMER.z + 0.2, P);
-const CARD_TO: k.Point3 = [MAT.x - (DISPENSER.x + 15), MAT.y - (DISPENSER.y + 5), -5.5];
-const NOTE_TO: k.Point3 = [MAT.x + BOX.x + BOX.w / 2 - CLERK.x, MAT.y - (CLERK.y + 7), -6.1];
 
 const html = (markup: string) => ({ __html: markup });
+const along = (by: k.Point3) => {
+	const [x, y] = k.axisVector(P, by);
+	return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+};
 // Where each speech bubble points, as a share of the figure.
 const pin = (x: number, y: number, z: number): CSSProperties => {
 	const [px, py] = k.iso([x, y, z], P);
 	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
 };
-const SAYS = { customer: pin(CUSTOMER.x, CUSTOMER.y, 46), clerk: pin(CLERK.x, CLERK.y, 46) };
+const SAYS = {
+	customer: pin(CUSTOMER.x, CUSTOMER.y, 46),
+	browsing: pin(BROWSE.x, BROWSE.y, 46),
+	clerk: pin(CLERK.x, CLERK.y, 46),
+	rack: pin(RACK.x, RACK.y, 46),
+};
 // One colour per kind of content, shared with the page preview: teal shell, olive fallback, yellow hole.
 const TINT_CSS = `
 .iso{--shop-shell:#00696c;--shop-fallback:#7a785f;--shop-hole:var(--primary);--shop-hole-line:color-mix(in oklab,var(--primary) 55%,#000)}
@@ -313,11 +277,9 @@ const TINT_CSS = `
   --anatomy-shade-2:color-mix(in oklab,var(--tint) 34%,var(--anatomy-card));--anatomy-shade-3:color-mix(in oklab,var(--tint) 28%,var(--anatomy-card));
   --anatomy-lit-shade:var(--anatomy-shade-1);
   --anatomy-hi:var(--tint-line);--anatomy-mid:var(--tint-line);--anatomy-lo:color-mix(in oklab,var(--tint-line) 60%,var(--anatomy-card));--anatomy-lit:var(--tint-line)}
-.shop-fallback{--anatomy-mid:var(--shop-fallback)}`;
-const along = (by: k.Point3) => {
-	const [x, y] = k.axisVector(P, by);
-	return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
-};
+.iso .iso-plate{padding:40px 8px 44px}
+@keyframes shop-say{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}`;
+
 const ms = (t: number) => `${Math.round(t)} ms`;
 const ease = "cubic-bezier(0.77, 0, 0.175, 1)";
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
@@ -325,8 +287,44 @@ const motion = "motion-reduce:transition-none";
 const glide = (duration: number, delay = 0): CSSProperties => ({
 	transition: `transform ${duration}ms ${ease} ${delay}ms, opacity 300ms ease ${delay}ms`,
 });
+const WALK = 700; // one leg of a walk that the Trace doesn't time
 
-/** A computer store: the product is on show from the start; a clerk walks to the stockroom to count, for this request. */
+/** An L-shaped walk: `first` then `second` going out, the reverse coming home. */
+function Walk({
+	out,
+	first,
+	second,
+	leg,
+	delay = 0,
+	children,
+}: {
+	out: boolean;
+	first: k.Point3;
+	second: k.Point3;
+	leg: number;
+	delay?: number;
+	children: ReactNode;
+}) {
+	const none: k.Point3 = [0, 0, 0];
+	return (
+		<g
+			className={motion}
+			style={{ ...glide(leg, out ? delay : delay + leg), transform: along(out ? first : none) }}
+		>
+			<g
+				className={motion}
+				style={{ ...glide(leg, out ? delay + leg : delay), transform: along(out ? second : none) }}
+			>
+				{children}
+			</g>
+		</g>
+	);
+}
+
+/**
+ * A computer store. The visitor asks for the keyboard; the one on show, with its price, is there from the start (the shell).
+ * The clerk says to wait (the fallback), walks to the stockroom and comes back with the count, to the same counter (the hole).
+ */
 export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 	const find = (type: string) => trace.events.find((e) => e.type === type);
 	const seen = (e?: TraceEvent) => Boolean(e) && trace.events.indexOf(e as TraceEvent) <= step.at;
@@ -337,14 +335,18 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 	const holeT = hole?.t ?? now;
 	const shellIn = seen(shell);
 	const holeIn = seen(hole);
-	const away = shellIn && !holeIn; // the clerk is in the stockroom
+	// The shell and fallback Steps share one instant of the Trace; the story tells them one after the other.
+	const stage = experiment.steps.findIndex((s) => s.title === step.title);
+	const browsing = shellIn && !holeIn; // the visitor looks at the keyboard on show
+	const away = shellIn && !holeIn && stage >= 2; // the clerk is in the stockroom
+	const stock = text(hole, "stock");
+	const inStock = Number.parseInt(stock, 10) > 0;
 	// The timer counts what the Trace says: a 900 ms Run turns it 0.9 of a turn, and the walk back takes as long.
 	const counted = Math.min(now, holeT);
 	const wait = Math.round(Math.max(300, counted * 1.4));
-	const leg = Math.round(wait / 2);
-	const type = trace.events[step.at]?.type;
-	const product = text(shell, "product");
+	const back = Math.round(wait / 2);
 	const readout = `${vocabulary[trace.events[step.at]?.type ?? ""] ?? ""} · ${ms(now)} · waited ${ms(counted)}`;
+	const product = text(shell, "product");
 
 	return (
 		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-6">
@@ -368,56 +370,26 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 				</div>
 				<div className="relative">
 					<svg
-						aria-label={`A computer store. The product card, printed at build, is on the counter at ${ms(shell?.t ?? 0)}; the clerk walks to the stockroom to count for this request and comes back to the same counter at ${ms(holeT)}. Now: ${readout}.`}
+						aria-label={`A computer store. A visitor asks for the keyboard; the one on show, with its price, is there from the start (${ms(shell?.t ?? 0)}). The clerk says to wait, walks to the stockroom for this request and comes back to the same counter at ${ms(holeT)}. Now: ${readout}.`}
 						className="iso-svg"
 						role="img"
 						viewBox={`0 0 ${W} ${H}`}
 					>
 						<g dangerouslySetInnerHTML={html(ART.floor + ART.display + ART.stockroom)} />
-						{/* The walk: back from the counter to the aisle, then along it to the rack. Home runs it in reverse. */}
-						<g
-							className={motion}
-							style={{
-								...glide(leg, away ? 0 : leg),
-								transform: along([0, away ? AISLE - CLERK.y : 0, 0]),
-							}}
+						<Walk
+							first={[0, AISLE - CLERK.y, 0]}
+							leg={away ? WALK : back}
+							out={away}
+							second={[RACK.x - CLERK.x, RACK.y - AISLE, 0]}
 						>
+							<g dangerouslySetInnerHTML={html(ART.clerk)} />
 							<g
 								className={motion}
-								style={{
-									...glide(leg, away ? leg : 0),
-									transform: along(away ? [RACK.x - CLERK.x, RACK.y - AISLE, 0] : [0, 0, 0]),
-								}}
-							>
-								<g dangerouslySetInnerHTML={html(ART.clerk)} />
-							</g>
-						</g>
-						<g dangerouslySetInnerHTML={html(ART.counter)} />
-						<g
-							className={motion}
-							style={{ ...glide(600), transform: along(shellIn ? CARD_TO : [0, 0, 0]) }}
-						>
-							<g className="shop-shell" dangerouslySetInnerHTML={html(ART.card.body)} />
-							{/* The hole: a dotted fallback box until the stock count lands in it. */}
-							<path
-								className="iso-line shop-fallback"
-								d={ART.card.box}
-								data-dotted=""
-								data-tone="mid"
+								style={{ ...glide(300), opacity: holeIn && inStock ? 1 : 0 }}
+								dangerouslySetInnerHTML={html(ART.carried)}
 							/>
-						</g>
-						{/* The count arrives with the clerk, at the same counter, onto the same card. */}
-						<g
-							className={motion}
-							style={{
-								...glide(400, holeIn ? wait : 0),
-								opacity: holeIn ? 1 : 0,
-								transform: along(holeIn ? NOTE_TO : [0, 0, 0]),
-							}}
-						>
-							<g className="shop-hole" dangerouslySetInnerHTML={html(ART.note.body)} />
-							<path className="iso-line shop-hole" d={ART.note.ink} data-free="" data-tone="lit" />
-						</g>
+						</Walk>
+						<g dangerouslySetInnerHTML={html(ART.counter)} />
 						<g className="shop-hole" transform={TIMER_AT}>
 							<path
 								className={`iso-line ${motion}`}
@@ -430,26 +402,40 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 								}}
 							/>
 						</g>
-						<g
-							dangerouslySetInnerHTML={html(
-								ART.counterFront + lamp(seen(find("response-end"))) + ART.customer,
-							)}
-						/>
+						<g dangerouslySetInnerHTML={html(lamp(seen(find("response-end"))))} />
+						<Walk
+							first={[BROWSE.x - CUSTOMER.x, 0, 0]}
+							leg={browsing ? WALK : back}
+							out={browsing}
+							second={[0, BROWSE.y - CUSTOMER.y, 0]}
+						>
+							<g dangerouslySetInnerHTML={html(ART.customer)} />
+						</Walk>
 					</svg>
 					{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-					<Say at={SAYS.customer} on={type === "request-start"}>
+					<Say at={SAYS.customer} on={stage === 0}>
 						Is the <b className="text-[var(--shop-shell)]">{product.split(",")[0]}</b> still
 						available?
 					</Say>
-					<Say at={SAYS.clerk} on={shellIn && !holeIn}>
-						<b className="text-[var(--shop-shell)]">{product}</b> ·{" "}
+					<Say at={SAYS.browsing} delay={WALK * 2} on={browsing}>
+						<b className="text-[var(--shop-shell)]">{product}</b>
+					</Say>
+					{/* "One moment" is said at the counter just before leaving: it fades as the clerk walks off. */}
+					{away ? (
+						<Say at={SAYS.clerk} brief on>
+							One moment, I'll check.
+						</Say>
+					) : null}
+					<Say at={SAYS.rack} delay={WALK * 2} on={away}>
 						<span className="text-[var(--shop-fallback)]">{text(shell, "fallback")}</span>
 					</Say>
-					<Say at={SAYS.clerk} delay={wait} on={holeIn && type === "hole-received"}>
-						<b className="rounded bg-primary/40 px-1">{text(hole, "stock")}</b>
+					<Say at={SAYS.clerk} delay={wait} on={holeIn && stage === 3}>
+						<b className="rounded bg-primary/40 px-1">
+							{inStock ? `Here's one: ${stock}` : `Sorry, ${stock}`}
+						</b>
 					</Say>
-					<Say at={SAYS.customer} on={type === "response-end"}>
-						Great, thanks!
+					<Say at={SAYS.customer} on={stage === 4}>
+						{inStock ? "Great, I'll take it!" : "Oh well, thanks!"}
 					</Say>
 				</div>
 			</div>
@@ -457,15 +443,16 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 			<MiniPage
 				fallback={text(shell, "fallback")}
 				hole={holeIn}
-				product={text(shell, "product")}
+				product={product}
 				shell={shellIn}
-				stock={text(hole, "stock")}
+				stock={stock}
 			/>
 			<figcaption className="iso-legend">
 				<span className="iso-caption">
-					The keyboard is on show and its card was printed at next build: that is the shell, on the
-					counter at {ms(shell?.t ?? 0)}. The stock count is made for this request: the clerk walks
-					to the stockroom, counts, and comes back to the same counter at {ms(holeT)}.
+					Teal was made at next build: the keyboard on show and its price, there at{" "}
+					{ms(shell?.t ?? 0)}. Olive is the fallback while the clerk is away. Yellow is made for
+					this request: the clerk counts in the stockroom and comes back to the same counter at{" "}
+					{ms(holeT)}.
 				</span>
 			</figcaption>
 		</figure>
@@ -476,18 +463,22 @@ function Say({
 	at,
 	on,
 	delay = 0,
+	brief = false,
 	children,
 }: {
 	at: CSSProperties;
 	on: boolean;
 	delay?: number;
+	brief?: boolean;
 	children: ReactNode;
 }) {
 	return (
 		<p
-			aria-live="polite"
-			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
-			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` }}
+			className={`-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none ${brief ? "animate-[shop-say_1.6s_ease_forwards] motion-reduce:hidden" : ""}`}
+			style={{
+				...at,
+				...(brief ? {} : { opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` }),
+			}}
 		>
 			{children}
 		</p>

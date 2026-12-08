@@ -7,9 +7,9 @@ import Store from "./store.tsx";
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 
 const { steps, vocabulary } = experiment;
-const draw = (input: unknown) => {
+const draw = (input: unknown, n = -1) => {
 	const trace = parseTrace(input, vocabulary);
-	const last = resolveSteps(steps, trace, vocabulary).at(-1);
+	const last = resolveSteps(steps, trace, vocabulary).at(n);
 	if (!last) throw new Error("no Steps");
 	return renderToStaticMarkup(<Store step={last} trace={trace} vocabulary={vocabulary} />);
 };
@@ -20,10 +20,18 @@ describe("anatomy computer store", () => {
 	it("turns the counter timer further, and slower, for a slower Run", () => {
 		const reference = draw(referenceTrace);
 		const slow = draw(slowRun);
-		expect(reference).toContain("waited 610 ms");
+		expect(reference).toContain("waited 616 ms");
 		expect(slow).toContain("waited 900 ms");
 		expect(needle(slow)).toBeCloseTo(324);
 		expect(needle(reference)).toBeLessThan(needle(slow) - 100);
 		expect(turnTime(slow)).toBeGreaterThan(turnTime(reference));
+	});
+
+	it("brings a keyboard back only when the count says there is one", () => {
+		const none = JSON.parse(
+			JSON.stringify(slowRun).replace(/\d+ left in stock/, "0 left in stock"),
+		);
+		expect(draw(referenceTrace, 3)).toContain("Here&#x27;s one: 5 left in stock");
+		expect(draw(none, 3)).toContain("Sorry, 0 left in stock");
 	});
 });
