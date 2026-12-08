@@ -15,7 +15,7 @@ const COUNTER = { x: -52, y: 8, w: 104, d: 16, r: 1.5 };
 const TOP_Z = 32; // counter top
 const CLERK = { x: 0, y: -8 }; // the clerk's place behind the counter
 const CUSTOMER = { x: -40, y: 33 }; // the visitor, on the mat in front of the counter
-const BROWSE = { x: -88, y: -41 }; // beside the keyboard on show, clear of the poster
+const BROWSE = { x: -120, y: -16 }; // in front of the keyboard on show, just under the poster
 // The page, as a poster on the left wall: 74 wide, 30 tall, its top-left corner here. Local units are world units.
 const POSTER = { x: FLOOR.x + 4, y: 8, z: 50, w: 74, h: 30 };
 const AISLE = -34; // the walk to the stockroom runs along this line
@@ -127,13 +127,13 @@ function display() {
 	// The one engraved word: the product on show was made at build time.
 	const face = plinth.y + plinth.d;
 	out.push(
-		k.faceTextSvg(k.sideMatrix([plinth.x + 22, face], 10, P, "left"), "BUILD", {
+		k.faceTextSvg(k.sideMatrix([plinth.x + 33, face], 10, P, "left"), "BUILD", {
 			size: 3.2,
 			tone: "lo",
 			anchor: "middle",
 		}),
 	);
-	out.push(D([at(plinth.x + 8, face, 8.8), at(plinth.x + 36, face, 8.8)], { size: 0.4 }));
+	out.push(D([at(plinth.x + 26, face, 8.8), at(plinth.x + 40, face, 8.8)], { size: 0.4 }));
 	out.push(`<g class="shop-shell">`);
 	const board = { x: -136, y: -48, w: 32, d: 12, r: 1.2 };
 	out.push(S(k.slabOf(board, 16, 2.6, P, 3, 0.5), { tone: "hi" }));
