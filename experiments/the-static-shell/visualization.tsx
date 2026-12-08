@@ -1,7 +1,7 @@
 "use client";
 
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
-import { type ComponentType, type ReactNode, useSyncExternalStore } from "react";
+import { type ComponentType, lazy, type ReactNode, Suspense, useSyncExternalStore } from "react";
 import Store from "./store";
 import Swimlane from "./swimlane";
 
@@ -11,7 +11,16 @@ const text = (event: TraceEvent | undefined, key: string) => String(event?.data[
 const variants: Record<string, ComponentType<VisualizationProps>> = {
 	"2d": Swimlane,
 	anatomy: Store,
+	"3d": (props) => (
+		<Suspense
+			fallback={<div className="aspect-[16/10] w-full max-w-[56rem] rounded-2xl border bg-card" />}
+		>
+			<Diorama {...props} />
+		</Suspense>
+	),
 };
+// three.js loads only when `?viz=3d` asks for it.
+const Diorama = lazy(() => import("./diorama"));
 const onPopState = (change: () => void) => {
 	window.addEventListener("popstate", change);
 	return () => window.removeEventListener("popstate", change);

@@ -1,9 +1,9 @@
 "use client";
 
-import type { TraceEvent, VisualizationProps } from "@workspace/trace";
+import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import * as k from "./iso/iso-kit";
-import experiment from "./experiment";
+import { ms, story, TURN_MS, WALK } from "./story";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -21,7 +21,6 @@ const POSTER = { x: FLOOR.x + 4, y: 8, z: 50, w: 74, h: 30 };
 const AISLE = -34; // the walk to the stockroom runs along this line
 const RACK = { x: 104, y: -42 }; // where the clerk counts the boxes
 const TIMER = { x: 36, y: 16, r: 6, z: TOP_Z + 2.4 };
-const TURN_MS = 1000; // one turn of the timer's needle
 
 const P = k.fitProjection(
 	[...k.boxCorners(FLOOR, -6, 0), [FLOOR.x, FLOOR.y, WALL_H], [FLOOR.x + FLOOR.w, FLOOR.y, WALL_H]],
@@ -291,14 +290,12 @@ const TINT_CSS = `
 .iso .iso-plate{padding:40px 8px 44px}
 @keyframes shop-say{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}`;
 
-const ms = (t: number) => `${Math.round(t)} ms`;
 const ease = "cubic-bezier(0.77, 0, 0.175, 1)";
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
 const motion = "motion-reduce:transition-none";
 const glide = (duration: number, delay = 0): CSSProperties => ({
 	transition: `transform ${duration}ms ${ease} ${delay}ms, opacity 300ms ease ${delay}ms`,
 });
-const WALK = 700; // one leg of a walk that the Trace doesn't time
 
 /** An L-shaped walk: `first` then `second` going out, the reverse coming home. */
 function Walk({
@@ -336,28 +333,25 @@ function Walk({
  * A computer store. The visitor asks for the keyboard; the one on show, with its price, is there from the start (the shell).
  * The clerk says to wait (the fallback), walks to the stockroom and comes back with the count, to the same counter (the hole).
  */
-export default function Store({ trace, step, vocabulary }: VisualizationProps) {
-	const find = (type: string) => trace.events.find((e) => e.type === type);
-	const seen = (e?: TraceEvent) => Boolean(e) && trace.events.indexOf(e as TraceEvent) <= step.at;
-	const text = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
-	const shell = find("shell-received");
-	const hole = find("hole-received");
-	const now = trace.events[step.at]?.t ?? 0;
-	const holeT = hole?.t ?? now;
-	const shellIn = seen(shell);
-	const holeIn = seen(hole);
-	// The shell and fallback Steps share one instant of the Trace; the story tells them one after the other.
-	const stage = experiment.steps.findIndex((s) => s.title === step.title);
-	const browsing = shellIn && !holeIn; // the visitor looks at the keyboard on show
-	const away = shellIn && !holeIn && stage >= 2; // the clerk is in the stockroom
-	const stock = text(hole, "stock");
-	const inStock = Number.parseInt(stock, 10) > 0;
-	// The timer counts what the Trace says: a 900 ms Run turns it 0.9 of a turn, and the walk back takes as long.
-	const counted = Math.min(now, holeT);
-	const wait = Math.round(Math.max(300, counted * 1.4));
-	const back = Math.round(wait / 2);
-	const readout = `${vocabulary[trace.events[step.at]?.type ?? ""] ?? ""} · ${ms(now)} · waited ${ms(counted)}`;
-	const product = text(shell, "product");
+export default function Store(props: VisualizationProps) {
+	const {
+		stage,
+		shellIn,
+		holeIn,
+		browsing,
+		done,
+		product,
+		fallback,
+		stock,
+		inStock,
+		counted,
+		wait,
+		back,
+		readout,
+		shellT,
+		holeT,
+	} = story(props);
+	const away = browsing && stage >= 2; // the clerk is in the stockroom
 
 	return (
 		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-6">
@@ -381,14 +375,14 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 				</div>
 				<div className="relative">
 					<svg
-						aria-label={`A computer store. A visitor asks for the keyboard; the one on show, with its price, is there from the start (${ms(shell?.t ?? 0)}). The clerk says to wait, walks to the stockroom for this request and comes back to the same counter at ${ms(holeT)}. Now: ${readout}.`}
+						aria-label={`A computer store. A visitor asks for the keyboard; the one on show, with its price, is there from the start (${ms(shellT)}). The clerk says to wait, walks to the stockroom for this request and comes back to the same counter at ${ms(holeT)}. Now: ${readout}.`}
 						className="iso-svg"
 						role="img"
 						viewBox={`0 0 ${W} ${H}`}
 					>
 						<g dangerouslySetInnerHTML={html(ART.floor + POSTER_FRAME)} />
 						<Poster
-							fallback={text(shell, "fallback")}
+							fallback={fallback}
 							hole={holeIn}
 							holeDelay={wait}
 							product={product}
@@ -422,7 +416,7 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 								}}
 							/>
 						</g>
-						<g dangerouslySetInnerHTML={html(lamp(seen(find("response-end"))))} />
+						<g dangerouslySetInnerHTML={html(lamp(done))} />
 						<Walk
 							first={[BROWSE.x - CUSTOMER.x, 0, 0]}
 							leg={browsing ? WALK : back}
@@ -444,7 +438,7 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 						</Say>
 					) : null}
 					<Say at={SAYS.rack} delay={WALK * 2} on={away}>
-						<span className="text-[var(--shop-fallback)]">{text(shell, "fallback")}</span>
+						<span className="text-[var(--shop-fallback)]">{fallback}</span>
 					</Say>
 					<Say at={SAYS.clerk} delay={wait} on={holeIn && stage === 3}>
 						<b className="rounded bg-primary/40 px-1">
@@ -459,8 +453,8 @@ export default function Store({ trace, step, vocabulary }: VisualizationProps) {
 			<figcaption className="iso-legend">
 				<span className="iso-caption">
 					The poster on the wall is the page the visitor sees. Teal was made at next build: the
-					keyboard on show and its price, there at {ms(shell?.t ?? 0)}. Olive is the fallback while
-					the clerk is away. Yellow is made for this request: the clerk counts in the stockroom and
+					keyboard on show and its price, there at {ms(shellT)}. Olive is the fallback while the
+					clerk is away. Yellow is made for this request: the clerk counts in the stockroom and
 					comes back to the same counter at {ms(holeT)}.
 				</span>
 			</figcaption>
