@@ -76,6 +76,66 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 describe("Navigation", () => {
 	const experiments = listExperiments();
 	const newest = experiments[0];
+	// The PRD's walk-through runs on a Live Experiment with several Steps (The static shell today).
+	const walk = experiments.find((e) => e.live && e.experiment.steps.length > 1);
+
+	it.runIf(walk)(
+		"→ moves to Step 2, progress survives a reload, Run live shows Your Run",
+		async () => {
+			const { page, errors } = await open("walk-through");
+			await goto(page, `/${walk?.slug}/1`);
+			await page.keyboard.press("ArrowRight");
+			await page.waitForURL(`${origin}/${walk?.slug}/2`);
+			const progress = page.locator(`[data-progress="${walk?.slug}"]`);
+			await progress.waitFor();
+			// The progress is read from storage after hydration, so once it shows, Run live works too.
+			await page.reload();
+			await progress.waitFor();
+			expect(page.url()).toBe(`${origin}/${walk?.slug}/2`);
+			expect(await progress.textContent()).toContain(`2/${walk?.experiment.steps.length}`);
+			await page.getByRole("button", { name: "Run live" }).click();
+			await page.getByText(/^Your Run/).waitFor({ timeout: 20_000 });
+			expect(errors).toEqual([]);
+		},
+	);
+
+	it.runIf(newest)("bookmarks survive a reload and can be removed", async () => {
+		const { page, errors } = await open("bookmark");
+		await goto(page, `/${newest?.slug}/1`);
+		const bookmark = page.getByRole("button", { name: "Bookmark", exact: true });
+		const marked = page.getByRole("navigation", { name: "Experiments" }).getByRole("img", {
+			name: "Bookmarked",
+		});
+		expect(await bookmark.getAttribute("aria-pressed")).toBe("false");
+		await bookmark.click();
+		await marked.waitFor();
+		// Reloading the current URL leaves its RSC prefetch open, so wait for the page, not the network.
+		await page.reload();
+		await marked.waitFor();
+		expect(await bookmark.getAttribute("aria-pressed")).toBe("true");
+		await bookmark.click();
+		await marked.waitFor({ state: "detached" });
+		expect(await bookmark.getAttribute("aria-pressed")).toBe("false");
+		expect(errors).toEqual([]);
+	});
+
+	it.runIf(newest)(
+		"links each Experiment to GitHub Discussions and the top bar to /feed.xml",
+		async () => {
+			const { page, errors } = await open("links");
+			await goto(page, `/${newest?.slug}/1`);
+			const discuss = page.getByRole("link", { name: "Discuss on GitHub" });
+			expect(await discuss.getAttribute("href")).toMatch(/\/discussions\?/);
+			expect(await page.getByRole("link", { name: "RSS feed" }).getAttribute("href")).toBe(
+				"/feed.xml",
+			);
+			const feed = await fetch(`${origin}/feed.xml`);
+			expect(feed.status).toBe(200);
+			expect(feed.headers.get("content-type")).toContain("application/rss+xml");
+			expect(await feed.text()).toContain(`<link>`);
+			expect(errors).toEqual([]);
+		},
+	);
 
 	it.runIf(newest)("/ shows the newest Experiment at Step 1", async () => {
 		const { page, errors } = await open("home");

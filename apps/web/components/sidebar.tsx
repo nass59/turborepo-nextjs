@@ -2,10 +2,12 @@
 
 import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
 import { cn } from "@workspace/design-system/lib/utils";
+import { BookmarkIcon } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, useState } from "react";
 import { type ExperimentLink, filterByTags, listTags } from "@/lib/navigation";
+import { useVisitor } from "@/lib/visitor";
 
 type Props = { experiments: ExperimentLink[] };
 
@@ -48,6 +50,7 @@ function CurrentList({ experiments }: Props) {
 }
 
 function List({ experiments, current }: Props & { current: string | null }) {
+	const { progress, bookmarks } = useVisitor();
 	if (experiments.length === 0)
 		return <p className="text-muted-foreground text-sm">No Experiment has these Tags yet.</p>;
 	return (
@@ -62,9 +65,26 @@ function List({ experiments, current }: Props & { current: string | null }) {
 						)}
 						href={`/${e.slug}/1`}
 					>
-						<span className="block">{e.title}</span>
-						<span className="font-mono text-muted-foreground text-xs">
-							<time dateTime={e.published}>{e.published}</time> · {e.tags.join(", ")}
+						<span className="flex items-start gap-2">
+							<span className="flex-1">{e.title}</span>
+							{bookmarks.includes(e.slug) && (
+								<BookmarkIcon
+									aria-label="Bookmarked"
+									className="mt-0.5 size-3.5 shrink-0 fill-current"
+									role="img"
+								/>
+							)}
+						</span>
+						<span className="flex gap-2 font-mono text-muted-foreground text-xs">
+							<span className="flex-1">
+								<time dateTime={e.published}>{e.published}</time> · {e.tags.join(", ")}
+							</span>
+							{progress[e.slug] && (
+								<span data-progress={e.slug}>
+									<span className="sr-only">Progress: Step </span>
+									{Math.min(progress[e.slug] ?? 0, e.steps.length)}/{e.steps.length}
+								</span>
+							)}
 						</span>
 					</Link>
 				</li>

@@ -11,13 +11,25 @@ import {
 	type VisualizationProps,
 	type Vocabulary,
 } from "@workspace/trace";
+import { Toggle } from "@ui-sdk/react/toggle";
 import { Button, buttonVariants } from "@workspace/design-system/components/ui/button";
 import { Kbd } from "@workspace/design-system/components/ui/kbd";
 import { cn } from "@workspace/design-system/lib/utils";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Lightbulb, Play, RotateCcw } from "lucide-react";
+import {
+	ArrowLeft,
+	ArrowRight,
+	ArrowUpRight,
+	Bookmark,
+	Lightbulb,
+	MessagesSquare,
+	Play,
+	RotateCcw,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
+import { siteConfig } from "@/config/site";
+import { reachStep, toggleBookmark, updateVisitor, useVisitor } from "@/lib/visitor";
 
 type Props = {
 	slug: string;
@@ -88,7 +100,10 @@ export function ExperimentView(props: Props) {
 
 	useEffect(() => {
 		heading.current = n;
-	}, [n]);
+		updateVisitor((visitor) => reachStep(visitor, slug, n));
+	}, [slug, n]);
+
+	const bookmarked = useVisitor().bookmarks.includes(slug);
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
@@ -134,6 +149,29 @@ export function ExperimentView(props: Props) {
 				<p className="max-w-3xl text-muted-foreground leading-relaxed">
 					<Inline text={intro} />
 				</p>
+				<div className="flex flex-wrap gap-2">
+					<Toggle
+						className={cn(buttonVariants({ size: "sm", variant: "secondary" }), "group")}
+						onPressedChange={() => updateVisitor((visitor) => toggleBookmark(visitor, slug))}
+						pressed={bookmarked}
+					>
+						<Bookmark
+							aria-hidden
+							className="group-data-pressed:fill-current"
+							data-icon="inline-start"
+						/>
+						Bookmark
+					</Toggle>
+					<a
+						className={buttonVariants({ size: "sm", variant: "ghost" })}
+						href={`${siteConfig.links.discussions}?discussions_q=${encodeURIComponent(`"${title}"`)}`}
+						rel="noreferrer"
+						target="_blank"
+					>
+						<MessagesSquare aria-hidden data-icon="inline-start" />
+						Discuss on GitHub
+					</a>
+				</div>
 			</header>
 
 			<section
