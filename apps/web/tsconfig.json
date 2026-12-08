@@ -1,7 +1,6 @@
 {
 	"extends": "@workspace/typescript-config/nextjs.json",
 	"compilerOptions": {
-		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./*"],
 			"@workspace/design-system/*": ["../../packages/design-system/src/*"]

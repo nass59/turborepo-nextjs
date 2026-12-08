@@ -20,7 +20,7 @@
 		"@types/react-dom": "~19.2.7",
 		"@workspace/trace": "workspace:*",
 		"@workspace/typescript-config": "workspace:*",
-		"typescript": "^5.8.3",
+		"typescript": "^7.0.2",
 		"vite-plus": "^1.8.0"
 	}
 }
