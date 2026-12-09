@@ -1,6 +1,12 @@
 {
 	"$schema": "https://turbo.build/schema.json",
 	"ui": "tui",
+	"boundaries": {
+		"tags": {
+			"experiment": { "dependencies": { "deny": ["app", "experiment"] } },
+			"package": { "dependencies": { "deny": ["app", "experiment"] } }
+		}
+	},
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],

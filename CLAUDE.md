@@ -1,3 +1,7 @@
+## Code standards
+
+Follow `docs/agents/code-standards.md` for every change: robustness, readability, tests, performance and architecture.
+
 ## Agent skills
 
 ### Issue tracker

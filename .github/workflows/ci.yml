@@ -46,6 +46,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Boundaries
+        run: pnpm boundaries
+
       - name: Typecheck
         run: pnpm typecheck --cache-dir=.turbo/cache
 
