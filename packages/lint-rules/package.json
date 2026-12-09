@@ -1,0 +1,17 @@
+{
+	"name": "@workspace/lint-rules",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "vp test",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.15",
+		"@workspace/typescript-config": "workspace:*",
+		"oxlint": "1.94.0",
+		"typescript": "^7.0.2",
+		"vite-plus": "^1.8.0"
+	}
+}

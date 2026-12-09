@@ -20,7 +20,11 @@ export async function* run(url: URL, headers: HeadersInit = {}): AsyncGenerator<
 		cache: "no-store",
 		headers: { ...Object.fromEntries(new Headers(headers)), "accept-encoding": "identity" },
 	});
-	if (!res.ok || !res.body) throw new Error(`Demo returned ${res.status}`);
+
+	if (!res.ok || !res.body) {
+		throw new Error(`Demo returned ${res.status}`);
+	}
+
 	const decoder = new TextDecoder();
 	let html = "";
 	let bytes = 0;
@@ -34,12 +38,18 @@ export async function* run(url: URL, headers: HeadersInit = {}): AsyncGenerator<
 	];
 	const seen = new Set<string>();
 	const reader = res.body.getReader();
+
 	for (;;) {
 		const { done, value: chunk } = await reader.read();
-		if (done) break;
+
+		if (done) {
+			break;
+		}
+
 		const t = round(performance.now() - start);
 		bytes += chunk.length;
 		html += decoder.decode(chunk, { stream: true });
+
 		for (const mark of marks) {
 			if (html.includes(mark.marker) && !seen.has(mark.type)) {
 				seen.add(mark.type);
@@ -47,5 +57,6 @@ export async function* run(url: URL, headers: HeadersInit = {}): AsyncGenerator<
 			}
 		}
 	}
+
 	yield { type: "response-end", t: round(performance.now() - start), data: { bytes } };
 }

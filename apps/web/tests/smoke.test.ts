@@ -6,6 +6,7 @@ import { startServer } from "./server";
 // ADR 0016: one generic browser check, built from the registry. Adding an Experiment needs no edit here.
 let origin = "";
 let stop = () => {};
+
 let browser: Browser;
 
 beforeAll(async () => {
@@ -27,18 +28,22 @@ async function open(name: string) {
 	const page = await browser.newPage();
 	const errors: string[] = [];
 	page.on("console", (msg) => {
-		if (msg.type() === "error" && !allowed(msg.location().url, msg.text())) errors.push(msg.text());
+		if (msg.type() === "error" && !allowed(msg.location().url, msg.text())) {
+			errors.push(msg.text());
+		}
 	});
 	page.on("pageerror", (error) => errors.push(error.message));
 	onTestFailed(async () => {
 		await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
 	});
+
 	return { page, errors };
 }
 
 /** Loads a Step and waits for hydration, so buttons and arrow keys work. */
 async function goto(page: Page, path: string) {
 	const res = await page.goto(origin + path, { waitUntil: "networkidle" });
+
 	return res?.status();
 }
 
@@ -69,6 +74,7 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 			await page.waitForURL(`${origin}/${slug}/2`);
 			expect(await page.locator('[data-trace="run"]').count()).toBe(1);
 		}
+
 		expect(errors).toEqual([]);
 	});
 });

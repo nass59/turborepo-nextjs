@@ -28,10 +28,17 @@ describe("Run endpoint", () => {
 
 		const events: TraceEvent[] = [];
 		const lines = (await res.text()).split("\n").filter(Boolean);
-		for (const line of lines) events.push(JSON.parse(line));
+
+		for (const line of lines) {
+			events.push(JSON.parse(line));
+		}
 
 		const entry = getExperiment("the-static-shell");
-		if (!entry) throw new Error("The static shell is missing from the registry");
+
+		if (!entry) {
+			throw new Error("The static shell is missing from the registry");
+		}
+
 		const { steps, vocabulary } = entry.experiment;
 		const trace = parseTrace({ events }, vocabulary);
 		const resolved = resolveSteps(steps, trace, vocabulary);

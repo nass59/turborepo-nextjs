@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 // Both icons render and CSS picks one, so the server markup matches before the theme is known.
 export function ThemeToggle() {
 	const { resolvedTheme, setTheme } = useTheme();
+
 	return (
 		<Button
 			aria-label="Toggle dark theme"

@@ -14,17 +14,24 @@ export async function startServer(port: number) {
 		stdio: "ignore",
 	});
 	const stop = () => server.kill();
+
 	for (let i = 0; i < 100; i++) {
-		if (server.exitCode !== null) throw new Error("next start exited: run `pnpm build` first");
+		if (server.exitCode !== null) {
+			throw new Error("next start exited: run `pnpm build` first");
+		}
+
 		if (
 			await fetch(origin).then(
 				() => true,
 				() => false,
 			)
-		)
+		) {
 			return { origin, stop };
+		}
+
 		await new Promise((r) => setTimeout(r, 200));
 	}
+
 	stop();
 	throw new Error("next start did not answer");
 }

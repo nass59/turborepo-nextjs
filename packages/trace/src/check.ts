@@ -13,6 +13,7 @@ export async function loadExperiment(dir: string) {
 		.default;
 	const trace: unknown = JSON.parse(readFileSync(join(dir, "reference-trace.json"), "utf8"));
 	const code = readFileSync(join(dir, experiment.code), "utf8");
+
 	return { experiment, trace, code, testedOn: testedOn(dir) };
 }
 
@@ -22,19 +23,23 @@ export function testedOn(dir: string): Record<string, string> {
 	const deps = { ...pkg.dependencies, ...pkg.devDependencies };
 	const require = createRequire(join(dir, "package.json"));
 	const versions: Record<string, string> = {};
+
 	for (const name of FRAMEWORKS.filter((f) => f in deps)) {
 		versions[name] = JSON.parse(
 			readFileSync(require.resolve(`${name}/package.json`), "utf8"),
 		).version;
 	}
+
 	if (Object.keys(versions).length === 0) {
 		throw new Error(`Tested On is empty: depend on one of ${FRAMEWORKS.join(", ")}`);
 	}
+
 	return versions;
 }
 
 async function sourceStatus(url: string) {
 	const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(15_000) });
+
 	return res.status;
 }
 
@@ -42,25 +47,34 @@ async function sourceStatus(url: string) {
 export async function checkExperiment(dir: string): Promise<string[]> {
 	const problems: string[] = [];
 	const { experiment, trace, code, testedOn } = await loadExperiment(dir);
+
 	try {
 		resolveSteps(experiment.steps, parseTrace(trace, experiment.vocabulary), experiment.vocabulary);
 	} catch (error) {
 		problems.push(`Reference Trace: ${(error as Error).message}`);
 	}
+
 	// ponytail: a character cap, so the intro stays readable at a glance; the Steps carry the detail.
-	if (experiment.intro.length > INTRO_MAX)
+	if (experiment.intro.length > INTRO_MAX) {
 		problems.push(`Intro is ${experiment.intro.length} characters, keep it under ${INTRO_MAX}`);
+	}
+
 	const lineCount = code.split("\n").length;
 	experiment.steps.forEach((step, n) => {
 		const outside = step.lines.filter((l) => l < 1 || l > lineCount);
-		if (outside.length)
+
+		if (outside.length) {
 			problems.push(`Step ${n + 1}: lines ${outside.join(", ")} are outside ${experiment.code}`);
+		}
 	});
 	await Promise.all(
 		[...experiment.sources, ...experiment.steps.flatMap((s) => s.docs ?? [])].map(
 			async ({ url }) => {
 				const status = await sourceStatus(url).catch((error: Error) => error.message);
-				if (status !== 200) problems.push(`Source ${url} returned ${status}`);
+
+				if (status !== 200) {
+					problems.push(`Source ${url} returned ${status}`);
+				}
 			},
 		),
 	);
@@ -69,5 +83,6 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 			.map(([n, v]) => `${n}@${v}`)
 			.join(", ")}`,
 	);
+
 	return problems;
 }

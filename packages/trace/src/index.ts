@@ -65,9 +65,11 @@ export type ResolvedStep = Step & {
 export function parseTrace(input: unknown, vocabulary: Vocabulary): Trace {
 	const trace = traceSchema.parse(input);
 	const unknown = trace.events.find((e) => !(e.type in vocabulary));
+
 	if (unknown) {
 		throw new Error(`Trace event type "${unknown.type}" is not in the vocabulary`);
 	}
+
 	return trace;
 }
 
@@ -81,17 +83,22 @@ export function resolveSteps(steps: Step[], trace: Trace, vocabulary: Vocabulary
 
 	return steps.map((step, n) => {
 		const at = firstAt(step.anchor);
+
 		if (at === -1) {
 			throw new Error(`Step ${n + 1} "${step.title}": anchor "${step.anchor}" is not in the Trace`);
 		}
+
 		const values = step.soFar.map((type) => {
 			const i = firstAt(type, at);
 			const event = trace.events[i];
+
 			if (!event) {
 				throw new Error(`Step ${n + 1} "${step.title}": "${type}" has not happened by its anchor`);
 			}
+
 			return { type, label: vocabulary[type] ?? type, t: event.t };
 		});
+
 		return { ...step, at, values };
 	});
 }

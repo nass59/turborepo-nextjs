@@ -22,28 +22,41 @@ const now = () => Date.now() - t0;
 /** A minimal Remote Cache: artifacts kept in memory by hash, with the duration turbo reports. */
 function remoteCache() {
 	const artifacts = new Map<string, { body: Buffer; duration: string }>();
+
 	return createServer(async (req, res) => {
 		const chunks: Buffer[] = [];
-		for await (const chunk of req) chunks.push(chunk as Buffer);
+
+		for await (const chunk of req) {
+			chunks.push(chunk as Buffer);
+		}
+
 		const hash = /^\/v8\/artifacts\/([0-9a-f]+)$/.exec(
 			new URL(req.url ?? "", "http://x").pathname,
 		)?.[1];
+
 		if (!hash) {
 			res.writeHead(200, { "content-type": "application/json" });
+
 			return res.end(req.url?.startsWith("/v8/artifacts/status") ? '{"status":"enabled"}' : "{}");
 		}
+
 		if (req.method === "PUT") {
 			const body = Buffer.concat(chunks);
 			artifacts.set(hash, { body, duration: String(req.headers["x-artifact-duration"] ?? 0) });
 			events.push({ type: "artifact-uploaded", t: now(), data: { hash, bytes: body.length } });
 			res.writeHead(202, { "content-type": "application/json" });
+
 			return res.end('{"urls":[]}');
 		}
+
 		const artifact = artifacts.get(hash);
+
 		if (!artifact) {
 			res.writeHead(404);
+
 			return res.end();
 		}
+
 		res.writeHead(200, {
 			"content-type": "application/octet-stream",
 			"content-length": artifact.body.length,
@@ -61,6 +74,7 @@ function checkout() {
 		recursive: true,
 		filter: (src) => !skip.test(src),
 	});
+
 	return dir;
 }
 
@@ -95,11 +109,16 @@ async function build(dir: string, run: number, machine: string, api: string) {
 	});
 	const code = await new Promise((resolve) => child.on("exit", resolve));
 	const end = now();
-	if (code !== 0) throw new Error(`turbo run build exited with ${code}`);
+
+	if (code !== 0) {
+		throw new Error(`turbo run build exited with ${code}`);
+	}
+
 	const runs = join(dir, ".turbo/runs");
 	const file = readdirSync(runs).sort().at(-1) ?? "";
 	const summary: Summary = JSON.parse(readFileSync(join(runs, file), "utf8"));
 	rmSync(runs, { recursive: true });
+
 	for (const task of summary.tasks) {
 		const { status, source } = task.cache;
 		const type =
@@ -121,6 +140,7 @@ async function build(dir: string, run: number, machine: string, api: string) {
 			},
 		});
 	}
+
 	const { cached, attempted } = summary.execution;
 	events.push({
 		type: cached === attempted ? "full-turbo" : "run-finished",
@@ -134,6 +154,7 @@ await new Promise((resolve) => server.once("listening", resolve));
 const api = `http://localhost:${(server.address() as AddressInfo).port}`;
 const laptop = checkout();
 const ci = checkout();
+
 try {
 	t0 = Date.now();
 	await build(laptop, 1, "laptop", api);
@@ -144,5 +165,8 @@ try {
 	console.log(`Wrote ${out}:`, trace.events.map((e) => `${e.type} ${e.t}ms`).join(", "));
 } finally {
 	server.close();
-	for (const dir of [laptop, ci]) rmSync(dir, { recursive: true, force: true });
+
+	for (const dir of [laptop, ci]) {
+		rmSync(dir, { recursive: true, force: true });
+	}
 }

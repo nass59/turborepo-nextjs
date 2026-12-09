@@ -72,9 +72,14 @@ type LiveRun =
 /** Starts a Run and validates the streamed Trace with the shared contract. Throws if it's broken. */
 async function startRun(slug: string, steps: Step[], vocabulary: Vocabulary) {
 	const res = await fetch(`/api/run/${slug}`, { cache: "no-store" });
-	if (!res.ok) throw new Error(`the Run endpoint returned ${res.status}`);
+
+	if (!res.ok) {
+		throw new Error(`the Run endpoint returned ${res.status}`);
+	}
+
 	const lines = (await res.text()).split("\n").filter(Boolean);
 	const trace = parseTrace({ events: lines.map((l) => JSON.parse(l) as TraceEvent) }, vocabulary);
+
 	return { trace, steps: resolveSteps(steps, trace, vocabulary) };
 }
 
@@ -89,12 +94,14 @@ export function ExperimentView(props: Props) {
 
 	const onRun = async () => {
 		setRun({ status: "running" });
+
 		try {
 			setRun({ status: "done", shown: true, ...(await startRun(slug, props.steps, vocabulary)) });
 		} catch (error) {
 			setRun({ status: "failed", error: (error as Error).message });
 		}
 	};
+
 	const href = (to: number) => `/${slug}/${to}`;
 	// Where repeated key presses are heading, ahead of the URL catching up.
 	const heading = useRef(n);
@@ -109,18 +116,38 @@ export function ExperimentView(props: Props) {
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
 			const target = event.target as HTMLElement;
+
 			// A control that handled the arrow key itself, like the Tag chips, keeps it.
-			if (event.defaultPrevented) return;
-			if (event.metaKey || event.ctrlKey || event.altKey || target.isContentEditable) return;
-			if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+			if (event.defaultPrevented) {
+				return;
+			}
+
+			if (event.metaKey || event.ctrlKey || event.altKey || target.isContentEditable) {
+				return;
+			}
+
+			if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) {
+				return;
+			}
+
 			const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-			if (!delta) return;
+
+			if (!delta) {
+				return;
+			}
+
 			const to = Math.min(Math.max(heading.current + delta, 1), steps.length);
-			if (to === heading.current) return;
+
+			if (to === heading.current) {
+				return;
+			}
+
 			heading.current = to;
 			router.push(href(to));
 		};
+
 		window.addEventListener("keydown", onKey);
+
 		return () => window.removeEventListener("keydown", onKey);
 	});
 
@@ -129,10 +156,16 @@ export function ExperimentView(props: Props) {
 	useEffect(() => {
 		const box = codeBox.current;
 		const line = box?.querySelector<HTMLElement>("[data-highlighted]");
-		if (box && line) box.scrollTop = line.offsetTop - box.clientHeight / 4;
+
+		if (box && line) {
+			box.scrollTop = line.offsetTop - box.clientHeight / 4;
+		}
 	}, [n, showingRun]);
 
-	if (!step) return null;
+	if (!step) {
+		return null;
+	}
+
 	const highlighted = new Set(step.lines);
 	const next = steps[n];
 
@@ -346,6 +379,7 @@ export function ExperimentView(props: Props) {
 										{code.map((line, i) => {
 											const on = highlighted.has(i + 1);
 											const dim = highlighted.size > 0 && !on;
+
 											return (
 												<div
 													className={`flex border-l-2 pr-4 pl-3 transition-[background-color,border-color] duration-200 ease-out ${on ? "border-primary bg-primary/15 dark:bg-primary/10" : "border-transparent"}`}
@@ -492,12 +526,15 @@ function StepLink({
 		"no-underline",
 		primary && "flex-1 justify-between",
 	);
-	if (disabled)
+
+	if (disabled) {
 		return (
 			<span aria-disabled className={`${className} opacity-40`}>
 				{children}
 			</span>
 		);
+	}
+
 	return (
 		<Link className={className} href={href}>
 			{children}

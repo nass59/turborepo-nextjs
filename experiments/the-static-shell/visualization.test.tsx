@@ -10,9 +10,14 @@ const { steps, vocabulary } = experiment;
 const draw = (input: unknown, n = -1) => {
 	const trace = parseTrace(input, vocabulary);
 	const last = resolveSteps(steps, trace, vocabulary).at(n);
-	if (!last) throw new Error("no Steps");
+
+	if (!last) {
+		throw new Error("no Steps");
+	}
+
 	return renderToStaticMarkup(<Store step={last} trace={trace} vocabulary={vocabulary} />);
 };
+
 const needle = (svg: string) => Number(/rotate\(([\d.]+)deg\)/.exec(svg)?.[1]);
 const turnTime = (svg: string) => Number(/transform (\d+)ms[^"]*rotate\(/.exec(svg)?.[1]);
 

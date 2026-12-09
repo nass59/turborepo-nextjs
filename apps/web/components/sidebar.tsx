@@ -51,8 +51,11 @@ function CurrentList({ experiments }: Props) {
 
 function List({ experiments, current }: Props & { current: string | null }) {
 	const { progress, bookmarks } = useVisitor();
-	if (experiments.length === 0)
+
+	if (experiments.length === 0) {
 		return <p className="text-muted-foreground text-sm">No Experiment has these Tags yet.</p>;
+	}
+
 	return (
 		<ol className="space-y-1">
 			{experiments.map((e) => (

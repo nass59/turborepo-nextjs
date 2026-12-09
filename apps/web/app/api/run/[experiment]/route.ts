@@ -7,7 +7,10 @@ import { demoPath, getLiveExperiment } from "@/lib/experiments";
 export async function GET(request: Request, ctx: RouteContext<"/api/run/[experiment]">) {
 	const { experiment: slug } = await ctx.params;
 	const entry = getLiveExperiment(slug);
-	if (!entry) return new Response("Not a Live Experiment", { status: 404 });
+
+	if (!entry) {
+		return new Response("Not a Live Experiment", { status: 404 });
+	}
 
 	const url = new URL(demoPath(slug), request.url);
 	// Forwarded so the Demo request passes the same deployment protection as the visitor's.
@@ -20,12 +23,14 @@ export async function GET(request: Request, ctx: RouteContext<"/api/run/[experim
 				for await (const event of events) {
 					controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
 				}
+
 				controller.close();
 			} catch (error) {
 				controller.error(error);
 			}
 		},
 	});
+
 	return new Response(body, {
 		headers: { "content-type": "application/x-ndjson", "cache-control": "no-store" },
 	});

@@ -28,6 +28,7 @@ export function listExperiments() {
 /** The Live Experiment with this slug, or undefined if there is none. */
 export function getLiveExperiment(slug: string) {
 	const entry = registry.find((e) => e.slug === slug);
+
 	return entry?.live ? { ...entry, live: entry.live } : undefined;
 }
 
@@ -37,9 +38,14 @@ export const demoPath = (slug: string) => `/demos/${slug}`;
 /** One Experiment with its Reference Trace validated and its Steps resolved. Throws if broken. */
 export function getExperiment(slug: string) {
 	const entry = registry.find((e) => e.slug === slug);
-	if (!entry) return undefined;
+
+	if (!entry) {
+		return undefined;
+	}
+
 	const { vocabulary, steps } = entry.experiment;
 	const trace = parseTrace(entry.trace, vocabulary);
+
 	return { ...entry, trace, steps: resolveSteps(steps, trace, vocabulary) };
 }
 

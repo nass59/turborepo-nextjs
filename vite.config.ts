@@ -17,6 +17,14 @@ const ignorePatterns = [
 ];
 
 export default defineConfig({
-	lint: { ignorePatterns },
+	lint: {
+		ignorePatterns,
+		jsPlugins: ["./packages/lint-rules/src/blank-lines.ts"],
+		rules: {
+			// Code reads like a book: every block has braces, and statements get room to breathe.
+			curly: ["error", "all"],
+			"readable/blank-lines": "error",
+		},
+	},
 	fmt: { ignorePatterns, useTabs: true },
 });

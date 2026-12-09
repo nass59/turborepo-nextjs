@@ -12,6 +12,7 @@ const escape = (text: string) =>
 export function buildFeed(site: { name: string; description: string; url: string }, items: Item[]) {
 	const entries = items.map(({ slug, experiment }) => {
 		const link = `${site.url}/${slug}/1`;
+
 		return `		<item>
 			<title>${escape(experiment.title)}</title>
 			<link>${link}</link>
@@ -20,6 +21,7 @@ export function buildFeed(site: { name: string; description: string; url: string
 			<pubDate>${new Date(`${experiment.published}T00:00:00Z`).toUTCString()}</pubDate>
 		</item>`;
 	});
+
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>

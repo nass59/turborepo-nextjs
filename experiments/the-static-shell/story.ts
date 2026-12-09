@@ -26,6 +26,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	// The timer counts what the Trace says: a 900 ms Run turns it 0.9 of a turn, and the walk back takes as long.
 	const counted = Math.min(now, holeT);
 	const wait = Math.round(Math.max(300, counted * 1.4));
+
 	return {
 		// The shell and fallback Steps share one instant of the Trace; the story tells them one after the other.
 		stage: experiment.steps.findIndex((s) => s.title === step.title),
