@@ -8,6 +8,7 @@
 		"format": "vp check --fix",
 		"typecheck": "turbo run typecheck",
 		"check-dependencies": "sherif",
+		"boundaries": "turbo boundaries",
 		"bump-deps": "npx npm-check-updates --deep -u -x geist && pnpm install",
 		"bump-ui": "pnpm dlx shadcn@canary add --all --overwrite -c packages/design-system",
 		"clean": "git clean -xdf node_modules",
