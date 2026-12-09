@@ -10,6 +10,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@workspace/iso-kit": "workspace:*",
 		"react": "~19.2.9",
 		"react-dom": "~19.2.9",
 		"turbo": "^2.11.13"

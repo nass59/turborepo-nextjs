@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Vendored from the anatomy skill (kit/iso-kit.ts); only change: light theme keys off the site's .dark class.
+// Vendored from anatomy v1.1.0 (kit/iso-kit.ts). Site change: see README.md.
 export type Flat = [number, number];
 export type Point3 = [number, number, number];
 export type Plane = [number, number];

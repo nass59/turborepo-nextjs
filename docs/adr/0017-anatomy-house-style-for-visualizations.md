@@ -4,7 +4,7 @@
 **Date:** 2026-12-08
 
 Every Experiment draws its Visualization (ADR 0013) the same way.
-- **The scene:** an isometric "anatomy" scene in plain SVG, built with the shared `iso-kit`. It shows a relatable place with characters, speech bubbles and one colour per kind of content, so the scene's working *is* the concept. The Static Shell's computer store is the model.
+- **The scene:** an isometric "anatomy" scene in plain SVG, built with the shared `iso-kit` (`packages/iso-kit`). It shows a relatable place with characters, speech bubbles and one colour per kind of content, so the scene's working *is* the concept. The Static Shell's computer store is the model.
 - **The story:** it is read from the Trace once, in a small pure module (`story.ts`), and the drawing only renders it. The same Trace therefore drives the scene, the readout and the caption.
 
 ## Considered Options
