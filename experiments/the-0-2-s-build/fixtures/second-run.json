@@ -1,0 +1,146 @@
+{
+	"events": [
+		{
+			"type": "run-started",
+			"t": 0,
+			"data": {
+				"run": 1,
+				"machine": "laptop",
+				"command": "turbo run build"
+			}
+		},
+		{
+			"type": "cache-miss",
+			"t": 77,
+			"data": {
+				"task": "@demo/ui#build",
+				"hash": "9408a29358fae3e5",
+				"ms": 1491,
+				"saved": 0,
+				"log": "built 1 file(s) into dist/index.js"
+			}
+		},
+		{
+			"type": "cache-miss",
+			"t": 1568,
+			"data": {
+				"task": "@demo/web#build",
+				"hash": "993b7cca49f76b3f",
+				"ms": 1463,
+				"saved": 0,
+				"log": "built 1 file(s) into dist/index.js"
+			}
+		},
+		{
+			"type": "artifact-uploaded",
+			"t": 1573,
+			"data": {
+				"hash": "9408a29358fae3e5",
+				"bytes": 292
+			}
+		},
+		{
+			"type": "artifact-uploaded",
+			"t": 3033,
+			"data": {
+				"hash": "993b7cca49f76b3f",
+				"bytes": 317
+			}
+		},
+		{
+			"type": "run-finished",
+			"t": 3041,
+			"data": {
+				"run": 1,
+				"machine": "laptop",
+				"ms": 3041,
+				"cached": 0,
+				"attempted": 2
+			}
+		},
+		{
+			"type": "run-started",
+			"t": 3042,
+			"data": {
+				"run": 2,
+				"machine": "laptop",
+				"command": "turbo run build"
+			}
+		},
+		{
+			"type": "cache-hit-local",
+			"t": 3089,
+			"data": {
+				"task": "@demo/ui#build",
+				"hash": "9408a29358fae3e5",
+				"ms": 0,
+				"saved": 1490,
+				"log": "built 1 file(s) into dist/index.js"
+			}
+		},
+		{
+			"type": "cache-hit-local",
+			"t": 3089,
+			"data": {
+				"task": "@demo/web#build",
+				"hash": "993b7cca49f76b3f",
+				"ms": 1,
+				"saved": 1462,
+				"log": "built 1 file(s) into dist/index.js"
+			}
+		},
+		{
+			"type": "full-turbo",
+			"t": 3097,
+			"data": {
+				"run": 2,
+				"machine": "laptop",
+				"ms": 55,
+				"cached": 2,
+				"attempted": 2
+			}
+		},
+		{
+			"type": "run-started",
+			"t": 3098,
+			"data": {
+				"run": 3,
+				"machine": "ci",
+				"command": "turbo run build"
+			}
+		},
+		{
+			"type": "cache-hit-remote",
+			"t": 3149,
+			"data": {
+				"task": "@demo/ui#build",
+				"hash": "9408a29358fae3e5",
+				"ms": 2,
+				"saved": 1490,
+				"log": "built 1 file(s) into dist/index.js"
+			}
+		},
+		{
+			"type": "cache-hit-remote",
+			"t": 3151,
+			"data": {
+				"task": "@demo/web#build",
+				"hash": "993b7cca49f76b3f",
+				"ms": 1,
+				"saved": 1462,
+				"log": "built 1 file(s) into dist/index.js"
+			}
+		},
+		{
+			"type": "full-turbo",
+			"t": 3161,
+			"data": {
+				"run": 3,
+				"machine": "ci",
+				"ms": 63,
+				"cached": 2,
+				"attempted": 2
+			}
+		}
+	]
+}

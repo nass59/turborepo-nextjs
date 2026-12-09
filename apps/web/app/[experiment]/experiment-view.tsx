@@ -170,6 +170,15 @@ export function ExperimentView(props: Props) {
 								<span className="text-destructive">Run failed: {run.error}</span>
 							)}
 						</p>
+						{/* A Recorded Experiment offers no Run: it says which versions its Reference Trace was recorded on. */}
+						{!live && (
+							<p className="rounded-full bg-secondary px-3 py-1 font-mono text-xs" data-recorded>
+								recorded on{" "}
+								{Object.entries(testedOn)
+									.map(([name, version]) => `${name}@${version}`)
+									.join(", ")}
+							</p>
+						)}
 						{live && (
 							<div className="flex gap-2">
 								{run.status === "done" && (

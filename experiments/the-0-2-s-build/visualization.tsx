@@ -1,0 +1,386 @@
+"use client";
+
+import type { VisualizationProps } from "@workspace/trace";
+import type { CSSProperties, ReactNode } from "react";
+import * as k from "./iso/iso-kit";
+import { type Line, ms, story } from "./story";
+
+// World units: x along the workshop, y toward the viewer, z up. Built once at module load.
+const W = 600;
+const H = 330;
+const FLOOR = { x: -170, y: -70, w: 350, d: 112, r: 6 };
+const WALL_H = 48;
+const TOP_Z = 24; // bench, shelf and cabinet tops
+const LAPTOP = { bench: { x: -128, y: 6, w: 64, d: 16, r: 1 }, robot: { x: -96, y: -10 } };
+const CI = { bench: { x: 76, y: 6, w: 64, d: 16, r: 1 }, robot: { x: 108, y: -10 } };
+const SHELF = {
+	laptop: { x: -164, y: -64, w: 40, d: 12, r: 0.8 },
+	ci: { x: 132, y: -64, w: 40, d: 12, r: 0.8 },
+};
+const REMOTE = { x: -12, y: -64, w: 44, d: 16, r: 1 };
+const BOX = { w: 12, d: 8, h: 7 };
+
+const P = k.fitProjection(
+	[...k.boxCorners(FLOOR, -6, 0), [FLOOR.x, FLOOR.y, WALL_H], [FLOOR.x + FLOOR.w, FLOOR.y, WALL_H]],
+	W,
+	H,
+	{ pad: 4, azimuth: 36 },
+);
+const at = (x: number, y: number, z: number) => k.iso([x, y, z], P);
+const S = k.solidSvg;
+const L = k.lineSvg;
+const D = k.dotsSvg;
+const slab = (plan: k.Plan, z: number, h: number, tone: k.Tone = "mid", bevel = 0.4) =>
+	S(k.slabOf(plan, z, h, P, 3, bevel), { tone });
+
+function room() {
+	const out = [`<path class="iso-halo" d="${k.haloOf(FLOOR, -6, 6, P)}"/>`];
+	out.push(S(k.slabOf(FLOOR, -6, 6, P, 6, 1), { tone: "mid" }));
+	const tiles = [];
+	for (let x = FLOOR.x + 22; x < FLOOR.x + FLOOR.w; x += 22)
+		tiles.push(k.lineOnTop([x, FLOOR.y + 4], [x, FLOOR.y + FLOOR.d], 0, P));
+	for (let y = FLOOR.y + 26; y < FLOOR.y + FLOOR.d; y += 22)
+		tiles.push(k.lineOnTop([FLOOR.x + 4, y], [FLOOR.x + FLOOR.w, y], 0, P));
+	out.push(L(tiles.join(""), { tone: "faint" }));
+	out.push(slab({ x: FLOOR.x, y: FLOOR.y, w: FLOOR.w, d: 4, r: 0.8 }, 0, WALL_H, "mid", 0.6));
+	out.push(
+		slab({ x: FLOOR.x, y: FLOOR.y + 4, w: 4, d: FLOOR.d - 4, r: 0.8 }, 0, WALL_H, "mid", 0.6),
+	);
+	// A low partition: the laptop on the left, the CI runner on the right, the remote cache between them.
+	out.push(slab({ x: 50, y: FLOOR.y + 4, w: 3, d: 70, r: 0.6 }, 0, 18, "mid", 0.4));
+	// One mat per machine.
+	for (const plan of [
+		{ x: -150, y: -22, w: 96, d: 56, r: 3 },
+		{ x: 62, y: -22, w: 96, d: 56, r: 3 },
+	]) {
+		out.push(S(k.slabOf(plan, 0, 0.6, P, 3), { tone: "lo", crease: "none" }));
+		out.push(L(k.planOutline(k.insetPlan(plan, 2.5), 0.6, P, 3), { tone: "faint" }));
+	}
+	return out.join("");
+}
+
+/** A shelf on four legs against the back wall: the machine's `.turbo/cache`. */
+function shelf(plan: k.Plan) {
+	const out: string[] = [];
+	for (const [x, y] of k.corners(plan, 0.5))
+		out.push(slab({ x: x - 1, y: y - 1, w: 2, d: 2, r: 0.4 }, 0, TOP_Z - 2));
+	out.push(slab(plan, TOP_Z - 2, 2, "mid", 0.3));
+	out.push(slab(plan, 6, 1.4, "mid", 0.3));
+	return out.join("");
+}
+
+/** The remote cache: a server cabinet in the middle, reachable from both machines. */
+function cabinet() {
+	const out = [slab(REMOTE, 0, TOP_Z, "mid", 0.6)];
+	const face = REMOTE.y + REMOTE.d;
+	for (const z of [6, 12, 18])
+		out.push(
+			L(k.segment([REMOTE.x + 3, face, z], [REMOTE.x + REMOTE.w - 3, face, z], P), {
+				tone: "faint",
+			}),
+		);
+	out.push(
+		D(
+			[6, 12, 18].map((z) => at(REMOTE.x + REMOTE.w - 6, face, z + 3)),
+			{ size: 0.5 },
+		),
+	);
+	out.push(
+		k.faceTextSvg(k.sideMatrix([REMOTE.x + REMOTE.w / 2, face], 3, P, "left"), "REMOTE CACHE", {
+			size: 3,
+			tone: "lo",
+			anchor: "middle",
+		}),
+	);
+	return out.join("");
+}
+
+/** A workbench with the build press on its left end. */
+function bench(plan: k.Plan, label: string) {
+	const out = [
+		slab(plan, 0, TOP_Z - 2, "mid", 0.6),
+		slab(k.insetPlan(plan, -1.2), TOP_Z - 2, 2, "mid", 0.4),
+	];
+	out.push(L(k.sideSeam(plan, 6, P), { tone: "faint" }));
+	out.push(
+		k.faceTextSvg(k.sideMatrix([plan.x + plan.w / 2, plan.y + plan.d], 9, P, "left"), label, {
+			size: 3.4,
+			tone: "lo",
+			anchor: "middle",
+		}),
+	);
+	out.push(slab({ x: plan.x + 3, y: plan.y + 2, w: 16, d: 12, r: 1 }, TOP_Z, 12, "mid", 0.5));
+	out.push(slab({ x: plan.x + 7, y: plan.y + 5, w: 8, d: 6, r: 0.6 }, TOP_Z + 12, 3, "mid", 0.3));
+	return out.join("");
+}
+
+/** A builder robot: a weighted base, a torso, a head with a visor. */
+function robot({ x, y }: { x: number; y: number }) {
+	return [
+		`<path class="iso-halo" d="${k.haloOf({ x: x - 6, y: y - 6, w: 12, d: 12, r: 6 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`,
+		S(k.cylinder(x, y, 6, 0, 3, P, 32, 0.6), { tone: "mid" }),
+		S(k.cylinder(x, y, 2, 3, 8, P, 18), { tone: "mid", crease: "none" }),
+		S(k.cylinder(x, y, 5, 11, 18, P, 32, 0.8), { tone: "hi" }),
+		L(k.sideArc(x, y, 5, 20, P, 20), { tone: "faint" }),
+		S(k.cylinder(x, y, 1.6, 29, 2, P, 14), { tone: "mid", crease: "none" }),
+		S(k.cylinder(x, y, 4.2, 31, 8, P, 28, 1.2), { tone: "hi" }),
+		L(k.sideArc(x, y, 4.2, 35.5, P, 16), { tone: "lit" }),
+	].join("");
+}
+
+/** One cache archive, a box named after its task hash. */
+const archive = (x: number, y: number, z: number) => {
+	const plan = { x, y, w: BOX.w, d: BOX.d, r: 0.6 };
+	return (
+		S(k.slabOf(plan, z, BOX.h, P, 3, 0.4), { tone: "hi" }) +
+		L(k.lineOnTop([x + BOX.w / 2, y + 0.6], [x + BOX.w / 2, y + BOX.d - 0.6], z + BOX.h, P), {
+			tone: "mid",
+		})
+	);
+};
+// Two slots per surface, one per task (ui, web).
+const slots = (plan: k.Plan, from: number, z: number) =>
+	[0, 1].map((i) => archive(plan.x + from + i * (BOX.w + 3), plan.y + (plan.d - BOX.d) / 2, z));
+const ART = {
+	room: room(),
+	back: shelf(SHELF.laptop) + shelf(SHELF.ci) + cabinet(),
+	benches: bench(LAPTOP.bench, "YOUR LAPTOP") + bench(CI.bench, "CI RUNNER"),
+	robots: robot(LAPTOP.robot) + robot(CI.robot),
+	laptopShelf: slots(SHELF.laptop, 6, TOP_Z),
+	remote: slots(REMOTE, 6, TOP_Z),
+	laptopBench: slots(LAPTOP.bench, 24, TOP_Z),
+	ciBench: slots(CI.bench, 24, TOP_Z),
+};
+const lampAt = (plan: k.Plan) =>
+	S(k.cylinder(plan.x + 11, plan.y + 8, 1.8, TOP_Z + 15, 2.4, P, 20, 0.5), {
+		tone: "hi",
+		lit: true,
+	});
+const LAMP = { laptop: lampAt(LAPTOP.bench), ci: lampAt(CI.bench) };
+const flow = (from: k.Point3, to: k.Point3) => k.pathOf([at(...from), at(...to)]);
+const UPLOAD = flow(
+	[LAPTOP.bench.x + 40, LAPTOP.bench.y, TOP_Z + 8],
+	[REMOTE.x + 10, REMOTE.y + REMOTE.d, TOP_Z + 8],
+);
+const DOWNLOAD = flow(
+	[REMOTE.x + REMOTE.w - 10, REMOTE.y + REMOTE.d, TOP_Z + 8],
+	[CI.bench.x + 30, CI.bench.y, TOP_Z + 8],
+);
+
+const html = (markup: string) => ({ __html: markup });
+// Where each speech bubble or sign points, as a share of the figure.
+const pin = (x: number, y: number, z: number): CSSProperties => {
+	const [px, py] = k.iso([x, y, z], P);
+	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
+};
+const SAYS = {
+	laptop: pin(LAPTOP.robot.x, LAPTOP.robot.y, 46),
+	ci: pin(CI.robot.x, CI.robot.y, 46),
+	remote: pin(REMOTE.x + REMOTE.w / 2, REMOTE.y, 44),
+};
+// One colour per kind of content: yellow is built by a build script, teal comes from the local cache,
+// blue from the remote cache.
+const TINT_CSS = `
+.iso{--ws-built:var(--primary);--ws-built-line:color-mix(in oklab,var(--primary) 55%,#000);--ws-local:#00696c;--ws-remote:#3e63dd}
+.dark .iso{--ws-built-line:var(--primary);--ws-local:#7dd5d7;--ws-remote:#8db4ff}
+.ws-built{--tint:var(--ws-built);--tint-line:var(--ws-built-line)}
+.ws-local{--tint:var(--ws-local);--tint-line:var(--ws-local)}
+.ws-remote{--tint:var(--ws-remote);--tint-line:var(--ws-remote)}
+.ws-built,.ws-local,.ws-remote{
+  --anatomy-paper:color-mix(in oklab,var(--tint) 14%,var(--anatomy-card));--anatomy-face:var(--anatomy-paper);
+  --anatomy-top:color-mix(in oklab,var(--tint) 30%,var(--anatomy-card));--anatomy-lit-top:var(--anatomy-top);
+  --anatomy-shade-0:color-mix(in oklab,var(--tint) 46%,var(--anatomy-card));--anatomy-shade-1:color-mix(in oklab,var(--tint) 40%,var(--anatomy-card));
+  --anatomy-shade-2:color-mix(in oklab,var(--tint) 34%,var(--anatomy-card));--anatomy-shade-3:color-mix(in oklab,var(--tint) 28%,var(--anatomy-card));
+  --anatomy-lit-shade:var(--anatomy-shade-1);
+  --anatomy-hi:var(--tint-line);--anatomy-mid:var(--tint-line);--anatomy-lo:color-mix(in oklab,var(--tint-line) 60%,var(--anatomy-card));--anatomy-lit:var(--tint-line)}
+.ws-flow{stroke:var(--tint-line);stroke-width:1.4;stroke-dasharray:3 4}
+.iso .iso-plate{padding:40px 8px 44px}`;
+
+// Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
+const motion = "motion-reduce:transition-none";
+const fade = (on: boolean, delay = 0): CSSProperties => ({
+	opacity: on ? 1 : 0,
+	transform: on ? "none" : "translateY(-6px)",
+	transition: `opacity 300ms ease ${on ? delay : 0}ms, transform 300ms cubic-bezier(0.23, 1, 0.32, 1) ${on ? delay : 0}ms`,
+});
+
+/** Boxes in their slots: the first `count` are shown, each tinted by where it came from. */
+function Boxes({ art, kinds, delay = 0 }: { art: string[]; kinds: string[]; delay?: number }) {
+	return art.map((markup, i) => (
+		<g
+			className={`${motion} ws-${kinds[i] ?? "built"}`}
+			dangerouslySetInnerHTML={html(markup)}
+			key={markup}
+			style={fade(i < kinds.length, delay + i * 120)}
+		/>
+	));
+}
+
+/**
+ * A workshop with two machines and a remote cache between them. The laptop builds each task once and
+ * shelves its output as a box named after the task hash; the next run takes the box off the shelf.
+ * The CI runner has an empty shelf, so it fetches the same boxes from the remote cache.
+ */
+export default function Workshop(props: VisualizationProps) {
+	const {
+		stage,
+		run,
+		runs,
+		tasks,
+		firstHash,
+		building,
+		laptopShelf,
+		remoteShelf,
+		laptopBench,
+		ciBench,
+		lines,
+		cold,
+		warm,
+		saved,
+		ci,
+		readout,
+	} = story(props);
+	const hashes = tasks.map((t) => `${t.name} ${t.hash.slice(0, 8)}`).join(", ");
+
+	return (
+		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-4">
+			<style href="anatomy-iso-workshop" precedence="default">
+				{k.ISO_CSS + TINT_CSS}
+			</style>
+			<div className="iso-plate w-full">
+				<div aria-hidden="true" className="iso-plate-corners">
+					<span className="iso-plate-corner" data-corner="fig">
+						Fig 1
+					</span>
+					<span className="iso-plate-corner" data-corner="title">
+						Three runs of turbo run build
+					</span>
+					<span className="iso-plate-corner" data-corner="hint">
+						← → step the runs
+					</span>
+					<span className="iso-plate-corner" data-corner="readout">
+						{readout}
+					</span>
+				</div>
+				<div className="relative">
+					<svg
+						aria-label={`A workshop. On the laptop, a robot builds ${tasks.length} tasks (${hashes}) in ${ms(cold)} and shelves each output as a box named after its hash, uploading a copy to the remote cache. The second run takes the boxes off the shelf in ${ms(warm)}. A CI runner with an empty shelf fetches them from the remote cache in ${ms(ci)}. Now: ${readout}.`}
+						className="iso-svg"
+						role="img"
+						viewBox={`0 0 ${W} ${H}`}
+					>
+						<g dangerouslySetInnerHTML={html(ART.room + ART.back)} />
+						<Boxes art={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} />
+						<Boxes art={ART.remote} kinds={Array(remoteShelf).fill("remote")} delay={200} />
+						<g dangerouslySetInnerHTML={html(ART.robots + ART.benches)} />
+						<g
+							className={motion}
+							dangerouslySetInnerHTML={html(LAMP.laptop)}
+							style={{ opacity: building ? 1 : 0, transition: "opacity 200ms ease" }}
+						/>
+						<Boxes art={ART.laptopBench} kinds={laptopBench.map((b) => b.kind)} />
+						<Boxes art={ART.ciBench} kinds={ciBench.map((b) => b.kind)} delay={200} />
+						<g className="ws-remote">
+							<path
+								className={`iso-line ws-flow ${motion}`}
+								d={UPLOAD}
+								style={{ opacity: stage === 2 ? 1 : 0, transition: "opacity 300ms ease" }}
+							/>
+							<path
+								className={`iso-line ws-flow ${motion}`}
+								d={DOWNLOAD}
+								style={{ opacity: stage === 5 ? 1 : 0, transition: "opacity 300ms ease" }}
+							/>
+						</g>
+					</svg>
+					{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
+					<Say at={SAYS.laptop} on={stage === 0}>
+						Fingerprints: <b className="font-mono">{hashes}</b>
+					</Say>
+					<Say at={SAYS.laptop} on={stage === 1}>
+						Nothing stored under <b className="font-mono">{firstHash}</b>. Building it.
+					</Say>
+					<Say at={SAYS.remote} on={stage === 2}>
+						Stored <b className="font-mono text-[var(--ws-remote)]">{firstHash}</b>
+					</Say>
+					<Say at={SAYS.laptop} on={stage === 3}>
+						Seen <b className="font-mono text-[var(--ws-local)]">{firstHash}</b> before: no build.
+					</Say>
+					<Say at={SAYS.laptop} on={stage === 4}>
+						<b>&gt;&gt;&gt; FULL TURBO</b> in {ms(warm)}, {ms(saved)} of build time saved
+					</Say>
+					<Say at={SAYS.ci} on={stage === 5}>
+						My shelf is empty. The remote cache has{" "}
+						<b className="font-mono text-[var(--ws-remote)]">{firstHash}</b>.
+					</Say>
+				</div>
+			</div>
+			<Terminal lines={lines} run={run} runs={runs} />
+			<figcaption className="iso-legend">
+				<span className="iso-caption">
+					Each box is one task's output, named after its hash. Yellow was built by a build script (
+					{ms(cold)} for the cold run). Teal came off the laptop's own shelf,{" "}
+					<code>.turbo/cache</code> ({ms(warm)}). Blue came from the remote cache to a CI runner
+					that never built it ({ms(ci)}).
+				</span>
+			</figcaption>
+		</figure>
+	);
+}
+
+const LINE_CLASS: Record<Line["kind"], string> = {
+	command: "text-foreground",
+	miss: "text-[var(--ws-built-line)]",
+	hit: "text-[var(--ws-local)]",
+	log: "text-muted-foreground",
+	total: "text-foreground",
+	turbo: "font-bold text-foreground",
+};
+
+/** The real terminal output of the current run, with every run's time on its tab. */
+function Terminal({
+	lines,
+	run,
+	runs,
+}: {
+	lines: Line[];
+	run: number;
+	runs: { n: number; machine: string; ms: number; done: boolean }[];
+}) {
+	return (
+		<div className="w-full overflow-hidden rounded-xl border bg-card text-left font-mono text-xs shadow-sm">
+			<ol aria-label="Runs" className="flex border-b">
+				{runs.map((r) => (
+					<li
+						aria-current={r.n === run ? "step" : undefined}
+						className={`flex-1 px-2 py-1.5 ${r.n === run ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground"}`}
+						key={r.n}
+					>
+						Run {r.n} · {r.machine}
+						{r.done ? ` · ${ms(r.ms)}` : ""}
+					</li>
+				))}
+			</ol>
+			<pre
+				className={`overflow-x-auto px-3 py-2 leading-5 ${run === 3 ? "[--ws-local:var(--ws-remote)]" : ""}`}
+			>
+				{lines.map((line, i) => (
+					<div className={LINE_CLASS[line.kind]} key={`${i}-${line.text}`}>
+						{line.text}
+					</div>
+				))}
+			</pre>
+		</div>
+	);
+}
+
+function Say({ at, on, children }: { at: CSSProperties; on: boolean; children: ReactNode }) {
+	return (
+		<p
+			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute max-w-[18rem] rounded-lg border bg-card px-2 py-1 text-center text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
+			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? 150 : 0}ms` }}
+		>
+			{children}
+		</p>
+	);
+}
