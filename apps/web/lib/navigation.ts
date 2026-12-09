@@ -7,10 +7,13 @@ export type ExperimentLink = {
 	steps: string[];
 };
 
-/** Every Tag in use, sorted. */
+/** Every Tag in use, sorted. O(n log n) in Experiments; fine for thousands, the sidebar's real limit. */
 export const listTags = (experiments: ExperimentLink[]) =>
 	[...new Set(experiments.flatMap((e) => e.tags))].sort();
 
-/** The Experiments with at least one of the chosen Tags, each once, in their given order. No Tags keeps them all. */
+/**
+ * The Experiments with at least one of the chosen Tags, each once, in their given order. No Tags keeps them all.
+ * O(n × t × c) for n Experiments, t Tags each and c chosen Tags; t and c stay tiny, so effectively O(n).
+ */
 export const filterByTags = <T extends { tags: string[] }>(experiments: T[], tags: string[]) =>
 	tags.length === 0 ? experiments : experiments.filter((e) => e.tags.some((t) => tags.includes(t)));

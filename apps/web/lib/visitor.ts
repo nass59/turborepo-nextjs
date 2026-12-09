@@ -15,12 +15,13 @@ const empty: Visitor = { progress: {}, bookmarks: [] };
 /** Reads stored data, falling back to nothing on a missing, broken or foreign value. */
 export function parseVisitor(raw: string | null): Visitor {
 	try {
+		// Untrusted: anything can be in storage, so every field is checked below.
 		const data = JSON.parse(raw ?? "null") as Partial<Visitor> | null;
 		const progress = Object.fromEntries(
 			Object.entries(data?.progress ?? {}).filter(
-				([, n]) => Number.isInteger(n) && (n as number) > 0,
+				(entry): entry is [string, number] => Number.isInteger(entry[1]) && entry[1] > 0,
 			),
-		) as Record<string, number>;
+		);
 		const bookmarks = Array.isArray(data?.bookmarks)
 			? data.bookmarks.filter((s): s is string => typeof s === "string")
 			: [];
@@ -54,6 +55,7 @@ function read() {
 }
 
 const listeners = new Set<() => void>();
+// useSyncExternalStore needs the same object back while storage is unchanged, or it re-renders forever.
 let cache: { raw: string | null; visitor: Visitor } | undefined;
 
 function snapshot() {
@@ -84,6 +86,7 @@ export function updateVisitor(change: (visitor: Visitor) => Visitor) {
 		return;
 	}
 
+	// Storage full or blocked: the change is dropped, and the site keeps working without memory.
 	try {
 		localStorage.setItem(KEY, JSON.stringify(after));
 	} catch {

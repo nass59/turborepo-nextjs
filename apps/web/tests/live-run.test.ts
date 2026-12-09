@@ -1,0 +1,62 @@
+import type { Step } from "@workspace/trace";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { startRun } from "@/app/[experiment]/use-live-run";
+
+const vocabulary = { "request-start": "Request sent", "response-end": "Response ended" };
+
+const steps: Step[] = [
+	{ title: "Sent", text: "", anchor: "request-start", lines: [], soFar: ["request-start"] },
+	{ title: "Ended", text: "", anchor: "response-end", lines: [], soFar: ["response-end"] },
+];
+
+function serve(body: string, status = 200) {
+	vi.stubGlobal("fetch", async () => new Response(body, { status }));
+}
+
+const line = (type: string, t: number) => JSON.stringify({ type, t, data: {} });
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+describe("startRun", () => {
+	it("turns the streamed lines into a Trace and anchors every Step on it", async () => {
+		serve(`${line("request-start", 0)}\n${line("response-end", 42)}\n`);
+
+		const { trace, steps: resolved } = await startRun("demo", steps, vocabulary);
+
+		expect(trace.events.map((e) => e.t)).toEqual([0, 42]);
+		expect(resolved.map((s) => s.at)).toEqual([0, 1]);
+		expect(resolved[1]?.values).toEqual([{ type: "response-end", label: "Response ended", t: 42 }]);
+	});
+
+	it("fails with the status when the Run endpoint refuses", async () => {
+		serve("Not a Live Experiment", 404);
+
+		await expect(startRun("demo", steps, vocabulary)).rejects.toThrow(
+			"the Run endpoint returned 404",
+		);
+	});
+
+	it("fails when a streamed line is not JSON", async () => {
+		serve(`${line("request-start", 0)}\n{"type":`);
+
+		await expect(startRun("demo", steps, vocabulary)).rejects.toThrow(SyntaxError);
+	});
+
+	it("fails when an event breaks the Trace contract", async () => {
+		serve(`${line("request-start", 0)}\n${line("teleported", 5)}\n`);
+
+		await expect(startRun("demo", steps, vocabulary)).rejects.toThrow(
+			'"teleported" is not in the vocabulary',
+		);
+	});
+
+	it("fails when a Step's anchor never happened", async () => {
+		serve(`${line("request-start", 0)}\n`);
+
+		await expect(startRun("demo", steps, vocabulary)).rejects.toThrow(
+			'anchor "response-end" is not in the Trace',
+		);
+	});
+});

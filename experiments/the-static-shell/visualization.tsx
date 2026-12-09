@@ -506,12 +506,14 @@ function Say({
 	brief?: boolean;
 	children: ReactNode;
 }) {
+	const fade = { opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` };
+
 	return (
 		<p
 			className={`-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none ${brief ? "animate-[shop-say_1.6s_ease_forwards] motion-reduce:hidden" : ""}`}
 			style={{
 				...at,
-				...(brief ? {} : { opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` }),
+				...(brief ? {} : fade),
 			}}
 		>
 			{children}

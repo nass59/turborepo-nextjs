@@ -76,6 +76,7 @@ export function parseTrace(input: unknown, vocabulary: Vocabulary): Trace {
 /**
  * Anchor every Step on the first event of its type, and read its "So far" values
  * from the events up to that anchor. Throws if an anchor or value is missing.
+ * O(s × v × e) for s Steps, v "So far" values each and e events; all stay small (a few hundred events).
  */
 export function resolveSteps(steps: Step[], trace: Trace, vocabulary: Vocabulary): ResolvedStep[] {
 	const firstAt = (type: string, until = trace.events.length - 1) =>

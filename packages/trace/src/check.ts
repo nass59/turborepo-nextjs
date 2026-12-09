@@ -51,7 +51,7 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 	try {
 		resolveSteps(experiment.steps, parseTrace(trace, experiment.vocabulary), experiment.vocabulary);
 	} catch (error) {
-		problems.push(`Reference Trace: ${(error as Error).message}`);
+		problems.push(`Reference Trace: ${error instanceof Error ? error.message : String(error)}`);
 	}
 
 	// ponytail: a character cap, so the intro stays readable at a glance; the Steps carry the detail.
