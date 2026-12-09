@@ -2,7 +2,7 @@
 
 import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
-import * as k from "./iso/iso-kit";
+import * as k from "@workspace/iso-kit";
 import { type Line, ms, story } from "./story";
 
 // World units: x along the workshop, y toward the viewer, z up. Built once at module load.

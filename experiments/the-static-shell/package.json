@@ -10,6 +10,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@workspace/iso-kit": "workspace:*",
 		"next": "^16.5.0",
 		"react": "~19.2.9",
 		"react-dom": "~19.2.9"

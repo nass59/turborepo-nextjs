@@ -8,6 +8,7 @@
 				"$TURBO_DEFAULT$",
 				".env*",
 				"$TURBO_ROOT$/experiments/**",
+				"$TURBO_ROOT$/packages/iso-kit/**",
 				"!$TURBO_ROOT$/experiments/*/.next/**"
 			],
 			"outputs": [".next/**", "!.next/cache/**", "generated/**"]
@@ -16,6 +17,7 @@
 			"inputs": [
 				"$TURBO_DEFAULT$",
 				"$TURBO_ROOT$/experiments/**",
+				"$TURBO_ROOT$/packages/iso-kit/**",
 				"!$TURBO_ROOT$/experiments/*/.next/**"
 			]
 		},
