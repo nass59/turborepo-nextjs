@@ -24,6 +24,7 @@ export function parseVisitor(raw: string | null): Visitor {
 		const bookmarks = Array.isArray(data?.bookmarks)
 			? data.bookmarks.filter((s): s is string => typeof s === "string")
 			: [];
+
 		return { progress, bookmarks };
 	} catch {
 		return empty;
@@ -57,13 +58,18 @@ let cache: { raw: string | null; visitor: Visitor } | undefined;
 
 function snapshot() {
 	const raw = read();
-	if (cache?.raw !== raw) cache = { raw, visitor: parseVisitor(raw) };
+
+	if (cache?.raw !== raw) {
+		cache = { raw, visitor: parseVisitor(raw) };
+	}
+
 	return cache.visitor;
 }
 
 function subscribe(listener: () => void) {
 	listeners.add(listener);
 	window.addEventListener("storage", listener);
+
 	return () => {
 		listeners.delete(listener);
 		window.removeEventListener("storage", listener);
@@ -73,13 +79,20 @@ function subscribe(listener: () => void) {
 export function updateVisitor(change: (visitor: Visitor) => Visitor) {
 	const before = snapshot();
 	const after = change(before);
-	if (after === before) return;
+
+	if (after === before) {
+		return;
+	}
+
 	try {
 		localStorage.setItem(KEY, JSON.stringify(after));
 	} catch {
 		return;
 	}
-	for (const listener of listeners) listener();
+
+	for (const listener of listeners) {
+		listener();
+	}
 }
 
 /** The stored Visitor. Empty on the server and during hydration, so the markup always matches. */

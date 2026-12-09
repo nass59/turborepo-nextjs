@@ -13,25 +13,38 @@ const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
 async function measure(): Promise<Trace> {
 	const events: Trace["events"] = [];
-	for await (const event of run(new URL(url))) events.push(event);
+
+	for await (const event of run(new URL(url))) {
+		events.push(event);
+	}
+
 	return { events };
 }
 
 async function waitForServer(server: ChildProcess) {
 	for (let i = 0; i < 100; i++) {
-		if (server.exitCode !== null) throw new Error("next start exited");
+		if (server.exitCode !== null) {
+			throw new Error("next start exited");
+		}
+
 		const ok = await fetch(url).then(
 			() => true,
 			() => false,
 		);
-		if (ok) return;
+
+		if (ok) {
+			return;
+		}
+
 		await new Promise((r) => setTimeout(r, 200));
 	}
+
 	throw new Error("next start did not answer");
 }
 
 execFileSync(process.execPath, [next, "build"], { stdio: "inherit" });
 const server = spawn(process.execPath, [next, "start", "-p", String(port)], { stdio: "ignore" });
+
 try {
 	await waitForServer(server);
 	await measure(); // warm-up: the first request pays one-off startup costs

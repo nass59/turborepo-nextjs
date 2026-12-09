@@ -47,12 +47,15 @@ function floor() {
 	const out = [`<path class="iso-halo" d="${k.haloOf(FLOOR, -6, 6, P)}"/>`];
 	out.push(S(k.slabOf(FLOOR, -6, 6, P, 6, 1), { tone: "mid" }));
 	const tiles = [];
+
 	for (let x = FLOOR.x + 22; x < FLOOR.x + FLOOR.w; x += 22) {
 		tiles.push(k.lineOnTop([x, FLOOR.y + 4], [x, FLOOR.y + FLOOR.d], 0, P));
 	}
+
 	for (let y = FLOOR.y + 26; y < FLOOR.y + FLOOR.d; y += 22) {
 		tiles.push(k.lineOnTop([FLOOR.x + 4, y], [FLOOR.x + FLOOR.w, y], 0, P));
 	}
+
 	out.push(L(tiles.join(""), { tone: "faint" }));
 	// The back and left walls, with a skirting board and a shelf of signage rails.
 	out.push(box(FLOOR.x, FLOOR.y, FLOOR.w, 4, 0, WALL_H, "mid", 0.6));
@@ -72,6 +75,7 @@ function floor() {
 	const mat = { x: -58, y: 27, w: 36, d: 12, r: 2 };
 	out.push(S(k.slabOf(mat, 0, 0.6, P, 3), { tone: "lo", crease: "none" }));
 	out.push(L(k.planOutline(k.insetPlan(mat, 2.5), 0.6, P, 3), { tone: "faint" }));
+
 	return out.join("");
 }
 
@@ -79,9 +83,11 @@ function stockroom() {
 	const out: string[] = [];
 	// A four-post rack of three shelves, every shelf stacked with keyboard boxes: the stock.
 	const rack = { x: 62, y: FLOOR.y + 6, w: 92, d: 14 };
+
 	for (const x of [rack.x, rack.x + rack.w - 2.5]) {
 		out.push(box(x, rack.y, 2.5, 2.5, 0, 50));
 	}
+
 	[2, 18, 34].forEach((z, shelf) => {
 		out.push(S(k.slabOf({ ...rack, r: 0.6 }, z, 1.6, P, 3, 0.3), { tone: "mid" }));
 		const widths =
@@ -108,13 +114,16 @@ function stockroom() {
 			x += w;
 		});
 	});
+
 	for (const x of [rack.x, rack.x + rack.w - 2.5]) {
 		out.push(box(x, rack.y + rack.d - 2.5, 2.5, 2.5, 0, 50));
 	}
+
 	// The partition with its doorway, and a lamp over the door.
 	out.push(box(DOOR.x, FLOOR.y + 4, 4, DOOR.from - FLOOR.y - 4, 0, WALL_H, "mid", 0.6));
 	out.push(box(DOOR.x - 1, DOOR.from, 6, 3, 0, WALL_H, "mid", 0.4));
 	out.push(D([at(DOOR.x + 2, DOOR.from - 10, WALL_H)], { size: 0.6 }));
+
 	return out.join("");
 }
 
@@ -137,9 +146,13 @@ function display() {
 	const board = { x: -136, y: -48, w: 32, d: 12, r: 1.2 };
 	out.push(S(k.slabOf(board, 16, 2.6, P, 3, 0.5), { tone: "hi" }));
 	const keys = [];
-	for (let row = 0; row < 4; row++)
-		for (let col = 0; col < 12; col++)
+
+	for (let row = 0; row < 4; row++) {
+		for (let col = 0; col < 12; col++) {
 			keys.push(at(board.x + 2.6 + col * 2.4, board.y + 2.2 + row * 2.5, 18.6));
+		}
+	}
+
 	out.push(D(keys, { size: 0.45, tone: "lo" }));
 	const tag = { x: -114, y: -34, w: 12, d: 6, r: 0.5 };
 	out.push(S(k.slabOf(tag, 16, 0.6, P, 2), { tone: "hi", crease: "none" }));
@@ -150,12 +163,14 @@ function display() {
 		}),
 		"</g>",
 	);
+
 	return out.join("");
 }
 
 function clerk() {
 	// A shop robot: a weighted base, a torso, a head with a visor, and a clipboard.
 	const { x, y } = CLERK;
+
 	return [
 		`<path class="iso-halo" d="${k.haloOf({ x: x - 6, y: y - 6, w: 12, d: 12, r: 6 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`,
 		S(k.cylinder(x, y, 6, 0, 3, P, 32, 0.6), { tone: "mid" }),
@@ -173,6 +188,7 @@ function clerk() {
 function carried() {
 	// One keyboard box from the rack, held up in front of the clerk: the stock, fetched for this request.
 	const plan = { x: CLERK.x - 8, y: CLERK.y + 7, w: 16, d: 6, r: 0.8 };
+
 	return `<g class="shop-hole">${S(k.slabOf(plan, 30, 6, P, 3, 0.5), { tone: "hi" })}${L(k.lineOnTop([plan.x + 2, plan.y + 3], [plan.x + 14, plan.y + 3], 36, P), { tone: "mid" })}</g>`;
 }
 
@@ -182,6 +198,7 @@ function customer() {
 	const out = [
 		`<path class="iso-halo" d="${k.haloOf({ x: x - 6, y: y - 4, w: 12, d: 8, r: 4 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`,
 	];
+
 	for (const dx of [-2.4, 2.4]) {
 		out.push(
 			S(k.slabOf({ x: x + dx - 1.6, y: y - 3.4, w: 3.2, d: 5, r: 1.2 }, 0, 1.8, P, 3), {
@@ -190,17 +207,22 @@ function customer() {
 		);
 		out.push(S(k.cylinder(x + dx, y, 1.5, 1.8, 16, P, 14), { tone: "mid", crease: "none" }));
 	}
+
 	out.push(
 		S(k.slabOf({ x: x - 5.2, y: y - 2.8, w: 10.4, d: 5.6, r: 2.6 }, 17, 15, P, 6, 0.8), {
 			tone: "mid",
 		}),
 	);
 	out.push(L(k.segment([x, y + 2.8, 18], [x, y + 2.8, 31], P), { tone: "faint" }));
-	for (const dx of [-6.2, 6.2])
+
+	for (const dx of [-6.2, 6.2]) {
 		out.push(S(k.cylinder(x + dx, y, 1.3, 19, 12, P, 12), { tone: "mid", crease: "none" }));
+	}
+
 	out.push(S(k.cylinder(x, y, 1.4, 32, 1.6, P, 12), { tone: "mid", crease: "none" }));
 	out.push(S(k.cylinder(x, y, 3.4, 33.6, 7, P, 28, 1.4), { tone: "hi" }));
 	out.push(S(k.cylinder(x, y + 0.6, 3.6, 39.2, 2.2, P, 28, 1.1), { tone: "lo" }));
+
 	return out.join("");
 }
 
@@ -208,8 +230,11 @@ function counter() {
 	const out = [S(k.slabOf(COUNTER, 0, TOP_Z - 2, P, 3, 0.6), { tone: "mid" })];
 	out.push(L(k.sideSeam(COUNTER, 6, P), { tone: "faint" }));
 	const face = COUNTER.y + COUNTER.d;
-	for (const x of [-26, 0, 26])
+
+	for (const x of [-26, 0, 26]) {
 		out.push(L(k.segment([x, face, 8], [x, face, TOP_Z - 4], P), { tone: "faint" }));
+	}
+
 	out.push(S(k.slabOf(k.insetPlan(COUNTER, -1.5), TOP_Z - 2, 2, P, 3, 0.5), { tone: "mid" }));
 	// A till at the left end: drawer, body, a tilted screen on a neck.
 	out.push(
@@ -231,6 +256,7 @@ function counter() {
 	out.push(L(ticks.minor, { tone: "lo" }), L(ticks.major, { tone: "mid" }));
 	out.push(L(k.ring(TIMER.x, TIMER.y, 0.8, TIMER.z, P, 12), { tone: "mid" }));
 	out.push(S(k.cylinder(47, 19, 2.6, TOP_Z, 1.4, P, 20), { tone: "mid" }));
+
 	return out.join("");
 }
 
@@ -262,13 +288,17 @@ const TIMER_AT = k.topMatrix([TIMER.x, TIMER.y], TIMER.z + 0.2, P);
 const html = (markup: string) => ({ __html: markup });
 const along = (by: k.Point3) => {
 	const [x, y] = k.axisVector(P, by);
+
 	return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
 };
+
 // Where each speech bubble points, as a share of the figure.
 const pin = (x: number, y: number, z: number): CSSProperties => {
 	const [px, py] = k.iso([x, y, z], P);
+
 	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
 };
+
 const SAYS = {
 	customer: pin(CUSTOMER.x, CUSTOMER.y, 46),
 	clerk: pin(CLERK.x, CLERK.y, 46),
@@ -314,6 +344,7 @@ function Walk({
 	children: ReactNode;
 }) {
 	const none: k.Point3 = [0, 0, 0];
+
 	return (
 		<g
 			className={motion}
@@ -504,10 +535,16 @@ function Poster(props: {
 	const line = { vectorEffect: "non-scaling-stroke" } as const;
 	const [name = "", price = ""] = props.product.split(",").map((part) => part.trim());
 	const keys = [];
-	for (let row = 0; row < 3; row++)
-		for (let col = 0; col < 11; col++) keys.push([6.5 + col * 2.8, 19.5 + row * 2.2]);
+
+	for (let row = 0; row < 3; row++) {
+		for (let col = 0; col < 11; col++) {
+			keys.push([6.5 + col * 2.8, 19.5 + row * 2.2]);
+		}
+	}
+
 	// The stock sticker, tilted like one slapped on by hand.
 	const sticker = "rotate(-5 57 24)";
+
 	return (
 		<g className="font-sans" transform={POSTER_AT}>
 			<rect

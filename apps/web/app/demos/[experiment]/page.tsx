@@ -13,6 +13,10 @@ export const metadata: Metadata = { robots: { index: false } };
 /** Serves a Live Experiment's Demo page, unchanged, for the Run endpoint to request and time. */
 export default async function DemoPage({ params }: PageProps<"/demos/[experiment]">) {
 	const Demo = getLiveExperiment((await params).experiment)?.live.Demo;
-	if (!Demo) notFound();
+
+	if (!Demo) {
+		notFound();
+	}
+
 	return <Demo />;
 }

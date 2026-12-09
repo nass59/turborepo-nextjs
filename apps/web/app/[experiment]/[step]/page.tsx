@@ -13,7 +13,11 @@ async function find(params: PageProps<"/[experiment]/[step]">["params"]) {
 	const { experiment: slug, step } = await params;
 	const entry = getExperiment(slug);
 	const current = entry?.steps[Number(step) - 1];
-	if (!entry || !current || String(Number(step)) !== step) notFound();
+
+	if (!entry || !current || String(Number(step)) !== step) {
+		notFound();
+	}
+
 	return { entry, current };
 }
 
@@ -21,12 +25,14 @@ export async function generateMetadata({
 	params,
 }: PageProps<"/[experiment]/[step]">): Promise<Metadata> {
 	const { entry, current } = await find(params);
+
 	return { title: `${current.title} · ${entry.experiment.title}`, description: current.text };
 }
 
 /** Rejects unknown Steps. Inside Suspense, so the shared App Shell never depends on the URL. */
 async function StepGuard({ params }: PageProps<"/[experiment]/[step]">) {
 	await find(params);
+
 	return null;
 }
 

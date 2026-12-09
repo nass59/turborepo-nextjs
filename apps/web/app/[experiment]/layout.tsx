@@ -22,7 +22,11 @@ export default function ExperimentLayout(props: LayoutProps<"/[experiment]">) {
 
 async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 	const entry = getExperiment((await params).experiment);
-	if (!entry) notFound();
+
+	if (!entry) {
+		notFound();
+	}
+
 	const { slug, experiment, trace, steps, code, testedOn, Visualization, live } = entry;
 	const lines = await highlight(code, experiment.code);
 

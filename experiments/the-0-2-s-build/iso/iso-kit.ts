@@ -50,6 +50,7 @@ interface Camera {
 export function cameraOf({ scale, azimuth = AZIMUTH, elevation = ELEVATION }: Projection): Camera {
 	const a = azimuth * RADIANS;
 	const e = elevation * RADIANS;
+
 	return {
 		sinA: Math.sin(a),
 		cosA: Math.cos(a),
@@ -62,6 +63,7 @@ export function cameraOf({ scale, azimuth = AZIMUTH, elevation = ELEVATION }: Pr
 export function iso([x, y, z]: Point3, projection: Projection): Flat {
 	const { origin } = projection;
 	const { sinA, cosA, sinE, cosE, k } = cameraOf(projection);
+
 	return [
 		origin[0] + (x * sinA - y * cosA) * k,
 		origin[1] + ((x * cosA + y * sinA) * sinE - z * cosE) * k,
@@ -70,21 +72,27 @@ export function iso([x, y, z]: Point3, projection: Projection): Flat {
 
 export function towardViewer(projection: Projection): Plane {
 	const { sinA, cosA } = cameraOf(projection);
+
 	return [cosA, sinA];
 }
 
 export function depthOf([x, y, z]: Point3, projection: Projection) {
 	const { sinA, cosA, sinE, cosE } = cameraOf(projection);
+
 	return (x * cosA + y * sinA) * cosE + z * sinE;
 }
 
 const tenth = (value: number) => {
 	const text = (Math.round(value * 10) / 10).toFixed(1).replace(/\.0$/, "");
+
 	return text === "-0" ? "0" : text;
 };
 
 export function pathOf(points: Flat[], closed = false) {
-	if (!points.length) return "";
+	if (!points.length) {
+		return "";
+	}
+
 	return (
 		points.map(([x, y], at) => `${at ? "L" : "M"}${tenth(x)} ${tenth(y)}`).join("") +
 		(closed ? "Z" : "")
@@ -102,23 +110,28 @@ export function roundedPlan({ x, y, w, d, r }: Plan, steps = 8): Plane[] {
 		[x + radius, y + radius, 180],
 	];
 	const out: Plane[] = [];
+
 	for (const [cx, cy, start] of corners) {
 		const count = radius > 0 ? steps : 0;
+
 		for (let step = 0; step <= count; step++) {
 			const angle = (start + (count ? (90 * step) / count : 45)) * RADIANS;
 			out.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
 		}
 	}
+
 	return out;
 }
 
 function signedArea(points: Plane[] | Flat[]) {
 	let area = 0;
+
 	for (let index = 0; index < points.length; index++) {
 		const [ax, ay] = points[index]!;
 		const [bx, by] = points[(index + 1) % points.length]!;
 		area += ax * by - bx * ay;
 	}
+
 	return area / 2;
 }
 
@@ -126,28 +139,41 @@ const oriented = (points: Flat[]) => (signedArea(points) < 0 ? [...points].rever
 
 function convexHull(points: Flat[]): Flat[] {
 	const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-	if (sorted.length < 3) return sorted;
+
+	if (sorted.length < 3) {
+		return sorted;
+	}
+
 	const cross = (o: Flat, a: Flat, b: Flat) =>
 		(a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 	const lower: Flat[] = [];
+
 	for (const point of sorted) {
 		while (
 			lower.length >= 2 &&
 			cross(lower[lower.length - 2]!, lower[lower.length - 1]!, point) <= 0
-		)
+		) {
 			lower.pop();
+		}
+
 		lower.push(point);
 	}
+
 	const upper: Flat[] = [];
+
 	for (let index = sorted.length - 1; index >= 0; index--) {
 		const point = sorted[index]!;
+
 		while (
 			upper.length >= 2 &&
 			cross(upper[upper.length - 2]!, upper[upper.length - 1]!, point) <= 0
-		)
+		) {
 			upper.pop();
+		}
+
 		upper.push(point);
 	}
+
 	return [...lower.slice(0, -1), ...upper.slice(0, -1)];
 }
 
@@ -155,22 +181,34 @@ function runsOf(flags: boolean[], want: boolean) {
 	const count = flags.length;
 	const runs: number[][] = [];
 	const start = flags.findIndex((flag, index) => flag !== flags[(index + count - 1) % count]);
-	if (start < 0)
+
+	if (start < 0) {
 		return flags[0] === want
 			? [Array.from({ length: count + 1 }, (_, index) => index % count)]
 			: [];
+	}
+
 	let run: number[] | null = null;
+
 	for (let step = 0; step < count; step++) {
 		const index = (start + step) % count;
+
 		if (flags[index] === want) {
-			if (!run) run = [index];
+			if (!run) {
+				run = [index];
+			}
+
 			run.push((index + 1) % count);
 		} else if (run) {
 			runs.push(run);
 			run = null;
 		}
 	}
-	if (run) runs.push(run);
+
+	if (run) {
+		runs.push(run);
+	}
+
 	return runs;
 }
 
@@ -196,6 +234,7 @@ export function extrude(
 		const dx = bx - ax;
 		const dy = by - ay;
 		const length = Math.hypot(dx, dy) || 1;
+
 		return (counter ? [dy / length, -dx / length] : [-dy / length, dx / length]) as Plane;
 	});
 	const facing = normals.map(([nx, ny]) => nx * vx + ny * vy > 1e-9);
@@ -203,34 +242,56 @@ export function extrude(
 	const bottom = ring.map(([x, y]) => iso([x, y, z], projection));
 	const outline: string[] = [];
 	const crease: string[] = [];
-	for (const run of runsOf(facing, false)) outline.push(pathOf(run.map((index) => top[index]!)));
+
+	for (const run of runsOf(facing, false)) {
+		outline.push(pathOf(run.map((index) => top[index]!)));
+	}
+
 	for (const run of runsOf(facing, true)) {
 		crease.push(pathOf(run.map((index) => top[index]!)));
-		if (height > 0) outline.push(pathOf(run.map((index) => bottom[index]!)));
-	}
-	if (height > 0) {
-		for (let index = 0; index < count; index++) {
-			if (facing[(index + count - 1) % count] !== facing[index])
-				outline.push(pathOf([top[index]!, bottom[index]!]));
+
+		if (height > 0) {
+			outline.push(pathOf(run.map((index) => bottom[index]!)));
 		}
 	}
+
+	if (height > 0) {
+		for (let index = 0; index < count; index++) {
+			if (facing[(index + count - 1) % count] !== facing[index]) {
+				outline.push(pathOf([top[index]!, bottom[index]!]));
+			}
+		}
+	}
+
 	let fill: string;
+
 	if (convex) {
 		fill = pathOf(convexHull([...top, ...bottom]), true);
 	} else {
 		const parts = [pathOf(oriented(top), true), pathOf(oriented(bottom), true)];
+
 		for (let index = 0; index < count; index++) {
-			if (!facing[index]) continue;
+			if (!facing[index]) {
+				continue;
+			}
+
 			const next = (index + 1) % count;
 			parts.push(pathOf(oriented([top[index]!, top[next]!, bottom[next]!, bottom[index]!]), true));
 		}
+
 		fill = parts.join("");
 	}
+
 	const buckets: string[][] = Array.from({ length: SHADES }, () => []);
+
 	if (height > 0) {
 		const [lx, ly] = [-sinA, cosA];
+
 		for (let index = 0; index < count; index++) {
-			if (!facing[index]) continue;
+			if (!facing[index]) {
+				continue;
+			}
+
 			const [nx, ny] = normals[index]!;
 			const lit = (nx * lx + ny * ly + 1) / 2;
 			const shade = Math.min(SHADES - 1, Math.max(0, Math.floor(lit * SHADES)));
@@ -240,7 +301,9 @@ export function extrude(
 			);
 		}
 	}
+
 	let bevel: string | undefined;
+
 	if (options.bevel && options.bevel > 0) {
 		const by = options.bevel;
 		const inset = ring.map(([x, y], index) => {
@@ -249,6 +312,7 @@ export function extrude(
 			const mx = ax + bx;
 			const my = ay + by2;
 			const length = Math.hypot(mx, my) || 1;
+
 			return [x - (mx / length) * by, y - (my / length) * by] as Plane;
 		});
 		const insetTop = inset.map(([x, y]) => iso([x, y, z + height], projection));
@@ -262,6 +326,7 @@ export function extrude(
 			)
 			.join("");
 	}
+
 	return {
 		fill,
 		outline: outline.join(""),
@@ -288,6 +353,7 @@ export function slabOf(
 export function circleRing(cx: number, cy: number, radius: number, steps = 40): Plane[] {
 	return Array.from({ length: steps }, (_, step) => {
 		const angle = (step / steps) * Math.PI * 2;
+
 		return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)] as Plane;
 	});
 }
@@ -354,10 +420,13 @@ export function dotGrid(
 	projection: Projection,
 ): Flat[] {
 	const dots: Flat[] = [];
+
 	for (let row = 0; row < rows; row++) {
-		for (let column = 0; column < columns; column++)
+		for (let column = 0; column < columns; column++) {
 			dots.push(iso([x + column * gap, y + row * gap, z], projection));
+		}
 	}
+
 	return dots;
 }
 
@@ -372,8 +441,15 @@ export function corners({ x, y, w, d }: Plan, inset = 0): Plane[] {
 
 export function boxCorners({ x, y, w, d }: Plan, z0: number, z1: number): Point3[] {
 	const out: Point3[] = [];
-	for (const px of [x, x + w])
-		for (const py of [y, y + d]) for (const z of [z0, z1]) out.push([px, py, z]);
+
+	for (const px of [x, x + w]) {
+		for (const py of [y, y + d]) {
+			for (const z of [z0, z1]) {
+				out.push([px, py, z]);
+			}
+		}
+	}
+
 	return out;
 }
 
@@ -389,11 +465,16 @@ export function knurl(
 ) {
 	const [vx, vy] = towardViewer(projection);
 	const lines: string[] = [];
+
 	for (let index = 0; index < count; index++) {
 		const angle = (index / count) * Math.PI * 2;
 		const nx = Math.cos(angle);
 		const ny = Math.sin(angle);
-		if (nx * vx + ny * vy < 0.15) continue;
+
+		if (nx * vx + ny * vy < 0.15) {
+			continue;
+		}
+
 		lines.push(
 			segment(
 				[cx + radius * nx, cy + radius * ny, z0 + inset],
@@ -402,6 +483,7 @@ export function knurl(
 			),
 		);
 	}
+
 	return lines.join("");
 }
 
@@ -416,10 +498,12 @@ export function sideArc(
 	const [vx, vy] = towardViewer(projection);
 	const facing = Math.atan2(vy, vx);
 	const points: Flat[] = [];
+
 	for (let step = 0; step <= steps; step++) {
 		const angle = facing - Math.PI / 2 + (step / steps) * Math.PI;
 		points.push(iso([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle), z], projection));
 	}
+
 	return pathOf(points);
 }
 
@@ -432,8 +516,10 @@ export function ringSeam(ring: Plane[], z: number, projection: Projection) {
 		const dx = bx - ax;
 		const dy = by - ay;
 		const [nx, ny] = counter ? [dy, -dx] : [-dy, dx];
+
 		return nx * vx + ny * vy > 1e-9;
 	});
+
 	return runsOf(facing, true)
 		.map((run) => pathOf(run.map((index) => iso([ring[index][0], ring[index][1], z], projection))))
 		.join("");
@@ -451,12 +537,14 @@ export function sideRing(
 ) {
 	const [px, py, pz] = center;
 	const points: Flat[] = [];
+
 	for (let step = 0; step < steps; step++) {
 		const angle = (step / steps) * Math.PI * 2;
 		const u = radius * Math.cos(angle);
 		const v = radius * Math.sin(angle);
 		points.push(iso(axis === "x" ? [px, py + u, pz + v] : [px + u, py, pz + v], projection));
 	}
+
 	return pathOf(points, true);
 }
 
@@ -475,6 +563,7 @@ export function coil(
 	const front: string[] = [];
 	let run: Flat[] = [];
 	let near: boolean | null = null;
+
 	for (let index = 0; index <= count; index++) {
 		const share = index / count;
 		const angle = share * turns * Math.PI * 2;
@@ -487,7 +576,11 @@ export function coil(
 			axis === "x" ? [0, Math.cos(angle), Math.sin(angle)] : [Math.cos(angle), 0, Math.sin(angle)];
 		const facing = depthOf(normal, projection) > 0;
 		const flat = iso(point, projection);
-		if (near === null) near = facing;
+
+		if (near === null) {
+			near = facing;
+		}
+
 		if (facing !== near) {
 			run.push(flat);
 			(near ? front : back).push(pathOf(run));
@@ -495,9 +588,14 @@ export function coil(
 			near = facing;
 			continue;
 		}
+
 		run.push(flat);
 	}
-	if (run.length > 1) (near ? front : back).push(pathOf(run));
+
+	if (run.length > 1) {
+		(near ? front : back).push(pathOf(run));
+	}
+
 	return { back: back.join(""), front: front.join("") };
 }
 
@@ -520,6 +618,7 @@ export function topTicks(
 	const minor: string[] = [];
 	const major: string[] = [];
 	const first = Math.ceil(from / step) * step;
+
 	for (let at = first, index = Math.round(first / step); at <= to + 1e-9; at += step, index++) {
 		const big = index % every === 0;
 		const length = big ? lengths[1] : lengths[0];
@@ -527,6 +626,7 @@ export function topTicks(
 		const b: Plane = axis === "x" ? [at, edge + length] : [edge + length, at];
 		(big ? major : minor).push(lineOnTop(a, b, z, projection));
 	}
+
 	return { minor: minor.join(""), major: major.join("") };
 }
 
@@ -544,6 +644,7 @@ export function sideTicks(
 	const minor: string[] = [];
 	const major: string[] = [];
 	const first = Math.ceil(from / step) * step;
+
 	for (let at = first, index = Math.round(first / step); at <= to + 1e-9; at += step, index++) {
 		const big = index % every === 0;
 		const length = big ? lengths[1] : lengths[0];
@@ -551,6 +652,7 @@ export function sideTicks(
 		const b: Point3 = axis === "x" ? [at, face, top - length] : [face, at, top - length];
 		(big ? major : minor).push(segment(a, b, projection));
 	}
+
 	return { minor: minor.join(""), major: major.join("") };
 }
 
@@ -570,6 +672,7 @@ export function radialTicks(
 	const major: string[] = [];
 	const closed = Math.abs(span - Math.PI * 2) < 1e-9;
 	const steps = closed ? count : count + 1;
+
 	for (let index = 0; index < steps; index++) {
 		const angle = from + (index / count) * span;
 		const big = index % every === 0;
@@ -585,6 +688,7 @@ export function radialTicks(
 			),
 		);
 	}
+
 	return { minor: minor.join(""), major: major.join("") };
 }
 
@@ -594,6 +698,7 @@ export const haloOf = (plan: Plan, z: number, height: number, projection: Projec
 export function axisVector(projection: Projection, [dx, dy, dz]: Point3): Flat {
 	const origin = iso([0, 0, 0], projection);
 	const moved = iso([dx, dy, dz], projection);
+
 	return [moved[0] - origin[0], moved[1] - origin[1]];
 }
 
@@ -601,6 +706,7 @@ const fine = (value: number) => Math.round(value * 100) / 100;
 
 export function translateAlong(projection: Projection, by: Point3) {
 	const [x, y] = axisVector(projection, by);
+
 	return `translate(${fine(x)} ${fine(y)})`;
 }
 
@@ -610,8 +716,10 @@ function axesAt(at: Plane, z: number, projection: Projection) {
 	const origin = iso([at[0], at[1], z], projection);
 	const along = (point: Point3): Flat => {
 		const [px, py] = iso(point, projection);
+
 		return [px - origin[0], py - origin[1]];
 	};
+
 	return {
 		origin,
 		x: along([at[0] + 1, at[1], z]),
@@ -634,17 +742,20 @@ export function holdStill(element: Element, [dx, dy]: Flat) {
 
 export function topMatrix(at: Plane, z: number, projection: Projection, along: "x" | "y" = "x") {
 	const { origin, x, y } = axesAt(at, z, projection);
+
 	return along === "x" ? matrixOf(x, y, origin) : matrixOf([-y[0], -y[1]], x, origin);
 }
 
 export function sideMatrix(at: Plane, z: number, projection: Projection, face: "left" | "right") {
 	const { origin, x, y, z: up } = axesAt(at, z, projection);
 	const down: Flat = [-up[0], -up[1]];
+
 	return face === "left" ? matrixOf(x, down, origin) : matrixOf([-y[0], -y[1]], down, origin);
 }
 
 export function screenRise(height: number, projection: Projection) {
 	const { cosE, k } = cameraOf(projection);
+
 	return height * cosE * k;
 }
 
@@ -673,6 +784,7 @@ export function fitProjection(
 		(width - pad * 2) / (right - left),
 		(height - pad * 2 - headroom) / (down - up),
 	);
+
 	return {
 		origin: [
 			width / 2 - ((left + right) / 2) * scale,
@@ -716,20 +828,36 @@ export function solidSvg(
 	}: SolidStyle = {},
 ) {
 	const parts: string[] = [];
-	if (halo) parts.push(`<path class="iso-halo" d="${paths.fill}"/>`);
+
+	if (halo) {
+		parts.push(`<path class="iso-halo" d="${paths.fill}"/>`);
+	}
+
 	parts.push(`<path class="iso-fill" d="${paths.fill}"/>`);
+
 	if (!flat) {
 		paths.shades.forEach((d, shade) => {
-			if (d) parts.push(`<path class="iso-shade" data-shade="${shade}" d="${d}"/>`);
+			if (d) {
+				parts.push(`<path class="iso-shade" data-shade="${shade}" d="${d}"/>`);
+			}
 		});
 		parts.push(`<path class="iso-top" d="${paths.top}"/>`);
 	}
-	if (crease !== "none" && paths.crease)
+
+	if (crease !== "none" && paths.crease) {
 		parts.push(`<path class="iso-line iso-crease" data-tone="${crease}" d="${paths.crease}"/>`);
-	if (crease !== "none" && paths.bevel)
+	}
+
+	if (crease !== "none" && paths.bevel) {
 		parts.push(`<path class="iso-line iso-bevel" data-tone="${crease}" d="${paths.bevel}"/>`);
-	if (inner) parts.push(inner);
+	}
+
+	if (inner) {
+		parts.push(inner);
+	}
+
 	parts.push(`<path class="iso-line iso-edge" data-tone="${tone}" d="${paths.outline}"/>`);
+
 	return `<g${attrs({ class: className ? `iso-solid ${className}` : "iso-solid", "data-lit": lit ? "" : undefined, "data-seamless": paths.seamless ? "" : undefined })}>${parts.join("")}</g>`;
 }
 
@@ -746,7 +874,10 @@ export function lineSvg(
 	d: string,
 	{ tone = "lo", dotted = false, dashed = false, flow = false, className, free }: LineStyle = {},
 ) {
-	if (!d) return "";
+	if (!d) {
+		return "";
+	}
+
 	return `<path${attrs({
 		class: className ? `iso-line ${className}` : "iso-line",
 		"data-tone": tone,
@@ -768,6 +899,7 @@ export function dotsSvg(
 				`<circle cx="${tenth(x)}" cy="${tenth(y)}" r="${size}"${alpha !== undefined && alpha < 1 ? ` fill-opacity="${Math.max(0, alpha).toFixed(2)}"` : ""}${pulse ? ` data-pulse="" style="--pulse-at:${(index * 137) % 1600}ms"` : ""}/>`,
 		)
 		.join("");
+
 	return `<g class="iso-dots" data-tone="${tone}">${dots}</g>`;
 }
 
@@ -775,12 +907,18 @@ export type Faded = { d: string; alpha: number } | [string, number];
 
 export function fadedSvg(list: Faded[], style: LineStyle = {}) {
 	const groups = new Map<number, string>();
+
 	for (const entry of list) {
 		const [d, alpha] = Array.isArray(entry) ? entry : [entry.d, entry.alpha];
-		if (!d || !(alpha > 0.02)) continue;
+
+		if (!d || !(alpha > 0.02)) {
+			continue;
+		}
+
 		const level = Math.min(1, Math.round(alpha * 20) / 20);
 		groups.set(level, (groups.get(level) ?? "") + d);
 	}
+
 	return [...groups]
 		.map(([alpha, d]) =>
 			alpha >= 1 ? lineSvg(d, style) : `<g opacity="${alpha.toFixed(2)}">${lineSvg(d, style)}</g>`,
@@ -799,16 +937,24 @@ export function fadeLineSvg(
 	points: Flat[],
 	{ fade = [0, 0], tone = "lo", className, stops = 6 }: FadeLineStyle = {},
 ) {
-	if (points.length < 2) return "";
+	if (points.length < 2) {
+		return "";
+	}
+
 	const ease = (t: number) => t * t * (3 - 2 * t);
 	const hashOf = (text: string) => {
 		let hash = 2166136261;
-		for (let index = 0; index < text.length; index++)
+
+		for (let index = 0; index < text.length; index++) {
 			hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+		}
+
 		return (hash >>> 0).toString(36);
 	};
+
 	const lengths = [0];
-	for (let index = 1; index < points.length; index++)
+
+	for (let index = 1; index < points.length; index++) {
 		lengths.push(
 			lengths[index - 1] +
 				Math.hypot(
@@ -816,29 +962,43 @@ export function fadeLineSvg(
 					points[index][1] - points[index - 1][1],
 				),
 		);
+	}
+
 	const at = (length: number): Flat => {
 		let index = 1;
-		while (index < points.length - 1 && lengths[index] < length) index++;
+
+		while (index < points.length - 1 && lengths[index] < length) {
+			index++;
+		}
+
 		const span = lengths[index] - lengths[index - 1] || 1;
 		const t = Math.max(0, Math.min(1, (length - lengths[index - 1]) / span));
+
 		return [
 			points[index - 1][0] + (points[index][0] - points[index - 1][0]) * t,
 			points[index - 1][1] + (points[index][1] - points[index - 1][1]) * t,
 		];
 	};
+
 	const pieceOf = (from: number, to: number): Flat[] => [
 		at(from),
 		...points.filter((_, index) => lengths[index] > from + 1e-6 && lengths[index] < to - 1e-6),
 		at(to),
 	];
 	const total = lengths[lengths.length - 1];
-	if (total < 1e-6) return "";
+
+	if (total < 1e-6) {
+		return "";
+	}
+
 	let [start, end] = Array.isArray(fade) ? fade : [fade, fade];
+
 	if (start + end > total) {
 		const share = total / (start + end);
 		start *= share;
 		end *= share;
 	}
+
 	const paint = `var(--anatomy-${tone})`;
 	const ramp = (piece: Flat[], rising: boolean) => {
 		const d = pathOf(piece);
@@ -848,16 +1008,28 @@ export function fadeLineSvg(
 		const marks = Array.from({ length: stops + 1 }, (_, index) => {
 			const t = index / stops;
 			const alpha = ease(rising ? t : 1 - t);
+
 			return `<stop offset="${t.toFixed(3)}" stop-opacity="${alpha.toFixed(3)}" style="stop-color:${paint}"/>`;
 		}).join("");
 		const gradient = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${tenth(x1)}" y1="${tenth(y1)}" x2="${tenth(x2)}" y2="${tenth(y2)}">${marks}</linearGradient>`;
+
 		return `<defs>${gradient}</defs><path${attrs({ class: className ? `iso-line ${className}` : "iso-line", "data-tone": tone, "data-free": rising ? "start" : "end", d, style: `stroke:url(#${id})` })}/>`;
 	};
+
 	const parts: string[] = [];
-	if (start > 0.05) parts.push(ramp(pieceOf(0, start), true));
-	if (total - end - start > 0.05)
+
+	if (start > 0.05) {
+		parts.push(ramp(pieceOf(0, start), true));
+	}
+
+	if (total - end - start > 0.05) {
 		parts.push(lineSvg(pathOf(pieceOf(start, total - end)), { tone, className }));
-	if (end > 0.05) parts.push(ramp(pieceOf(total - end, total), false));
+	}
+
+	if (end > 0.05) {
+		parts.push(ramp(pieceOf(total - end, total), false));
+	}
+
 	return `<g class="iso-fade">${parts.join("")}</g>`;
 }
 
@@ -887,6 +1059,7 @@ export function wireSvg(
 	const d = pathOf([from, ...via, to]);
 	const end = ([x, y]: Flat) =>
 		`<circle class="iso-wire-end" cx="${tenth(x)}" cy="${tenth(y)}" r="${size}"/>`;
+
 	return `<g class="iso-wire" data-tone="${tone}">${lineSvg(d, { tone, dotted, dashed, flow })}${ends === "both" || ends === "from" ? end(from) : ""}${ends === "both" || ends === "to" ? end(to) : ""}</g>`;
 }
 
@@ -929,6 +1102,7 @@ export function figureSvg({
 	className,
 }: FigureOptions) {
 	const style = standalone ? `<style>${ISO_CSS}</style>` : "";
+
 	return `<svg${attrs({
 		xmlns: "http://www.w3.org/2000/svg",
 		class: `iso-svg${standalone ? " iso" : ""}${className ? ` ${className}` : ""}`,
@@ -962,8 +1136,10 @@ function swatchSvg(mark: KeyMark) {
 			mark === "flat" ? "M2 6.5 8 3.5 14 6.5 8 9.5Z" : "M2 4.5 8 1.5 14 4.5 14 6 8 9 2 6Z";
 		const crease =
 			mark === "flat" ? "" : `<path class="iso-swatch-crease" d="M2 4.5 8 7.5 14 4.5"/>`;
+
 		return `<svg class="iso-swatch" data-mark="${mark}" viewBox="0 0 16 10" aria-hidden="true"><path d="${body}"/>${crease}</svg>`;
 	}
+
 	return `<svg class="iso-swatch" data-mark="${mark}" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 5h13"/></svg>`;
 }
 
@@ -992,6 +1168,7 @@ export function plateHtml({
 		keys.length || caption
 			? `<figcaption class="iso-legend">${keys.length ? `<span class="iso-keys">${keys.map((key) => `<span class="iso-key">${swatchSvg(key.mark)}${escape(key.label)}</span>`).join("")}</span>` : ""}${caption ? `<span class="iso-caption">${escape(caption)}</span>` : ""}</figcaption>`
 			: "";
+
 	return `<figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true">${corner("fig", fig)}${title ? corner("title", title) : ""}${hint ? corner("hint", hint) : ""}${corner("readout", readout, " data-readout")}</div>${body}</div>${legend}</figure>`;
 }
 

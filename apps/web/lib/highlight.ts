@@ -12,5 +12,6 @@ export async function highlight(code: string, path: string) {
 		themes: { light: "github-light-default", dark: "github-dark-default" },
 		defaultColor: false,
 	});
+
 	return tokens.map((line) => line.map((t) => ({ text: t.content, style: t.htmlStyle })));
 }

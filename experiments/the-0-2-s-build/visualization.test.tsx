@@ -10,9 +10,14 @@ const trace = parseTrace(referenceTrace, vocabulary);
 const resolved = resolveSteps(steps, trace, vocabulary);
 const draw = (n: number) => {
 	const step = resolved[n];
-	if (!step) throw new Error(`no Step ${n}`);
+
+	if (!step) {
+		throw new Error(`no Step ${n}`);
+	}
+
 	return renderToStaticMarkup(<Workshop step={step} trace={trace} vocabulary={vocabulary} />);
 };
+
 const event = (type: string) => referenceTrace.events.find((e) => e.type === type);
 
 describe("anatomy workshop", () => {

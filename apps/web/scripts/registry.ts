@@ -12,12 +12,14 @@ const slugs = readdirSync(root, { withFileTypes: true })
 
 const imports: string[] = [];
 const entries: string[] = [];
+
 for (const [i, slug] of slugs.entries()) {
 	const { experiment, trace, code, testedOn } = await loadExperiment(join(root, slug));
 	const dir = `../../../experiments/${slug}`;
 	imports.push(`import Visualization${i} from "${dir}/visualization";`);
 	// A Live Experiment exports `run` from run.ts; its Demo page is served at /demos/<slug>.
 	let live = "";
+
 	if (existsSync(join(root, slug, "run.ts"))) {
 		imports.push(
 			`import { run as run${i} } from "${dir}/run";`,
@@ -25,6 +27,7 @@ for (const [i, slug] of slugs.entries()) {
 		);
 		live = `, live: { run: run${i}, Demo: Demo${i} }`;
 	}
+
 	entries.push(
 		`{ slug: ${JSON.stringify(slug)}, ...${JSON.stringify({ experiment, trace, code, testedOn })}, Visualization: Visualization${i}${live} }`,
 	);

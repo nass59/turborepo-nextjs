@@ -24,6 +24,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		const start = events.findIndex((e) => e.type === "run-started" && num(e, "run") === n);
 		const endAt = events.findIndex((e, i) => i > start && END.includes(e.type));
 		const end = events[endAt];
+
 		return {
 			n,
 			machine: str(events[start], "machine"),
@@ -34,6 +35,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 			tasks: events.filter((e, i) => i > start && i < endAt && CACHE.includes(e.type)),
 		};
 	};
+
 	const runs = [1, 2, 3].map(runOf);
 	const current = [...runs].reverse().find((r) => r.start !== -1 && r.start <= step.at) ?? runs[0];
 	// Every task once, with its hash: turbo knows them all before it runs anything.
@@ -55,18 +57,25 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const end = current && current.done ? events[current.end] : undefined;
 
 	const lines: Line[] = [{ text: "$ turbo run build", kind: "command" }];
+
 	for (const e of current?.tasks ?? []) {
-		if (events.indexOf(e) > step.at) continue;
+		if (events.indexOf(e) > step.at) {
+			continue;
+		}
+
 		const hit = HITS.includes(e.type);
 		const prefix = `${str(e, "task").replace("#", ":")}:`;
 		lines.push({
 			text: `${prefix} cache ${hit ? "hit, replaying logs" : "miss, executing"} ${str(e, "hash")}`,
 			kind: hit ? "hit" : "miss",
 		});
+
 		// The build script's own output: printed when it finishes, or replayed from the archive on a hit.
-		if (hit || e.t + num(e, "ms") <= now)
+		if (hit || e.t + num(e, "ms") <= now) {
 			lines.push({ text: `${prefix} ${str(e, "log")}`, kind: "log" });
+		}
 	}
+
 	if (end) {
 		const turbo = end.type === "full-turbo";
 		lines.push({
@@ -80,6 +89,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	}
 
 	const firstHash = tasks[0]?.hash.slice(0, 8) ?? "";
+
 	return {
 		// Step order, so the drawing can tell each Step's moment.
 		stage: experiment.steps.findIndex((s) => s.title === step.title),

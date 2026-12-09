@@ -37,10 +37,15 @@ function room() {
 	const out = [`<path class="iso-halo" d="${k.haloOf(FLOOR, -6, 6, P)}"/>`];
 	out.push(S(k.slabOf(FLOOR, -6, 6, P, 6, 1), { tone: "mid" }));
 	const tiles = [];
-	for (let x = FLOOR.x + 22; x < FLOOR.x + FLOOR.w; x += 22)
+
+	for (let x = FLOOR.x + 22; x < FLOOR.x + FLOOR.w; x += 22) {
 		tiles.push(k.lineOnTop([x, FLOOR.y + 4], [x, FLOOR.y + FLOOR.d], 0, P));
-	for (let y = FLOOR.y + 26; y < FLOOR.y + FLOOR.d; y += 22)
+	}
+
+	for (let y = FLOOR.y + 26; y < FLOOR.y + FLOOR.d; y += 22) {
 		tiles.push(k.lineOnTop([FLOOR.x + 4, y], [FLOOR.x + FLOOR.w, y], 0, P));
+	}
+
 	out.push(L(tiles.join(""), { tone: "faint" }));
 	out.push(slab({ x: FLOOR.x, y: FLOOR.y, w: FLOOR.w, d: 4, r: 0.8 }, 0, WALL_H, "mid", 0.6));
 	out.push(
@@ -48,6 +53,7 @@ function room() {
 	);
 	// A low partition: the laptop on the left, the CI runner on the right, the remote cache between them.
 	out.push(slab({ x: 50, y: FLOOR.y + 4, w: 3, d: 70, r: 0.6 }, 0, 18, "mid", 0.4));
+
 	// One mat per machine.
 	for (const plan of [
 		{ x: -150, y: -22, w: 96, d: 56, r: 3 },
@@ -56,16 +62,21 @@ function room() {
 		out.push(S(k.slabOf(plan, 0, 0.6, P, 3), { tone: "lo", crease: "none" }));
 		out.push(L(k.planOutline(k.insetPlan(plan, 2.5), 0.6, P, 3), { tone: "faint" }));
 	}
+
 	return out.join("");
 }
 
 /** A shelf on four legs against the back wall: the machine's `.turbo/cache`. */
 function shelf(plan: k.Plan) {
 	const out: string[] = [];
-	for (const [x, y] of k.corners(plan, 0.5))
+
+	for (const [x, y] of k.corners(plan, 0.5)) {
 		out.push(slab({ x: x - 1, y: y - 1, w: 2, d: 2, r: 0.4 }, 0, TOP_Z - 2));
+	}
+
 	out.push(slab(plan, TOP_Z - 2, 2, "mid", 0.3));
 	out.push(slab(plan, 6, 1.4, "mid", 0.3));
+
 	return out.join("");
 }
 
@@ -73,12 +84,15 @@ function shelf(plan: k.Plan) {
 function cabinet() {
 	const out = [slab(REMOTE, 0, TOP_Z, "mid", 0.6)];
 	const face = REMOTE.y + REMOTE.d;
-	for (const z of [6, 12, 18])
+
+	for (const z of [6, 12, 18]) {
 		out.push(
 			L(k.segment([REMOTE.x + 3, face, z], [REMOTE.x + REMOTE.w - 3, face, z], P), {
 				tone: "faint",
 			}),
 		);
+	}
+
 	out.push(
 		D(
 			[6, 12, 18].map((z) => at(REMOTE.x + REMOTE.w - 6, face, z + 3)),
@@ -92,6 +106,7 @@ function cabinet() {
 			anchor: "middle",
 		}),
 	);
+
 	return out.join("");
 }
 
@@ -111,6 +126,7 @@ function bench(plan: k.Plan, label: string) {
 	);
 	out.push(slab({ x: plan.x + 3, y: plan.y + 2, w: 16, d: 12, r: 1 }, TOP_Z, 12, "mid", 0.5));
 	out.push(slab({ x: plan.x + 7, y: plan.y + 5, w: 8, d: 6, r: 0.6 }, TOP_Z + 12, 3, "mid", 0.3));
+
 	return out.join("");
 }
 
@@ -131,6 +147,7 @@ function robot({ x, y }: { x: number; y: number }) {
 /** One cache archive, a box named after its task hash. */
 const archive = (x: number, y: number, z: number) => {
 	const plan = { x, y, w: BOX.w, d: BOX.d, r: 0.6 };
+
 	return (
 		S(k.slabOf(plan, z, BOX.h, P, 3, 0.4), { tone: "hi" }) +
 		L(k.lineOnTop([x + BOX.w / 2, y + 0.6], [x + BOX.w / 2, y + BOX.d - 0.6], z + BOX.h, P), {
@@ -138,6 +155,7 @@ const archive = (x: number, y: number, z: number) => {
 		})
 	);
 };
+
 // Two slots per surface, one per task (ui, web).
 const slots = (plan: k.Plan, from: number, z: number) =>
 	[0, 1].map((i) => archive(plan.x + from + i * (BOX.w + 3), plan.y + (plan.d - BOX.d) / 2, z));
@@ -171,8 +189,10 @@ const html = (markup: string) => ({ __html: markup });
 // Where each speech bubble or sign points, as a share of the figure.
 const pin = (x: number, y: number, z: number): CSSProperties => {
 	const [px, py] = k.iso([x, y, z], P);
+
 	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
 };
+
 const SAYS = {
 	laptop: pin(LAPTOP.robot.x, LAPTOP.robot.y, 46),
 	ci: pin(CI.robot.x, CI.robot.y, 46),
