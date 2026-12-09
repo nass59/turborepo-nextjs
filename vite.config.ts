@@ -14,6 +14,7 @@ const ignorePatterns = [
 	"**/generated/prisma/**",
 	"pnpm-lock.yaml",
 	"**/*.md",
+	".claude/skills/anatomy/**",
 ];
 
 export default defineConfig({
