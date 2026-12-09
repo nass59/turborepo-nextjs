@@ -71,7 +71,7 @@ const experiment: Experiment = {
 	steps: [
 		{
 			title: "One request",
-			text: "The browser asks for the page. The page is made of two components: `Product` shows the product name and price, which are the same for everyone, and `Stock` shows how many are left, which must be fresh on every request.",
+			text: "The browser asks for the page. The page has two components. `Product` shows the product name and price, the same for everyone. `Stock` shows how many are left, which must be fresh on every request.",
 			anchor: "request-start",
 			lines: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
 			soFar: ["request-start"],
@@ -106,7 +106,7 @@ const experiment: Experiment = {
 		},
 		{
 			title: "One response, two speeds",
-			text: "The response ends just after the hole is filled. Compare the two timings: the visitor saw the product almost immediately and the stock count once it was ready. Without the static shell, they would see a blank page until the slowest part finished.",
+			text: "The response ends right after the hole is filled. Compare the two timings: the visitor saw the product almost immediately and the stock count once it was ready. Without the static shell, they would see a blank page until the slowest part finished.",
 			anchor: "response-end",
 			lines: [],
 			soFar: ["request-start", "shell-received", "hole-received", "response-end"],
