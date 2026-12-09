@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Experiment, parseTrace, resolveSteps } from "./index.ts";
 
@@ -9,12 +9,41 @@ const INTRO_MAX = 240;
 
 /** Load an Experiment package: its definition, Reference Trace, Demo code and Tested On versions. */
 export async function loadExperiment(dir: string) {
-	const experiment: Experiment = (await import(pathToFileURL(join(dir, "experiment.ts")).href))
-		.default;
+	const experiment = await importExperiment(dir);
 	const trace: unknown = JSON.parse(readFileSync(join(dir, "reference-trace.json"), "utf8"));
 	const code = readFileSync(join(dir, experiment.code), "utf8");
 
 	return { experiment, trace, code, testedOn: testedOn(dir) };
+}
+
+async function importExperiment(dir: string): Promise<Experiment> {
+	return (await import(pathToFileURL(join(dir, "experiment.ts")).href)).default;
+}
+
+/** The Analogy place of every other Experiment next to `dir`. */
+async function otherPlaces(dir: string): Promise<{ slug: string; place: string }[]> {
+	const root = dirname(dir);
+	const slugs = readdirSync(root, { withFileTypes: true })
+		.filter((d) => d.isDirectory() && d.name !== basename(dir))
+		.filter((d) => existsSync(join(root, d.name, "experiment.ts")))
+		.map((d) => d.name);
+
+	return Promise.all(
+		slugs.map(async (slug) => ({
+			slug,
+			place: (await importExperiment(join(root, slug))).analogy.place,
+		})),
+	);
+}
+
+/** The Experiment that already uses `place`, compared case-insensitively. O(n) in Experiments. */
+export function placeTakenBy(
+	place: string,
+	others: { slug: string; place: string }[],
+): string | undefined {
+	const key = place.trim().toLowerCase();
+
+	return others.find((other) => other.place.trim().toLowerCase() === key)?.slug;
 }
 
 /** The installed version of each framework the Experiment package depends on. */
@@ -57,6 +86,14 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 	// ponytail: a character cap, so the intro stays readable at a glance; the Steps carry the detail.
 	if (experiment.intro.length > INTRO_MAX) {
 		problems.push(`Intro is ${experiment.intro.length} characters, keep it under ${INTRO_MAX}`);
+	}
+
+	const takenBy = placeTakenBy(experiment.analogy.place, await otherPlaces(dir));
+
+	if (takenBy) {
+		problems.push(
+			`Analogy: "${experiment.analogy.place}" is the place of both ${basename(dir)} and ${takenBy}, pick another`,
+		);
 	}
 
 	const lineCount = code.split("\n").length;

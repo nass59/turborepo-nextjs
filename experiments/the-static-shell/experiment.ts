@@ -58,6 +58,16 @@ const experiment: Experiment = {
 		"response-end": "Response complete",
 	},
 	code: "app/page.tsx",
+	analogy: {
+		place: "computer store",
+		cast: ["visitor", "clerk"],
+		mapping: {
+			"static shell": "the keyboard on show, with its price, ready before anyone asks",
+			"Suspense fallback": "the clerk saying “one moment, checking stock”",
+			"dynamic hole": "the clerk counting stock in the stockroom for this visitor",
+			"same response": "the clerk coming back to the same counter, not a second queue",
+		},
+	},
 	steps: [
 		{
 			title: "One request",

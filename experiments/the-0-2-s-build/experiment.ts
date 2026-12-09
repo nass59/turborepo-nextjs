@@ -71,6 +71,17 @@ const experiment: Experiment = {
 		"cache-hit-remote": "Remote cache hit",
 	},
 	code: "demo/turbo.json",
+	analogy: {
+		place: "workshop",
+		cast: ["robot builder", "CI runner"],
+		mapping: {
+			"task hash": "the label on each box",
+			"cache miss": "the robot building a part from scratch",
+			"local cache": "the shelf in the laptop's corner",
+			"cache hit": "taking the labelled box off the shelf instead of building",
+			"remote cache": "the shared store a CI runner with an empty shelf fetches from",
+		},
+	},
 	steps: [
 		{
 			title: "A fingerprint per task",

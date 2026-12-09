@@ -8,6 +8,7 @@
 		"./check": "./src/check.ts"
 	},
 	"scripts": {
+		"test": "vp test",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
@@ -16,6 +17,7 @@
 	"devDependencies": {
 		"@types/node": "^24.0.15",
 		"@workspace/typescript-config": "workspace:*",
-		"typescript": "^7.0.2"
+		"typescript": "^7.0.2",
+		"vite-plus": "^1.8.0"
 	}
 }
