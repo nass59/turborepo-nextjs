@@ -16,6 +16,7 @@ const out = process.argv[2] ?? "reference-trace.json";
 const turbo = createRequire(import.meta.url).resolve("turbo/bin/turbo");
 type Event = Trace["events"][number];
 const events: Event[] = [];
+// Set once when the first run starts; every event's `t` is measured from it.
 let t0 = 0;
 const now = () => Date.now() - t0;
 
@@ -27,6 +28,7 @@ function remoteCache() {
 		const chunks: Buffer[] = [];
 
 		for await (const chunk of req) {
+			// An HTTP request body without an encoding yields Buffers.
 			chunks.push(chunk as Buffer);
 		}
 
@@ -151,6 +153,7 @@ async function build(dir: string, run: number, machine: string, api: string) {
 
 const server = remoteCache().listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
+// A server listening on a TCP port reports an AddressInfo; only a pipe reports a string.
 const api = `http://localhost:${(server.address() as AddressInfo).port}`;
 const laptop = checkout();
 const ci = checkout();

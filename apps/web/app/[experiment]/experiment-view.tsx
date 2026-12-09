@@ -1,16 +1,6 @@
 "use client";
 
-import {
-	parseTrace,
-	type ResolvedStep,
-	resolveSteps,
-	type Source,
-	type Step,
-	type Trace,
-	type TraceEvent,
-	type VisualizationProps,
-	type Vocabulary,
-} from "@workspace/trace";
+import type { ResolvedStep, Source, Trace, VisualizationProps, Vocabulary } from "@workspace/trace";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { Button, buttonVariants } from "@workspace/design-system/components/ui/button";
@@ -28,9 +18,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
-import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
 import { siteConfig } from "@/config/site";
 import { reachStep, toggleBookmark, updateVisitor, useVisitor } from "@/lib/visitor";
+import { useLiveRun } from "./use-live-run";
+import { useStepKeys } from "./use-step-keys";
 
 type Props = {
 	slug: string;
@@ -63,96 +55,29 @@ const Inline = ({ text }: { text: string }) =>
 		),
 	);
 
-type LiveRun =
-	| { status: "idle" }
-	| { status: "running" }
-	| { status: "failed"; error: string }
-	| { status: "done"; trace: Trace; steps: ResolvedStep[]; shown: boolean };
-
-/** Starts a Run and validates the streamed Trace with the shared contract. Throws if it's broken. */
-async function startRun(slug: string, steps: Step[], vocabulary: Vocabulary) {
-	const res = await fetch(`/api/run/${slug}`, { cache: "no-store" });
-
-	if (!res.ok) {
-		throw new Error(`the Run endpoint returned ${res.status}`);
-	}
-
-	const lines = (await res.text()).split("\n").filter(Boolean);
-	const trace = parseTrace({ events: lines.map((l) => JSON.parse(l) as TraceEvent) }, vocabulary);
-
-	return { trace, steps: resolveSteps(steps, trace, vocabulary) };
-}
+const runLabel = { idle: "Run live", failed: "Run live", running: "Running…", done: "Run again" };
 
 export function ExperimentView(props: Props) {
 	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, sources, live } = props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
-	const [run, setRun] = useState<LiveRun>({ status: "idle" });
+	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary);
 	const showingRun = run.status === "done" && run.shown;
 	const { trace, steps } = showingRun ? run : props;
 	const step = steps[n - 1] ?? steps[0];
-
-	const onRun = async () => {
-		setRun({ status: "running" });
-
-		try {
-			setRun({ status: "done", shown: true, ...(await startRun(slug, props.steps, vocabulary)) });
-		} catch (error) {
-			setRun({ status: "failed", error: (error as Error).message });
-		}
-	};
-
 	const href = (to: number) => `/${slug}/${to}`;
-	// Where repeated key presses are heading, ahead of the URL catching up.
-	const heading = useRef(n);
+
+	useStepKeys(n, steps.length, (to) => router.push(href(to)));
 
 	useEffect(() => {
-		heading.current = n;
 		updateVisitor((visitor) => reachStep(visitor, slug, n));
 	}, [slug, n]);
 
 	const bookmarked = useVisitor().bookmarks.includes(slug);
 
-	useEffect(() => {
-		const onKey = (event: KeyboardEvent) => {
-			const target = event.target as HTMLElement;
-
-			// A control that handled the arrow key itself, like the Tag chips, keeps it.
-			if (event.defaultPrevented) {
-				return;
-			}
-
-			if (event.metaKey || event.ctrlKey || event.altKey || target.isContentEditable) {
-				return;
-			}
-
-			if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) {
-				return;
-			}
-
-			const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-
-			if (!delta) {
-				return;
-			}
-
-			const to = Math.min(Math.max(heading.current + delta, 1), steps.length);
-
-			if (to === heading.current) {
-				return;
-			}
-
-			heading.current = to;
-			router.push(href(to));
-		};
-
-		window.addEventListener("keydown", onKey);
-
-		return () => window.removeEventListener("keydown", onKey);
-	});
-
 	// Keep the Step's highlighted lines in view inside the code box, without scrolling the page.
 	const codeBox = useRef<HTMLDivElement>(null);
+
 	useEffect(() => {
 		const box = codeBox.current;
 		const line = box?.querySelector<HTMLElement>("[data-highlighted]");
@@ -215,25 +140,17 @@ export function ExperimentView(props: Props) {
 						{live && (
 							<div className="flex gap-2">
 								{run.status === "done" && (
-									<Button
-										onClick={() => setRun({ ...run, shown: !run.shown })}
-										size="sm"
-										variant="secondary"
-									>
+									<Button onClick={toggleShown} size="sm" variant="secondary">
 										{run.shown ? "Show Reference Trace" : "Show your Run"}
 									</Button>
 								)}
-								<Button disabled={run.status === "running"} onClick={onRun} size="sm">
+								<Button disabled={run.status === "running"} onClick={start} size="sm">
 									{run.status === "done" ? (
 										<RotateCcw aria-hidden data-icon="inline-start" />
 									) : (
 										<Play aria-hidden data-icon="inline-start" />
 									)}
-									{run.status === "running"
-										? "Running…"
-										: run.status === "done"
-											? "Run again"
-											: "Run live"}
+									{runLabel[run.status]}
 								</Button>
 							</div>
 						)}

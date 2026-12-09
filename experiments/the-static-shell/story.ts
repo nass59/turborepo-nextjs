@@ -12,7 +12,7 @@ export const ms = (t: number) => `${Math.round(t)} ms`;
  */
 export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const find = (type: string) => trace.events.find((e) => e.type === type);
-	const seen = (e?: TraceEvent) => Boolean(e) && trace.events.indexOf(e as TraceEvent) <= step.at;
+	const seen = (e?: TraceEvent) => e !== undefined && trace.events.indexOf(e) <= step.at;
 	const text = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
 	const shell = find("shell-received");
 	const hole = find("hole-received");

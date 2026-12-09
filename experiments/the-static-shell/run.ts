@@ -37,24 +37,17 @@ export async function* run(url: URL, headers: HeadersInit = {}): AsyncGenerator<
 		{ type: "hole-received", marker: 'id="hole"', read: () => ({ stock: textOf(html, "hole") }) },
 	];
 	const seen = new Set<string>();
-	const reader = res.body.getReader();
 
-	for (;;) {
-		const { done, value: chunk } = await reader.read();
-
-		if (done) {
-			break;
-		}
-
+	// Ends with the response body. `html` stays small (about 10 KB), so the `includes` scans are cheap.
+	for await (const chunk of res.body) {
 		const t = round(performance.now() - start);
 		bytes += chunk.length;
 		html += decoder.decode(chunk, { stream: true });
+		const arrived = marks.filter((mark) => !seen.has(mark.type) && html.includes(mark.marker));
 
-		for (const mark of marks) {
-			if (html.includes(mark.marker) && !seen.has(mark.type)) {
-				seen.add(mark.type);
-				yield { type: mark.type, t, data: { bytes, ...mark.read() } };
-			}
+		for (const mark of arrived) {
+			seen.add(mark.type);
+			yield { type: mark.type, t, data: { bytes, ...mark.read() } };
 		}
 	}
 
