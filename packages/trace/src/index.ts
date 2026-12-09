@@ -38,6 +38,14 @@ export type Step = {
 
 export type Source = { title: string; url: string };
 
+/** The everyday place and cast a Visualization stages its concept in. Each place is used once. */
+export type Analogy = {
+	place: string;
+	cast: string[];
+	/** Each part of the concept → its real-world counterpart in the place. */
+	mapping: Record<string, string>;
+};
+
 export type Experiment = {
 	title: string;
 	summary: string;
@@ -50,6 +58,7 @@ export type Experiment = {
 	vocabulary: Vocabulary;
 	/** Path of the Demo file shown in the code panel, relative to the Experiment package. */
 	code: string;
+	analogy: Analogy;
 	steps: Step[];
 };
 

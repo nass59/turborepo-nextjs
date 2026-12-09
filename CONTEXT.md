@@ -40,6 +40,10 @@ _Avoid_: Log, events, telemetry
 The animated stage of an Experiment that draws a Trace; Steps walk through it and a Run feeds it live.
 _Avoid_: Animation, diagram, illustration
 
+**Analogy**:
+The everyday place and cast a Visualization stages its concept in, where each part of the concept has a real-world counterpart, such as the computer store for The Static Shell or the workshop for The 0.2 s build.
+_Avoid_: Metaphor, story, theme
+
 **Reference Trace**:
 The Trace recorded when an Experiment is written, shown by default and stored with the Experiment.
 _Avoid_: Fixture, sample, snapshot
