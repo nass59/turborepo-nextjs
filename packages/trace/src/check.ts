@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Experiment, parseTrace, resolveSteps } from "./index.ts";
+import { writingProblems } from "./writing.ts";
 
 const FRAMEWORKS = ["next", "turbo", "ai"];
 const INTRO_MAX = 240;
@@ -87,6 +88,8 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 	if (experiment.intro.length > INTRO_MAX) {
 		problems.push(`Intro is ${experiment.intro.length} characters, keep it under ${INTRO_MAX}`);
 	}
+
+	problems.push(...writingProblems(experiment));
 
 	const takenBy = placeTakenBy(experiment.analogy.place, await otherPlaces(dir));
 

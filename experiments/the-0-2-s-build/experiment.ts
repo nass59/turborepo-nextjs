@@ -85,7 +85,7 @@ const experiment: Experiment = {
 	steps: [
 		{
 			title: "A fingerprint per task",
-			text: "The Demo is a small monorepo: a `web` app that uses a `ui` package. Both have a `build` task. Before running anything, `turbo run build` reads each task's inputs (the files matched by `inputs`, the package's `package.json` and the task's settings in `turbo.json`) and hashes them into a short fingerprint, the task hash.",
+			text: "The Demo is a small monorepo: a web app that uses a UI package, and both have a build task. Before running anything, `turbo run build` hashes each task's inputs into a short fingerprint, the task hash. The inputs are the files matched by `inputs`, the package's `package.json` and the task's settings.",
 			notice:
 				"The same inputs always give the same hash. That hash is the key for everything that follows.",
 			anchor: "run-started",
@@ -95,7 +95,7 @@ const experiment: Experiment = {
 		},
 		{
 			title: "A cold build",
-			text: 'This is the first run, so no cache holds anything under these hashes. Turborepo reports a cache miss and runs each `build` script for real. `dependsOn: ["^build"]` makes `ui` build first, because `web` depends on it.',
+			text: 'This is the first run, so no cache holds anything under these hashes. Turborepo reports a cache miss and runs each build script for real. `dependsOn: ["^build"]` makes `ui` build first, because `web` depends on it.',
 			anchor: "cache-miss",
 			lines: [5],
 			soFar: ["run-started", "cache-miss"],
@@ -121,7 +121,7 @@ const experiment: Experiment = {
 		},
 		{
 			title: "FULL TURBO",
-			text: "Every task was a cache hit, so Turborepo prints `>>> FULL TURBO`. Compare the two runs: the cold build waited for each build script; the second one only copied files out of the cache, in well under 0.2 s. The Run Summary records how much time each hit saved.",
+			text: "Every task was a cache hit, so Turborepo prints `>>> FULL TURBO`. Compare the two runs. The cold build waited for each build script; the second one only copied files out of the cache, in well under 0.2 s. The Run Summary records how much time each hit saved.",
 			anchor: "full-turbo",
 			lines: [],
 			soFar: ["run-finished", "full-turbo"],

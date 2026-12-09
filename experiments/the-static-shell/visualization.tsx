@@ -482,14 +482,30 @@ export default function Store(props: VisualizationProps) {
 				</div>
 			</div>
 			<figcaption className="iso-legend">
+				<span className="iso-keys">
+					<Key color="var(--shop-shell)">
+						Shell: the keyboard and its price, made at build time, there at {ms(shellT)}
+					</Key>
+					<Key color="var(--shop-fallback)">Fallback: shown while the clerk is away</Key>
+					<Key color="var(--shop-hole)">
+						Hole: the stock count, made for this request, there at {ms(holeT)}
+					</Key>
+				</span>
 				<span className="iso-caption">
-					The poster on the wall is the page the visitor sees. Teal was made at next build: the
-					keyboard on show and its price, there at {ms(shellT)}. Olive is the fallback while the
-					clerk is away. Yellow is made for this request: the clerk counts in the stockroom and
-					comes back to the same counter at {ms(holeT)}.
+					The poster is the page the visitor sees, painted in the same colours.
 				</span>
 			</figcaption>
 		</figure>
+	);
+}
+
+/** One legend entry: a swatch in the scene's colour, then what that colour stands for. */
+function Key({ color, children }: { color: string; children: ReactNode }) {
+	return (
+		<span className="iso-key">
+			<span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: color }} />
+			{children}
+		</span>
 	);
 }
 

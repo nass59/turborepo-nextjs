@@ -1,5 +1,6 @@
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from "vite-plus/test";
+import { captionProblems } from "@workspace/trace/writing";
 import { listExperiments } from "@/lib/experiments";
 import { startServer } from "./server";
 
@@ -56,6 +57,13 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 			expect(await page.locator("#step-title").textContent()).toBe(title);
 			const visualization = page.locator('section[aria-label="Visualization"] > div').last();
 			expect(await visualization.evaluate((el) => el.childElementCount)).toBeGreaterThan(0);
+			// The caption is drawn from the Trace, so its limits are checked on the rendered text.
+			const caption = page.locator(".iso-caption");
+
+			if (await caption.count()) {
+				expect(captionProblems((await caption.textContent()) ?? "")).toEqual([]);
+			}
+
 			expect(errors).toEqual([]);
 		},
 	);

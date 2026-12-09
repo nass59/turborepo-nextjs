@@ -337,12 +337,16 @@ export default function Workshop(props: VisualizationProps) {
 			</div>
 			<Terminal lines={lines} run={run} runs={runs} />
 			<figcaption className="iso-legend">
-				<span className="iso-caption">
-					Each box is one task's output, named after its hash. Yellow was built by a build script (
-					{ms(cold)} for the cold run). Teal came off the laptop's own shelf,{" "}
-					<code>.turbo/cache</code> ({ms(warm)}). Blue came from the remote cache to a CI runner
-					that never built it ({ms(ci)}).
+				<span className="iso-keys">
+					<Key color="var(--ws-built)">Built from scratch: the cold run took {ms(cold)}</Key>
+					<Key color="var(--ws-local)">
+						Local cache hit: off the laptop's own shelf, <code>.turbo/cache</code>, in {ms(warm)}
+					</Key>
+					<Key color="var(--ws-remote)">
+						Remote cache hit: fetched by a fresh CI runner, in {ms(ci)}
+					</Key>
 				</span>
+				<span className="iso-caption">Each box is one task's output, labelled with its hash.</span>
 			</figcaption>
 		</figure>
 	);
@@ -391,6 +395,16 @@ function Terminal({
 				))}
 			</pre>
 		</div>
+	);
+}
+
+/** One legend entry: a swatch in the scene's colour, then what that colour stands for. */
+function Key({ color, children }: { color: string; children: ReactNode }) {
+	return (
+		<span className="iso-key">
+			<span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: color }} />
+			<span>{children}</span>
+		</span>
 	);
 }
 
