@@ -1,0 +1,26 @@
+{
+	"name": "@experiments/the-0-2-s-build",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"record": "node record.ts",
+		"check": "node ../../packages/trace/src/check-cli.ts",
+		"test": "vp test",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"react": "~19.2.9",
+		"react-dom": "~19.2.9",
+		"turbo": "^2.11.13"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.15",
+		"@types/react": "~19.2.18",
+		"@types/react-dom": "~19.2.7",
+		"@workspace/trace": "workspace:*",
+		"@workspace/typescript-config": "workspace:*",
+		"typescript": "^7.0.2",
+		"vite-plus": "^1.8.0"
+	}
+}

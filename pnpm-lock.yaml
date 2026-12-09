@@ -176,6 +176,40 @@ importers:
         specifier: ^1.8.0
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/ui@5.1.1(vitest@5.1.1))(jiti@2.6.1)(playwright@1.65.2)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1)
 
+  experiments/the-0-2-s-build:
+    dependencies:
+      react:
+        specifier: ~19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: ~19.2.9
+        version: 19.2.9(react@19.2.9)
+      turbo:
+        specifier: ^2.11.13
+        version: 2.11.13
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.15
+        version: 24.0.15
+      '@types/react':
+        specifier: ~19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: ~19.2.7
+        version: 19.2.7(@types/react@19.2.18)
+      '@workspace/trace':
+        specifier: workspace:*
+        version: link:../../packages/trace
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vite-plus:
+        specifier: ^1.8.0
+        version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/ui@5.1.1(vitest@5.1.1))(jiti@2.6.1)(playwright@1.65.2)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1)
+
   experiments/the-static-shell:
     dependencies:
       next:
