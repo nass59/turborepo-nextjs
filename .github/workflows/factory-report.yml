@@ -1,0 +1,36 @@
+name: Factory report
+
+# Weekly: post the software factory's queues and flow on the pinned report issue.
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  report:
+    name: Post the factory report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter @workspace/factory-report...
+
+      - name: Post the report
+        run: pnpm --filter @workspace/factory-report report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

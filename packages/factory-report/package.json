@@ -1,0 +1,20 @@
+{
+	"name": "@workspace/factory-report",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"report": "node src/report-cli.ts",
+		"test": "vp test",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.15",
+		"@workspace/typescript-config": "workspace:*",
+		"typescript": "^7.0.2",
+		"vite-plus": "^1.8.0"
+	}
+}
