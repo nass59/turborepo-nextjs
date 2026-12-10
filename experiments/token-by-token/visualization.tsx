@@ -2,8 +2,9 @@
 
 import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
+import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import * as k from "@workspace/iso-kit";
-import { type Behind, type Heard, ms, story } from "./story";
+import { type Heard, ms, story } from "./story";
 
 // World units: x across the clearing, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -201,7 +202,7 @@ export default function Campfire(props: VisualizationProps) {
 						{s.readout}
 					</span>
 				</div>
-				<div className="grid gap-3 pb-4 sm:grid-cols-[minmax(0,1fr)_11.5rem] sm:items-center sm:pb-0">
+				<SceneWithPanel rows={s.behind} stage={s.stage}>
 					<div className="relative">
 						<svg
 							aria-label={`A campfire. A listener asks for a story; the ranger at the AI Gateway signpost carries the request to the storyteller. The first chunk of text comes after ${ms(s.firstT)}, then ${s.count} chunks until ${ms(s.lastT)}. Now: ${s.readout}.`}
@@ -243,8 +244,7 @@ export default function Campfire(props: VisualizationProps) {
 							Noted in the camp's tally.
 						</Say>
 					</div>
-					<BehindTheScene rows={s.behind} stage={s.stage} />
-				</div>
+				</SceneWithPanel>
 			</div>
 			<Transcript heard={s.heard} firstT={s.firstT} lastT={s.lastT} stage={s.stage} />
 			<figcaption className="iso-legend">
@@ -321,36 +321,6 @@ function Transcript({
 				))}
 			</p>
 		</div>
-	);
-}
-
-/**
- * The scene's key: each part of the campfire beside the real thing it stands for, with its value from
- * the Trace. The current Step's parts are highlighted; parts the story hasn't reached yet are dimmed.
- */
-function BehindTheScene({ rows, stage }: { rows: Behind[]; stage: number }) {
-	return (
-		<aside aria-label="Behind the scene" className="text-left text-xs">
-			<p className="mb-2 font-mono text-muted-foreground uppercase tracking-widest">
-				Behind the scene
-			</p>
-			<dl className="space-y-0.5 leading-snug">
-				{rows.map((row) => (
-					<div
-						className={`rounded-md border-l-2 px-2 py-0.5 transition-[opacity,background-color,border-color] duration-300 ${motion} ${row.from === stage ? "border-primary bg-primary/15" : "border-transparent"}`}
-						data-current={row.from === stage || undefined}
-						key={row.scene}
-						style={{ opacity: row.from > stage ? 0.35 : 1 }}
-					>
-						<dt className="inline text-muted-foreground">{row.scene} → </dt>
-						<dd className="inline font-medium text-foreground">{row.real}</dd>
-						{row.value && row.from <= stage ? (
-							<dd className="font-mono text-muted-foreground">{row.value}</dd>
-						) : null}
-					</div>
-				))}
-			</dl>
-		</aside>
 	);
 }
 

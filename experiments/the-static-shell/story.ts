@@ -1,3 +1,4 @@
+import type { Behind } from "@workspace/design-system/components/behind-the-scene";
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
 
@@ -26,6 +27,16 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	// The timer counts what the Trace says: a 900 ms Run turns it 0.9 of a turn, and the walk back takes as long.
 	const counted = Math.min(now, holeT);
 	const wait = Math.round(Math.max(300, counted * 1.4));
+	const fallback = text(shell, "fallback");
+	const end = find("response-end");
+	// The Analogy, made visible: `from` is the Step where each part first matters.
+	const behind: Behind[] = [
+		{ scene: "The visitor's question", real: "the request", value: "", from: 0 },
+		{ scene: "The keyboard on show", real: "the static shell", value: ms(shell?.t ?? 0), from: 1 },
+		{ scene: "“One moment”", real: "the Suspense fallback", value: fallback, from: 2 },
+		{ scene: "The stock count", real: "the dynamic hole", value: ms(holeT), from: 3 },
+		{ scene: "The same counter", real: "one response", value: ms(end?.t ?? holeT), from: 4 },
+	];
 
 	return {
 		// The shell and fallback Steps share one instant of the Trace; the story tells them one after the other.
@@ -37,7 +48,8 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		product,
 		name,
 		price,
-		fallback: text(shell, "fallback"),
+		fallback,
+		behind,
 		stock,
 		inStock: Number.parseInt(stock, 10) > 0,
 		shellT: shell?.t ?? 0,

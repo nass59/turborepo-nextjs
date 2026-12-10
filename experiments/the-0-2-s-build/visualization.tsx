@@ -2,6 +2,7 @@
 
 import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
+import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import * as k from "@workspace/iso-kit";
 import { type Line, ms, story } from "./story";
 
@@ -247,7 +248,6 @@ export default function Workshop(props: VisualizationProps) {
 		run,
 		runs,
 		tasks,
-		firstHash,
 		building,
 		laptopShelf,
 		remoteShelf,
@@ -256,9 +256,9 @@ export default function Workshop(props: VisualizationProps) {
 		lines,
 		cold,
 		warm,
-		saved,
 		ci,
 		readout,
+		behind,
 	} = story(props);
 	const hashes = tasks.map((t) => `${t.name} ${t.hash.slice(0, 8)}`).join(", ");
 
@@ -282,58 +282,59 @@ export default function Workshop(props: VisualizationProps) {
 						{readout}
 					</span>
 				</div>
-				<div className="relative">
-					<svg
-						aria-label={`A workshop. On the laptop, a robot builds ${tasks.length} tasks (${hashes}) in ${ms(cold)} and shelves each output as a box named after its hash, uploading a copy to the remote cache. The second run takes the boxes off the shelf in ${ms(warm)}. A CI runner with an empty shelf fetches them from the remote cache in ${ms(ci)}. Now: ${readout}.`}
-						className="iso-svg"
-						role="img"
-						viewBox={`0 0 ${W} ${H}`}
-					>
-						<g dangerouslySetInnerHTML={html(ART.room + ART.back)} />
-						<Boxes art={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} />
-						<Boxes art={ART.remote} kinds={Array(remoteShelf).fill("remote")} delay={200} />
-						<g dangerouslySetInnerHTML={html(ART.robots + ART.benches)} />
-						<g
-							className={motion}
-							dangerouslySetInnerHTML={html(LAMP.laptop)}
-							style={{ opacity: building ? 1 : 0, transition: "opacity 200ms ease" }}
-						/>
-						<Boxes art={ART.laptopBench} kinds={laptopBench.map((b) => b.kind)} />
-						<Boxes art={ART.ciBench} kinds={ciBench.map((b) => b.kind)} delay={200} />
-						<g className="ws-remote">
-							<path
-								className={`iso-line ws-flow ${motion}`}
-								d={UPLOAD}
-								style={{ opacity: stage === 2 ? 1 : 0, transition: "opacity 300ms ease" }}
+				<SceneWithPanel rows={behind} stage={stage}>
+					<div className="relative">
+						<svg
+							aria-label={`A workshop. On the laptop, a robot builds ${tasks.length} tasks (${hashes}) in ${ms(cold)} and shelves each output as a box named after its hash, uploading a copy to the remote cache. The second run takes the boxes off the shelf in ${ms(warm)}. A CI runner with an empty shelf fetches them from the remote cache in ${ms(ci)}. Now: ${readout}.`}
+							className="iso-svg"
+							role="img"
+							viewBox={`0 0 ${W} ${H}`}
+						>
+							<g dangerouslySetInnerHTML={html(ART.room + ART.back)} />
+							<Boxes art={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} />
+							<Boxes art={ART.remote} kinds={Array(remoteShelf).fill("remote")} delay={200} />
+							<g dangerouslySetInnerHTML={html(ART.robots + ART.benches)} />
+							<g
+								className={motion}
+								dangerouslySetInnerHTML={html(LAMP.laptop)}
+								style={{ opacity: building ? 1 : 0, transition: "opacity 200ms ease" }}
 							/>
-							<path
-								className={`iso-line ws-flow ${motion}`}
-								d={DOWNLOAD}
-								style={{ opacity: stage === 5 ? 1 : 0, transition: "opacity 300ms ease" }}
-							/>
-						</g>
-					</svg>
-					{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-					<Say at={SAYS.laptop} on={stage === 0}>
-						Fingerprints: <b className="font-mono">{hashes}</b>
-					</Say>
-					<Say at={SAYS.laptop} on={stage === 1}>
-						Nothing stored under <b className="font-mono">{firstHash}</b>. Building it.
-					</Say>
-					<Say at={SAYS.remote} on={stage === 2}>
-						Stored <b className="font-mono text-[var(--ws-remote)]">{firstHash}</b>
-					</Say>
-					<Say at={SAYS.laptop} on={stage === 3}>
-						Seen <b className="font-mono text-[var(--ws-local)]">{firstHash}</b> before: no build.
-					</Say>
-					<Say at={SAYS.laptop} on={stage === 4}>
-						<b>&gt;&gt;&gt; FULL TURBO</b> in {ms(warm)}, {ms(saved)} of build time saved
-					</Say>
-					<Say at={SAYS.ci} on={stage === 5}>
-						My shelf is empty. The remote cache has{" "}
-						<b className="font-mono text-[var(--ws-remote)]">{firstHash}</b>.
-					</Say>
-				</div>
+							<Boxes art={ART.laptopBench} kinds={laptopBench.map((b) => b.kind)} />
+							<Boxes art={ART.ciBench} kinds={ciBench.map((b) => b.kind)} delay={200} />
+							<g className="ws-remote">
+								<path
+									className={`iso-line ws-flow ${motion}`}
+									d={UPLOAD}
+									style={{ opacity: stage === 2 ? 1 : 0, transition: "opacity 300ms ease" }}
+								/>
+								<path
+									className={`iso-line ws-flow ${motion}`}
+									d={DOWNLOAD}
+									style={{ opacity: stage === 5 ? 1 : 0, transition: "opacity 300ms ease" }}
+								/>
+							</g>
+						</svg>
+						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
+						<Say at={SAYS.laptop} on={stage === 0}>
+							First, a label for every part.
+						</Say>
+						<Say at={SAYS.laptop} on={stage === 1}>
+							No box with this label. I'll build it.
+						</Say>
+						<Say at={SAYS.remote} on={stage === 2}>
+							A copy for the shared store!
+						</Say>
+						<Say at={SAYS.laptop} on={stage === 3}>
+							I know this label! No building.
+						</Say>
+						<Say at={SAYS.laptop} on={stage === 4}>
+							Every box was on the shelf. Done!
+						</Say>
+						<Say at={SAYS.ci} on={stage === 5}>
+							My shelf is empty, but the shared store has the boxes.
+						</Say>
+					</div>
+				</SceneWithPanel>
 			</div>
 			<Terminal lines={lines} run={run} runs={runs} />
 			<figcaption className="iso-legend">

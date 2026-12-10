@@ -1,3 +1,4 @@
+import type { Behind } from "@workspace/design-system/components/behind-the-scene";
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
 
@@ -89,6 +90,31 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	}
 
 	const firstHash = tasks[0]?.hash.slice(0, 8) ?? "";
+	const cold = runs[0]?.ms ?? 0;
+	const warm = runs[1]?.ms ?? 0;
+	const ci = runs[2]?.ms ?? 0;
+	// What the Run Summary says the cached run saved: each hit's original task time.
+	const saved = (runs[1]?.tasks ?? []).reduce((sum, e) => sum + num(e, "saved"), 0);
+	// The Analogy, made visible: `from` is the Step where each part first matters.
+	const behind: Behind[] = [
+		{
+			scene: "The robot builder",
+			real: "turbo run build",
+			value: `${tasks.length} tasks`,
+			from: 0,
+		},
+		{ scene: "Each box's label", real: "the task hash", value: firstHash, from: 0 },
+		{ scene: "Building from scratch", real: "a cache miss", value: ms(cold), from: 1 },
+		{
+			scene: "The shared store",
+			real: "the Remote Cache",
+			value: `${tasks.length} archives`,
+			from: 2,
+		},
+		{ scene: "A box off the shelf", real: "a local cache hit", value: ms(warm), from: 3 },
+		{ scene: "Nothing to build", real: "FULL TURBO", value: `${ms(saved)} saved`, from: 4 },
+		{ scene: "The CI runner", real: "a machine with no cache", value: ms(ci), from: 5 },
+	];
 
 	return {
 		// Step order, so the drawing can tell each Step's moment.
@@ -104,11 +130,11 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		laptopBench: benchOf(current?.machine === "ci" ? runs[1] : current),
 		ciBench: benchOf(runs[2]),
 		lines,
-		cold: runs[0]?.ms ?? 0,
-		warm: runs[1]?.ms ?? 0,
-		// What the Run Summary says the cached run saved: each hit's original task time.
-		saved: (runs[1]?.tasks ?? []).reduce((sum, e) => sum + num(e, "saved"), 0),
-		ci: runs[2]?.ms ?? 0,
+		cold,
+		warm,
+		saved,
+		ci,
+		behind,
 		readout: `${vocabulary[events[step.at]?.type ?? ""] ?? ""} · ${ms(now)}`,
 	};
 }

@@ -190,6 +190,9 @@ importers:
 
   experiments/the-0-2-s-build:
     dependencies:
+      '@workspace/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       '@workspace/iso-kit':
         specifier: workspace:*
         version: link:../../packages/iso-kit
@@ -227,6 +230,9 @@ importers:
 
   experiments/the-static-shell:
     dependencies:
+      '@workspace/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       '@workspace/iso-kit':
         specifier: workspace:*
         version: link:../../packages/iso-kit
@@ -267,6 +273,9 @@ importers:
       '@ai-sdk/gateway':
         specifier: ^4.0.165
         version: 4.0.165(zod@4.6.7)
+      '@workspace/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       '@workspace/iso-kit':
         specifier: workspace:*
         version: link:../../packages/iso-kit
