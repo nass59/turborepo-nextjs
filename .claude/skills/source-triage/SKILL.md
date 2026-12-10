@@ -50,6 +50,8 @@ Read the Source page itself, not only the issue title. Then pick the first row t
 | `ready-for-agent`, new Experiment | It brings a behaviour a Demo can run and a Trace can time (events in order, with durations), with official docs to link from each Step, not covered by any Experiment. |
 | `ready-for-human` | Worth doing, but it needs a human: a paid service or account to set up, credentials, a design call, or a security release that needs a Retest. |
 
+A `ready-for-agent` proposal names exactly one change an agent can make without asking: no "consider" or "if". Leave version bumps and Tested On to the Retest.
+
 Several issues about the same release or feature: propose one of them as the main one and the others as `wontfix`, "covered by #n".
 
 ## 5. Comment
