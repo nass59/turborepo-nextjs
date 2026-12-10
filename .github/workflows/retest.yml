@@ -68,7 +68,8 @@ jobs:
             echo "::group::$who: $name"
             if ! "$@" > /tmp/log 2>&1; then
               cat /tmp/log
-              printf '%s\t%s\t%s\n' "$who" "$name" "$(tail -n 30 /tmp/log | base64 -w0)" >> /tmp/failures
+              # Lines cut short: a test can print a whole page of HTML on one line.
+              printf '%s\t%s\t%s\n' "$who" "$name" "$(tail -n 30 /tmp/log | cut -c1-300 | base64 -w0)" >> /tmp/failures
               echo "::endgroup::"
               return 1
             fi
@@ -98,11 +99,12 @@ jobs:
               echo "Already open: $title"
               continue
             fi
-            gh issue create --label needs-triage --title "$title" --body "$(printf '%s\n\n%s\n\n```\n%s\n```\n\n%s' \
+            printf '%s\n\n%s\n\n```\n%s\n```\n\n%s' \
               "The daily Retest bumped the frameworks within their ranges and \`$name\` failed for **$who**." \
               "Tested On after the bump: \`$versions\`" \
               "$(echo "$log" | base64 -d)" \
-              "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. No pull request was opened.")"
+              "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. No pull request was opened." > /tmp/body.md
+            gh issue create --label needs-triage --title "$title" --body-file /tmp/body.md
           done < /tmp/failures
           exit 1
 
