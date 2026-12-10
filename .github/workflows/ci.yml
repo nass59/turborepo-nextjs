@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  # The Experiment draft workflow starts CI on its branch: its pull requests start none.
+  workflow_dispatch:
   push:
     branches: [main]
 
