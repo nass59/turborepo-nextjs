@@ -1,0 +1,38 @@
+name: Source intake
+
+# Daily: open one needs-triage issue per new item in the official feeds (ADR 0014).
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: source-intake
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  intake:
+    name: Open issues for new Sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter @workspace/source-intake...
+
+      - name: Read the feeds and open issues
+        run: pnpm --filter @workspace/source-intake intake
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

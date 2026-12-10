@@ -1,0 +1,32 @@
+name: New Source
+description: Propose a post on X, a docs page or another official reference as a Source.
+title: "New Source: "
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: The daily Source intake opens these issues for the Next.js blog, the Turborepo blog and the Vercel changelog. Use this form for anything else, such as a post on X.
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: The page or post itself. The daily intake skips any link already mentioned in an issue.
+      placeholder: https://x.com/nextjs/status/…
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Post on X
+        - Docs page
+        - Blog post
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What a new Experiment, or an existing one, could show from it.

@@ -1,0 +1,21 @@
+{
+	"name": "@workspace/source-intake",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"intake": "node src/intake-cli.ts",
+		"test": "vp test",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"fast-xml-parser": "^5.12.1",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.15",
+		"@workspace/typescript-config": "workspace:*",
+		"typescript": "^7.0.2",
+		"vite-plus": "^1.8.0"
+	}
+}
