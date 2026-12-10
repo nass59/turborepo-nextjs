@@ -152,7 +152,7 @@ export function ExperimentView(props: Props) {
 							</div>
 						)}
 					</div>
-					<div className="flex flex-1 items-center justify-center overflow-auto bg-[radial-gradient(var(--color-dots)_1px,transparent_1px)] bg-canvas bg-size-[24px_24px] p-6 md:p-10">
+					<div className="flex flex-1 items-center-safe justify-center-safe overflow-auto bg-[radial-gradient(var(--color-dots)_1px,transparent_1px)] bg-canvas bg-size-[24px_24px] p-6 md:p-8">
 						<props.Visualization step={step} trace={trace} vocabulary={vocabulary} />
 					</div>
 					<nav aria-label="Steps" className="border-t px-4 pt-3 pb-4 md:px-6">

@@ -387,7 +387,7 @@ export default function Store(props: VisualizationProps) {
 	const away = browsing && stage >= 2; // the clerk is in the stockroom
 
 	return (
-		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-6">
+		<figure className="iso flex w-full max-w-[72rem] flex-col items-center gap-6">
 			<style href="anatomy-iso" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>

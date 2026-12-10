@@ -183,7 +183,7 @@ export default function Campfire(props: VisualizationProps) {
 	const s = story(props);
 
 	return (
-		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-4">
+		<figure className="iso flex w-full max-w-[72rem] flex-col items-center gap-4">
 			<style href="anatomy-iso-campfire" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>

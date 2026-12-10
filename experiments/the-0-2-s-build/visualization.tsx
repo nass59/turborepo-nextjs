@@ -263,7 +263,7 @@ export default function Workshop(props: VisualizationProps) {
 	const hashes = tasks.map((t) => `${t.name} ${t.hash.slice(0, 8)}`).join(", ");
 
 	return (
-		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-4">
+		<figure className="iso flex w-full max-w-[72rem] flex-col items-center gap-4">
 			<style href="anatomy-iso-workshop" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>
