@@ -47,6 +47,7 @@ The tools are set by ADR 0016: Vitest for logic, one generic browser smoke check
 - **Every bug fix starts with a failing test** that reproduces the bug.
 - **Test behaviour, not implementation.** No snapshots. Mock only the network, the clock and the file system, never our own modules. A refactor that keeps behaviour breaks no test.
 - **Every Experiment is tested on two real recordings** (its Reference Trace and a second one in `fixtures/`), so a Step that only works on one set of timings fails.
+- **A test never types a value from the Reference Trace.** The Retest re-records it, so timings and random Demo data change. Read the value from the Trace (`Math.round(hole.t)`), or assert on a fixture, whose values are fixed.
 - **Test names read like specs:** `it("shows the remote hit on the CI runner")`.
 - **No coverage gate.** The rules above, checked in review, protect better than a percentage.
 
