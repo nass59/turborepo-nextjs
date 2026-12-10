@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { STOPS, when } from "./factory";
 
 const WORKFLOWS = join(import.meta.dirname, "../../../.github/workflows");
+const SKILLS = join(import.meta.dirname, "../../../.claude/skills");
 const read = (file: string) => readFileSync(join(WORKFLOWS, file), "utf8");
 
 describe("the /factory page", () => {
@@ -15,6 +16,15 @@ describe("the /factory page", () => {
 		} else {
 			expect(yml).not.toContain("cron:");
 		}
+	});
+
+	it.each(STOPS.filter((s) => s.brain))("names $name's real model", (s) => {
+		const model = (s.brain ?? "").toLowerCase().replaceAll(/[ .]/g, "-");
+		expect(read(s.job ?? "")).toContain(`--model ${model}`);
+	});
+
+	it.each(STOPS.flatMap((s) => s.skills))("links the %s skill, which exists", (name) => {
+		expect(existsSync(join(SKILLS, name, "SKILL.md"))).toBe(true);
 	});
 
 	it("shows every scheduled workflow", () => {

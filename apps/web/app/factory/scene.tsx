@@ -2,7 +2,8 @@
 
 import * as k from "@workspace/iso-kit";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
-import { STOPS, type StopId, when } from "@/lib/factory";
+import { siteConfig } from "@/config/site";
+import { type Stop, STOPS, type StopId, type Tool, when } from "@/lib/factory";
 import { ARMS, art, at, CARRIAGE, CRATE_AT, H, LAMPS, LEARN, P, PICK_AT, W } from "./geometry";
 
 // The line in travel order, the shelf last. Retest and Report run beside it.
@@ -113,7 +114,7 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 	const lit = stage >= LINE.indexOf("ci") && stage < LINE.indexOf("shelf");
 
 	return (
-		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
+		<figure className="iso flex w-full flex-col items-center gap-6">
 			<style href="factory-iso" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>
@@ -132,83 +133,96 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 						{readout}
 					</span>
 				</div>
-				<svg
-					aria-label="A factory floor. A crate rides an L-shaped line from Intake through Triage, a Gate where you stamp it, Draft, CI, a second Gate and Ship, onto a shelf of live Experiments. A gantry over the shelf retests them, and a board on the wall reports the week."
-					className="iso-svg"
-					role="img"
-					viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
-				>
-					<g dangerouslySetInnerHTML={html(ART.under)} />
-					<path
-						className="fx-learn"
-						d={LEARN.toTriage}
-						data-on={stage === 3 ? "" : undefined}
-						key={`t${stage === 3}`}
-					/>
-					<path
-						className="fx-learn"
-						d={LEARN.toDraft}
-						data-on={stage === 6 ? "" : undefined}
-						key={`d${stage === 6}`}
-					/>
-					<g dangerouslySetInnerHTML={html(ART.back)} />
-					<g
-						className={motion}
-						style={{
-							transform: along(at3(spot)),
-							transition: stage === 0 ? "none" : `transform ${MOVE}ms ${ease}`,
-						}}
-					>
-						{/* At Draft, the Source turns into a pull request once it has arrived. */}
-						<g
-							className={`fx-source ${motion}`}
-							style={swap(stage < 3, stage === 3)}
-							dangerouslySetInnerHTML={html(ART.crate.source)}
-						/>
-						<g
-							className={`fx-draft ${motion}`}
-							style={swap(stage >= 3, stage === 3)}
-							dangerouslySetInnerHTML={html(ART.crate.draft)}
-						/>
-					</g>
-					<g dangerouslySetInnerHTML={html(ART.front)} />
-					{LAMPS.map(([x, y], i) => (
-						<circle
-							className={motion}
-							cx={x}
-							cy={y}
-							fill={lit ? "var(--fx-source)" : "var(--anatomy-lo)"}
-							key={x}
-							r="0.9"
-							style={{ transition: `fill 200ms ease ${lit && stage === 4 ? MOVE + i * 300 : 0}ms` }}
-						/>
-					))}
-					<Gate arms={ARMS.confirm} open={past("confirm")} you={ART.you.confirm} />
-					<Gate arms={ARMS.merge} open={past("merge")} you={ART.you.merge} />
-					<g dangerouslySetInnerHTML={html(ART.gantry)} />
-					<g className="fx-carriage" dangerouslySetInnerHTML={html(CARRIAGE)} />
-					{STOPS.map((stop) => {
-						const [x, y] = at(...PICK_AT[stop.id]);
+				<div className="@container">
+					<div className="grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:items-center">
+						<div className="relative">
+							<svg
+								aria-label="A factory floor. A crate rides an L-shaped line from Intake through Triage, a Gate where you stamp it, Draft, CI, a second Gate and Ship, onto a shelf of live Experiments. A gantry over the shelf retests them, and a board on the wall reports the week."
+								className="iso-svg"
+								role="img"
+								viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+							>
+								<g dangerouslySetInnerHTML={html(ART.under)} />
+								<path
+									className="fx-learn"
+									d={LEARN.toTriage}
+									data-on={stage === 3 ? "" : undefined}
+									key={`t${stage === 3}`}
+								/>
+								<path
+									className="fx-learn"
+									d={LEARN.toDraft}
+									data-on={stage === 6 ? "" : undefined}
+									key={`d${stage === 6}`}
+								/>
+								<g dangerouslySetInnerHTML={html(ART.back)} />
+								<g
+									className={motion}
+									style={{
+										transform: along(at3(spot)),
+										transition: stage === 0 ? "none" : `transform ${MOVE}ms ${ease}`,
+									}}
+								>
+									{/* At Draft, the Source turns into a pull request once it has arrived. */}
+									<g
+										className={`fx-source ${motion}`}
+										style={swap(stage < 3, stage === 3)}
+										dangerouslySetInnerHTML={html(ART.crate.source)}
+									/>
+									<g
+										className={`fx-draft ${motion}`}
+										style={swap(stage >= 3, stage === 3)}
+										dangerouslySetInnerHTML={html(ART.crate.draft)}
+									/>
+								</g>
+								<g dangerouslySetInnerHTML={html(ART.front)} />
+								{LAMPS.map(([x, y], i) => (
+									<circle
+										className={motion}
+										cx={x}
+										cy={y}
+										fill={lit ? "var(--fx-source)" : "var(--anatomy-lo)"}
+										key={x}
+										r="0.9"
+										style={{
+											transition: `fill 200ms ease ${lit && stage === 4 ? MOVE + i * 300 : 0}ms`,
+										}}
+									/>
+								))}
+								<Gate arms={ARMS.confirm} open={past("confirm")} you={ART.you.confirm} />
+								<Gate arms={ARMS.merge} open={past("merge")} you={ART.you.merge} />
+								<g dangerouslySetInnerHTML={html(ART.gantry)} />
+								<g className="fx-carriage" dangerouslySetInnerHTML={html(CARRIAGE)} />
+								{STOPS.map((stop) => {
+									const [x, y] = at(...PICK_AT[stop.id]);
 
-						return (
-							<circle
-								aria-label={`${stop.name}, ${when(stop)}: ${stop.does}`}
-								className="fx-pick"
-								cx={x}
-								cy={y}
-								key={stop.id}
-								onBlur={() => pick(null)}
-								onClick={() => pick(stop.id)}
-								onFocus={() => pick(stop.id)}
-								onPointerEnter={() => pick(stop.id)}
-								onPointerLeave={() => pick(null)}
-								r="17"
-								role="button"
-								tabIndex={0}
-							/>
-						);
-					})}
-				</svg>
+									return (
+										<circle
+											aria-label={`${stop.name}, ${when(stop)}: ${stop.does}`}
+											className="fx-pick"
+											cx={x}
+											cy={y}
+											key={stop.id}
+											onBlur={() => pick(null)}
+											onClick={() => pick(stop.id)}
+											onFocus={() => pick(stop.id)}
+											onPointerEnter={() => pick(stop.id)}
+											onPointerLeave={() => pick(null)}
+											r="17"
+											role="button"
+											tabIndex={0}
+										/>
+									);
+								})}
+							</svg>
+							{/* Labels: HTML over the figure, so the names stay readable at any size. */}
+							{STOPS.map((stop) => (
+								<Label key={stop.id} on={stop.id === shown} stop={stop} />
+							))}
+						</div>
+						<StationCard experiments={experiments} stop={s} />
+					</div>
+				</div>
 			</div>
 			<figcaption className="iso-legend">
 				<span className="iso-keys">
@@ -251,5 +265,128 @@ function Key({ color, children }: { color: string; children: ReactNode }) {
 			<span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: color }} />
 			{children}
 		</span>
+	);
+}
+
+// Each tool's own colour, on a small dot beside its name: the drawing keeps its three content colours.
+const TOOL_COLOR: Record<Tool, string> = {
+	"GitHub Actions": "#2088ff",
+	"GitHub Issues": "#8250df",
+	"Claude Code": "#d97757",
+	"AI Gateway": "var(--foreground)",
+	Turborepo: "#ff1e56",
+	Vitest: "#6e9f18",
+	Playwright: "#2ead33",
+	Vercel: "var(--foreground)",
+	"Next.js": "var(--foreground)",
+	Redis: "#dc382d",
+	You: "var(--primary)",
+};
+
+// Where each label sits: above its machine, as a share of the figure.
+const LABEL_AT = Object.fromEntries(
+	STOPS.map((stop) => {
+		const [x, y, z] = PICK_AT[stop.id];
+		const [px, py] = at(x, y, z + 16);
+
+		return [
+			stop.id,
+			{ left: `${((px - VIEW.x) / VIEW.w) * 100}%`, top: `${((py - VIEW.y) / VIEW.h) * 100}%` },
+		];
+	}),
+);
+
+function Dot({ tool }: { tool: Tool }) {
+	return (
+		<span
+			aria-hidden
+			className="size-2 shrink-0 rounded-full"
+			style={{ background: TOOL_COLOR[tool] }}
+		/>
+	);
+}
+
+/** A Station's name and what thinks or runs for it, pinned over its machine. Wide figures only. */
+function Label({ stop, on }: { stop: Stop; on: boolean }) {
+	const main =
+		stop.tools.find((t) => t !== "You" && t !== "GitHub Issues") ?? stop.tools[0] ?? "You";
+
+	return (
+		<p
+			aria-hidden
+			className={`-translate-x-1/2 -translate-y-full pointer-events-none absolute hidden items-center gap-1.5 whitespace-nowrap rounded-md border bg-card/90 px-1.5 py-0.5 text-[11px] text-muted-foreground shadow-sm transition-colors duration-200 @3xl:flex ${on ? "border-foreground text-foreground" : ""}`}
+			style={LABEL_AT[stop.id]}
+		>
+			<Dot tool={stop.kind === "gate" ? "You" : stop.brain ? "Claude Code" : main} />
+			<span className="font-semibold">{stop.name.replace("Gate: ", "Gate · ")}</span>
+			<span>{stop.brain ?? (stop.kind === "gate" ? "you" : main)}</span>
+		</p>
+	);
+}
+
+/** The picked Station, or the one the crate is at, in full: everything the Factory gives it. */
+function StationCard({ stop, experiments }: { stop: Stop | undefined; experiments: number }) {
+	if (!stop) {
+		return (
+			<aside aria-live="polite" className="space-y-2 rounded-2xl border bg-card p-4 text-sm">
+				<p className="font-semibold">The shelf: the live site</p>
+				<p className="text-muted-foreground">
+					{experiments} Experiment{experiments === 1 ? "" : "s"} live. Next.js on Vercel, built with
+					Turborepo; Redis counts each visitor's Runs. Retest checks every one each morning.
+				</p>
+			</aside>
+		);
+	}
+
+	const skill = (name: string) =>
+		`${siteConfig.links.github}/blob/main/.claude/skills/${name}/SKILL.md`;
+
+	return (
+		<aside aria-live="polite" className="space-y-3 rounded-2xl border bg-card p-4 text-sm">
+			<header className="space-y-1">
+				<p className="flex items-baseline justify-between gap-2">
+					<span className="font-semibold">{stop.name}</span>
+					<span className="font-mono text-muted-foreground text-xs">{when(stop)}</span>
+				</p>
+				<p className="text-muted-foreground">{stop.does}</p>
+			</header>
+			<dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
+				<dt className="text-muted-foreground">Runs on</dt>
+				<dd className="flex flex-wrap gap-x-3 gap-y-1">
+					{stop.tools.map((tool) => (
+						<span className="flex items-center gap-1.5" key={tool}>
+							<Dot tool={tool} />
+							{tool}
+						</span>
+					))}
+				</dd>
+				<dt className="text-muted-foreground">Brain</dt>
+				<dd>{stop.brain ?? (stop.kind === "gate" ? "Yours" : "No AI")}</dd>
+				{stop.skills.length > 0 && (
+					<>
+						<dt className="text-muted-foreground">Skills</dt>
+						<dd className="flex flex-wrap gap-1">
+							{stop.skills.map((name) => (
+								<a
+									className="rounded bg-muted px-1 font-mono hover:underline"
+									href={skill(name)}
+									key={name}
+								>
+									{name}
+								</a>
+							))}
+						</dd>
+					</>
+				)}
+				{stop.rules.length > 0 && (
+					<>
+						<dt className="text-muted-foreground">Reads</dt>
+						<dd>{stop.rules.join(", ")}</dd>
+					</>
+				)}
+				<dt className="text-muted-foreground">May</dt>
+				<dd>{stop.may}</dd>
+			</dl>
+		</aside>
 	);
 }

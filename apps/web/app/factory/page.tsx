@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 /** The Factory, drawn: every Station and Gate a Source passes on its way to becoming an Experiment. */
 export default function Page() {
 	return (
-		<div className="mx-auto flex w-full max-w-[80rem] flex-col gap-8 p-4 md:p-6">
+		<div className="flex w-full flex-col gap-8 p-4 md:p-6">
 			<header className="max-w-2xl space-y-3">
 				<h1 className="font-semibold text-3xl tracking-tight">How this site builds itself</h1>
 				<p className="text-muted-foreground">
