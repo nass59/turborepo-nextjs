@@ -38,7 +38,7 @@ function BehindTheScene({ rows, stage }: { rows: Behind[]; stage: number }) {
 	return (
 		<aside
 			aria-label="Behind the scene"
-			className="border-t pt-3 text-left text-xs @xl:self-stretch @xl:border-t-0 @xl:border-l @xl:pt-0 @xl:pl-4"
+			className="border-t pt-3 text-left text-xs @xl:mt-5 @xl:self-stretch @xl:border-t-0 @xl:border-l @xl:pt-0 @xl:pl-4"
 		>
 			<p className="mb-2 font-mono text-muted-foreground uppercase tracking-widest">
 				Behind the scene
