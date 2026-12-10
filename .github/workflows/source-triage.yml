@@ -22,9 +22,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Start Claude only when a Source waits for a proposal.
+      - name: Anything to triage?
+        id: waiting
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label needs-triage \
+            --json labels --jq '[.[] | select([.labels[].name] | index("triage-proposed") | not)] | length')
+          echo "Issues waiting: $n"
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v5
+        if: steps.waiting.outputs.count != '0'
 
       - uses: anthropics/claude-code-action@v1
+        if: steps.waiting.outputs.count != '0'
         with:
           # Either one: an API key, or a token from `claude setup-token`.
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}

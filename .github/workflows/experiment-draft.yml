@@ -29,12 +29,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Count open drafts
+      # Start Claude only when there is room for a draft and a Source waiting for one.
+      - name: Anything to draft?
         id: wip
         run: |
           open=$(gh pr list --repo "$GITHUB_REPOSITORY" --label agent-draft --state open --json number --jq length)
-          echo "Open drafts: $open"
-          echo "full=$([ "$open" -ge "$MAX_OPEN_DRAFTS" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          # Waiting: confirmed Sources whose last comment isn't the agent's own draft or stop note.
+          waiting=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label ready-for-agent \
+            --search "New Source in:title" --json comments \
+            --jq '[.[] | select((.comments | last | .body // "") | startswith("<!-- experiment-draft -->") | not)] | length')
+          echo "Open drafts: $open, Sources waiting: $waiting"
+          echo "full=$([ "$open" -ge "$MAX_OPEN_DRAFTS" ] || [ "$waiting" -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         if: steps.wip.outputs.full == 'false'
