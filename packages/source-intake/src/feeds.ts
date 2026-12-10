@@ -11,6 +11,7 @@ export type Feed = {
 export const feeds: Feed[] = [
 	{ name: "Next.js blog", url: "https://nextjs.org/feed.xml" },
 	{ name: "Turborepo blog", url: "https://turborepo.dev/feed.xml" },
+	{ name: "React blog", url: "https://react.dev/rss.xml" },
 	// About 3 posts a day across all of Vercel: keep the ones on topics the Experiments cover.
 	{
 		name: "Vercel changelog",
@@ -18,5 +19,11 @@ export const feeds: Feed[] = [
 		topics: /\b(next\.?js|turbo(repo)?|ai sdk|ai gateway|cach(e|es|ing)|stream(s|ing)?)\b/i,
 		// A post for every new model on AI Gateway: news, not an idea for an Experiment.
 		skip: /\bavailable\b.*\bon AI Gateway\b/i,
+	},
+	// About a post a day, much of it enterprise and partner news: keep the ones for developers.
+	{
+		name: "Claude blog",
+		url: "https://claude.com/blog/rss.xml",
+		topics: /\b(claude code|api|sdk|mcp|agents?|tool use|tools|streaming|skills|developers?)\b/i,
 	},
 ];
