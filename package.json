@@ -20,7 +20,7 @@
 	},
 	"devDependencies": {
 		"sherif": "^1.6.1",
-		"turbo": "^2.11.13",
+		"turbo": "^2.11.14",
 		"typescript": "^7.0.2",
 		"vite-plus": "^1.8.0"
 	},
