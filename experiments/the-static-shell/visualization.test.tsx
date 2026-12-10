@@ -39,7 +39,8 @@ describe("anatomy computer store", () => {
 		const none = JSON.parse(
 			JSON.stringify(slowRun).replace(/\d+ left in stock/, "0 left in stock"),
 		);
-		expect(draw(referenceTrace, 3)).toContain(`Here&#x27;s one: ${recordedHole?.data?.stock}`);
+		// The Demo's stock is random, 0 included: the fixture fixes it at 15.
+		expect(draw(slowRun, 3)).toContain("Here&#x27;s one: 15 left in stock");
 		expect(draw(none, 3)).toContain("Sorry, 0 left in stock");
 	});
 
