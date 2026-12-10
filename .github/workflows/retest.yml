@@ -1,0 +1,129 @@
+name: Retest
+
+# Daily: bump next, turbo and ai within their ranges, then re-record and re-check
+# only the Experiments whose Tested On changed (ADR 0014). All green: a pull
+# request that merges itself. Anything red: an issue per failing Experiment.
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: retest
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  retest:
+    name: Retest changed Experiments
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Bump within ranges
+        id: bump
+        run: |
+          node packages/trace/src/tested-on-cli.ts > /tmp/before.json
+          # Within ranges only: a major version is a human's call, often a new Experiment.
+          pnpm update -r next turbo ai
+          node packages/trace/src/tested-on-cli.ts > /tmp/after.json
+          changed=$(jq -rn --slurpfile b /tmp/before.json --slurpfile a /tmp/after.json \
+            '$a[0] | to_entries[] | select(.value != $b[0][.key]) | .key' | tr '\n' ' ')
+          echo "Changed: ${changed:-none}"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Install Chromium
+        if: steps.bump.outputs.changed != ''
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Record and check
+        id: gates
+        if: steps.bump.outputs.changed != ''
+        env:
+          # Lets `record` call the model for AI Experiments.
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+        run: |
+          : > /tmp/failures
+          gate() { # gate <experiment or "site"> <name> <command…>
+            local who=$1 name=$2; shift 2
+            echo "::group::$who: $name"
+            if ! "$@" > /tmp/log 2>&1; then
+              cat /tmp/log
+              printf '%s\t%s\t%s\n' "$who" "$name" "$(tail -n 30 /tmp/log | base64 -w0)" >> /tmp/failures
+              echo "::endgroup::"
+              return 1
+            fi
+            echo "::endgroup::"
+          }
+          for slug in ${{ steps.bump.outputs.changed }}; do
+            gate "$slug" record pnpm --filter "@experiments/$slug" record &&
+              gate "$slug" check pnpm --filter "@experiments/$slug" check &&
+              gate "$slug" test pnpm --filter "@experiments/$slug" test || true
+          done
+          if [ ! -s /tmp/failures ]; then
+            gate site lint pnpm lint &&
+              gate site typecheck pnpm typecheck &&
+              gate site build pnpm build &&
+              gate site test pnpm test &&
+              gate site sherif pnpm check-dependencies || true
+          fi
+          echo "failed=$([ -s /tmp/failures ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue per failure
+        if: steps.gates.outputs.failed == 'true'
+        run: |
+          versions=$(jq -c . /tmp/after.json)
+          while IFS=$'\t' read -r who name log; do
+            title="Retest failed: $who, $name"
+            if gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length' | grep -qv '^0$'; then
+              echo "Already open: $title"
+              continue
+            fi
+            gh issue create --label needs-triage --title "$title" --body "$(printf '%s\n\n%s\n\n```\n%s\n```\n\n%s' \
+              "The daily Retest bumped the frameworks within their ranges and \`$name\` failed for **$who**." \
+              "Tested On after the bump: \`$versions\`" \
+              "$(echo "$log" | base64 -d)" \
+              "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. No pull request was opened.")"
+          done < /tmp/failures
+          exit 1
+
+      - name: Open and merge the Retest pull request
+        if: steps.gates.outputs.failed == 'false'
+        run: |
+          set -euo pipefail
+          # Merge without a human only if the bump touched nothing but versions and Reference Traces.
+          others=$(git diff --name-only | grep -vE '(^|/)package\.json$|^pnpm-lock\.yaml$|^experiments/[^/]+/reference-trace\.json$' || true)
+          if [ -n "$others" ]; then
+            echo "Unexpected changes, not merging:"; echo "$others"; exit 1
+          fi
+          branch="retest/$(date -u +%F)"
+          summary=$(jq -rn --slurpfile b /tmp/before.json --slurpfile a /tmp/after.json \
+            '$a[0] | to_entries[] | select(.value != $b[0][.key]) | "- **\(.key)**: \($b[0][.key] | to_entries | map("\(.key) \(.value)") | join(", ")) → \(.value | to_entries | map("\(.key) \(.value)") | join(", "))"')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -qam "Retest: $(echo ${{ steps.bump.outputs.changed }} | sed 's/ /, /g')"
+          git push -u origin "$branch"
+          url=$(gh pr create --base main --head "$branch" --title "Retest $(date -u +%F)" --body "$(printf '%s\n\n%s\n\n%s' \
+            "Re-recorded and re-checked on the new versions:" "$summary" \
+            "Every gate passed in the Retest run (record, check, tests, lint, typecheck, build, sherif), and the diff touches only versions and Reference Traces. Merged by the workflow (ADR 0014).")")
+          gh pr merge "$url" --squash --delete-branch
