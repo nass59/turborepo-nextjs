@@ -23,6 +23,9 @@ const SHELF = {
 };
 const REMOTE = { x: -28, y: -64, w: 44, d: 16, r: 1 };
 const BOX = { w: 12, d: 8, h: 7 };
+// The wall clock: a dial on the back wall whose hand sweeps for each run's real time.
+const CLOCK = { x: -66, z: 32, r: 12 };
+const CLOCK_TURN_MS = 3000;
 // The remote cache's screen, on the cabinet's front: it lists the archives stored so far.
 const SCREEN = { x: REMOTE.x + 3, y: REMOTE.y + REMOTE.d, w: 32, d: 0.6, r: 0.2 };
 
@@ -138,10 +141,13 @@ function bench(plan: k.Plan, label: string) {
 		}),
 	);
 	out.push(slab({ x: plan.x + 3, y: plan.y + 2, w: 16, d: 12, r: 1 }, TOP_Z, 12, "mid", 0.5));
-	out.push(slab({ x: plan.x + 7, y: plan.y + 5, w: 8, d: 6, r: 0.6 }, TOP_Z + 12, 3, "mid", 0.3));
 
 	return out.join("");
 }
+
+/** The build press's head, on top of its body: it pumps while the robot builds. */
+const pressHead = (plan: k.Plan) =>
+	slab({ x: plan.x + 7, y: plan.y + 5, w: 8, d: 6, r: 0.6 }, TOP_Z + 12, 3, "mid", 0.3);
 
 /** A builder robot: a weighted base, a torso, a head with a visor. */
 function robot({ x, y }: { x: number; y: number }) {
@@ -228,6 +234,28 @@ const lampAt = (plan: k.Plan) =>
 		lit: true,
 	});
 const LAMP = { laptop: lampAt(LAPTOP.bench), ci: lampAt(CI.bench) };
+const PRESS = { laptop: pressHead(LAPTOP.bench), ci: pressHead(CI.bench) };
+const CLOCK_AT = k.sideMatrix([CLOCK.x, FLOOR.y + 4], CLOCK.z, P, "left");
+const CLOCK_TICKS = Array.from({ length: 12 }, (_, i) => {
+	const a = (i / 12) * 2 * Math.PI;
+	const [inner, outer] =
+		i % 3 === 0 ? [CLOCK.r - 2.6, CLOCK.r - 0.8] : [CLOCK.r - 1.8, CLOCK.r - 0.8];
+
+	return `M${(Math.sin(a) * inner).toFixed(2)} ${(-Math.cos(a) * inner).toFixed(2)}L${(Math.sin(a) * outer).toFixed(2)} ${(-Math.cos(a) * outer).toFixed(2)}`;
+}).join("");
+// Where a box on a bench came from, on screen: a hit slides it in from that shelf or the remote cache.
+const slideFrom = (from: Slot[], to: Slot[]) =>
+	to.map((t, i) => {
+		const f = from[i] ?? t;
+		const [fx, fy] = k.iso([f.x, f.y, f.z], P);
+		const [tx, ty] = k.iso([t.x, t.y, t.z], P);
+
+		return [fx - tx, fy - ty] as const;
+	});
+const SLIDE = {
+	laptop: slideFrom(ART.laptopShelf, ART.laptopBench),
+	ci: slideFrom(ART.remote, ART.ciBench),
+};
 const flow = (from: k.Point3, to: k.Point3) => k.pathOf([at(...from), at(...to)]);
 const UPLOAD = flow(
 	[LAPTOP.bench.x + 40, LAPTOP.bench.y, TOP_Z + 8],
@@ -270,7 +298,10 @@ const TINT_CSS = `
   --anatomy-lit-shade:var(--anatomy-shade-1);
   --anatomy-hi:var(--tint-line);--anatomy-mid:var(--tint-line);--anatomy-lo:color-mix(in oklab,var(--tint-line) 60%,var(--anatomy-card));--anatomy-lit:var(--tint-line)}
 .ws-flow{stroke:var(--tint-line);stroke-width:1.4;stroke-dasharray:3 4}
-.iso .iso-plate{padding:40px 8px 44px}`;
+.iso .iso-plate{padding:40px 8px 44px}
+@keyframes ws-sweep{from{transform:rotate(0deg)}}
+@keyframes ws-slide{from{transform:translate(var(--dx),var(--dy))}}
+@keyframes ws-pump{50%{transform:translateY(1.6px)}}`;
 
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
 const motion = "motion-reduce:transition-none";
@@ -286,28 +317,88 @@ function Boxes({
 	kinds,
 	tasks,
 	delay = 0,
+	slide,
 }: {
 	at: Slot[];
 	kinds: string[];
 	tasks: Task[];
 	delay?: number;
+	slide?: readonly (readonly [number, number])[];
 }) {
 	return at.map((slot, i) => {
 		const task = tasks[i];
+		const kind = kinds[i] ?? "built";
+		const from = slide?.[i];
+		// A cache hit: the box isn't built, it slides over from where it was stored.
+		const sliding = from && (kind === "local" || kind === "remote");
 
 		return (
 			<g
-				className={`${motion} ws-${kinds[i] ?? "built"}`}
-				dangerouslySetInnerHTML={html(slot.art + (task ? boxLabel(slot, task) : ""))}
+				className={`${motion} ws-${kind}`}
 				key={slot.art}
 				style={{
 					...fade(i < kinds.length, delay + i * 120),
 					// A planned box: its label exists before anything is built.
-					...(kinds[i] === "planned" ? { opacity: 0.45 } : {}),
+					...(kind === "planned" ? { opacity: 0.45 } : {}),
 				}}
-			/>
+			>
+				<g
+					className="motion-reduce:animate-none"
+					dangerouslySetInnerHTML={html(slot.art + (task ? boxLabel(slot, task) : ""))}
+					key={kind}
+					style={
+						sliding
+							? ({
+									"--dx": `${from[0]}px`,
+									"--dy": `${from[1]}px`,
+									animation: `ws-slide 420ms cubic-bezier(0.23, 1, 0.32, 1) ${i * 90}ms both`,
+								} as CSSProperties)
+							: undefined
+					}
+				/>
+			</g>
 		);
 	});
+}
+
+/** The wall clock: the hand sweeps from 0 to the run's time, at the run's real speed. */
+function Clock({ run, ms: took, done }: { run: number; ms: number; done: boolean }) {
+	const turn = (took / CLOCK_TURN_MS) * 360;
+
+	return (
+		<g transform={CLOCK_AT}>
+			<circle
+				fill="var(--anatomy-paper)"
+				r={CLOCK.r}
+				stroke="var(--anatomy-mid)"
+				strokeWidth="0.5"
+			/>
+			<path d={CLOCK_TICKS} stroke="var(--anatomy-lo)" strokeWidth="0.5" />
+			<path
+				className="motion-reduce:animate-none"
+				d={`M0 1.6V${-(CLOCK.r - 2)}`}
+				key={`${run}-${took > 0}`}
+				stroke="var(--anatomy-lit)"
+				strokeLinecap="round"
+				strokeWidth="0.9"
+				style={{
+					transform: `rotate(${turn}deg)`,
+					transformOrigin: "0 0",
+					animation: took > 0 ? `ws-sweep ${took}ms linear both` : undefined,
+				}}
+			/>
+			<circle fill="var(--anatomy-mid)" r="0.9" />
+			<text
+				className="iso-face-text"
+				data-tone="mid"
+				fontSize="3.6"
+				textAnchor="middle"
+				y={CLOCK.r + 5}
+			>
+				{done ? ms(took) : "…"}
+			</text>
+		</g>
+	);
 }
 
 /**
@@ -365,6 +456,11 @@ export default function Workshop(props: VisualizationProps) {
 							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 						>
 							<g dangerouslySetInnerHTML={html(ART.room + ART.back)} />
+							<Clock
+								done={runs[run - 1]?.done ?? false}
+								ms={stage === 0 ? 0 : (runs[run - 1]?.ms ?? 0)}
+								run={run}
+							/>
 							<g className="ws-remote" dangerouslySetInnerHTML={html(screenText(stored))} />
 							<Boxes at={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} tasks={tasks} />
 							<Boxes
@@ -373,7 +469,15 @@ export default function Workshop(props: VisualizationProps) {
 								kinds={Array(remoteShelf).fill("remote")}
 								tasks={tasks}
 							/>
-							<g dangerouslySetInnerHTML={html(ART.robots + ART.benches)} />
+							<g dangerouslySetInnerHTML={html(ART.robots + ART.benches + PRESS.ci)} />
+							{/* The press pumps only while the laptop builds: a cache hit does no work. */}
+							<g
+								className="motion-reduce:animate-none"
+								dangerouslySetInnerHTML={html(PRESS.laptop)}
+								style={{
+									animation: stage === 1 ? "ws-pump 380ms ease-in-out infinite" : undefined,
+								}}
+							/>
 							<g
 								className={motion}
 								dangerouslySetInnerHTML={html(LAMP.laptop)}
@@ -382,12 +486,14 @@ export default function Workshop(props: VisualizationProps) {
 							<Boxes
 								at={ART.laptopBench}
 								kinds={stage === 0 ? tasks.map(() => "planned") : laptopBench.map((b) => b.kind)}
+								slide={SLIDE.laptop}
 								tasks={tasks}
 							/>
 							<Boxes
 								at={ART.ciBench}
 								delay={200}
 								kinds={ciBench.map((b) => b.kind)}
+								slide={SLIDE.ci}
 								tasks={tasks}
 							/>
 							<g className="ws-remote">

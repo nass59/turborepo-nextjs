@@ -73,4 +73,12 @@ describe("anatomy workshop", () => {
 
 		expect(stored).not.toContain(">empty</text>");
 	});
+	it("sweeps the wall clock for each run's real time, and pumps the press only while building", () => {
+		const cold = referenceTrace.events.find((e) => e.type === "run-finished")?.data.ms;
+		const warm = event("full-turbo")?.data.ms;
+		expect(draw(1)).toContain(`animation:ws-sweep ${cold}ms`);
+		expect(draw(1)).toContain("animation:ws-pump");
+		expect(draw(3)).toContain(`animation:ws-sweep ${warm}ms`);
+		expect(draw(3)).not.toContain("animation:ws-pump");
+	});
 });
