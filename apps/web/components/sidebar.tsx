@@ -88,6 +88,12 @@ function Experiments({ experiments }: Props) {
 			<Suspense fallback={<List current={null} experiments={shown} />}>
 				<CurrentList experiments={shown} />
 			</Suspense>
+			<Link
+				className="mt-auto rounded-xl px-3 py-2 text-muted-foreground text-sm outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+				href="/factory"
+			>
+				How this site builds itself →
+			</Link>
 		</>
 	);
 }
