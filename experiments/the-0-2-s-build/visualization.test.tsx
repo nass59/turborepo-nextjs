@@ -54,4 +54,23 @@ describe("anatomy workshop", () => {
 	it("shows the Experiment's title on the workshop floor", () => {
 		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
 	});
+	it("labels each box with its task and hash, and lists stored boxes on the remote cache's screen", () => {
+		const misses = referenceTrace.events.filter((e) => e.type === "cache-miss");
+		const first = draw(0);
+
+		for (const e of misses) {
+			const name = String(e.data.task).replace(/^@demo\/(.*)#build$/, "$1");
+			expect(first).toContain(`>${name}</text>`);
+			expect(first).toContain(`>${String(e.data.hash).slice(0, 6)}</text>`);
+		}
+
+		expect(first).toContain(">empty</text>");
+		const stored = draw(5);
+
+		for (const e of misses) {
+			expect(stored).toContain(`${String(e.data.hash).slice(0, 8)}</text>`);
+		}
+
+		expect(stored).not.toContain(">empty</text>");
+	});
 });

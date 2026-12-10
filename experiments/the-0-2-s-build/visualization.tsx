@@ -23,6 +23,8 @@ const SHELF = {
 };
 const REMOTE = { x: -12, y: -64, w: 44, d: 16, r: 1 };
 const BOX = { w: 12, d: 8, h: 7 };
+// The remote cache's screen, on the cabinet's front: it lists the archives stored so far.
+const SCREEN = { x: REMOTE.x + 3, y: REMOTE.y + REMOTE.d, w: 32, d: 0.6, r: 0.2 };
 
 const P = k.fitProjection(
 	[...k.boxCorners(FLOOR, -6, 0), [FLOOR.x, FLOOR.y, WALL_H], [FLOOR.x + FLOOR.w, FLOOR.y, WALL_H]],
@@ -97,13 +99,12 @@ function cabinet() {
 	const out = [slab(REMOTE, 0, TOP_Z, "mid", 0.6)];
 	const face = REMOTE.y + REMOTE.d;
 
-	for (const z of [6, 12, 18]) {
-		out.push(
-			L(k.segment([REMOTE.x + 3, face, z], [REMOTE.x + REMOTE.w - 3, face, z], P), {
-				tone: "faint",
-			}),
-		);
-	}
+	out.push(
+		L(k.segment([REMOTE.x + 3, face, 6], [REMOTE.x + REMOTE.w - 3, face, 6], P), {
+			tone: "faint",
+		}),
+	);
+	out.push(S(k.slabOf(SCREEN, 9, 12, P, 3, 0.2), { tone: "lo" }));
 
 	out.push(
 		D(
@@ -170,7 +171,47 @@ const archive = (x: number, y: number, z: number) => {
 
 // Two slots per surface, one per task (ui, web).
 const slots = (plan: k.Plan, from: number, z: number) =>
-	[0, 1].map((i) => archive(plan.x + from + i * (BOX.w + 3), plan.y + (plan.d - BOX.d) / 2, z));
+	[0, 1].map((i) => {
+		const x = plan.x + from + i * (BOX.w + 3);
+		const y = plan.y + (plan.d - BOX.d) / 2;
+
+		return { art: archive(x, y, z), x, y, z };
+	});
+type Slot = ReturnType<typeof slots>[number];
+type Task = { name: string; hash: string };
+
+/** A box's label on its front: the task's name, and its hash underneath. */
+const boxLabel = ({ x, y, z }: Slot, { name, hash }: Task) => {
+	const at = (h: number) => k.sideMatrix([x + BOX.w / 2, y + BOX.d], z + h, P, "left");
+
+	return (
+		k.faceTextSvg(at(4.3), name, { size: 2.6, tone: "hi", anchor: "middle" }) +
+		k.faceTextSvg(at(1.3), hash.slice(0, 6), { size: 2, tone: "mid", anchor: "middle" })
+	);
+};
+
+/** What the remote cache's screen shows: every archive stored so far, by task and hash. */
+const screenText = (stored: Task[]) => {
+	const line = (row: number, text: string, tone: k.Tone) =>
+		k.faceTextSvg(
+			k.sideMatrix([SCREEN.x + 2, SCREEN.y + SCREEN.d], 18 - row * 3.6, P, "left"),
+			text,
+			{
+				size: 2.6,
+				tone,
+			},
+		);
+
+	if (stored.length === 0) {
+		return line(0, "STORED", "mid") + line(1, "empty", "faint");
+	}
+
+	return (
+		line(0, "STORED", "mid") +
+		stored.map((t, i) => line(i + 1, `${t.name} ${t.hash.slice(0, 8)}`, "hi")).join("")
+	);
+};
+
 const ART = {
 	room: room(),
 	back: shelf(SHELF.laptop) + shelf(SHELF.ci) + cabinet(),
@@ -240,15 +281,33 @@ const fade = (on: boolean, delay = 0): CSSProperties => ({
 });
 
 /** Boxes in their slots: the first `count` are shown, each tinted by where it came from. */
-function Boxes({ art, kinds, delay = 0 }: { art: string[]; kinds: string[]; delay?: number }) {
-	return art.map((markup, i) => (
-		<g
-			className={`${motion} ws-${kinds[i] ?? "built"}`}
-			dangerouslySetInnerHTML={html(markup)}
-			key={markup}
-			style={fade(i < kinds.length, delay + i * 120)}
-		/>
-	));
+function Boxes({
+	at,
+	kinds,
+	tasks,
+	delay = 0,
+}: {
+	at: Slot[];
+	kinds: string[];
+	tasks: Task[];
+	delay?: number;
+}) {
+	return at.map((slot, i) => {
+		const task = tasks[i];
+
+		return (
+			<g
+				className={`${motion} ws-${kinds[i] ?? "built"}`}
+				dangerouslySetInnerHTML={html(slot.art + (task ? boxLabel(slot, task) : ""))}
+				key={slot.art}
+				style={{
+					...fade(i < kinds.length, delay + i * 120),
+					// A planned box: its label exists before anything is built.
+					...(kinds[i] === "planned" ? { opacity: 0.45 } : {}),
+				}}
+			/>
+		);
+	});
 }
 
 /**
@@ -265,6 +324,7 @@ export default function Workshop(props: VisualizationProps) {
 		building,
 		laptopShelf,
 		remoteShelf,
+		stored,
 		laptopBench,
 		ciBench,
 		lines,
@@ -305,16 +365,31 @@ export default function Workshop(props: VisualizationProps) {
 							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 						>
 							<g dangerouslySetInnerHTML={html(ART.room + ART.back)} />
-							<Boxes art={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} />
-							<Boxes art={ART.remote} kinds={Array(remoteShelf).fill("remote")} delay={200} />
+							<g className="ws-remote" dangerouslySetInnerHTML={html(screenText(stored))} />
+							<Boxes at={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} tasks={tasks} />
+							<Boxes
+								at={ART.remote}
+								delay={200}
+								kinds={Array(remoteShelf).fill("remote")}
+								tasks={tasks}
+							/>
 							<g dangerouslySetInnerHTML={html(ART.robots + ART.benches)} />
 							<g
 								className={motion}
 								dangerouslySetInnerHTML={html(LAMP.laptop)}
 								style={{ opacity: building ? 1 : 0, transition: "opacity 200ms ease" }}
 							/>
-							<Boxes art={ART.laptopBench} kinds={laptopBench.map((b) => b.kind)} />
-							<Boxes art={ART.ciBench} kinds={ciBench.map((b) => b.kind)} delay={200} />
+							<Boxes
+								at={ART.laptopBench}
+								kinds={stage === 0 ? tasks.map(() => "planned") : laptopBench.map((b) => b.kind)}
+								tasks={tasks}
+							/>
+							<Boxes
+								at={ART.ciBench}
+								delay={200}
+								kinds={ciBench.map((b) => b.kind)}
+								tasks={tasks}
+							/>
 							<g className="ws-remote">
 								<path
 									className={`iso-line ws-flow ${motion}`}

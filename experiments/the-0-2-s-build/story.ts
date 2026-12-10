@@ -127,6 +127,8 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		building: current?.n === 1 && !current.done,
 		laptopShelf: tasks.filter((t) => uploaded.has(t.hash)).length,
 		remoteShelf: uploaded.size,
+		// What the remote cache holds so far, in task order: its screen lists them.
+		stored: tasks.filter((t) => uploaded.has(t.hash)),
 		laptopBench: benchOf(current?.machine === "ci" ? runs[1] : current),
 		ciBench: benchOf(runs[2]),
 		lines,
