@@ -39,4 +39,17 @@ describe("anatomy computer store", () => {
 		expect(draw(referenceTrace, 3)).toContain("Here&#x27;s one: 5 left in stock");
 		expect(draw(none, 3)).toContain("Sorry, 0 left in stock");
 	});
+
+	it("shows the shell's time Behind the scene from its Step, and the hole's only from its own", () => {
+		const shell = referenceTrace.events.find((e) => e.type === "shell-received");
+		const hole = referenceTrace.events.find((e) => e.type === "hole-received");
+		const at = (n: number) => draw(referenceTrace, n);
+		expect(at(1)).toContain(
+			`the static shell</dd><dd class="font-mono text-muted-foreground">${Math.round(shell?.t ?? 0)} ms`,
+		);
+		expect(at(1)).not.toContain(`the dynamic hole</dd><dd`);
+		expect(at(3)).toContain(
+			`the dynamic hole</dd><dd class="font-mono text-muted-foreground">${Math.round(hole?.t ?? 0)} ms`,
+		);
+	});
 });

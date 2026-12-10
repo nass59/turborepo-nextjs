@@ -36,4 +36,19 @@ describe("anatomy workshop", () => {
 		expect(html).toContain("Run 3 · ci");
 		expect(html).toContain(`cache hit, replaying logs ${event("cache-hit-remote")?.data.hash}`);
 	});
+
+	it("keeps hashes out of the bubbles and shows them Behind the scene", () => {
+		const html = draw(0);
+		const hash = String(event("cache-miss")?.data.hash).slice(0, 8);
+		const panel = html.slice(html.indexOf('aria-label="Behind the scene"'));
+		expect(panel).toContain(
+			`the task hash</dd><dd class="font-mono text-muted-foreground">${hash}`,
+		);
+		// The bubbles sit between the drawing and the panel.
+		const bubbles = html.slice(
+			html.indexOf("</svg>"),
+			html.indexOf('aria-label="Behind the scene"'),
+		);
+		expect(bubbles).not.toContain(hash);
+	});
 });

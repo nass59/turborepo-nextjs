@@ -1,3 +1,4 @@
+import type { Behind } from "@workspace/design-system/components/behind-the-scene";
 import type { TraceEvent, VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
 
@@ -8,9 +9,6 @@ export const PLAYBACK_MS = 4000;
 
 const num = (e: TraceEvent | undefined, key: string) => Number(e?.data[key] ?? 0);
 const str = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
-
-/** One part of the scene, the real thing it stands for, and its value read from the Trace. */
-export type Behind = { scene: string; real: string; value: string; from: number };
 
 /** One chunk as the listener hears it, with when it arrived and when to show it in the playback. */
 export type Heard = { text: string; t: number; delay: number; shown: boolean };

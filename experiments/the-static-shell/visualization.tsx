@@ -2,6 +2,7 @@
 
 import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
+import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import * as k from "@workspace/iso-kit";
 import { ms, story, TURN_MS, WALK } from "./story";
 
@@ -381,6 +382,7 @@ export default function Store(props: VisualizationProps) {
 		readout,
 		shellT,
 		holeT,
+		behind,
 	} = story(props);
 	const away = browsing && stage >= 2; // the clerk is in the stockroom
 
@@ -404,82 +406,84 @@ export default function Store(props: VisualizationProps) {
 						{readout}
 					</span>
 				</div>
-				<div className="relative">
-					<svg
-						aria-label={`A computer store. A visitor asks for the keyboard; the one on show, with its price, is there from the start (${ms(shellT)}). The clerk says to wait, walks to the stockroom for this request and comes back to the same counter at ${ms(holeT)}. Now: ${readout}.`}
-						className="iso-svg"
-						role="img"
-						viewBox={`0 0 ${W} ${H}`}
-					>
-						<g dangerouslySetInnerHTML={html(ART.floor + POSTER_FRAME)} />
-						<Poster
-							fallback={fallback}
-							hole={holeIn}
-							holeDelay={wait}
-							product={product}
-							shell={shellIn}
-							stock={stock}
-						/>
-						<g dangerouslySetInnerHTML={html(ART.display + ART.stockroom)} />
-						<Walk
-							first={[0, AISLE - CLERK.y, 0]}
-							leg={away ? WALK : back}
-							out={away}
-							second={[RACK.x - CLERK.x, RACK.y - AISLE, 0]}
+				<SceneWithPanel rows={behind} stage={stage}>
+					<div className="relative">
+						<svg
+							aria-label={`A computer store. A visitor asks for the keyboard; the one on show, with its price, is there from the start (${ms(shellT)}). The clerk says to wait, walks to the stockroom for this request and comes back to the same counter at ${ms(holeT)}. Now: ${readout}.`}
+							className="iso-svg"
+							role="img"
+							viewBox={`0 0 ${W} ${H}`}
 						>
-							<g dangerouslySetInnerHTML={html(ART.clerk)} />
-							<g
-								className={motion}
-								style={{ ...glide(300), opacity: holeIn && inStock ? 1 : 0 }}
-								dangerouslySetInnerHTML={html(ART.carried)}
+							<g dangerouslySetInnerHTML={html(ART.floor + POSTER_FRAME)} />
+							<Poster
+								fallback={fallback}
+								hole={holeIn}
+								holeDelay={wait}
+								product={product}
+								shell={shellIn}
+								stock={stock}
 							/>
-						</Walk>
-						<g dangerouslySetInnerHTML={html(ART.counter)} />
-						<g className="shop-hole" transform={TIMER_AT}>
-							<path
-								className={`iso-line ${motion}`}
-								d={`M0 1.2V${-(TIMER.r - 1.4)}`}
-								data-tone="lit"
-								style={{
-									...glide(wait),
-									transform: `rotate(${(counted / TURN_MS) * 360}deg)`,
-									transformOrigin: "0 0",
-								}}
-							/>
-						</g>
-						<g dangerouslySetInnerHTML={html(lamp(done))} />
-						<Walk
-							first={[BROWSE.x - CUSTOMER.x, 0, 0]}
-							leg={browsing ? WALK : back}
-							out={browsing}
-							second={[0, BROWSE.y - CUSTOMER.y, 0]}
-						>
-							<g dangerouslySetInnerHTML={html(ART.customer)} />
-						</Walk>
-					</svg>
-					{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-					<Say at={SAYS.customer} on={stage === 0}>
-						Is the <b className="text-[var(--shop-shell)]">{product.split(",")[0]}</b> still
-						available?
-					</Say>
-					{/* "One moment" is said at the counter just before leaving: it fades as the clerk walks off. */}
-					{away ? (
-						<Say at={SAYS.clerk} brief on>
-							One moment, I'll check.
+							<g dangerouslySetInnerHTML={html(ART.display + ART.stockroom)} />
+							<Walk
+								first={[0, AISLE - CLERK.y, 0]}
+								leg={away ? WALK : back}
+								out={away}
+								second={[RACK.x - CLERK.x, RACK.y - AISLE, 0]}
+							>
+								<g dangerouslySetInnerHTML={html(ART.clerk)} />
+								<g
+									className={motion}
+									style={{ ...glide(300), opacity: holeIn && inStock ? 1 : 0 }}
+									dangerouslySetInnerHTML={html(ART.carried)}
+								/>
+							</Walk>
+							<g dangerouslySetInnerHTML={html(ART.counter)} />
+							<g className="shop-hole" transform={TIMER_AT}>
+								<path
+									className={`iso-line ${motion}`}
+									d={`M0 1.2V${-(TIMER.r - 1.4)}`}
+									data-tone="lit"
+									style={{
+										...glide(wait),
+										transform: `rotate(${(counted / TURN_MS) * 360}deg)`,
+										transformOrigin: "0 0",
+									}}
+								/>
+							</g>
+							<g dangerouslySetInnerHTML={html(lamp(done))} />
+							<Walk
+								first={[BROWSE.x - CUSTOMER.x, 0, 0]}
+								leg={browsing ? WALK : back}
+								out={browsing}
+								second={[0, BROWSE.y - CUSTOMER.y, 0]}
+							>
+								<g dangerouslySetInnerHTML={html(ART.customer)} />
+							</Walk>
+						</svg>
+						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
+						<Say at={SAYS.customer} on={stage === 0}>
+							Is the <b className="text-[var(--shop-shell)]">{product.split(",")[0]}</b> still
+							available?
 						</Say>
-					) : null}
-					<Say at={SAYS.rack} delay={WALK * 2} on={away}>
-						<span className="text-[var(--shop-fallback)]">{fallback}</span>
-					</Say>
-					<Say at={SAYS.clerk} delay={wait} on={holeIn && stage === 3}>
-						<b className="rounded bg-primary/40 px-1">
-							{inStock ? `Here's one: ${stock}` : `Sorry, ${stock}`}
-						</b>
-					</Say>
-					<Say at={SAYS.customer} on={stage === 4}>
-						{inStock ? "Great, I'll take it!" : "Oh well, thanks!"}
-					</Say>
-				</div>
+						{/* "One moment" is said at the counter just before leaving: it fades as the clerk walks off. */}
+						{away ? (
+							<Say at={SAYS.clerk} brief on>
+								One moment, I'll check.
+							</Say>
+						) : null}
+						<Say at={SAYS.rack} delay={WALK * 2} on={away}>
+							<span className="text-[var(--shop-fallback)]">{fallback}</span>
+						</Say>
+						<Say at={SAYS.clerk} delay={wait} on={holeIn && stage === 3}>
+							<b className="rounded bg-primary/40 px-1">
+								{inStock ? `Here's one: ${stock}` : `Sorry, ${stock}`}
+							</b>
+						</Say>
+						<Say at={SAYS.customer} on={stage === 4}>
+							{inStock ? "Great, I'll take it!" : "Oh well, thanks!"}
+						</Say>
+					</div>
+				</SceneWithPanel>
 			</div>
 			<figcaption className="iso-legend">
 				<span className="iso-keys">
