@@ -21,7 +21,7 @@ const SHELF = {
 	laptop: { x: -164, y: -64, w: 40, d: 12, r: 0.8 },
 	ci: { x: 132, y: -64, w: 40, d: 12, r: 0.8 },
 };
-const REMOTE = { x: -12, y: -64, w: 44, d: 16, r: 1 };
+const REMOTE = { x: -28, y: -64, w: 44, d: 16, r: 1 };
 const BOX = { w: 12, d: 8, h: 7 };
 // The remote cache's screen, on the cabinet's front: it lists the archives stored so far.
 const SCREEN = { x: REMOTE.x + 3, y: REMOTE.y + REMOTE.d, w: 32, d: 0.6, r: 0.2 };
