@@ -9,6 +9,8 @@ import { type Line, ms, story } from "./story";
 // World units: x along the workshop, y toward the viewer, z up. Built once at module load.
 const W = 600;
 const H = 330;
+// The part of the W × H canvas the scene is drawn in: the frame crops to it so the scene fills the figure.
+const VIEW = { x: 75, y: 0, w: 450, h: 330 };
 const FLOOR = { x: -170, y: -70, w: 350, d: 112, r: 6 };
 const WALL_H = 48;
 const TOP_Z = 24; // bench, shelf and cabinet tops
@@ -191,7 +193,10 @@ const html = (markup: string) => ({ __html: markup });
 const pin = (x: number, y: number, z: number): CSSProperties => {
 	const [px, py] = k.iso([x, y, z], P);
 
-	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
+	return {
+		left: `${((px - VIEW.x) / VIEW.w) * 100}%`,
+		top: `${((py - VIEW.y) / VIEW.h) * 100}%`,
+	};
 };
 
 const SAYS = {
@@ -263,7 +268,7 @@ export default function Workshop(props: VisualizationProps) {
 	const hashes = tasks.map((t) => `${t.name} ${t.hash.slice(0, 8)}`).join(", ");
 
 	return (
-		<figure className="iso flex w-full max-w-[72rem] flex-col items-center gap-4">
+		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-4">
 			<style href="anatomy-iso-workshop" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>
@@ -288,7 +293,7 @@ export default function Workshop(props: VisualizationProps) {
 							aria-label={`A workshop. On the laptop, a robot builds ${tasks.length} tasks (${hashes}) in ${ms(cold)} and shelves each output as a box named after its hash, uploading a copy to the remote cache. The second run takes the boxes off the shelf in ${ms(warm)}. A CI runner with an empty shelf fetches them from the remote cache in ${ms(ci)}. Now: ${readout}.`}
 							className="iso-svg"
 							role="img"
-							viewBox={`0 0 ${W} ${H}`}
+							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 						>
 							<g dangerouslySetInnerHTML={html(ART.room + ART.back)} />
 							<Boxes art={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} />

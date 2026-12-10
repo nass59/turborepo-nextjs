@@ -9,6 +9,8 @@ import { type Heard, ms, story } from "./story";
 // World units: x across the clearing, y toward the viewer, z up. Built once at module load.
 const W = 600;
 const H = 330;
+// The part of the W × H canvas the scene is drawn in: the frame crops to it so the scene fills the figure.
+const VIEW = { x: 100, y: 40, w: 400, h: 284 };
 const GROUND = { x: -142, y: -68, w: 204, d: 130, r: 40 };
 const FIRE = { x: 0, y: 0 };
 const TELLER = { x: 12, y: -46 }; // the storyteller, behind the fire
@@ -147,7 +149,10 @@ const html = (markup: string) => ({ __html: markup });
 const pin = (x: number, y: number, z: number): CSSProperties => {
 	const [px, py] = k.iso([x, y, z], P);
 
-	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
+	return {
+		left: `${((px - VIEW.x) / VIEW.w) * 100}%`,
+		top: `${((py - VIEW.y) / VIEW.h) * 100}%`,
+	};
 };
 
 const SAYS = {
@@ -183,7 +188,7 @@ export default function Campfire(props: VisualizationProps) {
 	const s = story(props);
 
 	return (
-		<figure className="iso flex w-full max-w-[72rem] flex-col items-center gap-4">
+		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-4">
 			<style href="anatomy-iso-campfire" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>
@@ -208,7 +213,7 @@ export default function Campfire(props: VisualizationProps) {
 							aria-label={`A campfire. A listener asks for a story; the ranger at the AI Gateway signpost carries the request to the storyteller. The first chunk of text comes after ${ms(s.firstT)}, then ${s.count} chunks until ${ms(s.lastT)}. Now: ${s.readout}.`}
 							className="iso-svg"
 							role="img"
-							viewBox={`0 0 ${W} ${H}`}
+							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 						>
 							<g dangerouslySetInnerHTML={html(ART.ground + ART.back)} />
 							<path
