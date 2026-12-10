@@ -23,11 +23,23 @@ describe("startRun", () => {
 	it("turns the streamed lines into a Trace and anchors every Step on it", async () => {
 		serve(`${line("request-start", 0)}\n${line("response-end", 42)}\n`);
 
-		const { trace, steps: resolved } = await startRun("demo", steps, vocabulary);
+		const result = await startRun("demo", steps, vocabulary);
+
+		if ("replay" in result) {
+			throw new Error("expected a Trace, got a Replay");
+		}
+
+		const { trace, steps: resolved } = result;
 
 		expect(trace.events.map((e) => e.t)).toEqual([0, 42]);
 		expect(resolved.map((s) => s.at)).toEqual([0, 1]);
 		expect(resolved[1]?.values).toEqual([{ type: "response-end", label: "Response ended", t: 42 }]);
+	});
+
+	it("returns a Replay when the endpoint sends the Replay signal", async () => {
+		serve(`${JSON.stringify({ replay: "quota" })}\n`);
+
+		expect(await startRun("demo", steps, vocabulary)).toEqual({ replay: true });
 	});
 
 	it("fails with the status when the Run endpoint refuses", async () => {

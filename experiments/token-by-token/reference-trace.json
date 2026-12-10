@@ -1,0 +1,321 @@
+{
+	"events": [
+		{
+			"type": "prompt-sent",
+			"t": 0,
+			"data": {
+				"model": "openai/gpt-4.1-nano",
+				"prompt": "Tell a three-sentence campfire story about a lighthouse keeper."
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1016.8,
+			"data": {
+				"text": "On"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1018,
+			"data": {
+				"text": " a"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1018.8,
+			"data": {
+				"text": " fog"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1021.9,
+			"data": {
+				"text": "gy"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1024.3,
+			"data": {
+				"text": " night"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1031.2,
+			"data": {
+				"text": ","
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1050,
+			"data": {
+				"text": " the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1050.3,
+			"data": {
+				"text": " lighthouse"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1050.4,
+			"data": {
+				"text": " keeper"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1055.7,
+			"data": {
+				"text": " heard"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1055.8,
+			"data": {
+				"text": " faint"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1062.5,
+			"data": {
+				"text": " whispers"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1083.3,
+			"data": {
+				"text": " calling"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1084.3,
+			"data": {
+				"text": " his"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1084.6,
+			"data": {
+				"text": " name"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1084.8,
+			"data": {
+				"text": " from"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1090.5,
+			"data": {
+				"text": " the rocky"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1096.6,
+			"data": {
+				"text": " cliffs below"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1108.9,
+			"data": {
+				"text": ", but"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1120.2,
+			"data": {
+				"text": " he dismissed"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1120.3,
+			"data": {
+				"text": " them as"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1123.4,
+			"data": {
+				"text": " the wind"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1134.8,
+			"data": {
+				"text": ". As"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1161.4,
+			"data": {
+				"text": " he lit his"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1161.8,
+			"data": {
+				"text": " lantern and stepped"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1164.7,
+			"data": {
+				"text": " outside, he"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1175.4,
+			"data": {
+				"text": " saw a ghost"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1199.7,
+			"data": {
+				"text": "ly figure of"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1321.5,
+			"data": {
+				"text": " a sailor beck"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1321.7,
+			"data": {
+				"text": "oning him toward the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1322,
+			"data": {
+				"text": " dark waters, warning"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1322.2,
+			"data": {
+				"text": " him to leave the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1322.3,
+			"data": {
+				"text": " lighthouse behind. The next"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1322.5,
+			"data": {
+				"text": " morning, the keeper's"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1322.7,
+			"data": {
+				"text": " lighthouse was found deserted,"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1322.9,
+			"data": {
+				"text": " with only an old, weather"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1323.1,
+			"data": {
+				"text": "ed lantern flick"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1323.2,
+			"data": {
+				"text": "ering weakly in the broken"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1585,
+			"data": {
+				"text": " glass—no sign of the sailor"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1585.2,
+			"data": {
+				"text": ","
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1585.4,
+			"data": {
+				"text": " only the whispering wind that still"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1585.6,
+			"data": {
+				"text": " seemed to call his name."
+			}
+		},
+		{
+			"type": "text-end",
+			"t": 1585.7,
+			"data": {
+				"chunks": 42
+			}
+		},
+		{
+			"type": "finish",
+			"t": 1597.6,
+			"data": {
+				"inputTokens": 20,
+				"outputTokens": 112
+			}
+		}
+	]
+}

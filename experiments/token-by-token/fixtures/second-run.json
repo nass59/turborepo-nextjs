@@ -1,0 +1,321 @@
+{
+	"events": [
+		{
+			"type": "prompt-sent",
+			"t": 0,
+			"data": {
+				"model": "openai/gpt-4.1-nano",
+				"prompt": "Tell a three-sentence campfire story about a lighthouse keeper."
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 631.3,
+			"data": {
+				"text": "As"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 634.8,
+			"data": {
+				"text": " the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 639.2,
+			"data": {
+				"text": " storm"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 644.5,
+			"data": {
+				"text": " r"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 652.1,
+			"data": {
+				"text": "aged"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 672.9,
+			"data": {
+				"text": " outside"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 673,
+			"data": {
+				"text": ","
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 692.8,
+			"data": {
+				"text": " the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 693.1,
+			"data": {
+				"text": " lighthouse"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 693.3,
+			"data": {
+				"text": " keeper"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 707.6,
+			"data": {
+				"text": " noticed"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 707.8,
+			"data": {
+				"text": " a"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 714.6,
+			"data": {
+				"text": " faint"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 719.3,
+			"data": {
+				"text": ","
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 725.8,
+			"data": {
+				"text": " flick"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 731.2,
+			"data": {
+				"text": "ering"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 749.8,
+			"data": {
+				"text": " light at"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 750.2,
+			"data": {
+				"text": " the edge"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 758.8,
+			"data": {
+				"text": " of the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 766.3,
+			"data": {
+				"text": " rocky cliffs"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 772.4,
+			"data": {
+				"text": "—someone"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 787.4,
+			"data": {
+				"text": " or something"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 794.5,
+			"data": {
+				"text": " was trying"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 805.2,
+			"data": {
+				"text": " to signal him"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 813.7,
+			"data": {
+				"text": ". When he"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 814.8,
+			"data": {
+				"text": " ventured out into"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 834,
+			"data": {
+				"text": " the howling"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 839.3,
+			"data": {
+				"text": " wind, he"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 957.8,
+			"data": {
+				"text": " found no one"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 958.1,
+			"data": {
+				"text": " there, only a"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 958.3,
+			"data": {
+				"text": " small, wet,"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 958.5,
+			"data": {
+				"text": " feathered creature trembling"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 958.7,
+			"data": {
+				"text": " on the rocks, whisper"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 958.9,
+			"data": {
+				"text": "ing, \"Help us"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 959.1,
+			"data": {
+				"text": ".\" That night, the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 959.2,
+			"data": {
+				"text": " lighthouse’s light flickered violently"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 959.3,
+			"data": {
+				"text": ", and the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1112.1,
+			"data": {
+				"text": " next morning, the keeper found"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1112.5,
+			"data": {
+				"text": " the bird gone but a trail of"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1112.7,
+			"data": {
+				"text": " tiny"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1112.8,
+			"data": {
+				"text": ", glowing footprints leading down the cliff"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1113,
+			"data": {
+				"text": "side into the dark ocean."
+			}
+		},
+		{
+			"type": "text-end",
+			"t": 1114.3,
+			"data": {
+				"chunks": 42
+			}
+		},
+		{
+			"type": "finish",
+			"t": 1132.7,
+			"data": {
+				"inputTokens": 20,
+				"outputTokens": 112
+			}
+		}
+	]
+}

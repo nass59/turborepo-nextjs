@@ -19,9 +19,11 @@
 	"dependencies": {
 		"@ui-sdk/core": "0.1.0-beta.24",
 		"@ui-sdk/react": "0.1.0-beta.24",
+		"@upstash/redis": "^1.41.1",
 		"@vercel/analytics": "^1.5.0",
 		"@workspace/design-system": "workspace:*",
 		"@workspace/trace": "workspace:*",
+		"botid": "^1.5.15",
 		"lucide-react": "^0.525.0",
 		"next": "^16.5.0",
 		"next-themes": "^0.4.6",
@@ -32,10 +34,12 @@
 		"tailwindcss": "^4.1.16"
 	},
 	"devDependencies": {
+		"@ai-sdk/gateway": "^4.0.165",
 		"@types/node": "^24.0.15",
 		"@types/react": "~19.2.18",
 		"@types/react-dom": "~19.2.7",
 		"@workspace/typescript-config": "workspace:*",
+		"ai": "^7.1.3",
 		"babel-plugin-react-compiler": "^1.0.0",
 		"playwright": "^1.65.2",
 		"postcss": "^8.5.6",

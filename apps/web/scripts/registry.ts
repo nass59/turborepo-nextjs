@@ -17,15 +17,19 @@ for (const [i, slug] of slugs.entries()) {
 	const { experiment, trace, code, testedOn } = await loadExperiment(join(root, slug));
 	const dir = `../../../experiments/${slug}`;
 	imports.push(`import Visualization${i} from "${dir}/visualization";`);
-	// A Live Experiment exports `run` from run.ts; its Demo page is served at /demos/<slug>.
+	// A Live Experiment exports `run` from run.ts. If its Demo is a page, app/page.tsx, the site
+	// serves it at /demos/<slug> for the Run to request; a Demo that calls a model has no page.
 	let live = "";
 
 	if (existsSync(join(root, slug, "run.ts"))) {
-		imports.push(
-			`import { run as run${i} } from "${dir}/run";`,
-			`import Demo${i} from "${dir}/app/page";`,
-		);
-		live = `, live: { run: run${i}, Demo: Demo${i} }`;
+		const page = existsSync(join(root, slug, "app/page.tsx"));
+		imports.push(`import { run as run${i} } from "${dir}/run";`);
+
+		if (page) {
+			imports.push(`import Demo${i} from "${dir}/app/page";`);
+		}
+
+		live = `, live: { run: run${i}${page ? `, Demo: Demo${i}` : ""} }`;
 	}
 
 	entries.push(

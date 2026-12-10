@@ -121,3 +121,11 @@ export type VisualizationProps = { trace: Trace; step: ResolvedStep; vocabulary:
  * as they happen. A Live Experiment package exports it as `run` from `run.ts`.
  */
 export type RunDemo = (url: URL, headers?: HeadersInit) => AsyncIterable<TraceEvent>;
+
+/**
+ * Thrown by a Live Experiment's `run` when its Demo can't run live right now, such as an AI Demo
+ * whose Gateway budget is used up or that has no credentials. The site plays a Replay instead.
+ */
+export class LiveUnavailable extends Error {
+	override name = "LiveUnavailable";
+}

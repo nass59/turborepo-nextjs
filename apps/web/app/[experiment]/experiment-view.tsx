@@ -21,7 +21,7 @@ import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
 import { siteConfig } from "@/config/site";
 import { reachStep, toggleBookmark, updateVisitor, useVisitor } from "@/lib/visitor";
-import { useLiveRun } from "./use-live-run";
+import { type LiveRun, useLiveRun } from "./use-live-run";
 import { useStepKeys } from "./use-step-keys";
 
 type Props = {
@@ -55,7 +55,13 @@ const Inline = ({ text }: { text: string }) =>
 		),
 	);
 
-const runLabel = { idle: "Run live", failed: "Run live", running: "Running…", done: "Run again" };
+const runLabel = {
+	idle: "Run live",
+	failed: "Run live",
+	replay: "Run live",
+	running: "Running…",
+	done: "Run again",
+};
 
 export function ExperimentView(props: Props) {
 	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, sources, live } = props;
@@ -109,21 +115,12 @@ export function ExperimentView(props: Props) {
 						<p
 							aria-live="polite"
 							className="flex items-center gap-2 font-mono text-xs"
-							data-trace={showingRun ? "run" : "reference"}
+							data-trace={traceShown(run.status, showingRun)}
 						>
-							{showingRun ? (
-								<>
-									<span aria-hidden className="size-2 rounded-full bg-emerald-500" />
-									<span>Your Run · {trace.events.at(-1)?.t} ms, just now</span>
-								</>
-							) : (
-								<>
-									<span aria-hidden className="size-2 rounded-full bg-muted-foreground/50" />
-									<span className="text-muted-foreground">
-										Reference Trace · recorded when this Experiment was written
-									</span>
-								</>
-							)}
+							<TraceLabel
+								lastT={trace.events.at(-1)?.t ?? 0}
+								shown={traceShown(run.status, showingRun)}
+							/>
 							{run.status === "failed" && (
 								<span className="text-destructive">Run failed: {run.error}</span>
 							)}
@@ -421,6 +418,47 @@ export function ExperimentView(props: Props) {
 			</aside>
 			{props.children}
 		</div>
+	);
+}
+
+type Shown = "run" | "replay" | "reference";
+
+/** Which Trace the stage shows: the visitor's Run, a Replay in its place, or the Reference Trace. */
+function traceShown(status: LiveRun["status"], showingRun: boolean): Shown {
+	if (showingRun) {
+		return "run";
+	}
+
+	return status === "replay" ? "replay" : "reference";
+}
+
+/** Says which Trace the stage shows, so a Replay is never mistaken for a live Run. */
+function TraceLabel({ shown, lastT }: { shown: Shown; lastT: number }) {
+	if (shown === "run") {
+		return (
+			<>
+				<span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+				<span>Your Run · {lastT} ms, just now</span>
+			</>
+		);
+	}
+
+	if (shown === "replay") {
+		return (
+			<>
+				<span aria-hidden className="size-2 rounded-full bg-amber-500" />
+				<span>Replay · live quota reached, showing the Reference Trace</span>
+			</>
+		);
+	}
+
+	return (
+		<>
+			<span aria-hidden className="size-2 rounded-full bg-muted-foreground/50" />
+			<span className="text-muted-foreground">
+				Reference Trace · recorded when this Experiment was written
+			</span>
+		</>
 	);
 }
 
