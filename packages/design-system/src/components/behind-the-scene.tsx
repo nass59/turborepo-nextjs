@@ -21,7 +21,7 @@ export function SceneWithPanel({
 }) {
 	return (
 		<div className="@container">
-			<div className="grid gap-3 pb-4 @xl:grid-cols-[minmax(0,1fr)_13rem] @xl:items-center @xl:pb-0 @4xl:grid-cols-[minmax(0,1fr)_15rem]">
+			<div className="grid gap-3 pb-4 @xl:grid-cols-[minmax(0,1fr)_14rem] @xl:items-center @xl:pb-0 @4xl:grid-cols-[minmax(0,1fr)_16rem]">
 				{children}
 				<BehindTheScene rows={rows} stage={stage} />
 			</div>
@@ -36,7 +36,10 @@ export function SceneWithPanel({
  */
 function BehindTheScene({ rows, stage }: { rows: Behind[]; stage: number }) {
 	return (
-		<aside aria-label="Behind the scene" className="text-left text-xs">
+		<aside
+			aria-label="Behind the scene"
+			className="border-t pt-3 text-left text-xs @xl:self-stretch @xl:border-t-0 @xl:border-l @xl:pt-0 @xl:pl-4"
+		>
 			<p className="mb-2 font-mono text-muted-foreground uppercase tracking-widest">
 				Behind the scene
 			</p>
