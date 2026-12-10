@@ -201,7 +201,7 @@ export function ExperimentView(props: Props) {
 				</section>
 			</div>
 
-			<aside className="flex min-h-0 flex-col border-t bg-background lg:w-[28rem] lg:shrink-0 lg:border-t-0 lg:border-l xl:w-[30rem]">
+			<aside className="flex min-h-0 flex-col border-t bg-background lg:w-[24rem] lg:shrink-0 lg:border-t-0 lg:border-l 2xl:w-[30rem]">
 				<div className="min-h-0 flex-1 space-y-5 p-6 lg:overflow-y-auto">
 					<header className="space-y-3">
 						<div className="flex items-start justify-between gap-3">

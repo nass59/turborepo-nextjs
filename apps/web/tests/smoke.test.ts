@@ -99,6 +99,8 @@ describe("Navigation", () => {
 		"→ moves to Step 2, progress survives a reload, Run live shows a Run or a Replay",
 		async () => {
 			const { page, errors } = await open("walk-through");
+			// The progress shows in the sidebar, which needs 1536 px.
+			await page.setViewportSize({ width: 1600, height: 900 });
 			await goto(page, `/${walk?.slug}/1`);
 			await page.keyboard.press("ArrowRight");
 			await page.waitForURL(`${origin}/${walk?.slug}/2`);
@@ -118,6 +120,8 @@ describe("Navigation", () => {
 
 	it.runIf(newest)("bookmarks survive a reload and can be removed", async () => {
 		const { page, errors } = await open("bookmark");
+		// The sidebar shows from 1536 px; below that the same list opens from the top bar's menu.
+		await page.setViewportSize({ width: 1600, height: 900 });
 		await goto(page, `/${newest?.slug}/1`);
 		const bookmark = page.getByRole("button", { name: "Bookmark", exact: true });
 		const marked = page.getByRole("navigation", { name: "Experiments" }).getByRole("img", {
@@ -167,13 +171,30 @@ describe("Navigation", () => {
 
 	it.runIf(newest)("lists every Experiment once in the sidebar", async () => {
 		const { page, errors } = await open("sidebar");
-		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.setViewportSize({ width: 1600, height: 900 });
 		await goto(page, `/${newest?.slug}/1`);
 		const sidebar = page.getByRole("navigation", { name: "Experiments" });
 		const titles = await sidebar.getByRole("listitem").allTextContents();
 		expect(titles).toHaveLength(experiments.length);
 		expect(errors).toEqual([]);
 	});
+
+	it.runIf(newest)(
+		"opens the Experiments menu on a laptop screen and closes it on a link",
+		async () => {
+			const { page, errors } = await open("menu");
+			await goto(page, `/${newest?.slug}/1`);
+			const menu = page.getByRole("navigation", { name: "Experiments" });
+			expect(await menu.isVisible()).toBe(false);
+			await page.getByRole("button", { name: "Experiments", exact: true }).click();
+			expect(await menu.getByRole("listitem").count()).toBe(experiments.length);
+			const last = experiments.at(-1);
+			await menu.getByRole("link", { name: new RegExp(last?.experiment.title ?? "") }).click();
+			await page.waitForURL(`${origin}/${last?.slug}/1`);
+			await menu.waitFor({ state: "hidden" });
+			expect(errors).toEqual([]);
+		},
+	);
 
 	it.runIf(newest && newest.experiment.steps.length > 1)(
 		"⌘K search opens a Step by its title",
