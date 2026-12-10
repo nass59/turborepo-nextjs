@@ -21,7 +21,7 @@ export function SceneWithPanel({
 }) {
 	return (
 		<div className="@container">
-			<div className="grid gap-3 pb-4 @xl:grid-cols-[minmax(0,1fr)_14rem] @xl:items-center @xl:pb-0 @4xl:grid-cols-[minmax(0,1fr)_16rem]">
+			<div className="grid gap-3 pb-4 @xl:grid-cols-[minmax(0,1fr)_15.5rem] @xl:items-center @xl:pb-0 @4xl:grid-cols-[minmax(0,1fr)_18rem]">
 				{children}
 				<BehindTheScene rows={rows} stage={stage} />
 			</div>
