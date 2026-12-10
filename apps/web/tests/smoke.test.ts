@@ -92,11 +92,11 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 describe("Navigation", () => {
 	const experiments = listExperiments();
 	const newest = experiments[0];
-	// The PRD's walk-through runs on a Live Experiment with several Steps (The static shell today).
+	// The PRD's walk-through runs on the newest Live Experiment with several Steps.
 	const walk = experiments.find((e) => e.live && e.experiment.steps.length > 1);
 
 	it.runIf(walk)(
-		"→ moves to Step 2, progress survives a reload, Run live shows Your Run",
+		"→ moves to Step 2, progress survives a reload, Run live shows a Run or a Replay",
 		async () => {
 			const { page, errors } = await open("walk-through");
 			await goto(page, `/${walk?.slug}/1`);
@@ -110,7 +110,8 @@ describe("Navigation", () => {
 			expect(page.url()).toBe(`${origin}/${walk?.slug}/2`);
 			expect(await progress.textContent()).toContain(`2/${walk?.experiment.steps.length}`);
 			await page.getByRole("button", { name: "Run live" }).click();
-			await page.getByText(/^Your Run/).waitFor({ timeout: 20_000 });
+			// Without AI credentials (as in CI), an AI Experiment plays a labelled Replay instead.
+			await page.locator('[data-trace="run"], [data-trace="replay"]').waitFor({ timeout: 20_000 });
 			expect(errors).toEqual([]);
 		},
 	);
