@@ -21,11 +21,14 @@ const draw = (input: unknown, n = -1) => {
 const needle = (svg: string) => Number(/rotate\(([\d.]+)deg\)/.exec(svg)?.[1]);
 const turnTime = (svg: string) => Number(/transform (\d+)ms[^"]*rotate\(/.exec(svg)?.[1]);
 
+// Read from the Reference Trace, never typed: a Retest re-records it with new timings.
+const recordedHole = referenceTrace.events.find((e) => e.type === "hole-received");
+
 describe("anatomy computer store", () => {
 	it("turns the counter timer further, and slower, for a slower Run", () => {
 		const reference = draw(referenceTrace);
 		const slow = draw(slowRun);
-		expect(reference).toContain("waited 616 ms");
+		expect(reference).toContain(`waited ${Math.round(recordedHole?.t ?? Number.NaN)} ms`);
 		expect(slow).toContain("waited 900 ms");
 		expect(needle(slow)).toBeCloseTo(324);
 		expect(needle(reference)).toBeLessThan(needle(slow) - 100);
@@ -36,7 +39,7 @@ describe("anatomy computer store", () => {
 		const none = JSON.parse(
 			JSON.stringify(slowRun).replace(/\d+ left in stock/, "0 left in stock"),
 		);
-		expect(draw(referenceTrace, 3)).toContain("Here&#x27;s one: 5 left in stock");
+		expect(draw(referenceTrace, 3)).toContain(`Here&#x27;s one: ${recordedHole?.data?.stock}`);
 		expect(draw(none, 3)).toContain("Sorry, 0 left in stock");
 	});
 
