@@ -64,4 +64,24 @@ describe("runIntake", () => {
 		await expect(run).rejects.toThrow("Turborepo blog");
 		expect(io.created).toHaveLength(1);
 	});
+
+	it("keeps only the items on a feed's topics, and skips the ones it says to", async () => {
+		const vercel = {
+			name: "Vercel changelog",
+			url: "https://vercel.com/atom",
+			topics: /\b(next\.?js|turborepo|ai gateway)\b/i,
+			skip: /\bavailable\b.*\bon AI Gateway\b/i,
+		};
+		const io = fakeIo({
+			[vercel.url]: `<rss><channel>
+	<item><title>Turborepo 2.9</title><link>https://vercel.com/changelog/turborepo-2-9</link><pubDate>Tue, 08 Dec 2026 16:00:00 GMT</pubDate></item>
+	<item><title>GLM 5.4 now available on AI Gateway</title><link>https://vercel.com/changelog/glm-5-4</link><pubDate>Tue, 08 Dec 2026 16:00:00 GMT</pubDate></item>
+	<item><title>Vercel Toolbar now supports custom commands</title><link>https://vercel.com/changelog/toolbar</link><pubDate>Tue, 08 Dec 2026 16:00:00 GMT</pubDate></item>
+</channel></rss>`,
+		});
+
+		await runIntake([vercel], now, io);
+
+		expect(io.created.map((issue) => issue.title)).toEqual(["New Source: Turborepo 2.9"]);
+	});
 });

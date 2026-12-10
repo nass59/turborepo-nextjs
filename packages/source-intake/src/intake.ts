@@ -52,7 +52,10 @@ async function readFeeds(
 	for (const feed of feeds) {
 		try {
 			const parsed = parseFeed(await io.fetchText(feed.url));
-			items.push(...parsed.map((item) => ({ ...item, feed: feed.name })));
+			const onTopic = parsed.filter(
+				(item) => (feed.topics?.test(item.title) ?? true) && !feed.skip?.test(item.title),
+			);
+			items.push(...onTopic.map((item) => ({ ...item, feed: feed.name })));
 		} catch (error) {
 			failures.push(`${feed.name} (${feed.url}): ${String(error)}`);
 		}
