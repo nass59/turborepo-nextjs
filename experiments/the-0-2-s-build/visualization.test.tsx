@@ -51,4 +51,7 @@ describe("anatomy workshop", () => {
 		);
 		expect(bubbles).not.toContain(hash);
 	});
+	it("shows the Experiment's title on the workshop floor", () => {
+		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	});
 });

@@ -4,6 +4,7 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import * as k from "@workspace/iso-kit";
+import experiment from "./experiment";
 import { type Line, ms, story } from "./story";
 
 // World units: x along the workshop, y toward the viewer, z up. Built once at module load.
@@ -53,6 +54,14 @@ function room() {
 	out.push(slab({ x: FLOOR.x, y: FLOOR.y, w: FLOOR.w, d: 4, r: 0.8 }, 0, WALL_H, "mid", 0.6));
 	out.push(
 		slab({ x: FLOOR.x, y: FLOOR.y + 4, w: 4, d: FLOOR.d - 4, r: 0.8 }, 0, WALL_H, "mid", 0.6),
+	);
+	// The Experiment's title, painted on the floor of the aisle like a workshop floor marking.
+	out.push(
+		k.faceTextSvg(k.topMatrix([4, 32], 0.1, P), experiment.title.toUpperCase(), {
+			size: 7,
+			tone: "lo",
+			anchor: "middle",
+		}),
 	);
 	// A low partition: the laptop on the left, the CI runner on the right, the remote cache between them.
 	out.push(slab({ x: 50, y: FLOOR.y + 4, w: 3, d: 70, r: 0.6 }, 0, 18, "mid", 0.4));

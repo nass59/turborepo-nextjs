@@ -68,4 +68,7 @@ describe("campfire", () => {
 		expect(second.heard.map((h) => h.text)).not.toEqual(reference.heard.map((h) => h.text));
 		expect(second.lastT).not.toBe(reference.lastT);
 	});
+	it("shows the Experiment's title on the campsite's entrance sign", () => {
+		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	});
 });

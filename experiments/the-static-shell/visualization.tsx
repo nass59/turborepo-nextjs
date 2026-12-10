@@ -4,6 +4,7 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import * as k from "@workspace/iso-kit";
+import experiment from "./experiment";
 import { ms, story, TURN_MS, WALK } from "./story";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
@@ -72,6 +73,16 @@ function floor() {
 		D(
 			[-120, -60, 0, 60, 120].map((x) => at(x, FLOOR.y + 4, WALL_H - 6)),
 			{ size: 0.5 },
+		),
+	);
+	// The shop's sign on the back wall: the Experiment's title, as the store's name.
+	const sign = { x: -84, y: FLOOR.y + 4, w: 84, d: 1.4, r: 0.4 };
+	out.push(S(k.slabOf(sign, 37, 11, P, 3, 0.3), { tone: "mid" }));
+	out.push(
+		k.faceTextSvg(
+			k.sideMatrix([sign.x + sign.w / 2, sign.y + sign.d], 40.6, P, "left"),
+			experiment.title.toUpperCase(),
+			{ size: 5, tone: "lo", anchor: "middle" },
 		),
 	);
 	// A doormat where the visitor stands.

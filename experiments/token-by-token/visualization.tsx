@@ -4,6 +4,7 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import * as k from "@workspace/iso-kit";
+import experiment from "./experiment";
 import { type Heard, ms, story } from "./story";
 
 // World units: x across the clearing, y toward the viewer, z up. Built once at module load.
@@ -127,6 +128,23 @@ function signpost() {
 	].join("");
 }
 
+/** The campsite's entrance sign, with the Experiment's title, on two posts at the front edge. */
+function entrance() {
+	const board = { x: -118, y: 48, w: 44, d: 2, r: 0.4 };
+
+	return [
+		...[board.x + 4, board.x + board.w - 4].map((x) =>
+			S(k.cylinder(x, board.y + 1, 1.2, 0, 20, P, 14), { tone: "lo", crease: "none" }),
+		),
+		slab(board, 12, 8, "mid", 0.3),
+		k.faceTextSvg(
+			k.sideMatrix([board.x + board.w / 2, board.y + board.d], 14.6, P, "left"),
+			experiment.title.toUpperCase(),
+			{ size: 3.4, tone: "lo", anchor: "middle" },
+		),
+	].join("");
+}
+
 const flow = (points: k.Point3[]) => k.pathOf(points.map((p) => at(...p)));
 const [FRONT, BACK] = LISTENERS;
 const ART = {
@@ -135,6 +153,7 @@ const ART = {
 	hearth: hearth(),
 	flame: flame(),
 	ranger: person(RANGER, true),
+	entrance: entrance(),
 	listeners: LISTENERS.map((l) => seat(l.x, l.y + 6, 18) + person(l)).join(""),
 	// The request's path: from the listener, through the ranger, round the fire to the storyteller.
 	request: flow([
@@ -227,7 +246,7 @@ export default function Campfire(props: VisualizationProps) {
 								dangerouslySetInnerHTML={html(ART.flame)}
 								style={{ opacity: s.quiet ? 0.45 : 1, transition: "opacity 400ms ease" }}
 							/>
-							<g dangerouslySetInnerHTML={html(ART.ranger + ART.listeners)} />
+							<g dangerouslySetInnerHTML={html(ART.ranger + ART.listeners + ART.entrance)} />
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
 						<Say at={SAYS.listener} on={s.stage === 0}>
