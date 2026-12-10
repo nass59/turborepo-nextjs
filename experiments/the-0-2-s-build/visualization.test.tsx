@@ -51,4 +51,34 @@ describe("anatomy workshop", () => {
 		);
 		expect(bubbles).not.toContain(hash);
 	});
+	it("shows the Experiment's title on the workshop floor", () => {
+		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	});
+	it("labels each box with its task and hash, and lists stored boxes on the remote cache's screen", () => {
+		const misses = referenceTrace.events.filter((e) => e.type === "cache-miss");
+		const first = draw(0);
+
+		for (const e of misses) {
+			const name = String(e.data.task).replace(/^@demo\/(.*)#build$/, "$1");
+			expect(first).toContain(`>${name}</text>`);
+			expect(first).toContain(`>${String(e.data.hash).slice(0, 6)}</text>`);
+		}
+
+		expect(first).toContain(">empty</text>");
+		const stored = draw(5);
+
+		for (const e of misses) {
+			expect(stored).toContain(`${String(e.data.hash).slice(0, 8)}</text>`);
+		}
+
+		expect(stored).not.toContain(">empty</text>");
+	});
+	it("sweeps the wall clock for each run's real time, and pumps the press only while building", () => {
+		const cold = referenceTrace.events.find((e) => e.type === "run-finished")?.data.ms;
+		const warm = event("full-turbo")?.data.ms;
+		expect(draw(1)).toContain(`animation:ws-sweep ${cold}ms`);
+		expect(draw(1)).toContain("animation:ws-pump");
+		expect(draw(3)).toContain(`animation:ws-sweep ${warm}ms`);
+		expect(draw(3)).not.toContain("animation:ws-pump");
+	});
 });

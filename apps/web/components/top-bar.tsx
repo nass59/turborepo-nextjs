@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Search } from "@/components/search";
+import { ExperimentsMenu } from "@/components/sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { siteConfig } from "@/config/site";
 import { listExperimentLinks } from "@/lib/experiments";
@@ -11,6 +12,7 @@ import { listExperimentLinks } from "@/lib/experiments";
 export function TopBar() {
 	return (
 		<header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md md:px-6">
+			<ExperimentsMenu experiments={listExperimentLinks()} />
 			<Link
 				className="flex items-center gap-2 rounded-full font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				href="/"

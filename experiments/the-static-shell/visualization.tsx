@@ -4,11 +4,14 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import * as k from "@workspace/iso-kit";
+import experiment from "./experiment";
 import { ms, story, TURN_MS, WALK } from "./story";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
 const W = 600;
 const H = 330;
+// The part of the W × H canvas the scene is drawn in: the frame crops to it so the scene fills the figure.
+const VIEW = { x: 78, y: 0, w: 445, h: 330 };
 const FLOOR = { x: -156, y: -78, w: 320, d: 118, r: 6 };
 const WALL_H = 52;
 const DOOR = { x: 40, from: -44 }; // partition at x 40..44; the doorway is everything in front of `from`
@@ -70,6 +73,16 @@ function floor() {
 		D(
 			[-120, -60, 0, 60, 120].map((x) => at(x, FLOOR.y + 4, WALL_H - 6)),
 			{ size: 0.5 },
+		),
+	);
+	// The shop's sign on the back wall: the Experiment's title, as the store's name.
+	const sign = { x: -84, y: FLOOR.y + 4, w: 84, d: 1.4, r: 0.4 };
+	out.push(S(k.slabOf(sign, 37, 11, P, 3, 0.3), { tone: "mid" }));
+	out.push(
+		k.faceTextSvg(
+			k.sideMatrix([sign.x + sign.w / 2, sign.y + sign.d], 40.6, P, "left"),
+			experiment.title.toUpperCase(),
+			{ size: 5, tone: "lo", anchor: "middle" },
 		),
 	);
 	// A doormat where the visitor stands.
@@ -297,7 +310,10 @@ const along = (by: k.Point3) => {
 const pin = (x: number, y: number, z: number): CSSProperties => {
 	const [px, py] = k.iso([x, y, z], P);
 
-	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
+	return {
+		left: `${((px - VIEW.x) / VIEW.w) * 100}%`,
+		top: `${((py - VIEW.y) / VIEW.h) * 100}%`,
+	};
 };
 
 const SAYS = {
@@ -387,7 +403,7 @@ export default function Store(props: VisualizationProps) {
 	const away = browsing && stage >= 2; // the clerk is in the stockroom
 
 	return (
-		<figure className="iso flex w-full max-w-[56rem] flex-col items-center gap-6">
+		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
 			<style href="anatomy-iso" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>
@@ -412,7 +428,7 @@ export default function Store(props: VisualizationProps) {
 							aria-label={`A computer store. A visitor asks for the keyboard; the one on show, with its price, is there from the start (${ms(shellT)}). The clerk says to wait, walks to the stockroom for this request and comes back to the same counter at ${ms(holeT)}. Now: ${readout}.`}
 							className="iso-svg"
 							role="img"
-							viewBox={`0 0 ${W} ${H}`}
+							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 						>
 							<g dangerouslySetInnerHTML={html(ART.floor + POSTER_FRAME)} />
 							<Poster

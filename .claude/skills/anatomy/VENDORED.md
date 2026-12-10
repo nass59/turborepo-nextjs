@@ -16,7 +16,7 @@
 
 ## Edits to `SKILL.md`
 
-- A note at the top: Experiments import `@workspace/iso-kit`, never `kit/`; plain SVG only; The Static Shell is the model scene.
+- A note at the top: Experiments import `@workspace/iso-kit`, never `kit/`; plain SVG only; The Static Shell is the model scene; every scene shows its title on a sign; the Behind the scene panel and the cropped `viewBox`.
 - The description, example list, setup table and reference list drop what was left out. The WebGL and 3D sections are removed.
 
 ## Updating

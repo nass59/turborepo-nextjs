@@ -1,8 +1,16 @@
 "use client";
 
+import {
+	Drawer,
+	DrawerBackdrop,
+	DrawerContent,
+	DrawerTitle,
+	DrawerTrigger,
+} from "@ui-sdk/react/drawer";
 import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
+import { buttonVariants } from "@workspace/design-system/components/ui/button";
 import { cn } from "@workspace/design-system/lib/utils";
-import { BookmarkIcon } from "lucide-react";
+import { BookmarkIcon, MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -12,14 +20,54 @@ import { useVisitor } from "@/lib/visitor";
 type Props = { experiments: ExperimentLink[] };
 
 export function Sidebar({ experiments }: Props) {
+	return (
+		<nav
+			aria-label="Experiments"
+			className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 flex-col gap-5 overflow-y-auto border-r px-4 py-6 2xl:flex"
+		>
+			<Experiments experiments={experiments} />
+		</nav>
+	);
+}
+
+// Below 2xl the sidebar would squeeze the Visualization, so the same list opens from the top bar.
+export function ExperimentsMenu({ experiments }: Props) {
+	const [open, setOpen] = useState(false);
+
+	return (
+		<Drawer onOpenChange={setOpen} open={open} preventEdgeSwipe side="left">
+			<DrawerTrigger
+				aria-label="Experiments"
+				className={cn(buttonVariants({ size: "icon", variant: "ghost" }), "2xl:hidden")}
+			>
+				<MenuIcon aria-hidden />
+			</DrawerTrigger>
+			<DrawerBackdrop className="bg-black/30" />
+			<DrawerContent className="h-full w-72 max-w-[85vw] overflow-y-auto border-r bg-background px-4 py-6">
+				<DrawerTitle className="sr-only">Experiments</DrawerTitle>
+				{/* Following a link keeps the layout mounted, so the drawer closes itself. */}
+				<nav
+					aria-label="Experiments"
+					className="flex flex-col gap-5"
+					onClick={(event) => {
+						if ((event.target as Element).closest("a")) {
+							setOpen(false);
+						}
+					}}
+				>
+					<Experiments experiments={experiments} />
+				</nav>
+			</DrawerContent>
+		</Drawer>
+	);
+}
+
+function Experiments({ experiments }: Props) {
 	const [tags, setTags] = useState<string[]>([]);
 	const shown = filterByTags(experiments, tags);
 
 	return (
-		<nav
-			aria-label="Experiments"
-			className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 flex-col gap-5 overflow-y-auto border-r px-4 py-6 lg:flex"
-		>
+		<>
 			<ToggleGroup
 				aria-label="Filter by Tag"
 				className="flex flex-wrap gap-1.5"
@@ -40,7 +88,7 @@ export function Sidebar({ experiments }: Props) {
 			<Suspense fallback={<List current={null} experiments={shown} />}>
 				<CurrentList experiments={shown} />
 			</Suspense>
-		</nav>
+		</>
 	);
 }
 

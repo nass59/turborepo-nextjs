@@ -52,4 +52,7 @@ describe("anatomy computer store", () => {
 			`the dynamic hole</dd><dd class="font-mono text-muted-foreground">${Math.round(hole?.t ?? 0)} ms`,
 		);
 	});
+	it("shows the Experiment's title on the shop sign", () => {
+		expect(draw(referenceTrace, 0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	});
 });
