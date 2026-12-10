@@ -15,8 +15,8 @@ const VIEW = { x: 100, y: 40, w: 400, h: 284 };
 const GROUND = { x: -142, y: -68, w: 204, d: 130, r: 40 };
 const FIRE = { x: 0, y: 0 };
 const TELLER = { x: 12, y: -46 }; // the storyteller, behind the fire
-const RANGER = { x: -98, y: -10 }; // the ranger, by the signpost
-const POST = { x: -118, y: -36 };
+const RANGER = { x: -38, y: -6 }; // the ranger, seated at the fire with the listeners, facing it
+const POST = { x: -100, y: -34 }; // the AI Gateway signpost, behind the ranger
 const LISTENERS = [
 	{ x: -34, y: 44 },
 	{ x: 26, y: 40 },
@@ -83,23 +83,41 @@ function storyteller() {
 	].join("");
 }
 
-/** A person: shoes, legs, a coat, arms at the sides, a head, and a ranger's hat if asked. */
-function person({ x, y }: { x: number; y: number }, hat = false) {
+/**
+ * A person: shoes, legs, a coat, arms at the sides, a head, and a ranger's hat if asked.
+ * `facing` is the axis they look along: "y" for the listeners in front of the fire, "x" for the ranger beside it.
+ */
+function person({ x, y }: { x: number; y: number }, hat = false, facing: "x" | "y" = "y") {
+	// Offsets across the body (feet, arms) run along the other axis.
+	const side = (d: number) => (facing === "y" ? { x: x + d, y } : { x, y: y + d });
+	const box = (w: number, d: number) => (facing === "y" ? { w, d } : { w: d, d: w });
 	const out = [halo(x, y, 5)];
 
-	for (const dx of [-2.4, 2.4]) {
-		out.push(slab({ x: x + dx - 1.6, y: y - 3.4, w: 3.2, d: 5, r: 1.2 }, 0, 1.8, "lo"));
-		out.push(S(k.cylinder(x + dx, y, 1.5, 1.8, 16, P, 14), { tone: "mid", crease: "none" }));
+	for (const d of [-2.4, 2.4]) {
+		const foot = side(d);
+		const { w, d: depth } = box(3.2, 5);
+		out.push(slab({ x: foot.x - w / 2, y: foot.y - depth / 2, w, d: depth, r: 1.2 }, 0, 1.8, "lo"));
+		out.push(S(k.cylinder(foot.x, foot.y, 1.5, 1.8, 16, P, 14), { tone: "mid", crease: "none" }));
 	}
 
+	const coat = box(10.4, 5.6);
 	out.push(
-		S(k.slabOf({ x: x - 5.2, y: y - 2.8, w: 10.4, d: 5.6, r: 2.6 }, 17, 15, P, 6, 0.8), {
-			tone: "mid",
-		}),
+		S(
+			k.slabOf(
+				{ x: x - coat.w / 2, y: y - coat.d / 2, w: coat.w, d: coat.d, r: 2.6 },
+				17,
+				15,
+				P,
+				6,
+				0.8,
+			),
+			{ tone: "mid" },
+		),
 	);
 
-	for (const dx of [-6.2, 6.2]) {
-		out.push(S(k.cylinder(x + dx, y, 1.3, 19, 12, P, 12), { tone: "mid", crease: "none" }));
+	for (const d of [-6.2, 6.2]) {
+		const arm = side(d);
+		out.push(S(k.cylinder(arm.x, arm.y, 1.3, 19, 12, P, 12), { tone: "mid", crease: "none" }));
 	}
 
 	out.push(S(k.cylinder(x, y, 1.4, 32, 1.6, P, 12), { tone: "mid", crease: "none" }));
@@ -152,7 +170,10 @@ const ART = {
 	back: signpost() + seat(TELLER.x, TELLER.y - 6) + storyteller(),
 	hearth: hearth(),
 	flame: flame(),
-	ranger: person(RANGER, true),
+	// The ranger's log lies along y, behind them, so they face the fire across x.
+	ranger:
+		slab({ x: RANGER.x - 9.5, y: RANGER.y - 9, w: 7, d: 18, r: 3 }, 0, 6, "lo", 0.8) +
+		person(RANGER, true, "x"),
 	entrance: entrance(),
 	listeners: LISTENERS.map((l) => seat(l.x, l.y + 6, 18) + person(l)).join(""),
 	// The request's path: from the listener, through the ranger, round the fire to the storyteller.
