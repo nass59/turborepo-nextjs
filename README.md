@@ -37,6 +37,7 @@ apps/storybook              Component playground
 experiments/*               One package per Experiment: Steps, Demo, Visualization, Reference Trace
 packages/design-system      Shared UI (shadcn components, ui-sdk styles)
 packages/trace              Trace contract: schema, Step resolution, the shared check
+packages/source-intake      Daily job: opens a needs-triage issue for each new item in the official feeds
 packages/typescript-config  Shared TypeScript configs
 ```
 
