@@ -1,0 +1,92 @@
+name: Experiment draft
+
+# Daily, after the Source triage: draft at most one confirmed Source as a pull
+# request that a human reviews and merges (ADR 0014).
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: experiment-draft
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # Drafts wait for review: past this many open, draft nothing new.
+  MAX_OPEN_DRAFTS: 2
+
+jobs:
+  draft:
+    name: Draft one Source
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Count open drafts
+        id: wip
+        run: |
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --label agent-draft --state open --json number --jq length)
+          echo "Open drafts: $open"
+          echo "full=$([ "$open" -ge "$MAX_OPEN_DRAFTS" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        if: steps.wip.outputs.full == 'false'
+        with:
+          # The agent commits but never pushes: the last step does.
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        if: steps.wip.outputs.full == 'false'
+
+      - uses: actions/setup-node@v5
+        if: steps.wip.outputs.full == 'false'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        if: steps.wip.outputs.full == 'false'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter web exec playwright install --with-deps chromium
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - uses: anthropics/claude-code-action@v1
+        if: steps.wip.outputs.full == 'false'
+        env:
+          # Optional: lets `record` call models for an AI Experiment.
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: Follow .claude/skills/experiment-draft/SKILL.md.
+          claude_args: >-
+            --model claude-opus-5-5
+            --max-turns 400
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebFetch,Skill,Bash(pnpm:*),Bash(node:*),Bash(ls:*),Bash(cp:*),Bash(mkdir:*),Bash(git switch:*),Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
+
+      - name: Push and open the pull request
+        if: steps.wip.outputs.full == 'false'
+        run: |
+          set -euo pipefail
+          dir=/tmp/experiment-draft
+          [ -f "$dir/pr.md" ] || { echo "Nothing drafted."; exit 0; }
+          branch=$(git branch --show-current)
+          issue=$(tr -dc 0-9 < "$dir/issue")
+          [[ "$branch" == draft/* ]] || { echo "Refusing to push $branch"; exit 1; }
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+          tail -n +3 "$dir/pr.md" > "$dir/body.md"
+          url=$(gh pr create --base main --head "$branch" --label agent-draft \
+            --title "$(head -n 1 "$dir/pr.md")" --body-file "$dir/body.md")
+          # A pull request opened with GITHUB_TOKEN starts no workflow, so start CI by hand.
+          gh workflow run ci.yml --ref "$branch"
+          gh issue comment "$issue" --body "<!-- experiment-draft -->
+          **Drafted** in $url. Review it on the Vercel preview."
