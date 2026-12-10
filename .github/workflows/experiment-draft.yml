@@ -64,6 +64,24 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      # The agent can't call the API; it reads what the maintainer said on the last 10 drafts here.
+      - name: Collect past reviews
+        if: steps.wip.outputs.full == 'false'
+        run: |
+          mkdir -p /tmp/experiment-draft
+          out=/tmp/experiment-draft/reviews.md
+          me=${GITHUB_REPOSITORY%/*}
+          api() { gh api --paginate "repos/$GITHUB_REPOSITORY/$1" --jq "$2"; }
+          for n in $(gh pr list --repo "$GITHUB_REPOSITORY" --label agent-draft --state all --limit 10 --json number --jq '.[].number'); do
+            gh pr view "$n" --repo "$GITHUB_REPOSITORY" --json number,title,state --jq '"## #\(.number) \(.title) (\(.state))"' >> "$out"
+            api "pulls/$n/reviews" ".[] | select(.user.login == \"$me\" and .body != \"\") | \"- Review, \(.state): \(.body)\"" >> "$out"
+            api "pulls/$n/comments" ".[] | select(.user.login == \"$me\") | \"- On \(.path): \(.body)\"" >> "$out"
+            api "issues/$n/comments" ".[] | select(.user.login == \"$me\") | \"- Comment: \(.body)\"" >> "$out"
+            api "pulls/$n/commits" ".[] | select(.author.login == \"$me\") | \"- Fixed by hand: \(.commit.message | split(\"\\n\")[0])\"" >> "$out"
+          done
+          touch "$out"
+          echo "Past review lines: $(grep -c '^- ' "$out" || true)"
+
       - uses: anthropics/claude-code-action@v1
         if: steps.wip.outputs.full == 'false'
         env:

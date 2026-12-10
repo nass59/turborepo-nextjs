@@ -29,6 +29,8 @@ gh issue view <n> --comments
 
 The brief is the `<!-- source-triage -->` proposal, overridden by any later comment from the maintainer. It says either **new Experiment** or **existing Experiment**, and names one change. Read the Source page itself.
 
+Then read `/tmp/experiment-draft/reviews.md`: what the maintainer said on the last 10 drafts, and the fixes they made by hand. Run by hand, it may be missing: skip it. Apply every point that still holds to this draft, unless the brief says otherwise. The same remark twice means you missed it once already.
+
 ## 3. Branch
 
 ```sh
@@ -110,6 +112,7 @@ Every gate from step 5 that passed.
 
 ## Review
 What to look at on the Vercel preview, and any call you were unsure of.
+Past review points applied: each one, in a few words, or "none yet".
 
 Agent draft: never auto-merged.
 ```
