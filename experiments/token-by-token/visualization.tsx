@@ -139,9 +139,11 @@ function tent() {
 		[x1, ym, h],
 		[x0, ym, h],
 	]);
-	// The stories inside: rolled scrolls standing in the doorway.
-	const scrolls = [-2.6, 0, 2.6]
-		.map((dy) => S(k.cylinder(x1 - 3, ym + dy, 1, 0, 5 + Math.abs(dy), P, 12), { tone: "mid" }))
+	// The stories inside: books standing in the doorway, one per model.
+	const books = [-3.6, -1.2, 1.2, 3.6]
+		.map((dy, i) =>
+			slab({ x: x1 - 5, y: ym + dy - 1, w: 3.4, d: 2, r: 0.3 }, 0, 6 + (i % 2) * 1.6, "mid", 0.2),
+		)
 		.join("");
 
 	return [
@@ -150,7 +152,7 @@ function tent() {
 		`<path class="iso-shade" data-shade="1" d="${front}"/>`,
 		`<path class="iso-shade" data-shade="3" d="${end}"/>`,
 		`<path class="iso-shade" data-shade="0" d="${door}"/>`,
-		scrolls,
+		books,
 		L(
 			face([
 				[x0, ym, h],
@@ -357,7 +359,8 @@ export default function Campfire(props: VisualizationProps) {
 							Tell us a story about a lighthouse keeper!
 						</Say>
 						<Say at={SAYS.ranger} on={s.stage === 0}>
-							Let me ask the tent for one.
+							I'll grab a book from the tent:{" "}
+							<span className="whitespace-nowrap">“{s.model}”.</span>
 						</Say>
 						<Say at={SAYS.ranger} on={s.stage === 1}>
 							“{s.firstChunk}…”

@@ -71,4 +71,7 @@ describe("campfire", () => {
 	it("shows the Experiment's title on the campsite's entrance sign", () => {
 		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
 	});
+	it("has the ranger grab the book named after the model from the tent", () => {
+		expect(draw(0)).toContain("“openai/gpt-4.1-nano”.");
+	});
 });

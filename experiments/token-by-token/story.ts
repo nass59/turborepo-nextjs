@@ -49,7 +49,8 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const behind: Behind[] = [
 		{ scene: "The listener's request", real: "the prompt", value: "", from: 0 },
 		{ scene: "The ranger", real: "your app's server", value: "streamText", from: 0 },
-		{ scene: "The tent of stories", real: "AI Gateway", value: str(prompt, "model"), from: 0 },
+		{ scene: "The tent of stories", real: "AI Gateway", value: "", from: 0 },
+		{ scene: "The book's title", real: "the model", value: str(prompt, "model"), from: 0 },
 		{ scene: "The pause", real: "time to first token", value: ms(firstT), from: 1 },
 		{ scene: "Each breath", real: "one chunk of text", value: `${chunks.length} chunks`, from: 2 },
 		{ scene: "Falling quiet", real: "the last chunk", value: ms(lastT), from: 3 },

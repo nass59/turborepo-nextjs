@@ -59,7 +59,7 @@ const experiment: Experiment = {
 			"your app's server":
 				"the ranger at the fire, who asks for the story and tells it as it comes",
 			"AI Gateway": "the tent full of stories behind the ranger, one door to every model",
-			model: "the stories kept in the tent",
+			model: "one book in the tent, picked by its title",
 			"time to first token": "the pause before the first words come out of the tent",
 			token: "a word, or part of one",
 			chunk: "what the ranger says in one breath: a word at first, later a few",
