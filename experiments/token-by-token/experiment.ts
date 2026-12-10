@@ -53,16 +53,17 @@ const experiment: Experiment = {
 	code: "demo.ts",
 	analogy: {
 		place: "campfire",
-		cast: ["listener", "ranger", "storyteller"],
+		cast: ["listener", "ranger"],
 		mapping: {
 			prompt: "a listener asking for a story about a lighthouse keeper",
-			"AI Gateway":
-				"the ranger who carries the request to the storyteller and keeps the camp's tally",
-			model: "the storyteller across the fire",
-			"time to first token": "the storyteller's pause before the first word",
+			"your app's server":
+				"the ranger at the fire, who asks for the story and tells it as it comes",
+			"AI Gateway": "the tent full of stories behind the ranger, one door to every model",
+			model: "the stories kept in the tent",
+			"time to first token": "the pause before the first words come out of the tent",
 			token: "a word, or part of one",
-			chunk: "what the storyteller says in one breath: a word at first, later a few",
-			"last chunk": "the storyteller falling quiet",
+			chunk: "what the ranger says in one breath: a word at first, later a few",
+			"last chunk": "the ranger falling quiet",
 			usage: "the ranger's tally of words asked for and words spoken",
 		},
 	},

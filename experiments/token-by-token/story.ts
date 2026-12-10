@@ -15,9 +15,9 @@ export type Heard = { text: string; t: number; delay: number; shown: boolean };
 
 /**
  * The campfire story at one Step, read from the Trace: every drawing of the campfire tells this.
- * A listener asks for a story; the ranger (AI Gateway) carries the request to the storyteller (the model),
- * who pauses, then speaks in chunks (a word at first, later a few) until the story ends, and the ranger
- * tallies the tokens.
+ * A listener asks for a story; the ranger (your app's server) asks the tent full of stories (AI Gateway
+ * and its models), and after a pause tells the story in chunks (a word at first, later a few) until it
+ * ends. Then the ranger tallies the tokens.
  */
 export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const { events } = trace;
@@ -48,8 +48,8 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	// The Analogy, made visible: `from` is the Step where each part first matters.
 	const behind: Behind[] = [
 		{ scene: "The listener's request", real: "the prompt", value: "", from: 0 },
-		{ scene: "The ranger", real: "AI Gateway", value: str(prompt, "model"), from: 0 },
-		{ scene: "The storyteller", real: "the model", value: "", from: 0 },
+		{ scene: "The ranger", real: "your app's server", value: "streamText", from: 0 },
+		{ scene: "The tent of stories", real: "AI Gateway", value: str(prompt, "model"), from: 0 },
 		{ scene: "The pause", real: "time to first token", value: ms(firstT), from: 1 },
 		{ scene: "Each breath", real: "one chunk of text", value: `${chunks.length} chunks`, from: 2 },
 		{ scene: "Falling quiet", real: "the last chunk", value: ms(lastT), from: 3 },

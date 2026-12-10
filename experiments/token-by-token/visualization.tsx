@@ -14,9 +14,17 @@ const H = 330;
 const VIEW = { x: 100, y: 40, w: 400, h: 284 };
 const GROUND = { x: -142, y: -68, w: 204, d: 130, r: 40 };
 const FIRE = { x: 0, y: 0 };
-const TELLER = { x: 12, y: -46 }; // the storyteller, behind the fire
-const RANGER = { x: -38, y: -6 }; // the ranger, seated at the fire with the listeners, facing it
-const POST = { x: -100, y: -34 }; // the AI Gateway signpost, behind the ranger
+const RANGER = { x: 16, y: -40 }; // the ranger, behind the fire, telling the story to the listeners
+// AI Gateway: a ridge tent full of stories behind the ranger, its door on the +x end, facing the fire.
+const TENT = { x0: -54, x1: -16, y0: -64, y1: -44, h: 22 };
+// Firs along the two back edges of the clearing (x = GROUND.x and y = GROUND.y), never in front of anyone.
+const TREES = [
+	{ x: -128, y: 14, s: 0.9 },
+	{ x: -126, y: -22, s: 1.15 },
+	{ x: -104, y: -54, s: 1.3 },
+	{ x: -72, y: -58, s: 1 },
+	{ x: 40, y: -50, s: 1.1 },
+];
 const LISTENERS = [
 	{ x: -34, y: 44 },
 	{ x: 26, y: 40 },
@@ -67,57 +75,23 @@ const flame = () =>
 		S(k.cylinder(FIRE.x + 1, FIRE.y + 0.4, 2.4, 19.4, 6, P, 16, 1), { tone: "hi", lit: true }),
 	].join("");
 
-/** The storyteller: a robot, like every machine on this site. Base, torso, head with a visor. */
-function storyteller() {
-	const { x, y } = TELLER;
-
-	return [
-		halo(x, y, 6),
-		S(k.cylinder(x, y, 6, 0, 3, P, 32, 0.6), { tone: "mid" }),
-		S(k.cylinder(x, y, 2, 3, 8, P, 18), { tone: "mid", crease: "none" }),
-		S(k.cylinder(x, y, 5, 11, 18, P, 32, 0.8), { tone: "hi" }),
-		L(k.sideArc(x, y, 5, 20, P, 20), { tone: "faint" }),
-		S(k.cylinder(x, y, 1.6, 29, 2, P, 14), { tone: "mid", crease: "none" }),
-		S(k.cylinder(x, y, 4.2, 31, 8, P, 28, 1.2), { tone: "hi" }),
-		L(k.sideArc(x, y, 4.2, 35.5, P, 16), { tone: "lit" }),
-	].join("");
-}
-
-/**
- * A person: shoes, legs, a coat, arms at the sides, a head, and a ranger's hat if asked.
- * `facing` is the axis they look along: "y" for the listeners in front of the fire, "x" for the ranger beside it.
- */
-function person({ x, y }: { x: number; y: number }, hat = false, facing: "x" | "y" = "y") {
-	// Offsets across the body (feet, arms) run along the other axis.
-	const side = (d: number) => (facing === "y" ? { x: x + d, y } : { x, y: y + d });
-	const box = (w: number, d: number) => (facing === "y" ? { w, d } : { w: d, d: w });
+/** A person: shoes, legs, a coat, arms at the sides, a head, and a ranger's hat if asked. */
+function person({ x, y }: { x: number; y: number }, hat = false) {
 	const out = [halo(x, y, 5)];
 
-	for (const d of [-2.4, 2.4]) {
-		const foot = side(d);
-		const { w, d: depth } = box(3.2, 5);
-		out.push(slab({ x: foot.x - w / 2, y: foot.y - depth / 2, w, d: depth, r: 1.2 }, 0, 1.8, "lo"));
-		out.push(S(k.cylinder(foot.x, foot.y, 1.5, 1.8, 16, P, 14), { tone: "mid", crease: "none" }));
+	for (const dx of [-2.4, 2.4]) {
+		out.push(slab({ x: x + dx - 1.6, y: y - 3.4, w: 3.2, d: 5, r: 1.2 }, 0, 1.8, "lo"));
+		out.push(S(k.cylinder(x + dx, y, 1.5, 1.8, 16, P, 14), { tone: "mid", crease: "none" }));
 	}
 
-	const coat = box(10.4, 5.6);
 	out.push(
-		S(
-			k.slabOf(
-				{ x: x - coat.w / 2, y: y - coat.d / 2, w: coat.w, d: coat.d, r: 2.6 },
-				17,
-				15,
-				P,
-				6,
-				0.8,
-			),
-			{ tone: "mid" },
-		),
+		S(k.slabOf({ x: x - 5.2, y: y - 2.8, w: 10.4, d: 5.6, r: 2.6 }, 17, 15, P, 6, 0.8), {
+			tone: "mid",
+		}),
 	);
 
-	for (const d of [-6.2, 6.2]) {
-		const arm = side(d);
-		out.push(S(k.cylinder(arm.x, arm.y, 1.3, 19, 12, P, 12), { tone: "mid", crease: "none" }));
+	for (const dx of [-6.2, 6.2]) {
+		out.push(S(k.cylinder(x + dx, y, 1.3, 19, 12, P, 12), { tone: "mid", crease: "none" }));
 	}
 
 	out.push(S(k.cylinder(x, y, 1.4, 32, 1.6, P, 12), { tone: "mid", crease: "none" }));
@@ -131,18 +105,131 @@ function person({ x, y }: { x: number; y: number }, hat = false, facing: "x" | "
 	return out.join("");
 }
 
-/** The ranger's signpost: AI Gateway, the one way in to every storyteller. */
-function signpost() {
-	const board = { x: POST.x - 14, y: POST.y + 1, w: 28, d: 2, r: 0.4 };
+/** A path through projected points, closed. */
+const face = (points: k.Point3[]) =>
+	k.pathOf(
+		points.map((p) => at(...p)),
+		true,
+	);
+
+/** AI Gateway: a ridge tent full of stories, its door open toward the fire. */
+function tent() {
+	const { x0, x1, y0, y1, h } = TENT;
+	const ym = (y0 + y1) / 2;
+	const front = face([
+		[x0, y1, 0],
+		[x1, y1, 0],
+		[x1, ym, h],
+		[x0, ym, h],
+	]);
+	const end = face([
+		[x1, y1, 0],
+		[x1, y0, 0],
+		[x1, ym, h],
+	]);
+	const door = face([
+		[x1, y1 - 4, 0],
+		[x1, y0 + 4, 0],
+		[x1, ym, h - 7],
+	]);
+	const outline = face([
+		[x0, y1, 0],
+		[x1, y1, 0],
+		[x1, y0, 0],
+		[x1, ym, h],
+		[x0, ym, h],
+	]);
+	// The stories inside: rolled scrolls standing in the doorway.
+	const scrolls = [-2.6, 0, 2.6]
+		.map((dy) => S(k.cylinder(x1 - 3, ym + dy, 1, 0, 5 + Math.abs(dy), P, 12), { tone: "mid" }))
+		.join("");
 
 	return [
-		S(k.cylinder(POST.x, POST.y + 2, 1.4, 0, 30, P, 14), { tone: "lo", crease: "none" }),
-		slab(board, 24, 10, "mid", 0.3),
-		k.faceTextSvg(k.sideMatrix([POST.x, board.y + board.d], 27.4, P, "left"), "AI GATEWAY", {
-			size: 3.2,
-			tone: "lo",
-			anchor: "middle",
-		}),
+		`<path class="iso-halo" d="${k.haloOf({ x: x0, y: y0, w: x1 - x0, d: y1 - y0, r: 2 }, 0, 4, P)}"/>`,
+		`<path class="iso-fill" d="${outline}"/>`,
+		`<path class="iso-shade" data-shade="1" d="${front}"/>`,
+		`<path class="iso-shade" data-shade="3" d="${end}"/>`,
+		`<path class="iso-shade" data-shade="0" d="${door}"/>`,
+		scrolls,
+		L(
+			face([
+				[x0, ym, h],
+				[x1, ym, h],
+			]),
+			{ tone: "mid" },
+		),
+		L(door, { tone: "lo" }),
+		`<path class="iso-line iso-edge" data-tone="mid" d="${outline}"/>`,
+	].join("");
+}
+
+/** The tent's wooden sign, on two short posts in front of it. */
+function tentSign() {
+	const board = { x: TENT.x0 + 6, y: TENT.y1 + 4, w: 28, d: 1.6, r: 0.4 };
+
+	return [
+		...[board.x + 3, board.x + board.w - 3].map((x) =>
+			S(k.cylinder(x, board.y + 0.8, 1, 0, 13, P, 12), { tone: "lo", crease: "none" }),
+		),
+		slab(board, 6, 7, "mid", 0.3),
+		k.faceTextSvg(
+			k.sideMatrix([board.x + board.w / 2, board.y + board.d], 8.2, P, "left"),
+			"AI GATEWAY",
+			{ size: 3, tone: "lo", anchor: "middle" },
+		),
+	].join("");
+}
+
+/** The convex hull of screen points (monotone chain): a cone's silhouette is the hull of its base and apex. */
+function hull(points: k.Flat[]) {
+	const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+	const cross = (o: k.Flat, a: k.Flat, b: k.Flat) =>
+		(a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+	const half = (list: k.Flat[]) => {
+		const out: k.Flat[] = [];
+
+		for (const p of list) {
+			while (out.length >= 2 && cross(out.at(-2)!, out.at(-1)!, p) <= 0) {
+				out.pop();
+			}
+
+			out.push(p);
+		}
+
+		return out.slice(0, -1);
+	};
+
+	return [...half(sorted), ...half([...sorted].reverse())];
+}
+
+/** One cone: lit on the left, shaded on the right, the way every solid here is. */
+function cone(x: number, y: number, r: number, z: number, h: number) {
+	const base = k.circleRing(x, y, r, 28).map(([px, py]) => at(px, py, z));
+	const apex = at(x, y, z + h);
+	const outline = k.pathOf(hull([...base, apex]), true);
+	// The shaded half: from the apex down to the front of the base and round its right side.
+	const front = at(x, y + r, z);
+	const right = base.filter(([px]) => px >= front[0]);
+	const shade = k.pathOf(
+		[apex, ...hull([front, ...right]).filter(([px]) => px >= front[0] - 0.01)],
+		true,
+	);
+
+	return [
+		`<path class="iso-fill" d="${outline}"/>`,
+		`<path class="iso-shade" data-shade="2" d="${shade}"/>`,
+		`<path class="iso-line iso-edge" data-tone="mid" d="${outline}"/>`,
+	].join("");
+}
+
+/** A fir: a short trunk and three cones, each narrower and higher than the one below. */
+function fir({ x, y, s }: { x: number; y: number; s: number }) {
+	return [
+		halo(x, y, 7 * s),
+		S(k.cylinder(x, y, 1.4 * s, 0, 5 * s, P, 12), { tone: "lo", crease: "none" }),
+		cone(x, y, 9 * s, 4 * s, 16 * s),
+		cone(x, y, 7 * s, 12 * s, 14 * s),
+		cone(x, y, 4.6 * s, 20 * s, 12 * s),
 	].join("");
 }
 
@@ -167,20 +254,17 @@ const flow = (points: k.Point3[]) => k.pathOf(points.map((p) => at(...p)));
 const [FRONT, BACK] = LISTENERS;
 const ART = {
 	ground: ground() + halo(FIRE.x, FIRE.y, 22),
-	back: signpost() + seat(TELLER.x, TELLER.y - 6) + storyteller(),
+	back: TREES.map(fir).join("") + tent() + tentSign(),
 	hearth: hearth(),
 	flame: flame(),
-	// The ranger's log lies along y, behind them, so they face the fire across x.
-	ranger:
-		slab({ x: RANGER.x - 9.5, y: RANGER.y - 9, w: 7, d: 18, r: 3 }, 0, 6, "lo", 0.8) +
-		person(RANGER, true, "x"),
+	ranger: seat(RANGER.x, RANGER.y - 6) + person(RANGER, true),
 	entrance: entrance(),
 	listeners: LISTENERS.map((l) => seat(l.x, l.y + 6, 18) + person(l)).join(""),
-	// The request's path: from the listener, through the ranger, round the fire to the storyteller.
+	// The request's path: from the listener, to the ranger, into the tent.
 	request: flow([
 		[FRONT?.x ?? 0, (FRONT?.y ?? 0) - 6, 22],
-		[RANGER.x + 6, RANGER.y + 2, 22],
-		[TELLER.x - 10, TELLER.y + 4, 22],
+		[RANGER.x - 6, RANGER.y + 2, 22],
+		[TENT.x1 + 2, (TENT.y0 + TENT.y1) / 2, 10],
 	]),
 };
 
@@ -198,7 +282,6 @@ const pin = (x: number, y: number, z: number): CSSProperties => {
 const SAYS = {
 	listener: pin(FRONT?.x ?? 0, FRONT?.y ?? 0, 46),
 	ranger: pin(RANGER.x, RANGER.y, 48),
-	teller: pin(TELLER.x, TELLER.y, 44),
 };
 const BACK_LISTENER = pin(BACK?.x ?? 0, BACK?.y ?? 0, 46);
 
@@ -220,9 +303,9 @@ const TINT_CSS = `
 const motion = "motion-reduce:transition-none";
 
 /**
- * A campfire. A listener asks for a story; the ranger by the AI Gateway signpost carries the request
- * to the storyteller. After a pause the storyteller speaks, a word or a few at a time, and the listeners
- * hear each chunk as it is said. When the story ends, the ranger tallies the tokens.
+ * A campfire at night. A listener asks for a story; the ranger asks the AI Gateway tent, which is full
+ * of stories, and tells the story as it comes out, a word or a few at a time. When it ends, the ranger
+ * tallies the tokens.
  */
 export default function Campfire(props: VisualizationProps) {
 	const s = story(props);
@@ -250,12 +333,12 @@ export default function Campfire(props: VisualizationProps) {
 				<SceneWithPanel rows={s.behind} stage={s.stage}>
 					<div className="relative">
 						<svg
-							aria-label={`A campfire. A listener asks for a story; the ranger at the AI Gateway signpost carries the request to the storyteller. The first chunk of text comes after ${ms(s.firstT)}, then ${s.count} chunks until ${ms(s.lastT)}. Now: ${s.readout}.`}
+							aria-label={`A campfire. A listener asks for a story; the ranger at the fire asks the AI Gateway tent for one and tells it as it comes. The first chunk of text comes after ${ms(s.firstT)}, then ${s.count} chunks until ${ms(s.lastT)}. Now: ${s.readout}.`}
 							className="iso-svg"
 							role="img"
 							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 						>
-							<g dangerouslySetInnerHTML={html(ART.ground + ART.back)} />
+							<g dangerouslySetInnerHTML={html(ART.ground + ART.back + ART.ranger)} />
 							<path
 								className={`iso-line cf-flow ${motion}`}
 								d={ART.request}
@@ -267,22 +350,22 @@ export default function Campfire(props: VisualizationProps) {
 								dangerouslySetInnerHTML={html(ART.flame)}
 								style={{ opacity: s.quiet ? 0.45 : 1, transition: "opacity 400ms ease" }}
 							/>
-							<g dangerouslySetInnerHTML={html(ART.ranger + ART.listeners + ART.entrance)} />
+							<g dangerouslySetInnerHTML={html(ART.listeners + ART.entrance)} />
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
 						<Say at={SAYS.listener} on={s.stage === 0}>
 							Tell us a story about a lighthouse keeper!
 						</Say>
 						<Say at={SAYS.ranger} on={s.stage === 0}>
-							I'll pass it on to the storyteller.
+							Let me ask the tent for one.
 						</Say>
-						<Say at={SAYS.teller} on={s.stage === 1}>
+						<Say at={SAYS.ranger} on={s.stage === 1}>
 							“{s.firstChunk}…”
 						</Say>
 						<Say at={BACK_LISTENER} on={s.stage === 2}>
 							We hear the story as it's told!
 						</Say>
-						<Say at={SAYS.teller} on={s.stage === 3}>
+						<Say at={SAYS.ranger} on={s.stage === 3}>
 							…and that's the end.
 						</Say>
 						<Say at={SAYS.ranger} on={s.stage === 4}>
