@@ -212,3 +212,10 @@ describe("Navigation", () => {
 		},
 	);
 });
+
+it("the Factory page renders its scene without console errors", async () => {
+	const { page, errors } = await open("factory");
+	expect(await goto(page, "/factory")).toBe(200);
+	expect(await page.locator("figure.iso svg").count()).toBe(1);
+	expect(errors).toEqual([]);
+});

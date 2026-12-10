@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
+import { listExperiments } from "@/lib/experiments";
+import { STOPS, when } from "@/lib/factory";
+import { FactoryScene } from "./scene";
+
+export const metadata: Metadata = {
+	title: "How this site builds itself",
+	description:
+		"The Factory: the scheduled jobs that turn a framework release into an Experiment, and the two Gates where a human decides.",
+};
+
+/** The Factory, drawn: every Station and Gate a Source passes on its way to becoming an Experiment. */
+export default function Page() {
+	return (
+		<div className="flex w-full flex-col gap-8 p-4 md:p-6">
+			<header className="max-w-2xl space-y-3">
+				<h1 className="font-semibold text-3xl tracking-tight">How this site builds itself</h1>
+				<p className="text-muted-foreground">
+					Each morning, jobs read the framework releases, pick what is fun to try and draft an
+					Experiment for it. A human stamps the crate twice: nothing reaches the site without that.
+				</p>
+			</header>
+			<div className="rounded-[2rem] border bg-canvas p-3 md:p-4">
+				<FactoryScene experiments={listExperiments().length} />
+			</div>
+			<section aria-labelledby="stations" className="max-w-2xl space-y-3">
+				<h2 className="font-semibold text-xl" id="stations">
+					Station by Station
+				</h2>
+				<ol className="space-y-3">
+					{STOPS.map((s) => (
+						<li className="grid gap-0.5" key={s.id}>
+							<span className="flex flex-wrap items-baseline gap-x-2">
+								<span className="font-semibold">{s.name}</span>
+								<span className="font-mono text-muted-foreground text-xs">{when(s)}</span>
+								{s.job && (
+									<a
+										className="font-mono text-muted-foreground text-xs underline-offset-2 hover:underline"
+										href={`${siteConfig.links.github}/blob/main/.github/workflows/${s.job}`}
+									>
+										{s.job}
+									</a>
+								)}
+							</span>
+							<span className="text-muted-foreground text-sm">{s.does}</span>
+						</li>
+					))}
+				</ol>
+			</section>
+		</div>
+	);
+}

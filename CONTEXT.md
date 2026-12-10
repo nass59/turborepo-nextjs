@@ -63,3 +63,15 @@ _Avoid_: Track, category, topic
 **Tested On**:
 The exact framework versions an Experiment was last verified against.
 _Avoid_: Date, last updated, compatibility
+
+**Factory**:
+The automated loop that turns a Source into a merged Experiment and keeps every Experiment current through the Retest.
+_Avoid_: Pipeline, automation, workflow
+
+**Station**:
+One step of the Factory, run by one job: Intake, Triage, Draft, CI, Ship, Retest and Report; the lessons flowing back from reviews are not a Station.
+_Avoid_: Machine, stage, job
+
+**Gate**:
+A point where the maintainer decides and the Factory waits: confirming a Triage proposal, and merging a draft.
+_Avoid_: Approval, checkpoint, review step

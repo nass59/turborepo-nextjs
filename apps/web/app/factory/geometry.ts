@@ -1,0 +1,541 @@
+import * as k from "@workspace/iso-kit";
+import { STOPS, type StopId, when } from "@/lib/factory";
+
+// The Factory floor, drawn once at module load. World units: x along the back wall, y toward the viewer, z up.
+// The line is an L: Intake, Triage and the first Gate along the back, then Draft at the corner, and CI, the
+// second Gate and Ship coming forward to the shelf of Experiments. Retest rides a gantry over the shelf.
+
+export const W = 640;
+export const H = 420;
+const FLOOR = { x: -170, y: -112, w: 338, d: 208, r: 6 };
+const WALL_H = 62;
+const BACK = FLOOR.y + 4; // the back wall's face
+const BELT_Z = 12; // the belt's top
+const BACK_ROW = { x: -156, y: -67, w: 183, d: 14, r: 1 }; // along x, to the corner
+const LEG = { x: 13, y: -53, w: 14, d: 119, r: 1 }; // forward along y, to the shelf
+const SHELF = { x: 8, y: 68, w: 150, d: 22, r: 1 };
+const CRATE = 10;
+
+export const P = k.fitProjection(
+	[
+		...k.boxCorners(FLOOR, -6, 0),
+		[FLOOR.x, FLOOR.y, WALL_H],
+		[FLOOR.x + FLOOR.w, FLOOR.y, WALL_H],
+		[SHELF.x, SHELF.y + SHELF.d, 40],
+	],
+	W,
+	H,
+	{ pad: 4, azimuth: 36 },
+);
+
+export const at = (x: number, y: number, z: number) => k.iso([x, y, z], P);
+const S = k.solidSvg;
+const L = k.lineSvg;
+const D = k.dotsSvg;
+const box = (
+	x: number,
+	y: number,
+	w: number,
+	d: number,
+	z: number,
+	h: number,
+	tone: k.Tone = "mid",
+	bevel = 0.4,
+) => S(k.slabOf({ x, y, w, d, r: 0.6 }, z, h, P, 3, bevel), { tone });
+const halo = (x: number, y: number, w: number, d: number) =>
+	`<path class="iso-halo" d="${k.haloOf({ x, y, w, d, r: Math.min(w, d) / 2 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`;
+const text = (x: number, faceY: number, z: number, words: string, size: number, tone: k.Tone) =>
+	k.faceTextSvg(k.sideMatrix([x, faceY], z, P, "left"), words, { size, tone, anchor: "middle" });
+
+/** Where the crate waits at each Stop of the line, the shelf last. */
+export const CRATE_AT: Partial<Record<StopId | "shelf", k.Point3>> = {
+	intake: [-137, -60, BELT_Z],
+	triage: [-92, -60, BELT_Z],
+	confirm: [-66, -60, BELT_Z],
+	draft: [20, -60, BELT_Z],
+	ci: [20, -14, BELT_Z],
+	merge: [20, 20, BELT_Z],
+	ship: [20, 50, BELT_Z],
+	shelf: [20, 79, BELT_Z],
+};
+
+/** Where a pointer or a tap picks each Stop: the middle of its machine. */
+export const PICK_AT: Record<StopId, k.Point3> = {
+	intake: [-137, -60, 32],
+	triage: [-92, -84, 18],
+	confirm: [-34, -44, 16],
+	draft: [18, -86, 24],
+	ci: [43, -12, 18],
+	merge: [50, 26, 16],
+	ship: [20, 47, 34],
+	retest: [100, 78, 30],
+	report: [110, BACK, 34],
+};
+
+/** A label plate on a face toward the viewer: the Stop's name and when it runs, engraved. */
+function plate(id: StopId, x: number, faceY: number, z: number) {
+	const s = STOPS.find((stop) => stop.id === id);
+
+	if (!s) {
+		return "";
+	}
+
+	const w = 24;
+
+	return [
+		S(k.slabOf({ x: x - w / 2, y: faceY, w, d: 0.8, r: 0.3 }, z, 8, P, 2, 0.2), { tone: "hi" }),
+		D([at(x - w / 2 + 1.4, faceY + 0.8, z + 6.6), at(x + w / 2 - 1.4, faceY + 0.8, z + 6.6)], {
+			size: 0.35,
+		}),
+		text(x, faceY + 0.8, z + 4.8, s.name.replace("Gate: ", "").toUpperCase(), 2.6, "mid"),
+		text(x, faceY + 0.8, z + 1.6, when(s).toUpperCase(), 1.9, "lo"),
+	].join("");
+}
+
+function floor() {
+	const out = [`<path class="iso-halo" d="${k.haloOf(FLOOR, -6, 6, P)}"/>`];
+	out.push(S(k.slabOf(FLOOR, -6, 6, P, 6, 1), { tone: "mid" }));
+	const tiles = [];
+
+	for (let x = FLOOR.x + 24; x < FLOOR.x + FLOOR.w; x += 24) {
+		tiles.push(k.lineOnTop([x, FLOOR.y + 4], [x, FLOOR.y + FLOOR.d], 0, P));
+	}
+
+	for (let y = FLOOR.y + 28; y < FLOOR.y + FLOOR.d; y += 24) {
+		tiles.push(k.lineOnTop([FLOOR.x + 4, y], [FLOOR.x + FLOOR.w, y], 0, P));
+	}
+
+	out.push(L(tiles.join(""), { tone: "faint" }));
+	// The back wall (the left side stays open, onto the line's start), a skirting line and a row of bolts along the top.
+	out.push(box(FLOOR.x, FLOOR.y, FLOOR.w, 4, 0, WALL_H, "mid", 0.6));
+	out.push(L(k.lineOnTop([FLOOR.x + 4, BACK], [FLOOR.x + FLOOR.w, BACK], 4, P), { tone: "lo" }));
+	out.push(
+		D(
+			Array.from({ length: 8 }, (_, i) => at(FLOOR.x + 22 + i * 46, BACK, WALL_H - 5)),
+			{ size: 0.5 },
+		),
+	);
+	// The factory's sign, above Triage.
+	const sign = { x: -150, y: BACK, w: 100, d: 1.4, r: 0.4 };
+	out.push(S(k.slabOf(sign, 44, 11, P, 3, 0.3), { tone: "mid" }));
+	out.push(text(sign.x + sign.w / 2, BACK + 1.4, 47.6, "HOW THIS SITE BUILDS ITSELF", 4.2, "lo"));
+	// Safety lines painted on the floor along the line.
+	out.push(
+		L(
+			k.onTop(
+				[
+					[BACK_ROW.x, BACK_ROW.y + BACK_ROW.d + 5],
+					[LEG.x - 5, BACK_ROW.y + BACK_ROW.d + 5],
+					[LEG.x - 5, SHELF.y - 2],
+				],
+				0,
+				P,
+			),
+			{ tone: "lo" },
+		),
+	);
+
+	return out.join("");
+}
+
+/** Learn: the lessons from both Gates, flowing back under the floor to Triage and Draft. */
+export const LEARN = {
+	toDraft: k.onTop(
+		[
+			[50, 26],
+			[2, 26],
+			[2, -44],
+			[2, -74],
+		],
+		0,
+		P,
+	),
+	toTriage: k.onTop(
+		[
+			[-34, -44],
+			[-92, -44],
+			[-92, -72],
+		],
+		0,
+		P,
+	),
+};
+
+function channel() {
+	// A covered channel in the floor: a groove with a cover plate's two edges.
+	const groove = LEARN.toDraft + LEARN.toTriage;
+
+	return `<path class="iso-line" data-tone="lo" d="${groove}" style="stroke-width:3.2;stroke-linejoin:round;vector-effect:non-scaling-stroke"/>`;
+}
+
+function report() {
+	// The gauge board on the back wall: four windows, each labelled. No numbers: the real ones are in the issue.
+	const x0 = 56;
+	const out = [box(x0, BACK, 104, 2, 16, 34, "mid", 0.5)];
+	out.push(L(k.lineOnTop([x0 + 2, BACK + 2], [x0 + 102, BACK + 2], 46, P), { tone: "faint" }));
+	["SOURCES", "DRAFTS", "RETESTS", "LEAD TIME"].forEach((label, i) => {
+		const x = x0 + 6 + i * 25;
+		out.push(
+			S(k.slabOf({ x, y: BACK + 2, w: 18, d: 1, r: 0.6 }, 26, 13, P, 3, 0.3), { tone: "hi" }),
+		);
+		out.push(
+			S(k.slabOf({ x: x + 2, y: BACK + 3, w: 14, d: 0.4, r: 0.4 }, 28, 9, P, 3), {
+				tone: "lo",
+				crease: "none",
+			}),
+		);
+		out.push(text(x + 9, BACK + 2, 22.4, label, 2.2, "lo"));
+		out.push(D([at(x + 1.2, BACK + 3, 37.8), at(x + 16.8, BACK + 3, 37.8)], { size: 0.3 }));
+	});
+	out.push(plate("report", x0 + 52, BACK + 2, 40.6));
+
+	return out.join("");
+}
+
+function intakeBack() {
+	// Three feed pipes from the wall, one per official feed, and the hopper's two back legs.
+	const out: string[] = [];
+
+	for (const i of [0, 1, 2]) {
+		const x = -147 + i * 8;
+		out.push(box(x - 1, BACK, 6, 2, 41, 6, "mid")); // wall collar
+		out.push(box(x, BACK, 4, 40, 42, 4, "hi")); // the pipe, into the hopper's mouth
+	}
+
+	out.push(box(-151, -76, 3, 3, 0, 30), box(-126, -76, 3, 3, 0, 30));
+
+	return out.join("");
+}
+
+function intakeFront() {
+	// The hopper over the start of the belt: a funnel on four legs, with its throat just above the crate.
+	const out = [box(-151, -47, 3, 3, 0, 30), box(-126, -47, 3, 3, 0, 30)];
+	const hopper = { x: -152, y: -76, w: 30, d: 30, r: 1.4 };
+	out.push(S(k.slabOf({ x: -144, y: -68, w: 14, d: 14, r: 1 }, 24, 6, P, 3, 0.4), { tone: "mid" }));
+	out.push(S(k.slabOf(hopper, 30, 12, P, 3, 0.6), { tone: "mid" }));
+	out.push(L(k.planOutline(k.insetPlan(hopper, 3), 42, P, 3), { tone: "lo" }));
+	out.push(L(k.sideSeam(hopper, 36, P, 3), { tone: "faint" }));
+	out.push(plate("intake", -137, hopper.y + hopper.d, 32));
+
+	return out.join("");
+}
+
+function triage() {
+	// A sorting desk with three label stamps and a slip, and the sorting robot behind it.
+	const desk = { x: -114, y: -92, w: 44, d: 20, r: 1 };
+	const out = [halo(desk.x, desk.y, desk.w, desk.d)];
+	const rx = -92;
+	const ry = -100;
+	out.push(
+		S(k.cylinder(rx, ry, 5, 0, 3, P, 28, 0.5), { tone: "mid" }),
+		S(k.cylinder(rx, ry, 1.8, 3, 14, P, 16), { tone: "mid", crease: "none" }),
+		S(k.cylinder(rx, ry, 4.6, 17, 14, P, 28, 0.8), { tone: "hi" }),
+		L(k.sideArc(rx, ry, 4.6, 26, P, 18), { tone: "faint" }),
+		S(k.cylinder(rx, ry, 1.4, 31, 2, P, 12), { tone: "mid", crease: "none" }),
+		S(k.cylinder(rx, ry, 3.8, 33, 7, P, 24, 1.1), { tone: "hi" }),
+		L(k.sideArc(rx, ry, 3.8, 37, P, 14), { tone: "lit" }),
+	);
+
+	for (const dx of [-6, 6]) {
+		out.push(S(k.cylinder(rx + dx, ry + 2, 1.2, 20, 9, P, 10), { tone: "mid", crease: "none" }));
+	}
+
+	out.push(S(k.slabOf(desk, 0, 18, P, 3, 0.6), { tone: "mid" }));
+	out.push(L(k.sideSeam(desk, 12, P, 3), { tone: "faint" }));
+	out.push(S(k.slabOf(k.insetPlan(desk, -1), 18, 2, P, 3, 0.4), { tone: "mid" }));
+	// The three stamps: ready for an agent, needs more, not this time.
+	[-106, -98, -90].forEach((x, i) => {
+		out.push(S(k.slabOf({ x, y: -86, w: 6, d: 5, r: 0.5 }, 20, 1.6, P, 2, 0.2), { tone: "lo" }));
+		out.push(
+			S(k.cylinder(x + 3, -83.5, 1, 21.6, 4, P, 10), {
+				tone: i === 0 ? "hi" : "mid",
+				crease: "none",
+			}),
+		);
+		out.push(S(k.cylinder(x + 3, -83.5, 1.8, 25.6, 2, P, 14, 0.5), { tone: "hi" }));
+	});
+	// A slip being read, and a tray of read ones.
+	out.push(
+		S(k.slabOf({ x: -84, y: -88, w: 10, d: 8, r: 0.3 }, 20, 0.4, P, 2), {
+			tone: "hi",
+			crease: "none",
+		}),
+	);
+	out.push(
+		L(k.lineOnTop([-82, -85], [-76, -85], 20.4, P) + k.lineOnTop([-82, -83], [-78, -83], 20.4, P), {
+			tone: "faint",
+		}),
+	);
+	out.push(plate("triage", -92, desk.y + desk.d, 6));
+
+	return out.join("");
+}
+
+function draft() {
+	// A workbench at the corner: a screen of code, and a robot arm reaching over the belt.
+	const bench = { x: -6, y: -100, w: 50, d: 26, r: 1 };
+	const out = [halo(bench.x, bench.y, bench.w, bench.d)];
+	out.push(S(k.slabOf(bench, 0, 16, P, 3, 0.6), { tone: "mid" }));
+	out.push(L(k.sideSeam(bench, 10, P, 3), { tone: "faint" }));
+	out.push(S(k.slabOf(k.insetPlan(bench, -1), 16, 2, P, 3, 0.4), { tone: "mid" }));
+	// The screen, on a stand at the bench's left.
+	out.push(box(-1, -95, 4, 3, 18, 6, "mid"));
+	out.push(
+		S(k.slabOf({ x: -4, y: -95, w: 16, d: 1.4, r: 0.4 }, 24, 12, P, 2, 0.3), { tone: "mid" }),
+	);
+	const code = [];
+
+	for (const [row, width] of [10, 7, 11, 5].entries()) {
+		code.push(k.segment([-2, -93.6, 33 - row * 2.4], [-2 + width, -93.6, 33 - row * 2.4], P));
+	}
+
+	out.push(L(code.join(""), { tone: "lit", free: true }));
+	// The arm: a turntable, a column, a boom out over the belt and a gripper.
+	const ax = 22;
+	const ay = -86;
+	out.push(S(k.cylinder(ax, ay, 6, 18, 3, P, 28, 0.6), { tone: "mid" }));
+	out.push(L(k.ring(ax, ay, 4.6, 21, P, 28), { tone: "faint" }));
+	out.push(S(k.cylinder(ax, ay, 2.6, 21, 20, P, 18), { tone: "hi", crease: "none" }));
+	out.push(S(k.cylinder(ax, ay, 3.4, 41, 4, P, 20, 0.6), { tone: "mid" }));
+	out.push(box(ax - 1.6, ay, 3.2, 22, 41.5, 3, "hi"));
+	out.push(S(k.cylinder(ax, ay + 22, 2, 34, 9, P, 14), { tone: "mid", crease: "none" }));
+	out.push(box(ax - 3, ay + 20, 6, 4, 31, 3, "mid"));
+	out.push(D([at(ax, ay, 45), at(ax, ay + 22, 44.5)], { size: 0.45 }));
+	out.push(plate("draft", 4, bench.y + bench.d, 4));
+
+	return out.join("");
+}
+
+function belt() {
+	// The conveyor: a frame on legs, a belt with roller seams, and side rails.
+	const out: string[] = [];
+	const legs: [number, number][] = [];
+
+	for (let x = BACK_ROW.x + 4; x < LEG.x; x += 26) {
+		legs.push([x, BACK_ROW.y], [x, BACK_ROW.y + BACK_ROW.d - 2]);
+	}
+
+	for (let y = LEG.y + 14; y < LEG.y + LEG.d; y += 26) {
+		legs.push([LEG.x, y], [LEG.x + LEG.w - 2, y]);
+	}
+
+	for (const [x, y] of legs) {
+		out.push(box(x, y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
+	}
+
+	for (const plan of [BACK_ROW, LEG]) {
+		out.push(S(k.slabOf(plan, BELT_Z - 3, 3, P, 3, 0.3), { tone: "mid" }));
+	}
+
+	const rollers = [];
+
+	for (let x = BACK_ROW.x + 3; x < BACK_ROW.x + BACK_ROW.w - 2; x += 4) {
+		rollers.push(k.lineOnTop([x, BACK_ROW.y + 1.5], [x, BACK_ROW.y + BACK_ROW.d - 1.5], BELT_Z, P));
+	}
+
+	for (let y = LEG.y + 2; y < LEG.y + LEG.d - 2; y += 4) {
+		rollers.push(k.lineOnTop([LEG.x + 1.5, y], [LEG.x + LEG.w - 1.5, y], BELT_Z, P));
+	}
+
+	out.push(L(rollers.join(""), { tone: "faint" }));
+
+	return out.join("");
+}
+
+function gatePost(x: number, y: number) {
+	return [
+		S(k.cylinder(x, y, 3, 0, 2, P, 20, 0.4), { tone: "mid" }),
+		S(k.cylinder(x, y, 1.6, 2, 20, P, 14), { tone: "mid", crease: "none" }),
+		S(k.slabOf({ x: x - 3, y: y - 3, w: 6, d: 6, r: 0.8 }, 22, 4, P, 3, 0.4), { tone: "hi" }),
+	].join("");
+}
+
+/** The barrier arms, closed (across the belt) and open (straight up), for both Gates. */
+export const ARMS = {
+	confirm: {
+		closed: box(-53, -73, 2, 24, 23, 2, "hi") + D([at(-52, -51, 25)], { size: 0.4 }),
+		open: box(-53, -75, 2, 2, 26, 22, "hi"),
+	},
+	merge: {
+		closed: box(5, 31, 26, 2, 23, 2, "hi") + D([at(29, 32, 25)], { size: 0.4 }),
+		open: box(5, 31, 2, 2, 26, 22, "hi"),
+	},
+};
+
+function you(x: number, y: number) {
+	// The maintainer: shoes, legs, a coat, an arm holding the stamp out, and a head.
+	const out = [halo(x - 6, y - 4, 12, 8)];
+
+	for (const dx of [-2.4, 2.4]) {
+		out.push(
+			S(k.slabOf({ x: x + dx - 1.6, y: y - 3.4, w: 3.2, d: 5, r: 1.2 }, 0, 1.8, P, 3), {
+				tone: "lo",
+			}),
+		);
+		out.push(S(k.cylinder(x + dx, y, 1.5, 1.8, 16, P, 14), { tone: "mid", crease: "none" }));
+	}
+
+	out.push(
+		S(k.slabOf({ x: x - 5.2, y: y - 2.8, w: 10.4, d: 5.6, r: 2.6 }, 17, 15, P, 6, 0.8), {
+			tone: "mid",
+		}),
+	);
+	out.push(L(k.segment([x, y + 2.8, 18], [x, y + 2.8, 31], P), { tone: "faint" }));
+	out.push(S(k.cylinder(x - 6.2, y, 1.3, 19, 12, P, 12), { tone: "mid", crease: "none" }));
+	out.push(S(k.cylinder(x + 6.2, y - 1, 1.3, 22, 9, P, 12), { tone: "mid", crease: "none" }));
+	out.push(S(k.cylinder(x + 6.2, y - 1, 2, 19, 3, P, 14, 0.4), { tone: "hi" })); // the stamp
+	out.push(S(k.cylinder(x, y, 1.4, 32, 1.6, P, 12), { tone: "mid", crease: "none" }));
+	out.push(S(k.cylinder(x, y, 3.4, 33.6, 7, P, 28, 1.4), { tone: "hi" }));
+	out.push(S(k.cylinder(x, y + 0.6, 3.6, 39.2, 2.2, P, 28, 1.1), { tone: "lo" }));
+
+	return out.join("");
+}
+
+function ciBack() {
+	// The hood's inner post, behind the belt.
+	return box(5, -19, 4, 6, 0, 30, "mid");
+}
+
+function ciFront() {
+	// The test cabinet beside the belt: a door with vents, a lamp row, and the hood over the belt.
+	const cab = { x: 31, y: -28, w: 24, d: 30, r: 1 };
+	const out = [halo(cab.x, cab.y, cab.w, cab.d)];
+	out.push(S(k.slabOf(cab, 0, 34, P, 3, 0.6), { tone: "mid" }));
+	out.push(L(k.sideSeam(cab, 30, P, 3), { tone: "faint" }));
+	const vents = [];
+
+	for (let z = 6; z < 14; z += 2) {
+		vents.push(k.segment([cab.x + cab.w, cab.y + 6, z], [cab.x + cab.w, cab.y + 24, z], P));
+	}
+
+	out.push(L(vents.join(""), { tone: "lo" }));
+	out.push(box(5, -19, 30, 6, 30, 4, "mid"));
+	out.push(S(k.slabOf({ x: 16, y: -18, w: 8, d: 4, r: 0.5 }, 27, 3, P, 2, 0.3), { tone: "hi" }));
+	out.push(plate("ci", 43, cab.y + cab.d, 18));
+
+	return out.join("");
+}
+
+/** The CI lamps on the cabinet's front, one per check: lint, types, tests, the browser. */
+export const LAMPS = [35, 40.5, 46, 51.5].map((x) => at(x, 2, 29.5));
+
+function shipBack() {
+	return box(6, 46, 4, 6, 0, 30, "mid");
+}
+
+function shipFront() {
+	// The loading door over the end of the line, rolled up, and its outer post.
+	const out = [box(30, 46, 4, 6, 0, 30, "mid")];
+	out.push(box(5, 45, 30, 8, 30, 6, "mid", 0.5));
+	out.push(S(k.slabOf({ x: 7, y: 46.5, w: 26, d: 5, r: 2.4 }, 36, 5, P, 6, 0.4), { tone: "hi" }));
+	out.push(L(k.sideSeam({ x: 7, y: 46.5, w: 26, d: 5, r: 2.4 }, 38.5, P, 6), { tone: "faint" }));
+	out.push(text(20, 53, 31.6, "SHIP  ON EVERY MERGE", 1.9, "lo"));
+
+	return out.join("");
+}
+
+/** How many crates the shelf holds. */
+export const SHELF_SLOTS = 11;
+
+function shelf(count: number) {
+	// The shelf of live Experiments: two decks on posts, one crate per Experiment on the site.
+	const out = [halo(SHELF.x, SHELF.y, SHELF.w, SHELF.d)];
+	const posts = [SHELF.x, SHELF.x + SHELF.w - 2];
+	out.push(S(k.slabOf(SHELF, 0, 1.5, P, 3, 0.3), { tone: "mid" }));
+
+	for (const x of posts) {
+		out.push(box(x, SHELF.y, 2, 2, 0, BELT_Z - 1.5, "mid"));
+	}
+
+	// ponytail: 11 slots (6 below, 5 on top next to the new one's); the scene counts the rest as "+n more".
+	const slots: k.Point3[] = [
+		...[20, 44, 68, 92, 116, 140].map((x): k.Point3 => [x, 79, 1.5]),
+		...[44, 68, 92, 116, 140].map((x): k.Point3 => [x, 79, BELT_Z]),
+	];
+	// The top deck fills first, beside the slot the new crate lands in, so the live ones are in view.
+	const filled = [...slots.slice(6), ...slots.slice(0, 6)].slice(0, count);
+	out.push(...filled.filter(([, , z]) => z < BELT_Z).map(crateOnShelf));
+
+	for (const x of posts) {
+		out.push(box(x, SHELF.y + SHELF.d - 2, 2, 2, 0, BELT_Z - 1.5, "mid"));
+	}
+
+	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
+	out.push(...filled.filter(([, , z]) => z >= BELT_Z).map(crateOnShelf));
+
+	return out.join("");
+}
+
+function crateOnShelf([x, y, z]: k.Point3) {
+	const c = CRATE / 2;
+	const h = z < BELT_Z ? 8 : 9; // the lower deck leaves room for 8
+
+	return [
+		S(k.slabOf({ x: x - c, y: y - c, w: CRATE, d: CRATE, r: 0.6 }, z, h, P, 3, 0.4), {
+			tone: "hi",
+		}),
+		L(k.lineOnTop([x - c + 2, y], [x + c - 2, y], z + h, P), { tone: "faint" }),
+	].join("");
+}
+
+/** The crate on the line, built at the intake and moved along the line. Before Draft it's a Source, after it a draft. */
+function crate(kind: "source" | "draft") {
+	const [x, y, z] = CRATE_AT.intake ?? [0, 0, 0];
+	const c = CRATE / 2;
+	const plan = { x: x - c, y: y - c, w: CRATE, d: CRATE, r: 0.6 };
+	const out = [S(k.slabOf(plan, z, 9, P, 3, 0.5), { tone: "hi" })];
+
+	if (kind === "source") {
+		// A slip on top: the release note it came from.
+		out.push(
+			S(k.slabOf({ x: x - 3, y: y - 2, w: 6, d: 4, r: 0.3 }, z + 9, 0.3, P, 2), {
+				tone: "hi",
+				crease: "none",
+			}),
+		);
+		out.push(L(k.lineOnTop([x - 2, y], [x + 2, y], z + 9.3, P), { tone: "mid", free: true }));
+	} else {
+		// Wrapped and strapped: the pull request, ready for review.
+		out.push(L(k.sideSeam(plan, z + 4.5, P, 3), { tone: "mid" }));
+		out.push(L(k.lineOnTop([x, y - c], [x, y + c], z + 9, P), { tone: "mid" }));
+	}
+
+	return out.join("");
+}
+
+function gantry() {
+	// Retest's gantry: two posts and a beam over the shelf. The carriage moves on its own (see the scene).
+	const out = [box(2, 76, 4, 6, 0, 34, "mid"), box(158, 76, 4, 6, 0, 34, "mid")];
+	out.push(box(2, 76, 160, 6, 34, 8, "mid", 0.5));
+	out.push(L(k.lineOnTop([6, 79], [158, 79], 42, P), { tone: "faint" }));
+	out.push(plate("retest", 120, 82, 34));
+
+	return out.join("");
+}
+
+/** The Retest carriage, at rest over the first slot; the scene slides it along the beam. */
+export const CARRIAGE = [
+	box(38, 75, 12, 8, 27, 7, "hi", 0.5),
+	S(k.cylinder(44, 79, 0.8, 23, 4, P, 10), { tone: "mid", crease: "none" }),
+	box(40, 76, 8, 6, 21.5, 1.5, "mid"),
+	D([at(44, 83, 31)], { size: 0.5 }),
+].join("");
+
+export const art = (experiments: number) => ({
+	under: floor() + channel(),
+	back:
+		report() +
+		intakeBack() +
+		triage() +
+		draft() +
+		ciBack() +
+		shipBack() +
+		gatePost(-52, -74) +
+		gatePost(6, 32) +
+		belt() +
+		shelf(experiments),
+	crate: { source: crate("source"), draft: crate("draft") },
+	front: intakeFront() + ciFront() + shipFront(),
+	you: { confirm: you(-34, -44), merge: you(50, 26) },
+	gantry: gantry(),
+});
