@@ -149,12 +149,12 @@ export const STOPS: Stop[] = [
 		kind: "station",
 		job: "retest.yml",
 		cron: "0 5 * * *",
-		does: "Runs every Demo again on the newest versions and merges itself when all is green.",
+		does: "Updates the frameworks within their ranges and runs again every Experiment whose versions changed.",
 		tools: ["GitHub Actions", "Playwright", "AI Gateway"],
 		brain: null,
 		skills: [],
 		rules: ["ADR 0014"],
-		may: "Merge itself, only when every check is green and only version files changed.",
+		may: "Merge itself when every check is green and it changed only versions and Reference Traces.",
 	},
 	{
 		id: "report",
@@ -167,7 +167,7 @@ export const STOPS: Stop[] = [
 		brain: null,
 		skills: [],
 		rules: [],
-		may: "Edit one pinned issue.",
+		may: "Create or update the report issue, pin it and add the week's comment.",
 	},
 ];
 

@@ -434,6 +434,9 @@ function shipFront() {
 	return out.join("");
 }
 
+/** How many crates the shelf holds. */
+export const SHELF_SLOTS = 11;
+
 function shelf(count: number) {
 	// The shelf of live Experiments: two decks on posts, one crate per Experiment on the site.
 	const out = [halo(SHELF.x, SHELF.y, SHELF.w, SHELF.d)];
@@ -444,7 +447,7 @@ function shelf(count: number) {
 		out.push(box(x, SHELF.y, 2, 2, 0, BELT_Z - 1.5, "mid"));
 	}
 
-	// ponytail: 11 slots (6 below, 5 on top next to the new one's); more Experiments need a longer shelf.
+	// ponytail: 11 slots (6 below, 5 on top next to the new one's); the scene counts the rest as "+n more".
 	const slots: k.Point3[] = [
 		...[20, 44, 68, 92, 116, 140].map((x): k.Point3 => [x, 79, 1.5]),
 		...[44, 68, 92, 116, 140].map((x): k.Point3 => [x, 79, BELT_Z]),

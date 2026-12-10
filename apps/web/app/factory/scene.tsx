@@ -1,10 +1,30 @@
 "use client";
 
 import * as k from "@workspace/iso-kit";
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+	type CSSProperties,
+	type ReactNode,
+	useEffect,
+	useMemo,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { siteConfig } from "@/config/site";
 import { type Stop, STOPS, type StopId, type Tool, when } from "@/lib/factory";
-import { ARMS, art, at, CARRIAGE, CRATE_AT, H, LAMPS, LEARN, P, PICK_AT, W } from "./geometry";
+import {
+	ARMS,
+	art,
+	at,
+	CARRIAGE,
+	CRATE_AT,
+	H,
+	LAMPS,
+	LEARN,
+	P,
+	PICK_AT,
+	SHELF_SLOTS,
+	W,
+} from "./geometry";
 
 // The line in travel order, the shelf last. Retest and Report run beside it.
 const LINE = ["intake", "triage", "confirm", "draft", "ci", "merge", "ship", "shelf"] as const;
@@ -32,11 +52,33 @@ const along = ([x, y, z]: k.Point3) => {
 
 const html = (markup: string) => ({ __html: markup });
 const ease = "cubic-bezier(0.77, 0, 0.175, 1)";
-const motion = "motion-reduce:transition-none";
 const fade = (on: boolean, delay = 0): CSSProperties => ({
 	opacity: on ? 1 : 0,
 	transition: `opacity 300ms ease ${on ? delay : 0}ms`,
 });
+
+// Reduced motion: the tour doesn't play and nothing glides, picking a Station included.
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const onReducedChange = (change: () => void) => {
+	const query = matchMedia(REDUCED);
+	query.addEventListener("change", change);
+
+	return () => query.removeEventListener("change", change);
+};
+
+const useReducedMotion = () =>
+	useSyncExternalStore(
+		onReducedChange,
+		() => matchMedia(REDUCED).matches,
+		() => false,
+	);
+
+// Where an HTML element sits over the scene, as a share of the figure.
+const pin = ([x, y, z]: k.Point3): CSSProperties => {
+	const [px, py] = at(x, y, z);
+
+	return { left: `${((px - VIEW.x) / VIEW.w) * 100}%`, top: `${((py - VIEW.y) / VIEW.h) * 100}%` };
+};
 
 const swap = (on: boolean, arriving: boolean): CSSProperties => ({
 	opacity: on ? 1 : 0,
@@ -81,23 +123,27 @@ const TINT_CSS = `
  */
 export function FactoryScene({ experiments }: { experiments: number }) {
 	const ART = useMemo(() => art(experiments), [experiments]);
+	const reduced = useReducedMotion();
 	const [stage, setStage] = useState(0);
-	const [picked, setPicked] = useState<StopId | null>(null);
+	// A click or Enter pins a Station until "Resume the tour"; a hover only previews it.
+	const [held, setHeld] = useState<StopId | null>(null);
+	const [hover, setHover] = useState<StopId | null>(null);
 	const spot = LINE[stage] ?? "intake";
+	const atGate = spot === "confirm" || spot === "merge";
 
-	// The tour: the crate moves on by itself, and holds still while a Stop is picked or motion is reduced.
+	// The tour moves the crate on by itself between Stations. At a Gate it waits for a stamp.
 	useEffect(() => {
-		if (picked || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		if (held || hover || reduced || atGate) {
 			return;
 		}
 
 		const next = setTimeout(() => setStage((s) => (s + 1) % LINE.length), DWELL[spot] + MOVE);
 
 		return () => clearTimeout(next);
-	}, [spot, picked]);
+	}, [spot, held, hover, reduced, atGate]);
 
-	const pick = (id: StopId | null) => {
-		setPicked(id);
+	const hold = (id: StopId) => {
+		setHeld(id);
 		const i = LINE.findIndex((spot) => spot === id);
 
 		if (i >= 0) {
@@ -105,11 +151,18 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 		}
 	};
 
-	const shown = picked ?? (spot === "shelf" ? null : spot);
+	const stamp = () => {
+		setHeld(null);
+		setStage((s) => s + 1);
+	};
+
+	const still = (style: CSSProperties): CSSProperties =>
+		reduced ? { ...style, transition: "none" } : style;
+
+	const shown = hover ?? held ?? (spot === "shelf" ? null : spot);
 	const s = STOPS.find((stop) => stop.id === shown);
-	const readout = s
-		? `${s.name} · ${when(s)}`
-		: `On the shelf · ${experiments} Experiment${experiments === 1 ? "" : "s"} live`;
+	const onSite = `${experiments} Experiment${experiments === 1 ? "" : "s"} on the site`;
+	const readout = s ? `${s.name} · ${when(s)}` : `On the shelf · ${onSite}`;
 	const past = (id: Spot) => stage > LINE.indexOf(id);
 	const lit = stage >= LINE.indexOf("ci") && stage < LINE.indexOf("shelf");
 
@@ -127,7 +180,7 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 						One Source, start to shelf
 					</span>
 					<span className="iso-plate-corner" data-corner="hint">
-						Hover or tab to a Station
+						Hover to preview, click to pin
 					</span>
 					<span className="iso-plate-corner" data-corner="readout">
 						{readout}
@@ -157,40 +210,43 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 								/>
 								<g dangerouslySetInnerHTML={html(ART.back)} />
 								<g
-									className={motion}
 									style={{
 										transform: along(at3(spot)),
-										transition: stage === 0 ? "none" : `transform ${MOVE}ms ${ease}`,
+										transition: stage === 0 || reduced ? "none" : `transform ${MOVE}ms ${ease}`,
 									}}
 								>
 									{/* At Draft, the Source turns into a pull request once it has arrived. */}
 									<g
-										className={`fx-source ${motion}`}
-										style={swap(stage < 3, stage === 3)}
+										className="fx-source"
+										style={still(swap(stage < 3, stage === 3))}
 										dangerouslySetInnerHTML={html(ART.crate.source)}
 									/>
 									<g
-										className={`fx-draft ${motion}`}
-										style={swap(stage >= 3, stage === 3)}
+										className="fx-draft"
+										style={still(swap(stage >= 3, stage === 3))}
 										dangerouslySetInnerHTML={html(ART.crate.draft)}
 									/>
 								</g>
 								<g dangerouslySetInnerHTML={html(ART.front)} />
 								{LAMPS.map(([x, y], i) => (
 									<circle
-										className={motion}
 										cx={x}
 										cy={y}
 										fill={lit ? "var(--fx-source)" : "var(--anatomy-lo)"}
 										key={x}
 										r="0.9"
-										style={{
+										style={still({
 											transition: `fill 200ms ease ${lit && stage === 4 ? MOVE + i * 300 : 0}ms`,
-										}}
+										})}
 									/>
 								))}
-								<Gate arms={ARMS.confirm} open={past("confirm")} you={ART.you.confirm} />
-								<Gate arms={ARMS.merge} open={past("merge")} you={ART.you.merge} />
+								<Gate
+									arms={ARMS.confirm}
+									open={past("confirm")}
+									still={still}
+									you={ART.you.confirm}
+								/>
+								<Gate arms={ARMS.merge} open={past("merge")} still={still} you={ART.you.merge} />
 								<g dangerouslySetInnerHTML={html(ART.gantry)} />
 								<g className="fx-carriage" dangerouslySetInnerHTML={html(CARRIAGE)} />
 								{STOPS.map((stop) => {
@@ -203,11 +259,15 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 											cx={x}
 											cy={y}
 											key={stop.id}
-											onBlur={() => pick(null)}
-											onClick={() => pick(stop.id)}
-											onFocus={() => pick(stop.id)}
-											onPointerEnter={() => pick(stop.id)}
-											onPointerLeave={() => pick(null)}
+											onClick={() => hold(stop.id)}
+											onKeyDown={(event) => {
+												if (event.key === "Enter" || event.key === " ") {
+													event.preventDefault();
+													hold(stop.id);
+												}
+											}}
+											onPointerEnter={() => setHover(stop.id)}
+											onPointerLeave={() => setHover(null)}
 											r="17"
 											role="button"
 											tabIndex={0}
@@ -219,8 +279,27 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 							{STOPS.map((stop) => (
 								<Label key={stop.id} on={stop.id === shown} stop={stop} />
 							))}
+							{/* At a Gate the crate waits for a stamp: here, the visitor is the maintainer. */}
+							{atGate && (
+								<button
+									className="-translate-x-1/2 -translate-y-full absolute rounded-full border-2 border-foreground bg-primary px-3 py-1 font-semibold text-primary-foreground text-xs shadow-md outline-none transition-transform duration-150 ease-out hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none"
+									onClick={stamp}
+									style={pin([at3(spot)[0], at3(spot)[1], 46])}
+									type="button"
+								>
+									Stamp it ✓
+								</button>
+							)}
+							{experiments > SHELF_SLOTS && (
+								<p
+									className="-translate-x-1/2 pointer-events-none absolute rounded-md border bg-card px-1.5 text-[11px] text-muted-foreground"
+									style={pin([150, 92, 0])}
+								>
+									+{experiments - SHELF_SLOTS} more
+								</p>
+							)}
 						</div>
-						<StationCard experiments={experiments} stop={s} />
+						<StationCard onResume={held ? () => setHeld(null) : null} onSite={onSite} stop={s} />
 					</div>
 				</div>
 			</div>
@@ -233,7 +312,8 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 					</Key>
 				</span>
 				<span className="iso-caption">
-					Each Station is one scheduled job; the crate waits at each Gate until you stamp it.
+					Each Station is one job; the crate waits at each Gate until someone stamps it. Here,
+					that's you.
 				</span>
 			</figcaption>
 		</figure>
@@ -245,15 +325,17 @@ function Gate({
 	arms,
 	open,
 	you,
+	still,
 }: {
 	arms: { open: string; closed: string };
 	open: boolean;
 	you: string;
+	still: (style: CSSProperties) => CSSProperties;
 }) {
 	return (
 		<>
-			<g className={motion} style={fade(!open)} dangerouslySetInnerHTML={html(arms.closed)} />
-			<g className={motion} style={fade(open)} dangerouslySetInnerHTML={html(arms.open)} />
+			<g style={still(fade(!open))} dangerouslySetInnerHTML={html(arms.closed)} />
+			<g style={still(fade(open))} dangerouslySetInnerHTML={html(arms.open)} />
 			<g dangerouslySetInnerHTML={html(you)} />
 		</>
 	);
@@ -287,12 +369,8 @@ const TOOL_COLOR: Record<Tool, string> = {
 const LABEL_AT = Object.fromEntries(
 	STOPS.map((stop) => {
 		const [x, y, z] = PICK_AT[stop.id];
-		const [px, py] = at(x, y, z + 16);
 
-		return [
-			stop.id,
-			{ left: `${((px - VIEW.x) / VIEW.w) * 100}%`, top: `${((py - VIEW.y) / VIEW.h) * 100}%` },
-		];
+		return [stop.id, pin([x, y, z + 16])];
 	}),
 );
 
@@ -325,15 +403,34 @@ function Label({ stop, on }: { stop: Stop; on: boolean }) {
 }
 
 /** The picked Station, or the one the crate is at, in full: everything the Factory gives it. */
-function StationCard({ stop, experiments }: { stop: Stop | undefined; experiments: number }) {
+function StationCard({
+	stop,
+	onSite,
+	onResume,
+}: {
+	stop: Stop | undefined;
+	onSite: string;
+	onResume: (() => void) | null;
+}) {
+	const resume = onResume && (
+		<button
+			className="rounded-full border px-2.5 py-0.5 text-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+			onClick={onResume}
+			type="button"
+		>
+			Resume the tour
+		</button>
+	);
+
 	if (!stop) {
 		return (
 			<aside aria-live="polite" className="space-y-2 rounded-2xl border bg-card p-4 text-sm">
 				<p className="font-semibold">The shelf: the live site</p>
 				<p className="text-muted-foreground">
-					{experiments} Experiment{experiments === 1 ? "" : "s"} live. Next.js on Vercel, built with
-					Turborepo; Redis counts each visitor's Runs. Retest checks every one each morning.
+					{onSite}. Next.js on Vercel, built with Turborepo; Redis counts each visitor's Runs. Each
+					morning, Retest runs again the Experiments whose framework versions changed.
 				</p>
+				{resume}
 			</aside>
 		);
 	}
@@ -387,6 +484,7 @@ function StationCard({ stop, experiments }: { stop: Stop | undefined; experiment
 				<dt className="text-muted-foreground">May</dt>
 				<dd>{stop.may}</dd>
 			</dl>
+			{resume}
 		</aside>
 	);
 }
