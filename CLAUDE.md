@@ -12,6 +12,10 @@ When drafting or changing an Experiment, use the repo skills in this order:
 2. `.claude/skills/anatomy`: draw the Visualization (a trimmed, pinned copy; Experiments import `@workspace/iso-kit`).
 3. `.claude/skills/experiment-writing`: write or edit any words (title, intro, Steps, notices, speech bubbles, legend). `pnpm check:experiments` enforces its limits.
 
+### UI work
+
+For the site's interface, build components with ui-sdk (`.claude/skills/ui-sdk`) and use the `emil:*` skills for motion and polish.
+
 ### Issue tracker
 
 Issues live in GitHub Issues on nass59/turborepo-nextjs (via `gh`). See `docs/agents/issue-tracker.md`.

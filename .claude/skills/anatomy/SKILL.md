@@ -15,6 +15,8 @@ metadata:
 > - Experiments import the kit from `@workspace/iso-kit` (`packages/iso-kit`), never from `kit/` here. `kit/` stays only so the examples and scripts run.
 > - Plain SVG only: no WebGL shaders and no 3D mode (ADR 0017). Sections of the references about them don't apply.
 > - The model scene is The Static Shell's computer store (`experiments/the-static-shell/visualization.tsx`). A Visualization is a relatable place with characters and speech bubbles, not an instrument on a bench: read "machine" below as "the Analogy's place".
+> - The scene shows the Demo's real content, taken from the Trace (product, price, stock, tokens): never abstract bars or placeholder text. Invent words only for dialogue and decoration.
+> - One colour per kind of content (in The Static Shell: shell, fallback, hole), the same colour on the page and in the scene, so the reader can track what changes from Step to Step.
 > - Every scene shows the Experiment's title once, on something that belongs in the place: a shop sign, a floor marking, an entrance sign. Paint it with `k.faceTextSvg` from `experiment.title` (never a typed copy), in the scene's line tones, never the accent. It is scenery: it doesn't move or change with the Step.
 > - The page puts the Behind the scene panel next to the scene (`SceneWithPanel` from `@workspace/design-system/components/behind-the-scene`): speech bubbles stay in the story, and `story.ts` returns the panel's rows. Crop the `viewBox` to the drawn area (a `VIEW` rect) so the scene fills the figure.
 

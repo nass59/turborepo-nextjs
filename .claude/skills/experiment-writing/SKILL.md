@@ -20,6 +20,7 @@ Write in two layers:
 |---|---|
 | Speech bubbles in the scene | Playful, in character, short |
 | Step titles | Playful or vivid, at most 6 words: "The shell arrives", "FULL TURBO" |
+| Intro (under the title on every Step) | 1–2 sentences: what the Experiment shows and what to do. A visitor grasps the intention at a glance; detail belongs in the Steps. |
 | Step text, intro, summary | Plain and warm: "you", present tense, active voice. No jokes. |
 | Notice | The one takeaway of the Step, in 1 or 2 sentences |
 | Legend (under the scene) | One key per colour: a swatch in the scene's colour, then what it is in the concept's words and its time from the Trace. Never name a colour in words ("teal", "olive"): readers can't match a name to a shade. A short caption follows the keys. |
@@ -36,6 +37,7 @@ Each Step picks up where the previous one ended. Its first sentence should follo
 
 | Limit | Value | Why |
 |---|---|---|
+| Intro | ≤ 240 characters | Read at a glance, on every Step |
 | Step text | ≤ 60 words | One Step is one idea; more is two Steps |
 | Any sentence (intro, text, notice, caption) | ≤ 25 words | A sentence you can hold in your head on one read |
 | Notice | 1–2 sentences | It is the takeaway, not more explanation |
@@ -52,6 +54,8 @@ Each Step picks up where the previous one ended. Its first sentence should follo
 ## Truth
 
 Every claim must trace to one of the Experiment's Sources, or to a Step's docs, or to the Reference Trace. A rewrite changes the words, never the claim. Numbers in the text (ms, sizes, counts) must match the Reference Trace. If a simpler phrasing would stop being true, keep the precise one.
+
+Every Step lists in `docs` the exact docs sections it explains, shown as "Read more". The Experiment-level Sources are not enough: a reader who wants more on one Step lands on that Step's topic.
 
 ## Process
 
