@@ -49,7 +49,7 @@ The Trace recorded when an Experiment is written, shown by default and stored wi
 _Avoid_: Fixture, sample, snapshot
 
 **Replay**:
-The Reference Trace played through the Visualization in place of a live Run when the live quota is reached, always labelled as such.
+The Reference Trace played through the Visualization in place of a live Run when the visitor's daily quota or the AI budget is reached, always labelled as such.
 _Avoid_: Mock, fake, cache
 
 **Retest**:

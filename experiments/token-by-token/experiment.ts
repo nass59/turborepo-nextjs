@@ -1,0 +1,118 @@
+import type { Experiment } from "@workspace/trace";
+
+const docs = {
+	streamText: {
+		title: "streamText",
+		url: "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text",
+	},
+	stream: {
+		title: "stream",
+		url: "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text#stream",
+	},
+	usage: {
+		title: "totalUsage",
+		url: "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text#total-usage",
+	},
+	streaming: { title: "Streaming", url: "https://ai-sdk.dev/docs/foundations/streaming" },
+	generatingText: {
+		title: "Generating and streaming text",
+		url: "https://ai-sdk.dev/docs/ai-sdk-core/generating-text",
+	},
+	gateway: { title: "AI Gateway", url: "https://vercel.com/docs/ai-gateway" },
+	models: {
+		title: "Models and providers",
+		url: "https://vercel.com/docs/ai-gateway/models-and-providers",
+	},
+	pricing: { title: "AI Gateway pricing", url: "https://vercel.com/docs/ai-gateway/pricing" },
+	budgets: { title: "Budgets", url: "https://vercel.com/docs/ai-gateway/budgets" },
+};
+
+const experiment: Experiment = {
+	title: "Token by token",
+	summary:
+		"How the AI SDK streams a model's answer through AI Gateway, so the first words show long before the last one is written.",
+	intro:
+		"A language model writes its answer one small piece at a time. Streaming shows each piece as soon as it arrives. Step through one real story, or press Run live to ask for your own.",
+	published: "2026-12-09",
+	tags: ["ai", "vercel"],
+	sources: [
+		{ title: "Streaming (AI SDK)", url: "https://ai-sdk.dev/docs/foundations/streaming" },
+		{
+			title: "streamText reference",
+			url: "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text",
+		},
+		{ title: "AI Gateway", url: "https://vercel.com/docs/ai-gateway" },
+		{ title: "AI Gateway budgets", url: "https://vercel.com/docs/ai-gateway/budgets" },
+	],
+	vocabulary: {
+		"prompt-sent": "Prompt sent",
+		chunk: "First chunk",
+		"text-end": "Last chunk",
+		finish: "Usage reported",
+	},
+	code: "demo.ts",
+	analogy: {
+		place: "campfire",
+		cast: ["listener", "ranger", "storyteller"],
+		mapping: {
+			prompt: "a listener asking for a story about a lighthouse keeper",
+			"AI Gateway":
+				"the ranger who carries the request to the storyteller and keeps the camp's tally",
+			model: "the storyteller across the fire",
+			"time to first token": "the storyteller's pause before the first word",
+			token: "a word, or part of one",
+			chunk: "what the storyteller says in one breath: a word at first, later a few",
+			"last chunk": "the storyteller falling quiet",
+			usage: "the ranger's tally of words asked for and words spoken",
+		},
+	},
+	steps: [
+		{
+			title: "A story, please",
+			text: "The Demo asks a language model for a short campfire story. `streamText` sends the prompt and returns at once, before the model has written anything. The request goes through AI Gateway, one endpoint that forwards it to the model's provider. The model name says which one: here, OpenAI.",
+			anchor: "prompt-sent",
+			lines: [3, 4, 6, 7, 8, 9, 10, 11],
+			soFar: ["prompt-sent"],
+			docs: [docs.streamText, docs.gateway, docs.models],
+		},
+		{
+			title: "The first token",
+			text: "The model reads the whole prompt before it writes anything, so the first piece of text takes the longest. That piece is a token: a word or part of one, like `fog` and `gy` in `foggy`. The wait until it arrives is called the time to first token.",
+			notice:
+				"Until the first token arrives, the visitor sees nothing new. That wait is the one streaming can't remove.",
+			anchor: "chunk",
+			lines: [7],
+			soFar: ["prompt-sent", "chunk"],
+			docs: [docs.streaming, docs.generatingText],
+		},
+		{
+			title: "Chunk after chunk",
+			text: "The model keeps writing, and its text is sent on in chunks as it comes. At first a chunk holds one token, later a few. `stream` hands the chunks over one by one, so a `for await` loop can show each as it arrives. The listener hears the story grow.",
+			anchor: "chunk",
+			lines: [13],
+			soFar: ["prompt-sent", "chunk"],
+			docs: [docs.stream, docs.streaming],
+		},
+		{
+			title: "The story ends",
+			text: "The model stops when the story is told, or when it reaches `maxOutputTokens`, here 120. Compare the two timings. The first chunk came after the wait, and the rest followed close behind. Without streaming, the visitor would see nothing until the last chunk.",
+			notice: "Streaming doesn't make the model faster. It shows each chunk as soon as it arrives.",
+			anchor: "text-end",
+			lines: [10],
+			soFar: ["prompt-sent", "chunk", "text-end"],
+			docs: [docs.generatingText, docs.streamText],
+		},
+		{
+			title: "The ranger's tally",
+			text: "When the stream ends, it reports its usage: the tokens that went in with the prompt and the tokens that came out. AI Gateway charges for those tokens, not for chunks. On this site, a monthly budget caps the total, and each visitor gets 10 live Runs a day.",
+			notice:
+				"Past the budget or your 10 Runs, Run live plays a labelled Replay of the Reference Trace instead.",
+			anchor: "finish",
+			lines: [],
+			soFar: ["prompt-sent", "chunk", "text-end", "finish"],
+			docs: [docs.usage, docs.pricing, docs.budgets],
+		},
+	],
+};
+
+export default experiment;

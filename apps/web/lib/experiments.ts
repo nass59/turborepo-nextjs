@@ -16,8 +16,8 @@ export type RegistryEntry = {
 	code: string;
 	testedOn: Record<string, string>;
 	Visualization: ComponentType<VisualizationProps>;
-	/** Only on a Live Experiment: how to Run its Demo, and the Demo page the Run requests. */
-	live?: { run: RunDemo; Demo: ComponentType };
+	/** Only on a Live Experiment: how to Run its Demo, and the Demo page the Run requests, if it has one. */
+	live?: { run: RunDemo; Demo?: ComponentType };
 };
 
 /** Every Experiment, newest first. */

@@ -4,6 +4,7 @@
 	"tags": ["app"],
 	"tasks": {
 		"build": {
+			"env": ["NEXT_PUBLIC_VERCEL_ENV"],
 			"inputs": [
 				"$TURBO_DEFAULT$",
 				".env*",

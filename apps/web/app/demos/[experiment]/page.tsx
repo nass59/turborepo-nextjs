@@ -4,7 +4,7 @@ import { getLiveExperiment, listExperiments } from "@/lib/experiments";
 
 export function generateStaticParams() {
 	return listExperiments()
-		.filter((e) => e.live)
+		.filter((e) => e.live?.Demo)
 		.map((e) => ({ experiment: e.slug }));
 }
 

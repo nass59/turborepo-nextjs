@@ -68,11 +68,13 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 		},
 	);
 
+	// Without AI credentials (CI, a fresh clone) an AI Demo answers with a labelled Replay: that passes too.
 	it.runIf(live)("Run live reaches the Visualization and stays on the next Step", async () => {
 		const { page, errors } = await open(`${slug}-run`);
 		expect(await goto(page, `/${slug}/1`)).toBe(200);
 		await page.getByRole("button", { name: "Run live" }).click();
-		const done = page.locator('[data-trace="run"]').or(page.getByText(/^Run failed/));
+		const shown = page.locator('[data-trace="run"], [data-trace="replay"]');
+		const done = shown.or(page.getByText(/^Run failed/));
 		await done.first().waitFor({ timeout: 20_000 });
 		expect(await page.getByText(/^Run failed/).count()).toBe(0);
 
@@ -80,7 +82,7 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 		if (experiment.steps.length > 1) {
 			await page.keyboard.press("ArrowRight");
 			await page.waitForURL(`${origin}/${slug}/2`);
-			expect(await page.locator('[data-trace="run"]').count()).toBe(1);
+			expect(await shown.count()).toBe(1);
 		}
 
 		expect(errors).toEqual([]);

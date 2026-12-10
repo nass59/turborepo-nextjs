@@ -1,0 +1,88 @@
+import type { TraceEvent, VisualizationProps } from "@workspace/trace";
+import experiment from "./experiment";
+
+export const ms = (t: number) => `${Math.round(t)} ms`;
+
+/** Longest the "chunk after chunk" Step takes to play the chunks back; a slower Run is sped up to fit. */
+export const PLAYBACK_MS = 4000;
+
+const num = (e: TraceEvent | undefined, key: string) => Number(e?.data[key] ?? 0);
+const str = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
+
+/** One part of the scene, the real thing it stands for, and its value read from the Trace. */
+export type Behind = { scene: string; real: string; value: string; from: number };
+
+/** One chunk as the listener hears it, with when it arrived and when to show it in the playback. */
+export type Heard = { text: string; t: number; delay: number; shown: boolean };
+
+/**
+ * The campfire story at one Step, read from the Trace: every drawing of the campfire tells this.
+ * A listener asks for a story; the ranger (AI Gateway) carries the request to the storyteller (the model),
+ * who pauses, then speaks in chunks (a word at first, later a few) until the story ends, and the ranger
+ * tallies the tokens.
+ */
+export function story({ trace, step, vocabulary }: VisualizationProps) {
+	const { events } = trace;
+	const stage = experiment.steps.findIndex((s) => s.title === step.title);
+	const find = (type: string) => events.find((e) => e.type === type);
+	const seen = (e?: TraceEvent) => e !== undefined && events.indexOf(e) <= step.at;
+	const prompt = find("prompt-sent");
+	const end = find("text-end");
+	const finish = find("finish");
+	const chunks = events.filter((e) => e.type === "chunk");
+	const firstT = chunks[0]?.t ?? 0;
+	const lastT = end?.t ?? chunks.at(-1)?.t ?? firstT;
+	// Chunks play back at their real pace, sped up only if the Run took longer than PLAYBACK_MS.
+	const speed = Math.max(1, (lastT - firstT) / PLAYBACK_MS);
+	// The "chunk after chunk" Step shares the first chunk's instant; it plays the rest of the story.
+	const playing = stage === 2;
+
+	const heard: Heard[] = chunks.map((e, i) => ({
+		text: str(e, "text"),
+		t: e.t,
+		delay: playing && i > 0 ? Math.round((e.t - firstT) / speed) : 0,
+		shown: seen(e) || stage >= 2,
+	}));
+
+	const now = events[step.at]?.t ?? 0;
+	const inputTokens = num(finish, "inputTokens");
+	const outputTokens = num(finish, "outputTokens");
+	// The Analogy, made visible: `from` is the Step where each part first matters.
+	const behind: Behind[] = [
+		{ scene: "The listener's request", real: "the prompt", value: "", from: 0 },
+		{ scene: "The ranger", real: "AI Gateway", value: str(prompt, "model"), from: 0 },
+		{ scene: "The storyteller", real: "the model", value: "", from: 0 },
+		{ scene: "The pause", real: "time to first token", value: ms(firstT), from: 1 },
+		{ scene: "Each breath", real: "one chunk of text", value: `${chunks.length} chunks`, from: 2 },
+		{ scene: "Falling quiet", real: "the last chunk", value: ms(lastT), from: 3 },
+		{
+			scene: "The tally",
+			real: "usage, in tokens",
+			value: `${inputTokens} in · ${outputTokens} out`,
+			from: 4,
+		},
+	];
+
+	return {
+		stage,
+		prompt: str(prompt, "prompt"),
+		model: str(prompt, "model"),
+		heard,
+		count: chunks.length,
+		firstChunk: heard[0]?.text.trim() ?? "",
+		firstT,
+		lastT,
+		streamMs: lastT - firstT,
+		speaking: stage === 1 || playing,
+		quiet: seen(end),
+		inputTokens,
+		outputTokens,
+		behind,
+		tallied: seen(finish),
+		readout: playing
+			? `${chunks.length} chunks · last at ${ms(lastT)}`
+			: `${vocabulary[events[step.at]?.type ?? ""] ?? ""} · ${ms(now)}`,
+	};
+}
+
+export type Story = ReturnType<typeof story>;
