@@ -57,6 +57,16 @@ const halo = (x: number, y: number, w: number, d: number) =>
 	`<path class="iso-halo" d="${k.haloOf({ x, y, w, d, r: Math.min(w, d) / 2 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`;
 const text = (x: number, faceY: number, z: number, words: string, size: number, tone: k.Tone) =>
 	k.faceTextSvg(k.sideMatrix([x, faceY], z, P, "left"), words, { size, tone, anchor: "middle" });
+// The same on a face toward +x, the right-hand side as seen: the words run toward the back wall.
+const textRight = (
+	faceX: number,
+	y: number,
+	z: number,
+	words: string,
+	size: number,
+	tone: k.Tone,
+) =>
+	k.faceTextSvg(k.sideMatrix([faceX, y], z, P, "right"), words, { size, tone, anchor: "middle" });
 
 /** Where the crate waits at each Stop of the line, on Ship's belt, then round Retest's return belt. */
 export const CRATE_AT: Partial<
@@ -117,6 +127,16 @@ export const PROP_AT: Record<PropId | "clock", k.Point3> = {
 
 /** A label plate on a face toward the viewer: the Stop's name and when it runs, engraved. */
 function plate(id: StopId, x: number, faceY: number, z: number) {
+	return plateOn("left", id, x, faceY, z);
+}
+
+/** The same plate on a face toward +x, centred on y. */
+function plateRight(id: StopId, faceX: number, y: number, z: number) {
+	return plateOn("right", id, faceX, y, z);
+}
+
+// left: a is the plate's centre x and b the face's y; right: a is the face's x and b the plate's centre y.
+function plateOn(face: "left" | "right", id: StopId, a: number, b: number, z: number) {
 	const s = STOPS.find((stop) => stop.id === id);
 
 	if (!s) {
@@ -124,14 +144,23 @@ function plate(id: StopId, x: number, faceY: number, z: number) {
 	}
 
 	const w = 24;
+	const left = face === "left";
+	const slab = left
+		? { x: a - w / 2, y: b, w, d: 0.8, r: 0.3 }
+		: { x: a, y: b - w / 2, w: 0.8, d: w, r: 0.3 };
+	// A point on the plate's face, t along the way the words run.
+	const on = (t: number, dz: number) =>
+		left ? at(a + t, b + 0.8, z + dz) : at(a + 0.8, b - t, z + dz);
+	const words = (dz: number, line: string, size: number) =>
+		left
+			? text(a, b + 0.8, z + dz, line, size, "mid")
+			: textRight(a + 0.8, b, z + dz, line, size, "mid");
 
 	return [
-		S(k.slabOf({ x: x - w / 2, y: faceY, w, d: 0.8, r: 0.3 }, z, 8, P, 2, 0.2), { tone: "hi" }),
-		D([at(x - w / 2 + 1.4, faceY + 0.8, z + 6.6), at(x + w / 2 - 1.4, faceY + 0.8, z + 6.6)], {
-			size: 0.35,
-		}),
-		text(x, faceY + 0.8, z + 4.8, s.name.replace("Gate: ", "").toUpperCase(), 2.6, "mid"),
-		text(x, faceY + 0.8, z + 1.5, when(s).toUpperCase(), 2.2, "mid"),
+		S(k.slabOf(slab, z, 8, P, 2, 0.2), { tone: "hi" }),
+		D([on(-w / 2 + 1.4, 6.6), on(w / 2 - 1.4, 6.6)], { size: 0.35 }),
+		words(4.8, s.name.replace("Gate: ", "").toUpperCase(), 2.6),
+		words(1.5, when(s).toUpperCase(), 2.2),
 	].join("");
 }
 
@@ -531,7 +560,8 @@ function ciFront() {
 	out.push(L(vents.join(""), { tone: "lo" }));
 	out.push(box(5, -19, 30, 6, 30, 4, "mid"));
 	out.push(S(k.slabOf({ x: 16, y: -18, w: 8, d: 4, r: 0.5 }, 27, 3, P, 2, 0.3), { tone: "hi" }));
-	out.push(plate("ci", 43, cab.y + cab.d, 18));
+	// On the side toward the back, where you at the merge Gate don't stand in front of it.
+	out.push(plateRight("ci", cab.x + cab.w, cab.y + 11, 20));
 
 	return out.join("");
 }
@@ -699,26 +729,27 @@ function poster(lines: number) {
 function cabinet() {
 	// The context: a filing cabinet in the open front corner, clear of Intake, CONTEXT.md lying on top.
 	const plan = { x: -166, y: -24, w: 16, d: 16, r: 0.8 };
-	const front = plan.y + plan.d;
+	// Its drawers face +x, into the room.
+	const front = plan.x + plan.w;
 	const out = [
 		halo(plan.x, plan.y, plan.w, plan.d),
 		S(k.slabOf(plan, 0, 30, P, 3, 0.5), { tone: "mid" }),
 	];
 	out.push(
 		L(
-			k.segment([plan.x + 1, front, 10], [plan.x + 15, front, 10], P) +
-				k.segment([plan.x + 1, front, 20], [plan.x + 15, front, 20], P),
+			k.segment([front, plan.y + 1, 10], [front, plan.y + 15, 10], P) +
+				k.segment([front, plan.y + 1, 20], [front, plan.y + 15, 20], P),
 			{ tone: "lo" },
 		),
 	);
 
 	for (const z of [4, 14, 24]) {
-		out.push(box(plan.x + 6, front, 4, 1, z, 1.4, "hi", 0.2));
+		out.push(box(front, plan.y + 6, 1, 4, z, 1.4, "hi", 0.2));
 	}
 
 	out.push(
-		text(plan.x + 8, front, 27.2, "CONTEXT", 1.8, "lo"),
-		text(plan.x + 8, front, 17.2, "DECISIONS", 1.8, "lo"),
+		textRight(front + 0.2, plan.y + 8, 27.2, "CONTEXT", 1.8, "lo"),
+		textRight(front + 0.2, plan.y + 8, 17.2, "DECISIONS", 1.8, "lo"),
 	);
 	const doc = { x: plan.x + 3, y: plan.y + 4, w: 10, d: 8, r: 0.4 };
 	out.push(S(k.slabOf(doc, 30, 1.6, P, 2, 0.2), { tone: "hi" }));
