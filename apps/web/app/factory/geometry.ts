@@ -131,7 +131,7 @@ function plate(id: StopId, x: number, faceY: number, z: number) {
 			size: 0.35,
 		}),
 		text(x, faceY + 0.8, z + 4.8, s.name.replace("Gate: ", "").toUpperCase(), 2.6, "mid"),
-		text(x, faceY + 0.8, z + 1.6, when(s).toUpperCase(), 1.9, "lo"),
+		text(x, faceY + 0.8, z + 1.5, when(s).toUpperCase(), 2.2, "mid"),
 	].join("");
 }
 
@@ -313,7 +313,7 @@ function triage() {
 			tone: "faint",
 		}),
 	);
-	out.push(plate("triage", -92, desk.y + desk.d, 6));
+	out.push(plate("triage", -92, desk.y + desk.d, 10)); // high on the desk, above the belt
 
 	return out.join("");
 }
@@ -351,7 +351,7 @@ function draft() {
 	out.push(S(k.cylinder(ax, ay, 3.4, 41, 4, P, 20, 0.6), { tone: "mid" }));
 	out.push(box(ax - 1.6, ay, 3.2, 22, 41.5, 3, "hi"));
 	out.push(D([at(ax, ay, 45), at(ax, ay + 22, 44.5)], { size: 0.45 }));
-	out.push(plate("draft", 4, bench.y + bench.d, 4));
+	out.push(plate("draft", 31, bench.y + bench.d, 7)); // right of the belt's corner, so it stays in view
 
 	return out.join("");
 }
