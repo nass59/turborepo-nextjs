@@ -73,6 +73,7 @@ const STOP_OF: Record<Place, StopId | null> = {
 	retest: "retest",
 	report: "report",
 	turn: "ship",
+	load: "ship",
 	dock: "ship",
 	stock: null,
 	deploy: "ship",
@@ -322,7 +323,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								{/* Vercel deploys main: a copy rides Ship's belt into the truck. */}
 								<g
 									style={{
-										transform: along(at3(spot === "deploy" ? "dock" : "turn")),
+										transform: along(at3(spot === "deploy" ? "dock" : "load")),
 										transition: spot === "deploy" && !reduced ? "transform 1400ms linear" : "none",
 									}}
 								>

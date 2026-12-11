@@ -17,9 +17,9 @@ const BELT_Z = 12; // the belt's top
 const BACK_ROW = { x: -156, y: -67, w: 183, d: 14, r: 1 }; // along x, to the corner
 const LEG = { x: 13, y: -53, w: 14, d: 119, r: 1 }; // forward along y, to the shelf
 const SHELF = { x: 8, y: 68, w: 150, d: 22, r: 1 };
-// Ship's belt, from the line's end to the truck's open back.
-const DISPATCH = { x: -75, y: 56, w: 88, d: 10, r: 1 };
-const TRUCK = { x: -132, y: 48, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits on its far side
+// Ship's belt, from main's left end (the shelf) to the truck's open back.
+const DISPATCH = { x: -75, y: 74, w: 83, d: 10, r: 1 };
+const TRUCK = { x: -132, y: 66, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits on its far side
 // Retest's return belt, round the right of the floor: off the shelf's far end, back along the side, then
 // across into the line just before CI. With the line it closes the loop.
 const CHUTE = { x: 158, y: 74, w: 10, d: 10, r: 1 }; // along x, off the shelf
@@ -60,7 +60,7 @@ const text = (x: number, faceY: number, z: number, words: string, size: number, 
 
 /** Where the crate waits at each Stop of the line, on Ship's belt, then round Retest's return belt. */
 export const CRATE_AT: Partial<
-	Record<StopId | "turn" | "dock" | "stock" | "chute" | "return" | "rejoin", k.Point3>
+	Record<StopId | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "rejoin", k.Point3>
 > = {
 	intake: [-137, -60, BELT_Z],
 	triage: [-92, -60, BELT_Z],
@@ -70,7 +70,8 @@ export const CRATE_AT: Partial<
 	merge: [20, 20, BELT_Z],
 	ship: [20, 50, BELT_Z],
 	turn: [20, 61, BELT_Z],
-	dock: [-70, 61, BELT_Z],
+	load: [20, 79, BELT_Z], // main's left end, where the deploy copy sets off
+	dock: [-70, 79, BELT_Z],
 	stock: [140, 79, BELT_Z], // in main: the scene puts it in the shelf's next free slot
 	chute: [163, 79, BELT_Z],
 	return: [163, -40, BELT_Z],
@@ -97,7 +98,7 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 	draft: [18, -86, 24],
 	ci: [43, -12, 18],
 	merge: [50, 26, 16],
-	ship: [-104, 61, 30],
+	ship: [-104, 79, 30],
 	retest: [120, -40, 16],
 	report: [110, BACK, 34],
 };
@@ -590,18 +591,19 @@ function shelf(count: number) {
 
 	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
 	// The board over it: main, a branch line with a commit dot over each Experiment.
-	const board = { x: SHELF.x, y: SHELF.y + 10, w: SHELF.w, d: 1.4, r: 0.4 };
+	// It stands over the shelf's right part, clear of Ship's gate at the line's end.
+	const board = { x: 64, y: SHELF.y + 10, w: SHELF.x + SHELF.w - 64, d: 1.4, r: 0.4 };
 	out.push(box(board.x, board.y, 2, 1.4, BELT_Z, 28, "mid"));
 	out.push(box(board.x + board.w - 2, board.y, 2, 1.4, BELT_Z, 28, "mid"));
 	out.push(S(k.slabOf(board, 30, 14, P, 3, 0.3), { tone: "mid" }));
 	const face = board.y + board.d;
-	out.push(text(board.x + 18, face, 34.4, "MAIN", 6, "mid"));
+	out.push(text(board.x + board.w - 18, face, 34.4, "MAIN", 6, "mid"));
 	out.push(
-		L(k.segment([board.x + 34, face, 37], [board.x + board.w - 6, face, 37], P), { tone: "mid" }),
+		L(k.segment([board.x + 6, face, 37], [board.x + board.w - 34, face, 37], P), { tone: "mid" }),
 	);
 	out.push(
 		D(
-			[44, 68, 92, 116, 140].slice(0, count).map((x) => at(x + 8, face, 37)),
+			Array.from({ length: Math.min(count, 6) }, (_, i) => at(board.x + 12 + i * 9, face, 37)),
 			{ size: 1.2 },
 		),
 	);
