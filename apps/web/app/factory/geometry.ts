@@ -592,7 +592,7 @@ function shelf(count: number) {
 	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
 	// The board over it: main, a branch line with a commit dot over each Experiment.
 	// It stands over the shelf's right part, clear of Ship's gate at the line's end.
-	const board = { x: 64, y: SHELF.y + 10, w: SHELF.x + SHELF.w - 64, d: 1.4, r: 0.4 };
+	const board = { x: 88, y: SHELF.y + 10, w: SHELF.x + SHELF.w - 88, d: 1.4, r: 0.4 };
 	out.push(box(board.x, board.y, 2, 1.4, BELT_Z, 28, "mid"));
 	out.push(box(board.x + board.w - 2, board.y, 2, 1.4, BELT_Z, 28, "mid"));
 	out.push(S(k.slabOf(board, 30, 14, P, 3, 0.3), { tone: "mid" }));
@@ -603,7 +603,7 @@ function shelf(count: number) {
 	);
 	out.push(
 		D(
-			Array.from({ length: Math.min(count, 6) }, (_, i) => at(board.x + 12 + i * 9, face, 37)),
+			Array.from({ length: Math.min(count, 5) }, (_, i) => at(board.x + 10 + i * 7, face, 37)),
 			{ size: 1.2 },
 		),
 	);
