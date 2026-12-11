@@ -59,7 +59,7 @@ const text = (x: number, faceY: number, z: number, words: string, size: number, 
 
 /** Where the crate waits at each Stop of the line, on Ship's belt, then round Retest's return belt. */
 export const CRATE_AT: Partial<
-	Record<StopId | "turn" | "dock" | "pick" | "chute" | "return" | "rejoin", k.Point3>
+	Record<StopId | "turn" | "dock" | "stock" | "chute" | "return" | "rejoin", k.Point3>
 > = {
 	intake: [-137, -60, BELT_Z],
 	triage: [-92, -60, BELT_Z],
@@ -70,7 +70,7 @@ export const CRATE_AT: Partial<
 	ship: [20, 50, BELT_Z],
 	turn: [20, 61, BELT_Z],
 	dock: [-70, 61, BELT_Z],
-	pick: [140, 79, BELT_Z],
+	stock: [140, 79, BELT_Z], // the scene puts it in the shelf's next free slot
 	chute: [163, 79, BELT_Z],
 	return: [163, -40, BELT_Z],
 	rejoin: [20, -40, BELT_Z],

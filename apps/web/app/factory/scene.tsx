@@ -33,8 +33,9 @@ import {
 	W,
 } from "./geometry";
 
-// The tour: one crate down the line and into Vercel's truck. Then Retest takes the last crate off the
-// shelf, round its belt back to CI, merged with no stamp and shipped again. Report runs beside it.
+// The tour: one crate down the line and into Vercel's truck, which delivers it to the shelf of live
+// Experiments. Then Retest takes it round its belt back to CI, merged with no stamp, and it ships and lands
+// on the shelf again. Report runs beside it.
 type Place = keyof typeof CRATE_AT;
 type Step = { at: Place; dwell: number; move?: number; retest?: true };
 const TOUR: Step[] = [
@@ -46,16 +47,17 @@ const TOUR: Step[] = [
 	{ at: "merge", dwell: 2600 },
 	{ at: "ship", dwell: 1600 },
 	{ at: "turn", dwell: 0, move: 500 },
-	{ at: "dock", dwell: 2400, move: 1400 },
-	{ at: "pick", dwell: 1200, move: 0, retest: true },
-	{ at: "chute", dwell: 0, move: 600, retest: true },
+	{ at: "dock", dwell: 1200, move: 1400 },
+	{ at: "stock", dwell: 2400, move: 0 },
+	{ at: "chute", dwell: 0, move: 900, retest: true },
 	{ at: "return", dwell: 0, move: 1800, retest: true },
 	{ at: "rejoin", dwell: 0, move: 1800, retest: true },
 	{ at: "ci", dwell: 1800, retest: true },
 	{ at: "merge", dwell: 1800, retest: true },
 	{ at: "ship", dwell: 600, retest: true },
 	{ at: "turn", dwell: 0, move: 500, retest: true },
-	{ at: "dock", dwell: 2400, move: 1400, retest: true },
+	{ at: "dock", dwell: 1200, move: 1400, retest: true },
+	{ at: "stock", dwell: 2200, move: 0, retest: true },
 ];
 const STOP_OF: Record<Place, StopId | null> = {
 	intake: "intake",
@@ -69,7 +71,7 @@ const STOP_OF: Record<Place, StopId | null> = {
 	report: "report",
 	turn: "ship",
 	dock: "ship",
-	pick: "retest",
+	stock: "ship",
 	chute: "retest",
 	return: "retest",
 	rejoin: "retest",
@@ -230,8 +232,10 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 	const autoMerge = Boolean(here.retest) && spot === "merge";
 	const shipping = spot === "ship" || spot === "turn" || spot === "dock";
 	const lit = spot === "ci" || spot === "merge" || shipping;
-	// The crate Retest takes off the shelf: the last on the top deck, away from it for the whole lap.
-	const taken = stage >= step("pick", true) ? ART.top.length - 1 : -1;
+	// Where the truck delivers it: the shelf's next free slot on the top deck.
+	// ponytail: with the top deck full it lands on Retest's chute, past the shelf's end.
+	const slot = (ART.top.at(-1)?.x ?? 20) + 24;
+	const dropping = stage === 0 || spot === "stock";
 
 	return (
 		<figure className="iso flex w-full flex-col items-center gap-6">
@@ -268,15 +272,8 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								<g dangerouslySetInnerHTML={html(ART.back)} />
 								<path className="fx-loop" d={LOOP} />
 								<Clock now={now} />
-								{ART.top.map(({ x, svg }, i) => (
-									<g
-										dangerouslySetInnerHTML={html(svg)}
-										key={x}
-										style={still({
-											opacity: i === taken ? 0 : 1,
-											transition: "opacity 300ms ease",
-										})}
-									/>
+								{ART.top.map(({ x, svg }) => (
+									<g dangerouslySetInnerHTML={html(svg)} key={x} />
 								))}
 								<g
 									className={`fx-claude ${spot === "triage" ? "fx-press" : ""}`}
@@ -290,9 +287,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								/>
 								<g
 									style={{
-										transform: along(
-											spot === "pick" ? [ART.top.at(-1)?.x ?? 140, 79, START[2]] : at3(spot),
-										),
+										transform: along(spot === "stock" ? [slot, 79, START[2]] : at3(spot)),
 										// Loaded into the truck, the crate is gone from view until Retest takes one off the shelf.
 										opacity: spot === "dock" ? 0 : 1,
 										// One transition for both, so the fade never drops the glide. On a belt run it rolls
@@ -303,8 +298,8 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 												: `transform ${move}ms ${RUNS.has(spot) ? "linear" : ease}, opacity 300ms ease ${spot === "dock" ? move : 0}ms`,
 									}}
 								>
-									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request. */}
-									<g className={stage === 0 ? "fx-drop" : undefined} key={`drop-${stage === 0}`}>
+									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request; the truck drops it on the shelf. */}
+									<g className={dropping ? "fx-drop" : undefined} key={`drop-${dropping}`}>
 										<g
 											className="fx-source"
 											style={still(swap(stage < 3, stage === 3))}
@@ -403,7 +398,15 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-md border border-foreground bg-card px-1.5 text-[11px] text-foreground shadow-sm"
 									style={{ ...LABEL_AT.ship, ...still(fade(true, move)) }}
 								>
-									Vercel deploys it: live ✓
+									Vercel deploys it…
+								</p>
+							)}
+							{spot === "stock" && (
+								<p
+									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-md border border-foreground bg-card px-1.5 text-[11px] text-foreground shadow-sm"
+									style={{ ...pin([slot, 79, 26]), ...still(fade(true, 300)) }}
+								>
+									live on the site ✓
 								</p>
 							)}
 							{autoMerge && (
