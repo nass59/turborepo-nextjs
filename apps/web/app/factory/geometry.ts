@@ -563,7 +563,7 @@ function ciFront() {
 	out.push(box(5, -19, 30, 6, 30, 4, "mid"));
 	out.push(S(k.slabOf({ x: 16, y: -18, w: 8, d: 4, r: 0.5 }, 27, 3, P, 2, 0.3), { tone: "hi" }));
 	// On the side toward the back, where you at the merge Gate don't stand in front of it.
-	out.push(plateRight("ci", cab.x + cab.w, cab.y + 11, 20));
+	out.push(plateRight("ci", cab.x + cab.w, cab.y + cab.d / 2, 20));
 
 	return out.join("");
 }
