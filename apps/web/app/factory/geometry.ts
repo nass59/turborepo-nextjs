@@ -4,8 +4,9 @@ import type { PropId } from "@/lib/factory-library";
 
 // The Factory floor, drawn once at module load. World units: x along the back wall, y toward the viewer, z up.
 // The line is an L: Intake, Triage and the first Gate along the back, then Draft at the corner, and CI, the
-// second Gate and Ship coming forward. Ship turns each merged crate onto a belt into Vercel's truck. Beside
-// it stands the shelf of live Experiments, and Retest's return belt carries them from there back to CI.
+// second Gate and Ship coming forward. The shelf at the line's end is main, the repo's main branch: each merged
+// crate lands there, and a belt takes a copy of main into Vercel's truck. Retest's return belt carries
+// Experiments from main back to CI.
 
 export const W = 640;
 export const H = 420;
@@ -70,7 +71,7 @@ export const CRATE_AT: Partial<
 	ship: [20, 50, BELT_Z],
 	turn: [20, 61, BELT_Z],
 	dock: [-70, 61, BELT_Z],
-	stock: [140, 79, BELT_Z], // the scene puts it in the shelf's next free slot
+	stock: [140, 79, BELT_Z], // in main: the scene puts it in the shelf's next free slot
 	chute: [163, 79, BELT_Z],
 	return: [163, -40, BELT_Z],
 	rejoin: [20, -40, BELT_Z],
@@ -588,6 +589,22 @@ function shelf(count: number) {
 	}
 
 	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
+	// The board over it: main, a branch line with a commit dot over each Experiment.
+	const board = { x: SHELF.x, y: SHELF.y + 10, w: SHELF.w, d: 1.4, r: 0.4 };
+	out.push(box(board.x, board.y, 2, 1.4, BELT_Z, 28, "mid"));
+	out.push(box(board.x + board.w - 2, board.y, 2, 1.4, BELT_Z, 28, "mid"));
+	out.push(S(k.slabOf(board, 30, 14, P, 3, 0.3), { tone: "mid" }));
+	const face = board.y + board.d;
+	out.push(text(board.x + 18, face, 34.4, "MAIN", 6, "mid"));
+	out.push(
+		L(k.segment([board.x + 34, face, 37], [board.x + board.w - 6, face, 37], P), { tone: "mid" }),
+	);
+	out.push(
+		D(
+			[44, 68, 92, 116, 140].slice(0, count).map((x) => at(x + 8, face, 37)),
+			{ size: 1.2 },
+		),
+	);
 
 	return out.join("");
 }

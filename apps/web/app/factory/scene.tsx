@@ -33,31 +33,34 @@ import {
 	W,
 } from "./geometry";
 
-// The tour: one crate down the line and into Vercel's truck, which delivers it to the shelf of live
-// Experiments. Then Retest takes it round its belt back to CI, merged with no stamp, and it ships and lands
-// on the shelf again. Report runs beside it.
-type Place = keyof typeof CRATE_AT;
-type Step = { at: Place; dwell: number; move?: number; retest?: true };
+// The tour: one crate down the line and into main, the shelf; then Vercel's truck takes a copy of main to
+// the site. Overnight the day clock turns to 05:00, Retest's cron fires, and Retest takes the crate round its
+// belt back to CI: merged with no stamp, into main and deployed again. Report runs beside it.
+// The crate stands still in main while Vercel deploys and while the night passes.
+type Place = keyof typeof CRATE_AT | "deploy" | "wake";
+// hour: the day clock's time at this step, counted on from the first morning (29 is 05:00 the next day).
+type Step = { at: Place; dwell: number; hour: number; move?: number; retest?: true };
 const TOUR: Step[] = [
-	{ at: "intake", dwell: 1600 },
-	{ at: "triage", dwell: 1800 },
-	{ at: "confirm", dwell: 2600 },
-	{ at: "draft", dwell: 2400 },
-	{ at: "ci", dwell: 2200 },
-	{ at: "merge", dwell: 2600 },
-	{ at: "ship", dwell: 1600 },
-	{ at: "turn", dwell: 0, move: 500 },
-	{ at: "dock", dwell: 1200, move: 1400 },
-	{ at: "stock", dwell: 2400, move: 0 },
-	{ at: "chute", dwell: 0, move: 900, retest: true },
-	{ at: "return", dwell: 0, move: 1800, retest: true },
-	{ at: "rejoin", dwell: 0, move: 1800, retest: true },
-	{ at: "ci", dwell: 1800, retest: true },
-	{ at: "merge", dwell: 1800, retest: true },
-	{ at: "ship", dwell: 600, retest: true },
-	{ at: "turn", dwell: 0, move: 500, retest: true },
-	{ at: "dock", dwell: 1200, move: 1400, retest: true },
-	{ at: "stock", dwell: 2200, move: 0, retest: true },
+	{ at: "intake", dwell: 1600, hour: 6 },
+	{ at: "triage", dwell: 1800, hour: 6.5 },
+	{ at: "confirm", dwell: 2600, hour: 6.75 },
+	{ at: "draft", dwell: 2400, hour: 7 },
+	{ at: "ci", dwell: 2200, hour: 7.25 },
+	{ at: "merge", dwell: 2600, hour: 7.5 },
+	{ at: "ship", dwell: 400, hour: 7.6 },
+	{ at: "turn", dwell: 0, move: 500, hour: 7.65 },
+	{ at: "stock", dwell: 1800, move: 0, hour: 7.7 },
+	{ at: "deploy", dwell: 2600, move: 0, hour: 7.8 },
+	{ at: "wake", dwell: 3200, move: 0, hour: 29, retest: true },
+	{ at: "chute", dwell: 0, move: 900, hour: 29.05, retest: true },
+	{ at: "return", dwell: 0, move: 1800, hour: 29.1, retest: true },
+	{ at: "rejoin", dwell: 0, move: 1800, hour: 29.15, retest: true },
+	{ at: "ci", dwell: 1800, hour: 29.25, retest: true },
+	{ at: "merge", dwell: 1800, hour: 29.4, retest: true },
+	{ at: "ship", dwell: 400, hour: 29.45, retest: true },
+	{ at: "turn", dwell: 0, move: 500, hour: 29.5, retest: true },
+	{ at: "stock", dwell: 1600, move: 0, hour: 29.55, retest: true },
+	{ at: "deploy", dwell: 2600, move: 0, hour: 29.6, retest: true },
 ];
 const STOP_OF: Record<Place, StopId | null> = {
 	intake: "intake",
@@ -71,18 +74,23 @@ const STOP_OF: Record<Place, StopId | null> = {
 	report: "report",
 	turn: "ship",
 	dock: "ship",
-	stock: "ship",
+	stock: null,
+	deploy: "ship",
+	wake: "retest",
 	chute: "retest",
 	return: "retest",
 	rejoin: "retest",
 };
-const stopOf = (step: Step) => (step.retest ? "retest" : STOP_OF[step.at]);
+const stopOf = (step: Step) =>
+	step.at === "stock" ? null : step.retest ? "retest" : STOP_OF[step.at];
 const step = (at: Place, retest = false) =>
 	TOUR.findIndex((s) => s.at === at && Boolean(s.retest) === retest);
-const at3 = (place: Place) => CRATE_AT[place] ?? [0, 0, 0];
+const at3 = (place: Place) =>
+	(place === "deploy" || place === "wake" ? CRATE_AT.stock : CRATE_AT[place]) ?? [0, 0, 0];
 const START = at3("intake");
 const MOVE = 900; // ms from one Stop to the next
-const RUNS = new Set<Place>(["turn", "dock", "chute", "return", "rejoin"]); // stretches of plain belt
+const RUNS = new Set<Place>(["turn", "chute", "return", "rejoin"]); // stretches of plain belt
+const IN_MAIN = new Set<Place>(["stock", "deploy", "wake"]);
 const VIEW = { x: 0, y: 0, w: W, h: H };
 
 const along = ([x, y, z]: k.Point3) => {
@@ -155,6 +163,8 @@ const TINT_CSS = `
 .fx-learn{fill:none;stroke:var(--fx-learn);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:3 9}
 .fx-learn{animation:fx-flow 1.6s linear infinite}
 .fx-loop{fill:none;stroke:var(--fx-gh);stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:2 10;animation:fx-flow 1.2s linear infinite}
+.fx-load{animation:fx-load 1600ms linear both}
+@keyframes fx-load{0%{opacity:0}12%{opacity:1}85%{opacity:1}to{opacity:0}}
 @keyframes fx-flow{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
 .fx-drop{animation:fx-drop 520ms cubic-bezier(0.5,0,0.9,0.6) both}
 @keyframes fx-drop{from{transform:${rise(16)};opacity:0}30%{opacity:1}to{transform:none}}
@@ -164,7 +174,7 @@ const TINT_CSS = `
 @keyframes fx-work{50%{transform:${rise(-4)}}}
 .fx-pick{fill:transparent;cursor:pointer;outline:none}
 .fx-pick:focus-visible{stroke:var(--ring);stroke-width:1.5;vector-effect:non-scaling-stroke}
-@media (prefers-reduced-motion:reduce){.fx-drop,.fx-press,.fx-work,.fx-learn,.fx-loop{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.fx-drop,.fx-press,.fx-work,.fx-learn,.fx-loop,.fx-load{animation:none}}`;
 
 /**
  * The Factory as a factory floor. One crate, a Source, rides the line: Intake drops it, Triage tags it,
@@ -184,7 +194,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 	const [held, setHeld] = useState<Pick | null>(null);
 	const [hover, setHover] = useState<Pick | null>(null);
 	const now = useNow();
-	const here = TOUR[stage] ?? { at: "intake", dwell: 0 };
+	const here = TOUR[stage] ?? { at: "intake", dwell: 0, hour: 6 };
 	const spot = here.at;
 	const atGate = !here.retest && (spot === "confirm" || spot === "merge");
 	const move = here.move ?? MOVE;
@@ -227,12 +237,12 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 			? `${prop.name} · ${prop.items.length} in the repo`
 			: shown === "clock"
 				? `The day clock · ${now ? utc(now) : "UTC"}`
-				: `On the shelf · ${onSite}`;
+				: `main · ${onSite}`;
 	const between = (from: number, to: number) => stage > from && stage <= to;
 	const autoMerge = Boolean(here.retest) && spot === "merge";
-	const shipping = spot === "ship" || spot === "turn" || spot === "dock";
+	const shipping = spot === "ship" || spot === "turn" || spot === "deploy";
 	const lit = spot === "ci" || spot === "merge" || shipping;
-	// Where the truck delivers it: the shelf's next free slot on the top deck.
+	// Where it lands in main: the shelf's next free slot on the top deck.
 	// ponytail: with the top deck full it lands on Retest's chute, past the shelf's end.
 	const slot = (ART.top.at(-1)?.x ?? 20) + 24;
 	const dropping = stage === 0 || spot === "stock";
@@ -271,7 +281,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								<path className="fx-learn" d={LEARN.toDraft} />
 								<g dangerouslySetInnerHTML={html(ART.back)} />
 								<path className="fx-loop" d={LOOP} />
-								<Clock now={now} />
+								<Clock hour={here.hour} jump={stage === 0 || reduced} />
 								{ART.top.map(({ x, svg }) => (
 									<g dangerouslySetInnerHTML={html(svg)} key={x} />
 								))}
@@ -287,18 +297,15 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								/>
 								<g
 									style={{
-										transform: along(spot === "stock" ? [slot, 79, START[2]] : at3(spot)),
-										// Loaded into the truck, the crate is gone from view until Retest takes one off the shelf.
-										opacity: spot === "dock" ? 0 : 1,
-										// One transition for both, so the fade never drops the glide. On a belt run it rolls
-										// at a steady speed; between Stations it eases.
+										transform: along(IN_MAIN.has(spot) ? [slot, 79, START[2]] : at3(spot)),
+										// On a belt run it rolls at a steady speed; between Stations it eases.
 										transition:
 											move === 0 || stage === 0 || reduced
 												? "none"
-												: `transform ${move}ms ${RUNS.has(spot) ? "linear" : ease}, opacity 300ms ease ${spot === "dock" ? move : 0}ms`,
+												: `transform ${move}ms ${RUNS.has(spot) ? "linear" : ease}`,
 									}}
 								>
-									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request; the truck drops it on the shelf. */}
+									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request; merged, it drops into main. */}
 									<g className={dropping ? "fx-drop" : undefined} key={`drop-${dropping}`}>
 										<g
 											className="fx-source"
@@ -311,6 +318,20 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 											dangerouslySetInnerHTML={html(ART.crate.draft)}
 										/>
 									</g>
+								</g>
+								{/* Vercel deploys main: a copy rides Ship's belt into the truck. */}
+								<g
+									style={{
+										transform: along(at3(spot === "deploy" ? "dock" : "turn")),
+										transition: spot === "deploy" && !reduced ? "transform 1400ms linear" : "none",
+									}}
+								>
+									<g
+										className={spot === "deploy" ? "fx-load fx-vercel" : "fx-vercel"}
+										dangerouslySetInnerHTML={html(ART.crate.draft)}
+										key={`copy-${spot === "deploy"}`}
+										style={{ opacity: spot === "deploy" ? undefined : 0 }}
+									/>
 								</g>
 								<g dangerouslySetInnerHTML={html(ART.front)} />
 								<g dangerouslySetInnerHTML={html(shipping ? LAMP.ship.on : LAMP.ship.off)} />
@@ -328,7 +349,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								))}
 								<Gate
 									arms={ARMS.confirm}
-									open={between(step("confirm"), step("dock"))}
+									open={between(step("confirm"), step("deploy"))}
 									still={still}
 									you={ART.you.confirm}
 								/>
@@ -336,7 +357,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 									arms={ARMS.merge}
 									delay={autoMerge ? move : 0}
 									open={
-										between(step("merge"), step("dock")) ||
+										between(step("merge"), step("deploy")) ||
 										between(step("merge", true) - 1, TOUR.length)
 									}
 									still={still}
@@ -373,8 +394,9 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 							{/* Labels: HTML over the figure, so the names stay readable at any size. */}
 							{/* At the Gate where the crate waits, the Stamp button takes the Gate's label place. */}
 							{STOPS.map((stop) =>
-								stop.id === spot && (atGate || autoMerge) ? null : stop.id === "ship" &&
-								  spot === "dock" ? null : (
+								(stop.id === spot && (atGate || autoMerge)) ||
+								(stop.id === "ship" && spot === "deploy") ||
+								(stop.id === "retest" && spot === "wake") ? null : (
 									<Label key={stop.id} on={stop.id === shown} stop={stop} />
 								),
 							)}
@@ -393,21 +415,15 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 									<span>{now ? utc(now) : "UTC"}</span>
 								</Tag>
 							)}
-							{spot === "dock" && (
-								<p
-									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-md border border-foreground bg-card px-1.5 text-[11px] text-foreground shadow-sm"
-									style={{ ...LABEL_AT.ship, ...still(fade(true, move)) }}
-								>
-									Vercel deploys it…
-								</p>
+							{spot === "stock" && <Chip style={pin([slot, 79, 26])}>merged into main ✓</Chip>}
+							{spot === "deploy" && (
+								<Chip style={LABEL_AT.ship}>Vercel deploys main to the site…</Chip>
 							)}
-							{spot === "stock" && (
-								<p
-									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-md border border-foreground bg-card px-1.5 text-[11px] text-foreground shadow-sm"
-									style={{ ...pin([slot, 79, 26]), ...still(fade(true, 300)) }}
-								>
-									live on the site ✓
-								</p>
+							{/* Retest doesn't follow a merge: it waits for its cron, every morning at 05:00 UTC. */}
+							{spot === "wake" && (
+								<Chip style={LABEL_AT.retest}>
+									05:00 UTC, next morning: the cron starts Retest ⏰
+								</Chip>
 							)}
 							{autoMerge && (
 								<p
@@ -477,6 +493,18 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 }
 
 /** A Gate: you beside a barrier across the belt, which lifts once the crate is stamped. */
+/** A short note pinned over the scene for one step of the tour. */
+function Chip({ style, children }: { style?: CSSProperties; children: ReactNode }) {
+	return (
+		<p
+			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-md border border-foreground bg-card px-1.5 text-[11px] text-foreground shadow-sm"
+			style={style}
+		>
+			{children}
+		</p>
+	);
+}
+
 function Gate({
 	arms,
 	open,
@@ -593,10 +621,11 @@ function StationCard({
 	if (!stop) {
 		return (
 			<aside aria-live="polite" className="space-y-2 rounded-2xl border bg-card p-4 text-sm">
-				<p className="font-semibold">The shelf: the live site</p>
+				<p className="font-semibold">main: the repo's main branch</p>
 				<p className="text-muted-foreground">
-					{onSite}. Next.js on Vercel, built with Turborepo; Redis counts each visitor's Runs. Each
-					morning, Retest's belt takes back to CI the Experiments whose framework versions changed.
+					{onSite}. Every merge lands in main, and Vercel deploys main to the site: Next.js, built
+					with Turborepo; Redis counts each visitor's Runs. Every morning at 05:00 UTC, Retest's
+					cron takes back to CI the Experiments whose framework versions changed.
 				</p>
 				{resume}
 			</aside>
@@ -750,8 +779,9 @@ const SCHEDULED = STOPS.filter((stop) => stop.cron).sort((a, b) => when(a).local
 // A day is one turn of the dial, midnight UTC at the top.
 const dayTurn = (hour: number, minute: number) => ((hour + minute / 60) / 24) * 360;
 
-/** The day clock's face, drawn in the wall's plane: one turn per day, a dot at each Station's time. */
-function Clock({ now }: { now: Date | null }) {
+/** The day clock's face, drawn in the wall's plane: one turn per day, a dot at each Station's time. Its hand
+ * follows the tour, so Retest's 05:00 comes round only after the night. */
+function Clock({ hour, jump }: { hour: number; jump: boolean }) {
 	const r = CLOCK.r;
 	const ticks = Array.from({ length: 24 }, (_, hour) => {
 		const a = (dayTurn(hour, 0) * Math.PI) / 180;
@@ -785,15 +815,20 @@ function Clock({ now }: { now: Date | null }) {
 					/>
 				);
 			})}
-			{now && (
+			<g
+				style={{
+					transform: `rotate(${dayTurn(hour, 0)}deg)`,
+					transition: jump ? "none" : "transform 1800ms cubic-bezier(0.65, 0, 0.35, 1)",
+				}}
+			>
 				<path
-					d={`M0 0L${(Math.sin((dayTurn(now.getUTCHours(), now.getUTCMinutes()) * Math.PI) / 180) * (r - 1.8)).toFixed(2)} ${(-Math.cos((dayTurn(now.getUTCHours(), now.getUTCMinutes()) * Math.PI) / 180) * (r - 1.8)).toFixed(2)}`}
+					d={`M0 0L0 ${-(r - 1.8)}`}
 					stroke="var(--anatomy-lit)"
 					strokeLinecap="round"
 					strokeWidth="1"
 					style={line}
 				/>
-			)}
+			</g>
 			<circle fill="var(--anatomy-mid)" r="0.6" />
 			<text fill="var(--anatomy-muted)" fontSize="1.8" textAnchor="middle" y="4.2">
 				UTC
@@ -854,7 +889,8 @@ function ClockCard({ now, onResume }: { now: Date | null; onResume: (() => void)
 					</span>
 				</p>
 				<p className="text-muted-foreground">
-					One turn a day. The jobs run early, so a draft is waiting when you start your day.
+					One turn a day; in the scene its hand follows the tour. The jobs run early, so a draft is
+					waiting when you start your day.
 				</p>
 			</header>
 			<ul className="space-y-1 font-mono text-xs">
