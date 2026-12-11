@@ -145,6 +145,7 @@ function plateOn(face: "left" | "right", id: StopId, a: number, b: number, z: nu
 
 	const w = 24;
 	const left = face === "left";
+	const time = when(s).toUpperCase();
 	const slab = left
 		? { x: a - w / 2, y: b, w, d: 0.8, r: 0.3 }
 		: { x: a, y: b - w / 2, w: 0.8, d: w, r: 0.3 };
@@ -160,7 +161,8 @@ function plateOn(face: "left" | "right", id: StopId, a: number, b: number, z: nu
 		S(k.slabOf(slab, z, 8, P, 2, 0.2), { tone: "hi" }),
 		D([on(-w / 2 + 1.4, 6.6), on(w / 2 - 1.4, 6.6)], { size: 0.35 }),
 		words(4.8, s.name.replace("Gate: ", "").toUpperCase(), 2.6),
-		words(1.5, when(s).toUpperCase(), 2.2),
+		// Long times shrink to fit the plate: about 0.65 of the size per letter, a margin each side.
+		words(1.5, time, Math.min(2.2, (w - 3) / (time.length * 0.65))),
 	].join("");
 }
 
