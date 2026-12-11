@@ -1,5 +1,6 @@
 import * as k from "@workspace/iso-kit";
 import { STOPS, type StopId, when } from "@/lib/factory";
+import type { PropId } from "@/lib/factory-library";
 
 // The Factory floor, drawn once at module load. World units: x along the back wall, y toward the viewer, z up.
 // The line is an L: Intake, Triage and the first Gate along the back, then Draft at the corner, and CI, the
@@ -8,7 +9,7 @@ import { STOPS, type StopId, when } from "@/lib/factory";
 export const W = 640;
 export const H = 420;
 const FLOOR = { x: -170, y: -112, w: 338, d: 208, r: 6 };
-const WALL_H = 62;
+const WALL_H = 76; // tall enough for the day clock above the Report board
 const BACK = FLOOR.y + 4; // the back wall's face
 const BELT_Z = 12; // the belt's top
 const BACK_ROW = { x: -156, y: -67, w: 183, d: 14, r: 1 }; // along x, to the corner
@@ -70,6 +71,18 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 	ship: [20, 47, 34],
 	retest: [100, 78, 30],
 	report: [110, BACK, 34],
+};
+
+/** The day clock on the back wall, above the Report board: its centre and radius. */
+export const CLOCK = { x: 108, z: 64, r: 8 };
+export const CLOCK_AT = k.sideMatrix([CLOCK.x, BACK + 1.4], CLOCK.z, P, "left");
+
+/** Where a pointer or a tap picks each object of the library. */
+export const PROP_AT: Record<PropId | "clock", k.Point3> = {
+	skills: [-40, BACK, 36],
+	rules: [32, BACK, 52],
+	context: [-160, -96, 22],
+	clock: [CLOCK.x, BACK, CLOCK.z],
 };
 
 /** A label plate on a face toward the viewer: the Stop's name and when it runs, engraved. */
@@ -220,6 +233,13 @@ function intakeFront() {
 	return out.join("");
 }
 
+const stampOf = (x: number, tone: k.Tone) =>
+	S(k.cylinder(x, -83.5, 1, 21.6, 4, P, 10), { tone, crease: "none" }) +
+	S(k.cylinder(x, -83.5, 1.8, 25.6, 2, P, 14, 0.5), { tone: "hi" });
+
+/** Triage's "ready for an agent" stamp: the scene presses it on the crate's slip. */
+export const TRIAGE_STAMP = stampOf(-103, "hi");
+
 function triage() {
 	// A sorting desk with three label stamps and a slip, and the sorting robot behind it.
 	const desk = { x: -114, y: -92, w: 44, d: 20, r: 1 };
@@ -246,13 +266,10 @@ function triage() {
 	// The three stamps: ready for an agent, needs more, not this time.
 	[-106, -98, -90].forEach((x, i) => {
 		out.push(S(k.slabOf({ x, y: -86, w: 6, d: 5, r: 0.5 }, 20, 1.6, P, 2, 0.2), { tone: "lo" }));
-		out.push(
-			S(k.cylinder(x + 3, -83.5, 1, 21.6, 4, P, 10), {
-				tone: i === 0 ? "hi" : "mid",
-				crease: "none",
-			}),
-		);
-		out.push(S(k.cylinder(x + 3, -83.5, 1.8, 25.6, 2, P, 14, 0.5), { tone: "hi" }));
+
+		if (i > 0) {
+			out.push(stampOf(x + 3, "mid"));
+		}
 	});
 	// A slip being read, and a tray of read ones.
 	out.push(
@@ -270,6 +287,11 @@ function triage() {
 
 	return out.join("");
 }
+
+/** Draft's wrist and gripper, at the end of the boom: the scene works them over the crate. */
+export const DRAFT_WRIST =
+	S(k.cylinder(22, -64, 2, 34, 9, P, 14), { tone: "mid", crease: "none" }) +
+	box(19, -66, 6, 4, 31, 3, "mid");
 
 function draft() {
 	// A workbench at the corner: a screen of code, and a robot arm reaching over the belt.
@@ -298,8 +320,6 @@ function draft() {
 	out.push(S(k.cylinder(ax, ay, 2.6, 21, 20, P, 18), { tone: "hi", crease: "none" }));
 	out.push(S(k.cylinder(ax, ay, 3.4, 41, 4, P, 20, 0.6), { tone: "mid" }));
 	out.push(box(ax - 1.6, ay, 3.2, 22, 41.5, 3, "hi"));
-	out.push(S(k.cylinder(ax, ay + 22, 2, 34, 9, P, 14), { tone: "mid", crease: "none" }));
-	out.push(box(ax - 3, ay + 20, 6, 4, 31, 3, "mid"));
 	out.push(D([at(ax, ay, 45), at(ax, ay + 22, 44.5)], { size: 0.45 }));
 	out.push(plate("draft", 4, bench.y + bench.d, 4));
 
@@ -434,6 +454,17 @@ function shipFront() {
 	return out.join("");
 }
 
+/** The beacon on Ship's lintel and the auto-merge lamp on Retest's gantry, off and on. */
+const lamp = (x: number, y: number, z: number) => (on: boolean) =>
+	S(k.cylinder(x, y, 1.6, z, 0.8, P, 16, 0.2), { tone: "mid" }) +
+	S(k.cylinder(x, y, 1.2, z + 0.8, 2, P, 16, 0.5), { tone: on ? "hi" : "lo", lit: on });
+const beacon = lamp(30, 49, 41);
+const autoMerge = lamp(155, 79, 42);
+export const LAMP = {
+	ship: { off: beacon(false), on: beacon(true) },
+	retest: { off: autoMerge(false), on: autoMerge(true) },
+};
+
 /** How many crates the shelf holds. */
 export const SHELF_SLOTS = 11;
 
@@ -461,10 +492,13 @@ function shelf(count: number) {
 	}
 
 	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
-	out.push(...filled.filter(([, , z]) => z >= BELT_Z).map(crateOnShelf));
 
 	return out.join("");
 }
+
+/** The crates on the shelf's top deck, left to right: Retest lifts each in turn. */
+export const topCrates = (count: number) =>
+	[44, 68, 92, 116, 140].slice(0, count).map((x) => ({ x, svg: crateOnShelf([x, 79, BELT_Z]) }));
 
 function crateOnShelf([x, y, z]: k.Point3) {
 	const c = CRATE / 2;
@@ -521,10 +555,103 @@ export const CARRIAGE = [
 	D([at(44, 83, 31)], { size: 0.5 }),
 ].join("");
 
-export const art = (experiments: number) => ({
+function binders(count: number) {
+	// The skills: a wall shelf of binders between Triage and Draft, one per skill in .claude/skills.
+	const out = [box(-62, BACK, 2, 6, 23, 5, "mid"), box(-20, BACK, 2, 6, 23, 5, "mid")];
+	out.push(box(-66, BACK, 52, 8, 28, 1.6, "mid", 0.3));
+
+	for (let i = 0; i < count; i++) {
+		const x = -63 + i * 6.6;
+		const h = 10 + (i % 3);
+		out.push(box(x, BACK + 1, 5.4, 6, 29.6, h, i % 2 ? "mid" : "hi", 0.3));
+		out.push(
+			L(k.segment([x + 2.7, BACK + 7, 31.6], [x + 2.7, BACK + 7, 29.6 + h - 3], P), {
+				tone: "faint",
+			}),
+		);
+		out.push(D([at(x + 2.7, BACK + 7, 29.6 + h - 1.6)], { size: 0.4 }));
+	}
+
+	return out.join("");
+}
+
+function poster(lines: number) {
+	// The rules: a poster above Draft's bench, one printed line per section of the code standards.
+	const out = [box(14, BACK, 36, 1, 40, 22, "hi", 0.2)];
+	out.push(text(32, BACK + 1, 57.6, "RULES", 3.4, "mid"));
+	const rows = [];
+
+	for (let i = 0; i < lines; i++) {
+		const z = 54 - i * 1.9;
+		rows.push(k.segment([18.5, BACK + 1, z], [18.5 + 14 + ((i * 7) % 11), BACK + 1, z], P));
+	}
+
+	out.push(L(rows.join(""), { tone: "lo", free: true }));
+	out.push(
+		D(
+			Array.from({ length: lines }, (_, i) => at(16.6, BACK + 1, 54 - i * 1.9)),
+			{ size: 0.3 },
+		),
+	);
+	out.push(D([at(15.4, BACK + 1, 60.8), at(48.6, BACK + 1, 60.8)], { size: 0.4 }));
+
+	return out.join("");
+}
+
+function cabinet() {
+	// The context: a filing cabinet at the line's start, CONTEXT.md lying on top.
+	const plan = { x: -168, y: -104, w: 16, d: 16, r: 0.8 };
+	const front = plan.y + plan.d;
+	const out = [
+		halo(plan.x, plan.y, plan.w, plan.d),
+		S(k.slabOf(plan, 0, 30, P, 3, 0.5), { tone: "mid" }),
+	];
+	out.push(
+		L(
+			k.segment([plan.x + 1, front, 10], [plan.x + 15, front, 10], P) +
+				k.segment([plan.x + 1, front, 20], [plan.x + 15, front, 20], P),
+			{ tone: "lo" },
+		),
+	);
+
+	for (const z of [4, 14, 24]) {
+		out.push(box(-162, front, 4, 1, z, 1.4, "hi", 0.2));
+	}
+
+	out.push(
+		text(-160, front, 27.2, "CONTEXT", 1.8, "lo"),
+		text(-160, front, 17.2, "DECISIONS", 1.8, "lo"),
+	);
+	out.push(
+		S(k.slabOf({ x: -165, y: -100, w: 10, d: 8, r: 0.4 }, 30, 1.6, P, 2, 0.2), { tone: "hi" }),
+	);
+	out.push(L(k.sideSeam({ x: -165, y: -100, w: 10, d: 8, r: 0.4 }, 30.8, P, 2), { tone: "faint" }));
+
+	return out.join("");
+}
+
+function clockBack() {
+	// The day clock's case on the wall; the scene draws its face and its hand at the time of day.
+	return box(
+		CLOCK.x - CLOCK.r - 1.5,
+		BACK,
+		(CLOCK.r + 1.5) * 2,
+		1.4,
+		CLOCK.z - CLOCK.r - 1.5,
+		(CLOCK.r + 1.5) * 2,
+		"mid",
+		0.4,
+	);
+}
+
+export const art = (experiments: number, skills: number, rules: number) => ({
 	under: floor() + channel(),
 	back:
 		report() +
+		clockBack() +
+		binders(skills) +
+		poster(rules) +
+		cabinet() +
 		intakeBack() +
 		triage() +
 		draft() +
@@ -538,4 +665,5 @@ export const art = (experiments: number) => ({
 	front: intakeFront() + ciFront() + shipFront(),
 	you: { confirm: you(-34, -44), merge: you(50, 26) },
 	gantry: gantry(),
+	top: topCrates(experiments),
 });

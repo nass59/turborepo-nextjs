@@ -11,18 +11,25 @@ import {
 } from "react";
 import { siteConfig } from "@/config/site";
 import { type Stop, STOPS, type StopId, type Tool, when } from "@/lib/factory";
+import type { Prop, PropId } from "@/lib/factory-library";
 import {
 	ARMS,
 	art,
 	at,
 	CARRIAGE,
+	CLOCK,
+	CLOCK_AT,
 	CRATE_AT,
+	DRAFT_WRIST,
 	H,
+	LAMP,
 	LAMPS,
 	LEARN,
 	P,
 	PICK_AT,
+	PROP_AT,
 	SHELF_SLOTS,
+	TRIAGE_STAMP,
 	W,
 } from "./geometry";
 
@@ -85,7 +92,14 @@ const swap = (on: boolean, arriving: boolean): CSSProperties => ({
 	transition: `opacity 300ms ease ${arriving ? MOVE : 0}ms`,
 });
 
-// The Retest carriage visits each slot of the shelf in turn: one Retest per Experiment.
+// Up the screen by a world height, for the machines' moves.
+const rise = (dz: number) => {
+	const [x, y] = k.axisVector(P, [0, 0, dz]);
+
+	return `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
+};
+
+// Along the gantry by a world distance, for the Retest carriage.
 const slide = (dx: number) => {
 	const [x, y] = k.axisVector(P, [dx, 0, 0]);
 
@@ -108,26 +122,34 @@ const TINT_CSS = `
 .fx-learn{fill:none;stroke:var(--fx-learn);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:3 9}
 .fx-learn[data-on]{animation:fx-flow 1.6s linear 2}
 @keyframes fx-flow{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
-.fx-carriage{animation:fx-retest 12s ${ease} infinite}
-@keyframes fx-retest{${[0, 24, 48, 72, 96, 72, 48, 24]
-	.map((dx, i) => `${(i * 12.5).toFixed(1)}%{transform:${slide(dx)}}`)
-	.join("")}100%{transform:${slide(0)}}}
+.fx-drop{animation:fx-drop 520ms cubic-bezier(0.5,0,0.9,0.6) both}
+@keyframes fx-drop{from{transform:${rise(16)};opacity:0}30%{opacity:1}to{transform:none}}
+.fx-press{animation:fx-press 520ms ease-in-out ${MOVE}ms 2}
+@keyframes fx-press{40%{transform:${rise(-3.6)}}}
+.fx-work{animation:fx-work 700ms ease-in-out ${MOVE}ms 3}
+@keyframes fx-work{50%{transform:${rise(-4)}}}
 .fx-pick{fill:transparent;cursor:pointer;outline:none}
 .fx-pick:focus-visible{stroke:var(--ring);stroke-width:1.5;vector-effect:non-scaling-stroke}
-@media (prefers-reduced-motion:reduce){.fx-carriage,.fx-learn[data-on]{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.fx-drop,.fx-press,.fx-work,.fx-learn[data-on]{animation:none}}`;
 
 /**
  * The Factory as a factory floor. One crate, a Source, rides the line: Intake drops it, Triage tags it,
  * you stamp it at the first Gate, Draft turns it into a pull request, CI tests it, you stamp it again,
  * and Ship puts it on the shelf with the live Experiments. Lessons from both Gates flow back under the floor.
  */
-export function FactoryScene({ experiments }: { experiments: number }) {
-	const ART = useMemo(() => art(experiments), [experiments]);
+export function FactoryScene({ experiments, library }: { experiments: number; library: Prop[] }) {
+	const books = (id: PropId) => library.find((prop) => prop.id === id)?.items.length ?? 0;
+	const ART = useMemo(
+		() => art(experiments, books("skills"), books("rules")),
+		[experiments, library],
+	);
 	const reduced = useReducedMotion();
 	const [stage, setStage] = useState(0);
 	// A click or Enter pins a Station until "Resume the tour"; a hover only previews it.
-	const [held, setHeld] = useState<StopId | null>(null);
-	const [hover, setHover] = useState<StopId | null>(null);
+	const [held, setHeld] = useState<Pick | null>(null);
+	const [hover, setHover] = useState<Pick | null>(null);
+	const retest = useRetest(ART.top.length, reduced);
+	const now = useNow();
 	const spot = LINE[stage] ?? "intake";
 	const atGate = spot === "confirm" || spot === "merge";
 
@@ -142,7 +164,7 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 		return () => clearTimeout(next);
 	}, [spot, held, hover, reduced, atGate]);
 
-	const hold = (id: StopId) => {
+	const hold = (id: Pick) => {
 		setHeld(id);
 		const i = LINE.findIndex((spot) => spot === id);
 
@@ -161,8 +183,15 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 
 	const shown = hover ?? held ?? (spot === "shelf" ? null : spot);
 	const s = STOPS.find((stop) => stop.id === shown);
+	const prop = library.find((item) => item.id === shown);
 	const onSite = `${experiments} Experiment${experiments === 1 ? "" : "s"} on the site`;
-	const readout = s ? `${s.name} · ${when(s)}` : `On the shelf · ${onSite}`;
+	const readout = s
+		? `${s.name} · ${when(s)}`
+		: prop
+			? `${prop.name} · ${prop.items.length} in the repo`
+			: shown === "clock"
+				? `The day clock · ${now ? utc(now) : "UTC"}`
+				: `On the shelf · ${onSite}`;
 	const past = (id: Spot) => stage > LINE.indexOf(id);
 	const lit = stage >= LINE.indexOf("ci") && stage < LINE.indexOf("shelf");
 
@@ -209,25 +238,49 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 									key={`d${stage === 6}`}
 								/>
 								<g dangerouslySetInnerHTML={html(ART.back)} />
+								<Clock now={now} />
+								{ART.top.map(({ x, svg }, i) => (
+									<g
+										dangerouslySetInnerHTML={html(svg)}
+										key={x}
+										style={still({
+											transform: retest.lifted && retest.slot === i ? rise(3) : "none",
+											transition: "transform 300ms ease-out",
+										})}
+									/>
+								))}
+								<g
+									className={spot === "triage" ? "fx-press" : undefined}
+									dangerouslySetInnerHTML={html(TRIAGE_STAMP)}
+									key={`stamp-${spot === "triage"}`}
+								/>
+								<g
+									className={spot === "draft" ? "fx-work" : undefined}
+									dangerouslySetInnerHTML={html(DRAFT_WRIST)}
+									key={`wrist-${spot === "draft"}`}
+								/>
 								<g
 									style={{
 										transform: along(at3(spot)),
 										transition: stage === 0 || reduced ? "none" : `transform ${MOVE}ms ${ease}`,
 									}}
 								>
-									{/* At Draft, the Source turns into a pull request once it has arrived. */}
-									<g
-										className="fx-source"
-										style={still(swap(stage < 3, stage === 3))}
-										dangerouslySetInnerHTML={html(ART.crate.source)}
-									/>
-									<g
-										className="fx-draft"
-										style={still(swap(stage >= 3, stage === 3))}
-										dangerouslySetInnerHTML={html(ART.crate.draft)}
-									/>
+									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request. */}
+									<g className={stage === 0 ? "fx-drop" : undefined} key={`drop-${stage === 0}`}>
+										<g
+											className="fx-source"
+											style={still(swap(stage < 3, stage === 3))}
+											dangerouslySetInnerHTML={html(ART.crate.source)}
+										/>
+										<g
+											className="fx-draft"
+											style={still(swap(stage >= 3, stage === 3))}
+											dangerouslySetInnerHTML={html(ART.crate.draft)}
+										/>
+									</g>
 								</g>
 								<g dangerouslySetInnerHTML={html(ART.front)} />
+								<g dangerouslySetInnerHTML={html(spot === "ship" ? LAMP.ship.on : LAMP.ship.off)} />
 								{LAMPS.map(([x, y], i) => (
 									<circle
 										cx={x}
@@ -248,43 +301,80 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 								/>
 								<Gate arms={ARMS.merge} open={past("merge")} still={still} you={ART.you.merge} />
 								<g dangerouslySetInnerHTML={html(ART.gantry)} />
-								<g className="fx-carriage" dangerouslySetInnerHTML={html(CARRIAGE)} />
-								{STOPS.map((stop) => {
-									const [x, y] = at(...PICK_AT[stop.id]);
-
-									return (
-										<circle
-											aria-label={`${stop.name}, ${when(stop)}: ${stop.does}`}
-											className="fx-pick"
-											cx={x}
-											cy={y}
-											key={stop.id}
-											onClick={() => hold(stop.id)}
-											onKeyDown={(event) => {
-												if (event.key === "Enter" || event.key === " ") {
-													event.preventDefault();
-													hold(stop.id);
-												}
-											}}
-											onPointerEnter={() => setHover(stop.id)}
-											onPointerLeave={() => setHover(null)}
-											r="17"
-											role="button"
-											tabIndex={0}
-										/>
-									);
-								})}
+								<g
+									dangerouslySetInnerHTML={html(retest.lifted ? LAMP.retest.on : LAMP.retest.off)}
+								/>
+								<g
+									dangerouslySetInnerHTML={html(CARRIAGE)}
+									style={still({
+										transform: slide((ART.top[retest.slot]?.x ?? 44) - 44),
+										transition: `transform ${MOVE}ms ${ease}`,
+									})}
+								/>
+								{library.map((item) => (
+									<Picker
+										hold={hold}
+										hover={setHover}
+										id={item.id}
+										key={item.id}
+										label={`${item.name}: ${item.does}`}
+										point={PROP_AT[item.id]}
+									/>
+								))}
+								<Picker
+									hold={hold}
+									hover={setHover}
+									id="clock"
+									label="The day clock: when each Station runs, in UTC."
+									point={PROP_AT.clock}
+								/>
+								{STOPS.map((stop) => (
+									<Picker
+										hold={hold}
+										hover={setHover}
+										id={stop.id}
+										key={stop.id}
+										label={`${stop.name}, ${when(stop)}: ${stop.does}`}
+										point={PICK_AT[stop.id]}
+									/>
+								))}
 							</svg>
 							{/* Labels: HTML over the figure, so the names stay readable at any size. */}
-							{STOPS.map((stop) => (
-								<Label key={stop.id} on={stop.id === shown} stop={stop} />
+							{/* At the Gate where the crate waits, the Stamp button takes the Gate's label place. */}
+							{STOPS.map((stop) =>
+								stop.id === spot && atGate ? null : (
+									<Label key={stop.id} on={stop.id === shown} stop={stop} />
+								),
+							)}
+							{library.map((item) => (
+								<Tag
+									at={TAG_AT[item.id]}
+									below={item.id === "context"}
+									key={item.id}
+									on={item.id === shown}
+								>
+									<span className="font-semibold">{item.name}</span>
+									<span>{item.items.length}</span>
+								</Tag>
 							))}
+							<Tag at={TAG_AT.clock} on={shown === "clock"}>
+								<span className="font-semibold">Clock</span>
+								<span>{now ? utc(now) : "UTC"}</span>
+							</Tag>
+							{retest.lifted && (
+								<p
+									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute rounded-md border border-[#2ead33] bg-card px-1.5 text-[11px] text-foreground shadow-sm"
+									style={pin([ART.top[retest.slot]?.x ?? 44, 79, 50])}
+								>
+									re-tested, auto-merge ✓
+								</p>
+							)}
 							{/* At a Gate the crate waits for a stamp: here, the visitor is the maintainer. */}
 							{atGate && (
 								<button
 									className="-translate-x-1/2 -translate-y-full absolute rounded-full border-2 border-foreground bg-primary px-3 py-1 font-semibold text-primary-foreground text-xs shadow-md outline-none transition-transform duration-150 ease-out hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none"
 									onClick={stamp}
-									style={pin([at3(spot)[0], at3(spot)[1], 46])}
+									style={LABEL_AT[spot]}
 									type="button"
 								>
 									Stamp it ✓
@@ -299,7 +389,18 @@ export function FactoryScene({ experiments }: { experiments: number }) {
 								</p>
 							)}
 						</div>
-						<StationCard onResume={held ? () => setHeld(null) : null} onSite={onSite} stop={s} />
+						{prop ? (
+							<PropCard onResume={held ? () => setHeld(null) : null} prop={prop} />
+						) : shown === "clock" ? (
+							<ClockCard now={now} onResume={held ? () => setHeld(null) : null} />
+						) : (
+							<StationCard
+								onResume={held ? () => setHeld(null) : null}
+								onSite={onSite}
+								onStamp={atGate && s?.id === spot ? stamp : null}
+								stop={s}
+							/>
+						)}
 					</div>
 				</div>
 			</div>
@@ -407,19 +508,26 @@ function StationCard({
 	stop,
 	onSite,
 	onResume,
+	onStamp,
 }: {
 	stop: Stop | undefined;
 	onSite: string;
 	onResume: (() => void) | null;
+	onStamp: (() => void) | null;
 }) {
-	const resume = onResume && (
-		<button
-			className="rounded-full border px-2.5 py-0.5 text-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-			onClick={onResume}
-			type="button"
-		>
-			Resume the tour
-		</button>
+	const resume = (
+		<p className="flex flex-wrap gap-2">
+			{onStamp && (
+				<button
+					className="rounded-full border-2 border-foreground bg-primary px-3 py-0.5 font-semibold text-primary-foreground text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					onClick={onStamp}
+					type="button"
+				>
+					Stamp it ✓
+				</button>
+			)}
+			<ResumeButton onResume={onResume} />
+		</p>
 	);
 
 	if (!stop) {
@@ -485,6 +593,240 @@ function StationCard({
 				<dd>{stop.may}</dd>
 			</dl>
 			{resume}
+		</aside>
+	);
+}
+
+type Pick = StopId | PropId | "clock";
+
+// Where each object's label sits: above it, or below the cabinet, clear of the Station labels.
+const TAG_AT: Record<PropId | "clock", k.Point3> = {
+	skills: [-40, -108, 46],
+	rules: [32, -108, 64],
+	context: [-160, -86, 0],
+	clock: [CLOCK.x, -108, CLOCK.z + CLOCK.r + 3],
+};
+
+/** An invisible, focusable target over a machine or an object: hover previews it, click or Enter pins it. */
+function Picker({
+	id,
+	label,
+	point,
+	hold,
+	hover,
+}: {
+	id: Pick;
+	label: string;
+	point: k.Point3;
+	hold: (id: Pick) => void;
+	hover: (id: Pick | null) => void;
+}) {
+	const [x, y] = at(...point);
+
+	return (
+		<circle
+			aria-label={label}
+			className="fx-pick"
+			cx={x}
+			cy={y}
+			onClick={() => hold(id)}
+			onKeyDown={(event) => {
+				if (event.key === "Enter" || event.key === " ") {
+					event.preventDefault();
+					hold(id);
+				}
+			}}
+			onPointerEnter={() => hover(id)}
+			onPointerLeave={() => hover(null)}
+			r="14"
+			role="button"
+			tabIndex={0}
+		/>
+	);
+}
+
+/** A small label pinned over an object of the library. Wide figures only, like the Station labels. */
+function Tag({
+	at: point,
+	on,
+	below = false,
+	children,
+}: {
+	at: k.Point3;
+	on: boolean;
+	below?: boolean;
+	children: ReactNode;
+}) {
+	return (
+		<p
+			aria-hidden
+			className={`-translate-x-1/2 pointer-events-none absolute hidden items-center gap-1.5 whitespace-nowrap rounded-md border bg-card/90 px-1.5 py-0.5 text-[11px] text-muted-foreground shadow-sm transition-colors duration-200 @3xl:flex ${below ? "translate-y-1" : "-translate-y-full"} ${on ? "border-foreground text-foreground" : ""}`}
+			style={pin(point)}
+		>
+			<span aria-hidden className="size-2 shrink-0 rounded-full bg-muted-foreground" />
+			{children}
+		</p>
+	);
+}
+
+/** Retest's carriage: it moves over each crate on the shelf, lifts it, re-tests it and puts it back. */
+function useRetest(crates: number, reduced: boolean) {
+	const [state, setState] = useState({ slot: 0, lifted: false });
+
+	useEffect(() => {
+		if (reduced || crates === 0) {
+			return;
+		}
+
+		const tick = setTimeout(
+			() =>
+				setState(({ slot, lifted }) =>
+					lifted ? { slot: (slot + 1) % crates, lifted: false } : { slot, lifted: true },
+				),
+			state.lifted ? 1600 : MOVE + 500,
+		);
+
+		return () => clearTimeout(tick);
+	}, [state, crates, reduced]);
+
+	return state;
+}
+
+/** The time, read only in the browser (the page is built once), then every minute. */
+function useNow() {
+	const [now, setNow] = useState<Date | null>(null);
+
+	useEffect(() => {
+		setNow(new Date());
+		const minute = setInterval(() => setNow(new Date()), 60_000);
+
+		return () => clearInterval(minute);
+	}, []);
+
+	return now;
+}
+
+const utc = (date: Date) => date.toISOString().slice(11, 16) + " UTC";
+const SCHEDULED = STOPS.filter((stop) => stop.cron).sort((a, b) => when(a).localeCompare(when(b)));
+// A day is one turn of the dial, midnight UTC at the top.
+const dayTurn = (hour: number, minute: number) => ((hour + minute / 60) / 24) * 360;
+
+/** The day clock's face, drawn in the wall's plane: one turn per day, a dot at each Station's time. */
+function Clock({ now }: { now: Date | null }) {
+	const r = CLOCK.r;
+	const ticks = Array.from({ length: 24 }, (_, hour) => {
+		const a = (dayTurn(hour, 0) * Math.PI) / 180;
+		const inner = hour % 6 === 0 ? r - 1.6 : r - 0.9;
+
+		return `M${(Math.sin(a) * inner).toFixed(2)} ${(-Math.cos(a) * inner).toFixed(2)}L${(Math.sin(a) * (r - 0.3)).toFixed(2)} ${(-Math.cos(a) * (r - 0.3)).toFixed(2)}`;
+	}).join("");
+	const line = { vectorEffect: "non-scaling-stroke" } as const;
+
+	return (
+		<g transform={CLOCK_AT}>
+			<circle
+				fill="var(--anatomy-card)"
+				r={r}
+				stroke="var(--anatomy-mid)"
+				strokeWidth="0.8"
+				style={line}
+			/>
+			<path d={ticks} stroke="var(--anatomy-lo)" strokeWidth="0.6" style={line} />
+			{SCHEDULED.map((stop) => {
+				const [minute = "0", hour = "0"] = (stop.cron ?? "").split(" ");
+				const a = (dayTurn(Number(hour), Number(minute)) * Math.PI) / 180;
+
+				return (
+					<circle
+						cx={Math.sin(a) * (r - 2.8)}
+						cy={-Math.cos(a) * (r - 2.8)}
+						fill="var(--fx-source)"
+						key={stop.id}
+						r="0.7"
+					/>
+				);
+			})}
+			{now && (
+				<path
+					d={`M0 0L${(Math.sin((dayTurn(now.getUTCHours(), now.getUTCMinutes()) * Math.PI) / 180) * (r - 1.8)).toFixed(2)} ${(-Math.cos((dayTurn(now.getUTCHours(), now.getUTCMinutes()) * Math.PI) / 180) * (r - 1.8)).toFixed(2)}`}
+					stroke="var(--anatomy-lit)"
+					strokeLinecap="round"
+					strokeWidth="1"
+					style={line}
+				/>
+			)}
+			<circle fill="var(--anatomy-mid)" r="0.6" />
+			<text fill="var(--anatomy-muted)" fontSize="1.8" textAnchor="middle" y="4.2">
+				UTC
+			</text>
+		</g>
+	);
+}
+
+function ResumeButton({ onResume }: { onResume: (() => void) | null }) {
+	return onResume ? (
+		<button
+			className="rounded-full border px-2.5 py-0.5 text-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+			onClick={onResume}
+			type="button"
+		>
+			Resume the tour
+		</button>
+	) : null;
+}
+
+/** An object of the library in full: every skill, rule or decision it holds, linked. */
+function PropCard({ prop, onResume }: { prop: Prop; onResume: (() => void) | null }) {
+	return (
+		<aside aria-live="polite" className="space-y-3 rounded-2xl border bg-card p-4 text-sm">
+			<header className="space-y-1">
+				<p className="flex items-baseline justify-between gap-2">
+					<span className="font-semibold">{prop.name}</span>
+					<span className="font-mono text-muted-foreground text-xs">
+						{prop.items.length} in the repo
+					</span>
+				</p>
+				<p className="text-muted-foreground">{prop.does}</p>
+			</header>
+			<ul className="max-h-72 space-y-1.5 overflow-y-auto text-xs">
+				{prop.items.map((item) => (
+					<li key={item.label}>
+						<a className="font-medium hover:underline" href={item.href}>
+							{item.label}
+						</a>
+						{item.detail && <span className="text-muted-foreground"> · {item.detail}</span>}
+					</li>
+				))}
+			</ul>
+			<ResumeButton onResume={onResume} />
+		</aside>
+	);
+}
+
+/** The day clock in full: every scheduled Station in the order the day runs them. */
+function ClockCard({ now, onResume }: { now: Date | null; onResume: (() => void) | null }) {
+	return (
+		<aside aria-live="polite" className="space-y-3 rounded-2xl border bg-card p-4 text-sm">
+			<header className="space-y-1">
+				<p className="flex items-baseline justify-between gap-2">
+					<span className="font-semibold">The day clock</span>
+					<span className="font-mono text-muted-foreground text-xs">
+						{now ? `now ${utc(now)}` : "UTC"}
+					</span>
+				</p>
+				<p className="text-muted-foreground">
+					One turn a day. The jobs run early, so a draft is waiting when you start your day.
+				</p>
+			</header>
+			<ul className="space-y-1 font-mono text-xs">
+				{SCHEDULED.map((stop) => (
+					<li className="flex justify-between gap-3" key={stop.id}>
+						<span>{stop.name}</span>
+						<span className="text-muted-foreground">{when(stop)}</span>
+					</li>
+				))}
+			</ul>
+			<ResumeButton onResume={onResume} />
 		</aside>
 	);
 }
