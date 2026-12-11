@@ -33,8 +33,8 @@ import {
 	W,
 } from "./geometry";
 
-// The tour: one crate down the line to the shelf, then once round Retest's loop: back to CI, merged
-// with no stamp, and onto the shelf again. Report runs beside it.
+// The tour: one crate down the line and into Vercel's truck. Then Retest takes the last crate off the
+// shelf, round its belt back to CI, merged with no stamp and shipped again. Report runs beside it.
 type Place = keyof typeof CRATE_AT;
 type Step = { at: Place; dwell: number; move?: number; retest?: true };
 const TOUR: Step[] = [
@@ -45,14 +45,17 @@ const TOUR: Step[] = [
 	{ at: "ci", dwell: 2200 },
 	{ at: "merge", dwell: 2600 },
 	{ at: "ship", dwell: 1600 },
-	{ at: "shelf", dwell: 2000 },
-	{ at: "chute", dwell: 0, move: 1800, retest: true },
-	{ at: "return", dwell: 0, move: 1400, retest: true },
+	{ at: "turn", dwell: 0, move: 500 },
+	{ at: "dock", dwell: 2400, move: 1400 },
+	{ at: "pick", dwell: 1200, move: 0, retest: true },
+	{ at: "chute", dwell: 0, move: 600, retest: true },
+	{ at: "return", dwell: 0, move: 1800, retest: true },
 	{ at: "rejoin", dwell: 0, move: 1800, retest: true },
 	{ at: "ci", dwell: 1800, retest: true },
 	{ at: "merge", dwell: 1800, retest: true },
-	{ at: "ship", dwell: 1200, retest: true },
-	{ at: "shelf", dwell: 2200, retest: true },
+	{ at: "ship", dwell: 600, retest: true },
+	{ at: "turn", dwell: 0, move: 500, retest: true },
+	{ at: "dock", dwell: 2400, move: 1400, retest: true },
 ];
 const STOP_OF: Record<Place, StopId | null> = {
 	intake: "intake",
@@ -64,7 +67,9 @@ const STOP_OF: Record<Place, StopId | null> = {
 	ship: "ship",
 	retest: "retest",
 	report: "report",
-	shelf: null,
+	turn: "ship",
+	dock: "ship",
+	pick: "retest",
 	chute: "retest",
 	return: "retest",
 	rejoin: "retest",
@@ -136,7 +141,8 @@ const TINT_CSS = `
 .fx-claude{--tint:var(--fx-claude);--tint-line:var(--fx-claude)}
 .fx-lib{--tint:var(--fx-learn);--tint-line:var(--fx-learn)}
 .fx-you{--tint:var(--fx-you);--tint-line:var(--fx-you-line)}
-.fx-source,.fx-draft,.fx-gh,.fx-claude,.fx-lib,.fx-you{
+.fx-vercel{--tint:var(--foreground);--tint-line:var(--foreground)}
+.fx-source,.fx-draft,.fx-gh,.fx-claude,.fx-lib,.fx-you,.fx-vercel{
   --anatomy-paper:color-mix(in oklab,var(--tint) 14%,var(--anatomy-card));--anatomy-face:var(--anatomy-paper);
   --anatomy-top:color-mix(in oklab,var(--tint) 30%,var(--anatomy-card));--anatomy-lit-top:var(--anatomy-top);
   --anatomy-shade-0:color-mix(in oklab,var(--tint) 46%,var(--anatomy-card));--anatomy-shade-1:color-mix(in oklab,var(--tint) 40%,var(--anatomy-card));
@@ -160,8 +166,8 @@ const TINT_CSS = `
 /**
  * The Factory as a factory floor. One crate, a Source, rides the line: Intake drops it, Triage tags it,
  * you stamp it at the first Gate, Draft turns it into a pull request, CI tests it, you stamp it again,
- * and Ship puts it on the shelf with the live Experiments. Then Retest's belt takes it back to CI, and it is merged
- * again with no stamp. Lessons from both Gates flow back under the floor.
+ * and Ship sends it down a belt into Vercel's truck. Then Retest takes an Experiment off the shelf, round its belt
+ * back to CI, merged with no stamp and shipped again. Lessons from both Gates flow back under the floor.
  */
 export function FactoryScene({ experiments, library }: { experiments: number; library: Prop[] }) {
 	const books = (id: PropId) => library.find((prop) => prop.id === id)?.items.length ?? 0;
@@ -220,8 +226,11 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 				? `The day clock · ${now ? utc(now) : "UTC"}`
 				: `On the shelf · ${onSite}`;
 	const between = (from: number, to: number) => stage > from && stage <= to;
-	const lit = spot === "ci" || spot === "merge" || spot === "ship";
 	const autoMerge = Boolean(here.retest) && spot === "merge";
+	const shipping = spot === "ship" || spot === "turn" || spot === "dock";
+	const lit = spot === "ci" || spot === "merge" || shipping;
+	// The crate Retest takes off the shelf: the last on the top deck, away from it for the whole lap.
+	const taken = stage >= step("pick", true) ? ART.top.length - 1 : -1;
 
 	return (
 		<figure className="iso flex w-full flex-col items-center gap-6">
@@ -258,6 +267,16 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								<g dangerouslySetInnerHTML={html(ART.back)} />
 								<path className="fx-loop" d={LOOP} />
 								<Clock now={now} />
+								{ART.top.map(({ x, svg }, i) => (
+									<g
+										dangerouslySetInnerHTML={html(svg)}
+										key={x}
+										style={still({
+											opacity: i === taken ? 0 : 1,
+											transition: "opacity 300ms ease",
+										})}
+									/>
+								))}
 								<g
 									className={`fx-claude ${spot === "triage" ? "fx-press" : ""}`}
 									dangerouslySetInnerHTML={html(TRIAGE_STAMP)}
@@ -270,8 +289,16 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								/>
 								<g
 									style={{
-										transform: along(at3(spot)),
-										transition: stage === 0 || reduced ? "none" : `transform ${move}ms ${ease}`,
+										transform: along(
+											spot === "pick" ? [ART.top.at(-1)?.x ?? 140, 79, START[2]] : at3(spot),
+										),
+										transition:
+											move === 0 || stage === 0 || reduced ? "none" : `transform ${move}ms ${ease}`,
+										// Loaded into the truck, the crate is gone from view until Retest takes one off the shelf.
+										...still(fade(spot !== "dock", 0)),
+										...(spot === "dock" && !reduced
+											? { transition: `transform ${move}ms ${ease}, opacity 300ms ease ${move}ms` }
+											: {}),
 									}}
 								>
 									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request. */}
@@ -289,7 +316,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 									</g>
 								</g>
 								<g dangerouslySetInnerHTML={html(ART.front)} />
-								<g dangerouslySetInnerHTML={html(spot === "ship" ? LAMP.ship.on : LAMP.ship.off)} />
+								<g dangerouslySetInnerHTML={html(shipping ? LAMP.ship.on : LAMP.ship.off)} />
 								{LAMPS.map(([x, y], i) => (
 									<circle
 										cx={x}
@@ -304,7 +331,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								))}
 								<Gate
 									arms={ARMS.confirm}
-									open={between(step("confirm"), step("shelf"))}
+									open={between(step("confirm"), step("dock"))}
 									still={still}
 									you={ART.you.confirm}
 								/>
@@ -312,7 +339,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 									arms={ARMS.merge}
 									delay={autoMerge ? move : 0}
 									open={
-										between(step("merge"), step("shelf")) ||
+										between(step("merge"), step("dock")) ||
 										between(step("merge", true) - 1, TOUR.length)
 									}
 									still={still}
@@ -349,7 +376,8 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 							{/* Labels: HTML over the figure, so the names stay readable at any size. */}
 							{/* At the Gate where the crate waits, the Stamp button takes the Gate's label place. */}
 							{STOPS.map((stop) =>
-								stop.id === spot && (atGate || autoMerge) ? null : (
+								stop.id === spot && (atGate || autoMerge) ? null : stop.id === "ship" &&
+								  spot === "dock" ? null : (
 									<Label key={stop.id} on={stop.id === shown} stop={stop} />
 								),
 							)}
@@ -367,6 +395,14 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 									<span className="font-semibold">Clock</span>
 									<span>{now ? utc(now) : "UTC"}</span>
 								</Tag>
+							)}
+							{spot === "dock" && (
+								<p
+									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-md border border-foreground bg-card px-1.5 text-[11px] text-foreground shadow-sm"
+									style={{ ...LABEL_AT.ship, ...still(fade(true, move)) }}
+								>
+									Vercel deploys it: live ✓
+								</p>
 							)}
 							{autoMerge && (
 								<p
@@ -427,8 +463,8 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 				</span>
 				<span className="iso-caption">
 					Each Station is one job; the crate waits at each Gate until someone stamps it. Here,
-					that's you. Retest's belt brings every Experiment back to CI, and that time it merges
-					itself.
+					that's you. Retest's belt brings every Experiment back from the shelf to CI, and that time
+					it merges itself.
 				</span>
 			</figcaption>
 		</figure>
@@ -501,8 +537,15 @@ function Dot({ tool }: { tool: Tool }) {
 	);
 }
 
-/** A Station's name, pinned over its machine; the machine's colour says what runs it. Claude's say which model. */
+/** A Station's name, pinned over its machine, and in its colour what runs it: Claude's model, or the tool. */
 function Label({ stop, on }: { stop: Stop; on: boolean }) {
+	const main = stop.tools.find((t) => t !== "GitHub Issues") ?? "You";
+	const [who, color] = stop.brain
+		? [stop.brain.replace("Claude ", ""), "var(--fx-claude)"]
+		: main === "You"
+			? ["you", "var(--fx-you-line)"]
+			: [main, TOOL_COLOR[main]];
+
 	return (
 		<p
 			aria-hidden
@@ -510,9 +553,7 @@ function Label({ stop, on }: { stop: Stop; on: boolean }) {
 			style={LABEL_AT[stop.id]}
 		>
 			<span className="font-semibold">{stop.name.replace("Gate: ", "Gate · ")}</span>
-			{stop.brain && (
-				<span style={{ color: "var(--fx-claude)" }}>{stop.brain.replace("Claude ", "")}</span>
-			)}
+			<span style={{ color }}>{who}</span>
 		</p>
 	);
 }

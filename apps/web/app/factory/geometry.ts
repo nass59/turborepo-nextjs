@@ -4,7 +4,8 @@ import type { PropId } from "@/lib/factory-library";
 
 // The Factory floor, drawn once at module load. World units: x along the back wall, y toward the viewer, z up.
 // The line is an L: Intake, Triage and the first Gate along the back, then Draft at the corner, and CI, the
-// second Gate and Ship coming forward to the shelf of Experiments. Retest's return belt carries them back to CI.
+// second Gate and Ship coming forward. Ship turns each merged crate onto a belt into Vercel's truck. Beside
+// it stands the shelf of live Experiments, and Retest's return belt carries them from there back to CI.
 
 export const W = 640;
 export const H = 420;
@@ -15,11 +16,14 @@ const BELT_Z = 12; // the belt's top
 const BACK_ROW = { x: -156, y: -67, w: 183, d: 14, r: 1 }; // along x, to the corner
 const LEG = { x: 13, y: -53, w: 14, d: 119, r: 1 }; // forward along y, to the shelf
 const SHELF = { x: 8, y: 68, w: 150, d: 22, r: 1 };
-// Retest's return belt, round the open floor: off the shelf's end, back toward Intake, then across into
-// the line just before CI. With the line it closes the loop.
-const OUT = { x: -125, y: 74, w: 133, d: 10, r: 1 }; // along x, from the shelf
-const UP = { x: -125, y: -29, w: 10, d: 103, r: 1 }; // along y, away from the viewer
-const IN = { x: -115, y: -29, w: 128, d: 10, r: 1 }; // along x, into the line
+// Ship's belt, from the line's end to the truck's open back.
+const DISPATCH = { x: -75, y: 56, w: 88, d: 10, r: 1 };
+const TRUCK = { x: -132, y: 48, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits on its far side
+// Retest's return belt, round the right of the floor: off the shelf's far end, back along the side, then
+// across into the line just before CI. With the line it closes the loop.
+const CHUTE = { x: 158, y: 74, w: 10, d: 10, r: 1 }; // along x, off the shelf
+const UP = { x: 158, y: -45, w: 10, d: 119, r: 1 }; // along y, away from the viewer
+const IN = { x: 27, y: -45, w: 131, d: 10, r: 1 }; // along x, into the line
 const CRATE = 10;
 
 export const P = k.fitProjection(
@@ -53,29 +57,32 @@ const halo = (x: number, y: number, w: number, d: number) =>
 const text = (x: number, faceY: number, z: number, words: string, size: number, tone: k.Tone) =>
 	k.faceTextSvg(k.sideMatrix([x, faceY], z, P, "left"), words, { size, tone, anchor: "middle" });
 
-/** Where the crate waits at each Stop of the line, the shelf, then the return belt's three turns. */
-export const CRATE_AT: Partial<Record<StopId | "shelf" | "chute" | "return" | "rejoin", k.Point3>> =
-	{
-		intake: [-137, -60, BELT_Z],
-		triage: [-92, -60, BELT_Z],
-		confirm: [-66, -60, BELT_Z],
-		draft: [20, -60, BELT_Z],
-		ci: [20, -14, BELT_Z],
-		merge: [20, 20, BELT_Z],
-		ship: [20, 50, BELT_Z],
-		shelf: [20, 79, BELT_Z],
-		chute: [-120, 79, BELT_Z],
-		return: [-120, -24, BELT_Z],
-		rejoin: [20, -24, BELT_Z],
-	};
+/** Where the crate waits at each Stop of the line, on Ship's belt, then round Retest's return belt. */
+export const CRATE_AT: Partial<
+	Record<StopId | "turn" | "dock" | "pick" | "chute" | "return" | "rejoin", k.Point3>
+> = {
+	intake: [-137, -60, BELT_Z],
+	triage: [-92, -60, BELT_Z],
+	confirm: [-66, -60, BELT_Z],
+	draft: [20, -60, BELT_Z],
+	ci: [20, -14, BELT_Z],
+	merge: [20, 20, BELT_Z],
+	ship: [20, 50, BELT_Z],
+	turn: [20, 61, BELT_Z],
+	dock: [-70, 61, BELT_Z],
+	pick: [140, 79, BELT_Z],
+	chute: [163, 79, BELT_Z],
+	return: [163, -40, BELT_Z],
+	rejoin: [20, -40, BELT_Z],
+};
 
 /** The return belt's centre line, shelf to CI: the scene runs arrows along it. */
 export const LOOP = k.onTop(
 	[
-		[14, 79],
-		[-120, 79],
-		[-120, -24],
-		[11, -24],
+		[146, 79],
+		[163, 79],
+		[163, -40],
+		[29, -40],
 	],
 	BELT_Z + 0.3,
 	P,
@@ -89,8 +96,8 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 	draft: [18, -86, 24],
 	ci: [43, -12, 18],
 	merge: [50, 26, 16],
-	ship: [20, 47, 34],
-	retest: [-120, 26, 16],
+	ship: [-104, 61, 30],
+	retest: [120, -40, 16],
 	report: [110, BACK, 34],
 };
 
@@ -347,40 +354,72 @@ function draft() {
 	return out.join("");
 }
 
-function returnBelt() {
-	// Retest's belt: the same frame as the line's, a plate at its foot.
+/** A belt on legs, in straight runs: each run's rollers cross the way it goes. */
+function conveyor(runs: [k.Plan, "x" | "y"][]) {
 	const out: string[] = [];
-
-	for (let y = UP.y + 4; y < UP.y + UP.d + 10; y += 26) {
-		out.push(box(UP.x, y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
-		out.push(box(UP.x + UP.w - 2, y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
-	}
-
-	for (const plan of [IN, OUT]) {
-		for (let x = plan.x + 22; x < plan.x + plan.w - 4; x += 26) {
-			out.push(box(x, plan.y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
-			out.push(box(x, plan.y + plan.d - 2, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
-		}
-	}
-
 	const rollers = [];
 
-	for (let y = UP.y + 12; y < UP.y + UP.d - 2; y += 4) {
-		rollers.push(k.lineOnTop([UP.x + 1.5, y], [UP.x + UP.w - 1.5, y], BELT_Z, P));
-	}
+	for (const [plan, along] of runs) {
+		const long = along === "x" ? plan.w : plan.d;
 
-	for (const plan of [IN, OUT]) {
-		for (let x = plan.x + 12; x < plan.x + plan.w - 1; x += 4) {
-			rollers.push(k.lineOnTop([x, plan.y + 1.5], [x, plan.y + plan.d - 1.5], BELT_Z, P));
+		for (let t = 4; t < long - 2; t += 26) {
+			const [x, y] = along === "x" ? [plan.x + t, plan.y] : [plan.x, plan.y + t];
+			const [x2, y2] = along === "x" ? [x, plan.y + plan.d - 2] : [plan.x + plan.w - 2, y];
+			out.push(
+				box(x, y, 2, 2, 0, BELT_Z - 3, "lo", 0.2),
+				box(x2, y2, 2, 2, 0, BELT_Z - 3, "lo", 0.2),
+			);
+		}
+
+		for (let t = 2; t < long - 1; t += 4) {
+			rollers.push(
+				along === "x"
+					? k.lineOnTop([plan.x + t, plan.y + 1.5], [plan.x + t, plan.y + plan.d - 1.5], BELT_Z, P)
+					: k.lineOnTop([plan.x + 1.5, plan.y + t], [plan.x + plan.w - 1.5, plan.y + t], BELT_Z, P),
+			);
 		}
 	}
 
-	for (const plan of [IN, UP, OUT]) {
+	for (const [plan] of runs) {
 		out.push(S(k.slabOf(plan, BELT_Z - 3, 3, P, 3, 0.3), { tone: "mid" }));
 	}
 
 	out.push(L(rollers.join(""), { tone: "faint" }));
-	out.push(plate("retest", -60, OUT.y + OUT.d, 1));
+
+	return out.join("");
+}
+
+function returnBelt() {
+	// Retest's belt, a plate under its run into the line.
+	return (
+		conveyor([
+			[IN, "x"],
+			[UP, "y"],
+			[CHUTE, "x"],
+		]) + plate("retest", 100, IN.y + IN.d, 1)
+	);
+}
+
+function truck() {
+	// Vercel's truck, backed up to Ship's belt: a cargo box open at the back, a cab, wheels and a sign.
+	const cab = { x: TRUCK.x - 22, y: TRUCK.y + 2, w: 22, d: 22, r: 2 };
+	const out = [halo(cab.x, TRUCK.y, TRUCK.w + cab.w, TRUCK.d)];
+
+	for (const x of [cab.x + 6, TRUCK.x + 8, TRUCK.x + 38]) {
+		out.push(box(x, TRUCK.y - 1, 10, 3, 0, 8, "lo", 0.4));
+	}
+
+	out.push(S(k.slabOf(cab, 6, 22, P, 4, 0.8), { tone: "mid" }));
+	out.push(box(cab.x + 4, cab.y + cab.d, 14, 0.6, 18, 7, "lo", 0.2)); // the side window
+	out.push(S(k.slabOf(TRUCK, 6, 30, P, 3, 0.6), { tone: "mid" }));
+	out.push(L(k.sideSeam(TRUCK, 32, P, 3), { tone: "faint" }));
+	out.push(box(TRUCK.x + TRUCK.w - 0.6, TRUCK.y + 3, 1, TRUCK.d - 6, 8, 25, "lo", 0.2)); // the open back
+	out.push(text(TRUCK.x + TRUCK.w / 2, TRUCK.y + TRUCK.d, 22, "TO THE SITE", 4, "mid"));
+	out.push(text(TRUCK.x + TRUCK.w / 2, TRUCK.y + TRUCK.d, 16, "ON EVERY MERGE", 2.4, "lo"));
+
+	for (const x of [cab.x + 6, TRUCK.x + 8, TRUCK.x + 38]) {
+		out.push(box(x, TRUCK.y + TRUCK.d - 2, 10, 3, 0, 8, "lo", 0.4));
+	}
 
 	return out.join("");
 }
@@ -549,10 +588,13 @@ function shelf(count: number) {
 	}
 
 	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
-	out.push(...filled.filter(([, , z]) => z >= BELT_Z).map(crateOnShelf));
 
 	return out.join("");
 }
+
+/** The crates on the shelf's top deck, left to right: the scene draws them, so Retest can take the last. */
+export const topCrates = (count: number) =>
+	[44, 68, 92, 116, 140].slice(0, count).map((x) => ({ x, svg: crateOnShelf([x, 79, BELT_Z]) }));
 
 function crateOnShelf([x, y, z]: k.Point3) {
 	const c = CRATE / 2;
@@ -682,8 +724,8 @@ function clockBack() {
 }
 
 // Each machine wears the colour of what runs it: GitHub Actions, Claude, you, or the library the agents read.
-// Vercel's Ship, the belt and the shelf stay plain.
-const tint = (who: "gh" | "claude" | "you" | "lib", svg: string) =>
+// The belts and the shelf stay plain.
+const tint = (who: "gh" | "claude" | "you" | "lib" | "vercel", svg: string) =>
 	`<g class="fx-${who}">${svg}</g>`;
 
 export const art = (experiments: number, skills: number, rules: number) => ({
@@ -695,13 +737,15 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 		tint("gh", intakeBack()) +
 		tint("claude", triage() + draft()) +
 		tint("gh", ciBack()) +
-		shipBack() +
+		tint("vercel", shipBack() + truck()) +
 		gatePost(-52, -74) +
 		gatePost(6, 32) +
 		tint("gh", returnBelt()) +
 		belt() +
+		conveyor([[DISPATCH, "x"]]) +
 		shelf(experiments),
 	crate: { source: crate("source"), draft: crate("draft") },
-	front: tint("gh", intakeFront() + ciFront()) + shipFront(),
+	front: tint("gh", intakeFront() + ciFront()) + tint("vercel", shipFront()),
 	you: { confirm: tint("you", you(-34, -44)), merge: tint("you", you(50, 26)) },
+	top: topCrates(experiments),
 });
