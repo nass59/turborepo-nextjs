@@ -16,7 +16,6 @@ import {
 	ARMS,
 	art,
 	at,
-	CARRIAGE,
 	CLOCK,
 	CLOCK_AT,
 	CRATE_AT,
@@ -25,6 +24,7 @@ import {
 	LAMP,
 	LAMPS,
 	LEARN,
+	LOOP,
 	P,
 	PICK_AT,
 	PROP_AT,
@@ -33,22 +33,48 @@ import {
 	W,
 } from "./geometry";
 
-// The line in travel order, the shelf last. Retest and Report run beside it.
-const LINE = ["intake", "triage", "confirm", "draft", "ci", "merge", "ship", "shelf"] as const;
-type Spot = (typeof LINE)[number];
-const at3 = (spot: Spot) => CRATE_AT[spot] ?? [0, 0, 0];
+// The tour: one crate down the line to the shelf, then once round Retest's loop: back to CI, merged
+// with no stamp, and onto the shelf again. Report runs beside it.
+type Place = keyof typeof CRATE_AT;
+type Step = { at: Place; dwell: number; move?: number; retest?: true };
+const TOUR: Step[] = [
+	{ at: "intake", dwell: 1600 },
+	{ at: "triage", dwell: 1800 },
+	{ at: "confirm", dwell: 2600 },
+	{ at: "draft", dwell: 2400 },
+	{ at: "ci", dwell: 2200 },
+	{ at: "merge", dwell: 2600 },
+	{ at: "ship", dwell: 1600 },
+	{ at: "shelf", dwell: 2000 },
+	{ at: "chute", dwell: 0, move: 1800, retest: true },
+	{ at: "return", dwell: 0, move: 1400, retest: true },
+	{ at: "rejoin", dwell: 0, move: 1800, retest: true },
+	{ at: "ci", dwell: 1800, retest: true },
+	{ at: "merge", dwell: 1800, retest: true },
+	{ at: "ship", dwell: 1200, retest: true },
+	{ at: "shelf", dwell: 2200, retest: true },
+];
+const STOP_OF: Record<Place, StopId | null> = {
+	intake: "intake",
+	triage: "triage",
+	confirm: "confirm",
+	draft: "draft",
+	ci: "ci",
+	merge: "merge",
+	ship: "ship",
+	retest: "retest",
+	report: "report",
+	shelf: null,
+	chute: "retest",
+	return: "retest",
+	rejoin: "retest",
+};
+const stopOf = (step: Step) => (step.retest ? "retest" : STOP_OF[step.at]);
+const step = (at: Place, retest = false) =>
+	TOUR.findIndex((s) => s.at === at && Boolean(s.retest) === retest);
+const at3 = (place: Place) => CRATE_AT[place] ?? [0, 0, 0];
 const START = at3("intake");
 const MOVE = 900; // ms from one Stop to the next
-const DWELL: Record<Spot, number> = {
-	intake: 1600,
-	triage: 1800,
-	confirm: 2600,
-	draft: 2400,
-	ci: 2200,
-	merge: 2600,
-	ship: 1600,
-	shelf: 2200,
-};
 const VIEW = { x: 0, y: 0, w: W, h: H };
 
 const along = ([x, y, z]: k.Point3) => {
@@ -99,20 +125,18 @@ const rise = (dz: number) => {
 	return `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
 };
 
-// Along the gantry by a world distance, for the Retest carriage.
-const slide = (dx: number) => {
-	const [x, y] = k.axisVector(P, [dx, 0, 0]);
-
-	return `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
-};
-
-// One colour per kind of content: teal Source, yellow draft, olive lessons. Shared with the legend.
+// What rides the line: a teal Source, then a purple pull request; olive is what the agents read and learn.
+// Who runs each machine: blue GitHub Actions, orange Claude, yellow you. Shared with the legend.
 const TINT_CSS = `
-.iso{--fx-source:#00696c;--fx-learn:#7a785f;--fx-draft:var(--primary);--fx-draft-line:color-mix(in oklab,var(--primary) 55%,#000)}
-.dark .iso{--fx-source:#7dd5d7;--fx-learn:#cbc998;--fx-draft-line:var(--primary)}
+.iso{--fx-source:#00696c;--fx-learn:#7a785f;--fx-draft:#8250df;--fx-gh:#0969da;--fx-claude:#c15f3c;--fx-you:var(--primary);--fx-you-line:color-mix(in oklab,var(--primary) 55%,#000)}
+.dark .iso{--fx-source:#7dd5d7;--fx-learn:#cbc998;--fx-draft:#a371f7;--fx-gh:#4493f8;--fx-claude:#d97757;--fx-you-line:var(--primary)}
 .fx-source{--tint:var(--fx-source);--tint-line:var(--fx-source)}
-.fx-draft{--tint:var(--fx-draft);--tint-line:var(--fx-draft-line)}
-.fx-source,.fx-draft{
+.fx-draft{--tint:var(--fx-draft);--tint-line:var(--fx-draft)}
+.fx-gh{--tint:var(--fx-gh);--tint-line:var(--fx-gh)}
+.fx-claude{--tint:var(--fx-claude);--tint-line:var(--fx-claude)}
+.fx-lib{--tint:var(--fx-learn);--tint-line:var(--fx-learn)}
+.fx-you{--tint:var(--fx-you);--tint-line:var(--fx-you-line)}
+.fx-source,.fx-draft,.fx-gh,.fx-claude,.fx-lib,.fx-you{
   --anatomy-paper:color-mix(in oklab,var(--tint) 14%,var(--anatomy-card));--anatomy-face:var(--anatomy-paper);
   --anatomy-top:color-mix(in oklab,var(--tint) 30%,var(--anatomy-card));--anatomy-lit-top:var(--anatomy-top);
   --anatomy-shade-0:color-mix(in oklab,var(--tint) 46%,var(--anatomy-card));--anatomy-shade-1:color-mix(in oklab,var(--tint) 40%,var(--anatomy-card));
@@ -120,7 +144,8 @@ const TINT_CSS = `
   --anatomy-lit-shade:var(--anatomy-shade-1);
   --anatomy-hi:var(--tint-line);--anatomy-mid:var(--tint-line);--anatomy-lo:color-mix(in oklab,var(--tint-line) 60%,var(--anatomy-card));--anatomy-lit:var(--tint-line)}
 .fx-learn{fill:none;stroke:var(--fx-learn);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:3 9}
-.fx-learn[data-on]{animation:fx-flow 1.6s linear 2}
+.fx-learn{animation:fx-flow 1.6s linear infinite}
+.fx-loop{fill:none;stroke:var(--fx-gh);stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:2 10;animation:fx-flow 1.2s linear infinite}
 @keyframes fx-flow{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
 .fx-drop{animation:fx-drop 520ms cubic-bezier(0.5,0,0.9,0.6) both}
 @keyframes fx-drop{from{transform:${rise(16)};opacity:0}30%{opacity:1}to{transform:none}}
@@ -130,12 +155,13 @@ const TINT_CSS = `
 @keyframes fx-work{50%{transform:${rise(-4)}}}
 .fx-pick{fill:transparent;cursor:pointer;outline:none}
 .fx-pick:focus-visible{stroke:var(--ring);stroke-width:1.5;vector-effect:non-scaling-stroke}
-@media (prefers-reduced-motion:reduce){.fx-drop,.fx-press,.fx-work,.fx-learn[data-on]{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.fx-drop,.fx-press,.fx-work,.fx-learn,.fx-loop{animation:none}}`;
 
 /**
  * The Factory as a factory floor. One crate, a Source, rides the line: Intake drops it, Triage tags it,
  * you stamp it at the first Gate, Draft turns it into a pull request, CI tests it, you stamp it again,
- * and Ship puts it on the shelf with the live Experiments. Lessons from both Gates flow back under the floor.
+ * and Ship puts it on the shelf with the live Experiments. Then Retest's belt takes it back to CI, and it is merged
+ * again with no stamp. Lessons from both Gates flow back under the floor.
  */
 export function FactoryScene({ experiments, library }: { experiments: number; library: Prop[] }) {
 	const books = (id: PropId) => library.find((prop) => prop.id === id)?.items.length ?? 0;
@@ -148,10 +174,11 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 	// A click or Enter pins a Station until "Resume the tour"; a hover only previews it.
 	const [held, setHeld] = useState<Pick | null>(null);
 	const [hover, setHover] = useState<Pick | null>(null);
-	const retest = useRetest(ART.top.length, reduced);
 	const now = useNow();
-	const spot = LINE[stage] ?? "intake";
-	const atGate = spot === "confirm" || spot === "merge";
+	const here = TOUR[stage] ?? { at: "intake", dwell: 0 };
+	const spot = here.at;
+	const atGate = !here.retest && (spot === "confirm" || spot === "merge");
+	const move = here.move ?? MOVE;
 
 	// The tour moves the crate on by itself between Stations. At a Gate it waits for a stamp.
 	useEffect(() => {
@@ -159,14 +186,14 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 			return;
 		}
 
-		const next = setTimeout(() => setStage((s) => (s + 1) % LINE.length), DWELL[spot] + MOVE);
+		const next = setTimeout(() => setStage((s) => (s + 1) % TOUR.length), here.dwell + move);
 
 		return () => clearTimeout(next);
-	}, [spot, held, hover, reduced, atGate]);
+	}, [here, move, held, hover, reduced, atGate]);
 
 	const hold = (id: Pick) => {
 		setHeld(id);
-		const i = LINE.findIndex((spot) => spot === id);
+		const i = TOUR.findIndex((s) => stopOf(s) === id);
 
 		if (i >= 0) {
 			setStage(i);
@@ -181,7 +208,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 	const still = (style: CSSProperties): CSSProperties =>
 		reduced ? { ...style, transition: "none" } : style;
 
-	const shown = hover ?? held ?? (spot === "shelf" ? null : spot);
+	const shown = hover ?? held ?? stopOf(here);
 	const s = STOPS.find((stop) => stop.id === shown);
 	const prop = library.find((item) => item.id === shown);
 	const onSite = `${experiments} Experiment${experiments === 1 ? "" : "s"} on the site`;
@@ -192,8 +219,9 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 			: shown === "clock"
 				? `The day clock · ${now ? utc(now) : "UTC"}`
 				: `On the shelf · ${onSite}`;
-	const past = (id: Spot) => stage > LINE.indexOf(id);
-	const lit = stage >= LINE.indexOf("ci") && stage < LINE.indexOf("shelf");
+	const between = (from: number, to: number) => stage > from && stage <= to;
+	const lit = spot === "ci" || spot === "merge" || spot === "ship";
+	const autoMerge = Boolean(here.retest) && spot === "merge";
 
 	return (
 		<figure className="iso flex w-full flex-col items-center gap-6">
@@ -206,7 +234,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 						Fig 1
 					</span>
 					<span className="iso-plate-corner" data-corner="title">
-						One Source, start to shelf
+						One Source, round the loop
 					</span>
 					<span className="iso-plate-corner" data-corner="hint">
 						Hover to preview, click to pin
@@ -225,44 +253,25 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 							>
 								<g dangerouslySetInnerHTML={html(ART.under)} />
-								<path
-									className="fx-learn"
-									d={LEARN.toTriage}
-									data-on={stage === 3 ? "" : undefined}
-									key={`t${stage === 3}`}
-								/>
-								<path
-									className="fx-learn"
-									d={LEARN.toDraft}
-									data-on={stage === 6 ? "" : undefined}
-									key={`d${stage === 6}`}
-								/>
+								<path className="fx-learn" d={LEARN.toTriage} />
+								<path className="fx-learn" d={LEARN.toDraft} />
 								<g dangerouslySetInnerHTML={html(ART.back)} />
+								<path className="fx-loop" d={LOOP} />
 								<Clock now={now} />
-								{ART.top.map(({ x, svg }, i) => (
-									<g
-										dangerouslySetInnerHTML={html(svg)}
-										key={x}
-										style={still({
-											transform: retest.lifted && retest.slot === i ? rise(3) : "none",
-											transition: "transform 300ms ease-out",
-										})}
-									/>
-								))}
 								<g
-									className={spot === "triage" ? "fx-press" : undefined}
+									className={`fx-claude ${spot === "triage" ? "fx-press" : ""}`}
 									dangerouslySetInnerHTML={html(TRIAGE_STAMP)}
 									key={`stamp-${spot === "triage"}`}
 								/>
 								<g
-									className={spot === "draft" ? "fx-work" : undefined}
+									className={`fx-claude ${spot === "draft" ? "fx-work" : ""}`}
 									dangerouslySetInnerHTML={html(DRAFT_WRIST)}
 									key={`wrist-${spot === "draft"}`}
 								/>
 								<g
 									style={{
 										transform: along(at3(spot)),
-										transition: stage === 0 || reduced ? "none" : `transform ${MOVE}ms ${ease}`,
+										transition: stage === 0 || reduced ? "none" : `transform ${move}ms ${ease}`,
 									}}
 								>
 									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request. */}
@@ -289,27 +298,25 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 										key={x}
 										r="0.9"
 										style={still({
-											transition: `fill 200ms ease ${lit && stage === 4 ? MOVE + i * 300 : 0}ms`,
+											transition: `fill 200ms ease ${spot === "ci" ? move + i * 300 : 0}ms`,
 										})}
 									/>
 								))}
 								<Gate
 									arms={ARMS.confirm}
-									open={past("confirm")}
+									open={between(step("confirm"), step("shelf"))}
 									still={still}
 									you={ART.you.confirm}
 								/>
-								<Gate arms={ARMS.merge} open={past("merge")} still={still} you={ART.you.merge} />
-								<g dangerouslySetInnerHTML={html(ART.gantry)} />
-								<g
-									dangerouslySetInnerHTML={html(retest.lifted ? LAMP.retest.on : LAMP.retest.off)}
-								/>
-								<g
-									dangerouslySetInnerHTML={html(CARRIAGE)}
-									style={still({
-										transform: slide((ART.top[retest.slot]?.x ?? 44) - 44),
-										transition: `transform ${MOVE}ms ${ease}`,
-									})}
+								<Gate
+									arms={ARMS.merge}
+									delay={autoMerge ? move : 0}
+									open={
+										between(step("merge"), step("shelf")) ||
+										between(step("merge", true) - 1, TOUR.length)
+									}
+									still={still}
+									you={ART.you.merge}
 								/>
 								{library.map((item) => (
 									<Picker
@@ -342,31 +349,31 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 							{/* Labels: HTML over the figure, so the names stay readable at any size. */}
 							{/* At the Gate where the crate waits, the Stamp button takes the Gate's label place. */}
 							{STOPS.map((stop) =>
-								stop.id === spot && atGate ? null : (
+								stop.id === spot && (atGate || autoMerge) ? null : (
 									<Label key={stop.id} on={stop.id === shown} stop={stop} />
 								),
 							)}
-							{library.map((item) => (
-								<Tag
-									at={TAG_AT[item.id]}
-									below={item.id === "context"}
-									key={item.id}
-									on={item.id === shown}
-								>
-									<span className="font-semibold">{item.name}</span>
-									<span>{item.items.length}</span>
+							{/* The library's labels show only while one is picked: the wall already names them. */}
+							{library.map((item) =>
+								item.id === shown ? (
+									<Tag at={TAG_AT[item.id]} below={item.id === "context"} key={item.id}>
+										<span className="font-semibold">{item.name}</span>
+										<span>{item.items.length}</span>
+									</Tag>
+								) : null,
+							)}
+							{shown === "clock" && (
+								<Tag at={TAG_AT.clock}>
+									<span className="font-semibold">Clock</span>
+									<span>{now ? utc(now) : "UTC"}</span>
 								</Tag>
-							))}
-							<Tag at={TAG_AT.clock} on={shown === "clock"}>
-								<span className="font-semibold">Clock</span>
-								<span>{now ? utc(now) : "UTC"}</span>
-							</Tag>
-							{retest.lifted && (
+							)}
+							{autoMerge && (
 								<p
-									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute rounded-md border border-[#2ead33] bg-card px-1.5 text-[11px] text-foreground shadow-sm"
-									style={pin([ART.top[retest.slot]?.x ?? 44, 79, 50])}
+									className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-md border border-[#2ead33] bg-card px-1.5 text-[11px] text-foreground shadow-sm"
+									style={{ ...LABEL_AT.merge, ...still(fade(true, move)) }}
 								>
-									re-tested, auto-merge ✓
+									green, merges itself ✓
 								</p>
 							)}
 							{/* At a Gate the crate waits for a stamp: here, the visitor is the maintainer. */}
@@ -409,12 +416,19 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 					<Key color="var(--fx-source)">Source: a release worth a look</Key>
 					<Key color="var(--fx-draft)">Draft: the Experiment, as a pull request</Key>
 					<Key color="var(--fx-learn)">
-						Lessons: your reasons and reviews, back to Triage and Draft
+						What the agents read: skills, rules, context, your lessons
 					</Key>
+				</span>
+				<span className="iso-keys">
+					<Key color="var(--fx-gh)">Runs on GitHub Actions</Key>
+					<Key color="var(--fx-claude)">Thinks with Claude</Key>
+					<Key color="var(--fx-you)">You, at the Gates</Key>
+					<Key color="var(--foreground)">Ships on Vercel</Key>
 				</span>
 				<span className="iso-caption">
 					Each Station is one job; the crate waits at each Gate until someone stamps it. Here,
-					that's you.
+					that's you. Retest's belt brings every Experiment back to CI, and that time it merges
+					itself.
 				</span>
 			</figcaption>
 		</figure>
@@ -427,16 +441,18 @@ function Gate({
 	open,
 	you,
 	still,
+	delay = 0,
 }: {
 	arms: { open: string; closed: string };
 	open: boolean;
 	you: string;
 	still: (style: CSSProperties) => CSSProperties;
+	delay?: number;
 }) {
 	return (
 		<>
 			<g style={still(fade(!open))} dangerouslySetInnerHTML={html(arms.closed)} />
-			<g style={still(fade(open))} dangerouslySetInnerHTML={html(arms.open)} />
+			<g style={still(fade(open, delay))} dangerouslySetInnerHTML={html(arms.open)} />
 			<g dangerouslySetInnerHTML={html(you)} />
 		</>
 	);
@@ -453,9 +469,9 @@ function Key({ color, children }: { color: string; children: ReactNode }) {
 
 // Each tool's own colour, on a small dot beside its name: the drawing keeps its three content colours.
 const TOOL_COLOR: Record<Tool, string> = {
-	"GitHub Actions": "#2088ff",
-	"GitHub Issues": "#8250df",
-	"Claude Code": "#d97757",
+	"GitHub Actions": "var(--fx-gh)",
+	"GitHub Issues": "var(--fx-draft)",
+	"Claude Code": "var(--fx-claude)",
 	"AI Gateway": "var(--foreground)",
 	Turborepo: "#ff1e56",
 	Vitest: "#6e9f18",
@@ -485,20 +501,18 @@ function Dot({ tool }: { tool: Tool }) {
 	);
 }
 
-/** A Station's name and what thinks or runs for it, pinned over its machine. Wide figures only. */
+/** A Station's name, pinned over its machine; the machine's colour says what runs it. Claude's say which model. */
 function Label({ stop, on }: { stop: Stop; on: boolean }) {
-	const main =
-		stop.tools.find((t) => t !== "You" && t !== "GitHub Issues") ?? stop.tools[0] ?? "You";
-
 	return (
 		<p
 			aria-hidden
 			className={`-translate-x-1/2 -translate-y-full pointer-events-none absolute hidden items-center gap-1.5 whitespace-nowrap rounded-md border bg-card/90 px-1.5 py-0.5 text-[11px] text-muted-foreground shadow-sm transition-colors duration-200 @3xl:flex ${on ? "border-foreground text-foreground" : ""}`}
 			style={LABEL_AT[stop.id]}
 		>
-			<Dot tool={stop.kind === "gate" ? "You" : stop.brain ? "Claude Code" : main} />
 			<span className="font-semibold">{stop.name.replace("Gate: ", "Gate · ")}</span>
-			<span>{stop.brain ?? (stop.kind === "gate" ? "you" : main)}</span>
+			{stop.brain && (
+				<span style={{ color: "var(--fx-claude)" }}>{stop.brain.replace("Claude ", "")}</span>
+			)}
 		</p>
 	);
 }
@@ -536,7 +550,7 @@ function StationCard({
 				<p className="font-semibold">The shelf: the live site</p>
 				<p className="text-muted-foreground">
 					{onSite}. Next.js on Vercel, built with Turborepo; Redis counts each visitor's Runs. Each
-					morning, Retest runs again the Experiments whose framework versions changed.
+					morning, Retest's belt takes back to CI the Experiments whose framework versions changed.
 				</p>
 				{resume}
 			</aside>
@@ -648,48 +662,27 @@ function Picker({
 /** A small label pinned over an object of the library. Wide figures only, like the Station labels. */
 function Tag({
 	at: point,
-	on,
 	below = false,
 	children,
 }: {
 	at: k.Point3;
-	on: boolean;
 	below?: boolean;
 	children: ReactNode;
 }) {
 	return (
 		<p
 			aria-hidden
-			className={`-translate-x-1/2 pointer-events-none absolute hidden items-center gap-1.5 whitespace-nowrap rounded-md border bg-card/90 px-1.5 py-0.5 text-[11px] text-muted-foreground shadow-sm transition-colors duration-200 @3xl:flex ${below ? "translate-y-1" : "-translate-y-full"} ${on ? "border-foreground text-foreground" : ""}`}
+			className={`-translate-x-1/2 pointer-events-none absolute hidden items-center gap-1.5 whitespace-nowrap rounded-md border border-foreground bg-card/90 px-1.5 py-0.5 text-[11px] text-foreground shadow-sm @3xl:flex ${below ? "translate-y-1" : "-translate-y-full"}`}
 			style={pin(point)}
 		>
-			<span aria-hidden className="size-2 shrink-0 rounded-full bg-muted-foreground" />
+			<span
+				aria-hidden
+				className="size-2 shrink-0 rounded-full"
+				style={{ background: "var(--fx-learn)" }}
+			/>
 			{children}
 		</p>
 	);
-}
-
-/** Retest's carriage: it moves over each crate on the shelf, lifts it, re-tests it and puts it back. */
-function useRetest(crates: number, reduced: boolean) {
-	const [state, setState] = useState({ slot: 0, lifted: false });
-
-	useEffect(() => {
-		if (reduced || crates === 0) {
-			return;
-		}
-
-		const tick = setTimeout(
-			() =>
-				setState(({ slot, lifted }) =>
-					lifted ? { slot: (slot + 1) % crates, lifted: false } : { slot, lifted: true },
-				),
-			state.lifted ? 1600 : MOVE + 500,
-		);
-
-		return () => clearTimeout(tick);
-	}, [state, crates, reduced]);
-
-	return state;
 }
 
 /** The time, read only in the browser (the page is built once), then every minute. */

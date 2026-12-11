@@ -4,7 +4,7 @@ import type { PropId } from "@/lib/factory-library";
 
 // The Factory floor, drawn once at module load. World units: x along the back wall, y toward the viewer, z up.
 // The line is an L: Intake, Triage and the first Gate along the back, then Draft at the corner, and CI, the
-// second Gate and Ship coming forward to the shelf of Experiments. Retest rides a gantry over the shelf.
+// second Gate and Ship coming forward to the shelf of Experiments. Retest's return belt carries them back to CI.
 
 export const W = 640;
 export const H = 420;
@@ -15,6 +15,11 @@ const BELT_Z = 12; // the belt's top
 const BACK_ROW = { x: -156, y: -67, w: 183, d: 14, r: 1 }; // along x, to the corner
 const LEG = { x: 13, y: -53, w: 14, d: 119, r: 1 }; // forward along y, to the shelf
 const SHELF = { x: 8, y: 68, w: 150, d: 22, r: 1 };
+// Retest's return belt, round the open floor: off the shelf's end, back toward Intake, then across into
+// the line just before CI. With the line it closes the loop.
+const OUT = { x: -125, y: 74, w: 133, d: 10, r: 1 }; // along x, from the shelf
+const UP = { x: -125, y: -29, w: 10, d: 103, r: 1 }; // along y, away from the viewer
+const IN = { x: -115, y: -29, w: 128, d: 10, r: 1 }; // along x, into the line
 const CRATE = 10;
 
 export const P = k.fitProjection(
@@ -48,17 +53,33 @@ const halo = (x: number, y: number, w: number, d: number) =>
 const text = (x: number, faceY: number, z: number, words: string, size: number, tone: k.Tone) =>
 	k.faceTextSvg(k.sideMatrix([x, faceY], z, P, "left"), words, { size, tone, anchor: "middle" });
 
-/** Where the crate waits at each Stop of the line, the shelf last. */
-export const CRATE_AT: Partial<Record<StopId | "shelf", k.Point3>> = {
-	intake: [-137, -60, BELT_Z],
-	triage: [-92, -60, BELT_Z],
-	confirm: [-66, -60, BELT_Z],
-	draft: [20, -60, BELT_Z],
-	ci: [20, -14, BELT_Z],
-	merge: [20, 20, BELT_Z],
-	ship: [20, 50, BELT_Z],
-	shelf: [20, 79, BELT_Z],
-};
+/** Where the crate waits at each Stop of the line, the shelf, then the return belt's three turns. */
+export const CRATE_AT: Partial<Record<StopId | "shelf" | "chute" | "return" | "rejoin", k.Point3>> =
+	{
+		intake: [-137, -60, BELT_Z],
+		triage: [-92, -60, BELT_Z],
+		confirm: [-66, -60, BELT_Z],
+		draft: [20, -60, BELT_Z],
+		ci: [20, -14, BELT_Z],
+		merge: [20, 20, BELT_Z],
+		ship: [20, 50, BELT_Z],
+		shelf: [20, 79, BELT_Z],
+		chute: [-120, 79, BELT_Z],
+		return: [-120, -24, BELT_Z],
+		rejoin: [20, -24, BELT_Z],
+	};
+
+/** The return belt's centre line, shelf to CI: the scene runs arrows along it. */
+export const LOOP = k.onTop(
+	[
+		[14, 79],
+		[-120, 79],
+		[-120, -24],
+		[11, -24],
+	],
+	BELT_Z + 0.3,
+	P,
+);
 
 /** Where a pointer or a tap picks each Stop: the middle of its machine. */
 export const PICK_AT: Record<StopId, k.Point3> = {
@@ -69,7 +90,7 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 	ci: [43, -12, 18],
 	merge: [50, 26, 16],
 	ship: [20, 47, 34],
-	retest: [100, 78, 30],
+	retest: [-120, 26, 16],
 	report: [110, BACK, 34],
 };
 
@@ -326,6 +347,44 @@ function draft() {
 	return out.join("");
 }
 
+function returnBelt() {
+	// Retest's belt: the same frame as the line's, a plate at its foot.
+	const out: string[] = [];
+
+	for (let y = UP.y + 4; y < UP.y + UP.d + 10; y += 26) {
+		out.push(box(UP.x, y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
+		out.push(box(UP.x + UP.w - 2, y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
+	}
+
+	for (const plan of [IN, OUT]) {
+		for (let x = plan.x + 22; x < plan.x + plan.w - 4; x += 26) {
+			out.push(box(x, plan.y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
+			out.push(box(x, plan.y + plan.d - 2, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
+		}
+	}
+
+	const rollers = [];
+
+	for (let y = UP.y + 12; y < UP.y + UP.d - 2; y += 4) {
+		rollers.push(k.lineOnTop([UP.x + 1.5, y], [UP.x + UP.w - 1.5, y], BELT_Z, P));
+	}
+
+	for (const plan of [IN, OUT]) {
+		for (let x = plan.x + 12; x < plan.x + plan.w - 1; x += 4) {
+			rollers.push(k.lineOnTop([x, plan.y + 1.5], [x, plan.y + plan.d - 1.5], BELT_Z, P));
+		}
+	}
+
+	for (const plan of [IN, UP, OUT]) {
+		out.push(S(k.slabOf(plan, BELT_Z - 3, 3, P, 3, 0.3), { tone: "mid" }));
+	}
+
+	out.push(L(rollers.join(""), { tone: "faint" }));
+	out.push(plate("retest", -60, OUT.y + OUT.d, 1));
+
+	return out.join("");
+}
+
 function belt() {
 	// The conveyor: a frame on legs, a belt with roller seams, and side rails.
 	const out: string[] = [];
@@ -454,15 +513,13 @@ function shipFront() {
 	return out.join("");
 }
 
-/** The beacon on Ship's lintel and the auto-merge lamp on Retest's gantry, off and on. */
+/** The beacon on Ship's lintel, off and on. */
 const lamp = (x: number, y: number, z: number) => (on: boolean) =>
 	S(k.cylinder(x, y, 1.6, z, 0.8, P, 16, 0.2), { tone: "mid" }) +
 	S(k.cylinder(x, y, 1.2, z + 0.8, 2, P, 16, 0.5), { tone: on ? "hi" : "lo", lit: on });
 const beacon = lamp(30, 49, 41);
-const autoMerge = lamp(155, 79, 42);
 export const LAMP = {
 	ship: { off: beacon(false), on: beacon(true) },
-	retest: { off: autoMerge(false), on: autoMerge(true) },
 };
 
 /** How many crates the shelf holds. */
@@ -492,13 +549,10 @@ function shelf(count: number) {
 	}
 
 	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
+	out.push(...filled.filter(([, , z]) => z >= BELT_Z).map(crateOnShelf));
 
 	return out.join("");
 }
-
-/** The crates on the shelf's top deck, left to right: Retest lifts each in turn. */
-export const topCrates = (count: number) =>
-	[44, 68, 92, 116, 140].slice(0, count).map((x) => ({ x, svg: crateOnShelf([x, 79, BELT_Z]) }));
 
 function crateOnShelf([x, y, z]: k.Point3) {
 	const c = CRATE / 2;
@@ -537,28 +591,11 @@ function crate(kind: "source" | "draft") {
 	return out.join("");
 }
 
-function gantry() {
-	// Retest's gantry: two posts and a beam over the shelf. The carriage moves on its own (see the scene).
-	const out = [box(2, 76, 4, 6, 0, 34, "mid"), box(158, 76, 4, 6, 0, 34, "mid")];
-	out.push(box(2, 76, 160, 6, 34, 8, "mid", 0.5));
-	out.push(L(k.lineOnTop([6, 79], [158, 79], 42, P), { tone: "faint" }));
-	out.push(plate("retest", 120, 82, 34));
-
-	return out.join("");
-}
-
-/** The Retest carriage, at rest over the first slot; the scene slides it along the beam. */
-export const CARRIAGE = [
-	box(38, 75, 12, 8, 27, 7, "hi", 0.5),
-	S(k.cylinder(44, 79, 0.8, 23, 4, P, 10), { tone: "mid", crease: "none" }),
-	box(40, 76, 8, 6, 21.5, 1.5, "mid"),
-	D([at(44, 83, 31)], { size: 0.5 }),
-].join("");
-
 function binders(count: number) {
 	// The skills: a wall shelf of binders between Triage and Draft, one per skill in .claude/skills.
 	const out = [box(-62, BACK, 2, 6, 23, 5, "mid"), box(-20, BACK, 2, 6, 23, 5, "mid")];
 	out.push(box(-66, BACK, 52, 8, 28, 1.6, "mid", 0.3));
+	out.push(text(-36, BACK, 43, "SKILLS", 3.4, "mid"));
 
 	for (let i = 0; i < count; i++) {
 		const x = -63 + i * 6.6;
@@ -644,26 +681,27 @@ function clockBack() {
 	);
 }
 
+// Each machine wears the colour of what runs it: GitHub Actions, Claude, you, or the library the agents read.
+// Vercel's Ship, the belt and the shelf stay plain.
+const tint = (who: "gh" | "claude" | "you" | "lib", svg: string) =>
+	`<g class="fx-${who}">${svg}</g>`;
+
 export const art = (experiments: number, skills: number, rules: number) => ({
 	under: floor() + channel(),
 	back:
-		report() +
+		tint("gh", report()) +
 		clockBack() +
-		binders(skills) +
-		poster(rules) +
-		cabinet() +
-		intakeBack() +
-		triage() +
-		draft() +
-		ciBack() +
+		tint("lib", binders(skills) + poster(rules) + cabinet()) +
+		tint("gh", intakeBack()) +
+		tint("claude", triage() + draft()) +
+		tint("gh", ciBack()) +
 		shipBack() +
 		gatePost(-52, -74) +
 		gatePost(6, 32) +
+		tint("gh", returnBelt()) +
 		belt() +
 		shelf(experiments),
 	crate: { source: crate("source"), draft: crate("draft") },
-	front: intakeFront() + ciFront() + shipFront(),
-	you: { confirm: you(-34, -44), merge: you(50, 26) },
-	gantry: gantry(),
-	top: topCrates(experiments),
+	front: tint("gh", intakeFront() + ciFront()) + shipFront(),
+	you: { confirm: tint("you", you(-34, -44)), merge: tint("you", you(50, 26)) },
 });
