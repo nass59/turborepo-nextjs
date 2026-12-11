@@ -80,6 +80,7 @@ const step = (at: Place, retest = false) =>
 const at3 = (place: Place) => CRATE_AT[place] ?? [0, 0, 0];
 const START = at3("intake");
 const MOVE = 900; // ms from one Stop to the next
+const RUNS = new Set<Place>(["turn", "dock", "chute", "return", "rejoin"]); // stretches of plain belt
 const VIEW = { x: 0, y: 0, w: W, h: H };
 
 const along = ([x, y, z]: k.Point3) => {
@@ -292,13 +293,14 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 										transform: along(
 											spot === "pick" ? [ART.top.at(-1)?.x ?? 140, 79, START[2]] : at3(spot),
 										),
-										transition:
-											move === 0 || stage === 0 || reduced ? "none" : `transform ${move}ms ${ease}`,
 										// Loaded into the truck, the crate is gone from view until Retest takes one off the shelf.
-										...still(fade(spot !== "dock", 0)),
-										...(spot === "dock" && !reduced
-											? { transition: `transform ${move}ms ${ease}, opacity 300ms ease ${move}ms` }
-											: {}),
+										opacity: spot === "dock" ? 0 : 1,
+										// One transition for both, so the fade never drops the glide. On a belt run it rolls
+										// at a steady speed; between Stations it eases.
+										transition:
+											move === 0 || stage === 0 || reduced
+												? "none"
+												: `transform ${move}ms ${RUNS.has(spot) ? "linear" : ease}, opacity 300ms ease ${spot === "dock" ? move : 0}ms`,
 									}}
 								>
 									{/* Intake drops each new Source onto the belt; at Draft it turns into a pull request. */}
