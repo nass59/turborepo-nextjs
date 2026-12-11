@@ -660,7 +660,7 @@ type Pick = StopId | PropId | "clock";
 const TAG_AT: Record<PropId | "clock", k.Point3> = {
 	skills: [-40, -108, 46],
 	rules: [32, -108, 64],
-	context: [-160, -86, 0],
+	context: [-158, -8, 0],
 	clock: [CLOCK.x, -108, CLOCK.z + CLOCK.r + 3],
 };
 

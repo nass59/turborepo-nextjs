@@ -109,7 +109,7 @@ export const CLOCK_AT = k.sideMatrix([CLOCK.x, BACK + 1.4], CLOCK.z, P, "left");
 export const PROP_AT: Record<PropId | "clock", k.Point3> = {
 	skills: [-40, BACK, 36],
 	rules: [32, BACK, 52],
-	context: [-160, -96, 22],
+	context: [-158, -16, 22],
 	clock: [CLOCK.x, BACK, CLOCK.z],
 };
 
@@ -156,10 +156,10 @@ function floor() {
 			{ size: 0.5 },
 		),
 	);
-	// The factory's sign, above Triage.
-	const sign = { x: -150, y: BACK, w: 100, d: 1.4, r: 0.4 };
-	out.push(S(k.slabOf(sign, 44, 11, P, 3, 0.3), { tone: "mid" }));
-	out.push(text(sign.x + sign.w / 2, BACK + 1.4, 47.6, "HOW THIS SITE BUILDS ITSELF", 4.2, "lo"));
+	// The factory's sign, high on the wall above Triage, clear of Intake's feed pipes.
+	const sign = { x: -130, y: BACK, w: 100, d: 1.4, r: 0.4 };
+	out.push(S(k.slabOf(sign, 56, 11, P, 3, 0.3), { tone: "mid" }));
+	out.push(text(sign.x + sign.w / 2, BACK + 1.4, 59.6, "HOW THIS SITE BUILDS ITSELF", 4.8, "mid"));
 	// Safety lines painted on the floor along the line.
 	out.push(
 		L(
@@ -678,8 +678,8 @@ function poster(lines: number) {
 }
 
 function cabinet() {
-	// The context: a filing cabinet at the line's start, CONTEXT.md lying on top.
-	const plan = { x: -168, y: -104, w: 16, d: 16, r: 0.8 };
+	// The context: a filing cabinet in the open front corner, clear of Intake, CONTEXT.md lying on top.
+	const plan = { x: -166, y: -24, w: 16, d: 16, r: 0.8 };
 	const front = plan.y + plan.d;
 	const out = [
 		halo(plan.x, plan.y, plan.w, plan.d),
@@ -694,17 +694,16 @@ function cabinet() {
 	);
 
 	for (const z of [4, 14, 24]) {
-		out.push(box(-162, front, 4, 1, z, 1.4, "hi", 0.2));
+		out.push(box(plan.x + 6, front, 4, 1, z, 1.4, "hi", 0.2));
 	}
 
 	out.push(
-		text(-160, front, 27.2, "CONTEXT", 1.8, "lo"),
-		text(-160, front, 17.2, "DECISIONS", 1.8, "lo"),
+		text(plan.x + 8, front, 27.2, "CONTEXT", 1.8, "lo"),
+		text(plan.x + 8, front, 17.2, "DECISIONS", 1.8, "lo"),
 	);
-	out.push(
-		S(k.slabOf({ x: -165, y: -100, w: 10, d: 8, r: 0.4 }, 30, 1.6, P, 2, 0.2), { tone: "hi" }),
-	);
-	out.push(L(k.sideSeam({ x: -165, y: -100, w: 10, d: 8, r: 0.4 }, 30.8, P, 2), { tone: "faint" }));
+	const doc = { x: plan.x + 3, y: plan.y + 4, w: 10, d: 8, r: 0.4 };
+	out.push(S(k.slabOf(doc, 30, 1.6, P, 2, 0.2), { tone: "hi" }));
+	out.push(L(k.sideSeam(doc, 30.8, P, 2), { tone: "faint" }));
 
 	return out.join("");
 }
@@ -733,7 +732,7 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 	back:
 		tint("gh", report()) +
 		clockBack() +
-		tint("lib", binders(skills) + poster(rules) + cabinet()) +
+		tint("lib", binders(skills) + poster(rules)) +
 		tint("gh", intakeBack()) +
 		tint("claude", triage() + draft()) +
 		tint("gh", ciBack()) +
@@ -745,7 +744,8 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 		conveyor([[DISPATCH, "x"]]) +
 		shelf(experiments),
 	crate: { source: crate("source"), draft: crate("draft") },
-	front: tint("gh", intakeFront() + ciFront()) + tint("vercel", shipFront()),
+	front:
+		tint("lib", cabinet()) + tint("gh", intakeFront() + ciFront()) + tint("vercel", shipFront()),
 	you: { confirm: tint("you", you(-34, -44)), merge: tint("you", you(50, 26)) },
 	top: topCrates(experiments),
 });
