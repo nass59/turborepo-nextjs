@@ -46,9 +46,10 @@ const GATE_X = { confirm: 141, merge: 291 };
 const FLOOR = { x: -14, y: -100, w: 392, d: 184, r: 6 };
 const LINE = { x: -10, y: -40, w: 372, d: 12, r: 1 }; // the line's belt, past Ship to the corner
 const DOWN = { x: 350, y: -28, w: 12, d: 76, r: 1 }; // from the corner across the aisle into main
-const RETURN = { x: 244, y: 22, w: 86, d: 10, r: 1 }; // Retest's belt, along the aisle toward CI
-const CROSS = { x: 244, y: -28, w: 12, d: 50, r: 1 }; // up from Retest's belt into the line at CI
-const CHUTE = { x: 316, y: 32, w: 10, d: 19, r: 1 }; // from main's shelf down to Retest's belt
+// Retest's belt: from behind main's shelf, left into the Retest room, where it stops at the corner, then up
+// across the aisle into the line at CI.
+const RETURN = { x: 244, y: 40, w: 92, d: 10, r: 1 };
+const CROSS = { x: 244, y: -28, w: 12, d: 68, r: 1 };
 const SHELF = { x: 280, y: 51, w: 62, d: 14, r: 1 };
 const DISPATCH = { x: 342, y: 53, w: 44, d: 10, r: 1 }; // main's right end to the truck's open back
 const TRUCK = { x: 386, y: 45, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits past it
@@ -124,16 +125,15 @@ export const CRATE_AT: Partial<
 	load: [DISPATCH.x + 4, SHELF_Y, BELT_Z], // main's right end, where the deploy copy sets off
 	dock: [TRUCK.x + 4, SHELF_Y, BELT_Z],
 	stock: [329, SHELF_Y, BELT_Z], // in main: the scene puts it in the shelf's next free slot
-	chute: [CHUTE.x + 5, CHUTE.y + CHUTE.d - 5, BELT_Z],
-	return: [CHUTE.x + 5, RETURN_Y, BELT_Z],
-	rejoin: [250, RETURN_Y, BELT_Z],
+	chute: [329, RETURN_Y, BELT_Z], // off the shelf's back, onto Retest's belt
+	return: [250, RETURN_Y, BELT_Z], // in the Retest room, where the frameworks are updated
+	rejoin: [250, (LINE.y + LINE.d + NEAR.y) / 2, BELT_Z], // across the aisle
 };
 
 /** Retest's belt's centre line, main to CI: the scene runs arrows along it. */
 export const LOOP = k.onTop(
 	[
-		[CHUTE.x + 5, SHELF.y],
-		[CHUTE.x + 5, RETURN_Y],
+		[RETURN.x + RETURN.w - 4, RETURN_Y],
 		[250, RETURN_Y],
 		[250, LINE.y + LINE.d],
 	],
@@ -150,7 +150,7 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 	ci: [250, -60, 20],
 	merge: [GATE_X.merge, -60, 16],
 	ship: [332, LINE_Y, 30],
-	retest: [236, 64, 8],
+	retest: [250, RETURN_Y, 22],
 	report: [148, 42, 18],
 };
 
@@ -378,12 +378,16 @@ function nearRooms() {
 	const back = NEAR.y;
 	const front = NEAR.y + NEAR.d;
 	// The back fence stops for the belts that come in: the line's down-run and Retest's chute.
-	out.push(fence([0, back], [CHUTE.x - 1, back], 8));
-	out.push(fence([CHUTE.x + CHUTE.w + 1, back], [DOWN.x - 1, back], 8));
+	// The back fence stops where Retest's belt leaves for CI, and where the line comes down into main.
+	out.push(fence([0, back], [CROSS.x - 1, back], 8));
+	out.push(fence([CROSS.x + CROSS.w + 1, back], [DOWN.x - 1, back], 8));
 
-	for (const x of [0, 98, 198, 274, 364]) {
+	for (const x of [0, 98, 198, 364]) {
 		out.push(fence([x, back], [x, front], 8));
 	}
+
+	// Between Retest and main, a gap for Retest's belt.
+	out.push(fence([274, RETURN.y + RETURN.d + 1], [274, front], 8));
 
 	for (const r of [roomOf("report"), roomOf("retest")]) {
 		out.push(stackLight(r.x + r.w - 5, r.y + 5, 18));
@@ -935,7 +939,6 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 			conveyor([
 				[CROSS, "y"],
 				[RETURN, "x"],
-				[CHUTE, "y"],
 			]),
 		) +
 		nearRooms() +

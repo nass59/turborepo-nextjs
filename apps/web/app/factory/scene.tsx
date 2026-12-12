@@ -57,9 +57,9 @@ const TOUR: Step[] = [
 	{ at: "stock", dwell: 1800, move: 0, hour: 7.7 },
 	{ at: "deploy", dwell: 2600, move: 0, hour: 7.8 },
 	{ at: "wake", dwell: 3200, move: 0, hour: 29, retest: true },
-	{ at: "chute", dwell: 0, move: 900, hour: 29.05, retest: true },
-	{ at: "return", dwell: 0, move: 600, hour: 29.1, retest: true },
-	{ at: "rejoin", dwell: 0, move: 1400, hour: 29.15, retest: true },
+	{ at: "chute", dwell: 0, move: 500, hour: 29.05, retest: true },
+	{ at: "return", dwell: 2200, move: 1400, hour: 29.1, retest: true },
+	{ at: "rejoin", dwell: 0, move: 800, hour: 29.15, retest: true },
 	{ at: "ci", dwell: 1800, hour: 29.25, retest: true },
 	{ at: "merge", dwell: 1800, hour: 29.4, retest: true },
 	{ at: "ship", dwell: 400, hour: 29.45, retest: true },
@@ -520,7 +520,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								{STOPS.map((stop) =>
 									(stop.id === spot && (atGate || autoMerge)) ||
 									(stop.id === "ship" && spot === "deploy") ||
-									(stop.id === "retest" && spot === "wake") ? null : (
+									(stop.id === "retest" && (spot === "wake" || spot === "return")) ? null : (
 										<Label key={stop.id} on={stop.id === shown} stop={stop} />
 									),
 								)}
@@ -550,6 +550,9 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 									<Chip style={LABEL_AT.retest}>
 										05:00 UTC, next morning: the cron starts Retest ⏰
 									</Chip>
+								)}
+								{spot === "return" && (
+									<Chip style={LABEL_AT.retest}>new framework versions: back to CI</Chip>
 								)}
 								{autoMerge && (
 									<p
