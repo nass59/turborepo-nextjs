@@ -58,9 +58,8 @@ const TOUR: Step[] = [
 	{ at: "deploy", dwell: 2600, move: 0, hour: 7.8 },
 	{ at: "wake", dwell: 3200, move: 0, hour: 29, retest: true },
 	{ at: "chute", dwell: 0, move: 500, hour: 29.05, retest: true },
-	{ at: "return", dwell: 2200, move: 1200, hour: 29.1, retest: true },
+	{ at: "return", dwell: 2200, move: 600, hour: 29.1, retest: true },
 	{ at: "bend", dwell: 0, move: 400, hour: 29.12, retest: true },
-	{ at: "rejoin", dwell: 0, move: 600, hour: 29.15, retest: true },
 	{ at: "ci", dwell: 1800, hour: 29.25, retest: true },
 	{ at: "merge", dwell: 1800, hour: 29.4, retest: true },
 	{ at: "ship", dwell: 400, hour: 29.45, retest: true },
@@ -89,7 +88,6 @@ const STOP_OF: Record<Place, StopId | null> = {
 	chute: "retest",
 	return: "retest",
 	bend: "retest",
-	rejoin: "retest",
 };
 const stopOf = (step: Step) =>
 	step.at === "stock" ? null : step.retest ? "retest" : STOP_OF[step.at];
@@ -99,7 +97,7 @@ const at3 = (place: Place) =>
 	(place === "deploy" || place === "wake" ? CRATE_AT.stock : CRATE_AT[place]) ?? [0, 0, 0];
 const START = at3("intake");
 const MOVE = 900; // ms from one Stop to the next
-const RUNS = new Set<Place>(["turn", "chute", "return", "bend", "rejoin"]); // stretches of plain belt
+const RUNS = new Set<Place>(["turn", "chute", "return", "bend"]); // stretches of plain belt
 const IN_MAIN = new Set<Place>(["stock", "deploy", "wake"]);
 const VIEW = { x: 0, y: 0, w: W, h: H };
 

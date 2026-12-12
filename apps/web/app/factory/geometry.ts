@@ -48,19 +48,16 @@ const SHIFT = { intake: 8, triage: 24, draft: 48, ci: 64, ship: 88, report: 52 }
 const FLOOR = { x: -14, y: -124, w: 480, d: 208, r: 6 };
 const LINE = { x: -10, y: -40, w: 460, d: 12, r: 1 }; // the line's belt, past Ship to the corner
 const DOWN = { x: 438, y: -28, w: 12, d: 76, r: 1 }; // from the corner across the aisle into main
-// Retest's belt: off the left end of main's shelf into the Retest room, where it stops, then round a bend
-// and up across the aisle into the line at CI.
-const RETURN = { x: 280, y: 53, w: 88, d: 10, r: 1 }; // from the shelf's left end, level with it
-const RISE = { x: 280, y: 40, w: 12, d: 13, r: 1 }; // the bend, back toward the aisle
-const SPAN = { x: 292, y: 40, w: 28, d: 10, r: 1 }; // over to under CI
-const CROSS = { x: 308, y: -28, w: 12, d: 68, r: 1 };
+// Retest's belt is an L: off the left end of main's shelf into the Retest room, where it stops, then one
+// turn and straight up across the aisle into the line at CI.
+const CROSS = { x: 308, y: -28, w: 12, d: 81, r: 1 }; // from the corner up to the line, under CI
+const RETURN = { x: 308, y: 53, w: 60, d: 10, r: 1 }; // from the shelf's left end, level with it, to the corner
 const SHELF = { x: 368, y: 51, w: 62, d: 14, r: 1 };
 const DISPATCH = { x: 430, y: 53, w: 44, d: 10, r: 1 }; // main's right end to the truck's open back
 const TRUCK = { x: 474, y: 45, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits past it
 const CRATE = 10;
 const LINE_Y = LINE.y + LINE.d / 2;
 const RETURN_Y = RETURN.y + RETURN.d / 2;
-const SPAN_Y = SPAN.y + SPAN.d / 2;
 const SHELF_Y = SHELF.y + SHELF.d / 2;
 
 export const P = k.fitProjection(
@@ -115,7 +112,7 @@ const DRAFT_BY: k.Point3 = [162, 26, 0];
 /** Where the crate waits at each Stop of the line, then into main, then round Retest's belt. */
 export const CRATE_AT: Partial<
 	Record<
-		StopId | "corner" | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "bend" | "rejoin",
+		StopId | "corner" | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "bend",
 		k.Point3
 	>
 > = {
@@ -132,18 +129,15 @@ export const CRATE_AT: Partial<
 	dock: [TRUCK.x + 4, SHELF_Y, BELT_Z],
 	stock: [417, SHELF_Y, BELT_Z], // in main: the scene puts it in the shelf's next free slot
 	chute: [RETURN.x + RETURN.w - 5, RETURN_Y, BELT_Z], // off the shelf's left end, onto Retest's belt
-	return: [286, RETURN_Y, BELT_Z], // in the Retest room, where the frameworks are updated
-	bend: [286, SPAN_Y, BELT_Z],
-	rejoin: [314, SPAN_Y, BELT_Z], // under CI, to cross the aisle
+	return: [343, RETURN_Y, BELT_Z], // in the Retest room, by its hood, where the frameworks are updated
+	bend: [314, RETURN_Y, BELT_Z], // the L's corner, to cross the aisle
 };
 
 /** Retest's belt's centre line, main to CI: the scene runs arrows along it. */
 export const LOOP = k.onTop(
 	[
 		[RETURN.x + RETURN.w, RETURN_Y],
-		[286, RETURN_Y],
-		[286, SPAN_Y],
-		[314, SPAN_Y],
+		[314, RETURN_Y],
 		[314, LINE.y + LINE.d],
 	],
 	BELT_Z + 0.3,
@@ -159,7 +153,7 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 	ci: [314, -60, 20],
 	merge: [GATE_X.merge, -60, 16],
 	ship: [420, LINE_Y, 30],
-	retest: [286, RETURN_Y, 22],
+	retest: [343, RETURN_Y, 22],
 	report: [200, 42, 18],
 };
 
@@ -789,7 +783,7 @@ function forklift(x: number, y: number) {
 
 /** Retest's room: the hood its belt runs every changed Experiment through again, and the ranges it updates within. */
 function retestRoom() {
-	const hood = { x: 296, w: 12 };
+	const hood = { x: 321, w: 12 }; // the crate waits right of it, then goes through it to CI
 	const front = RETURN.y + RETURN.d + 2;
 	// ponytail: the ranges are copied from apps/web/package.json and the root's; update them with a major bump.
 	const ranges = ["NEXT ^16.5", "REACT ~19.2", "TURBO ^2.11"];
@@ -806,7 +800,7 @@ function retestRoom() {
 		),
 	];
 	// The board of ranges, standing at the back of the room.
-	const board = { x: 322, y: 38 };
+	const board = { x: 278, y: 38 };
 	out.push(box(board.x + 1, board.y, 1, 1, 0, 10), box(board.x + 20, board.y, 1, 1, 0, 10));
 	out.push(
 		S(k.slabOf({ x: board.x, y: board.y + 1, w: 22, d: 0.8, r: 0.3 }, 10, 16, P, 2, 0.2), {
@@ -1345,8 +1339,6 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 			conveyor([
 				[CROSS, "y"],
 				[RETURN, "x"],
-				[RISE, "y"],
-				[SPAN, "x"],
 			]),
 		) +
 		nearRooms() +
