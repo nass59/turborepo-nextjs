@@ -1,0 +1,141 @@
+{
+	"events": [
+		{
+			"type": "build-started",
+			"t": 0,
+			"data": {
+				"command": "next build"
+			}
+		},
+		{
+			"type": "go-compiled",
+			"t": 4057,
+			"data": {
+				"name": "go-routes-8352aae218ae3377617933231b26cddc",
+				"bytes": 8640979,
+				"buildMs": 4058
+			}
+		},
+		{
+			"type": "server-ready",
+			"t": 4534,
+			"data": {
+				"port": 3212,
+				"process": "next-server (v16.5.1)"
+			}
+		},
+		{
+			"type": "ts-answered",
+			"t": 4573,
+			"data": {
+				"path": "/api/ts/report",
+				"ms": 39,
+				"bytes": 254,
+				"process": "next-server (v16.5.1)",
+				"orders": 100000,
+				"top": [
+					{
+						"sku": "sku-19",
+						"units": 6270,
+						"cents": 3522192
+					},
+					{
+						"sku": "sku-35",
+						"units": 6221,
+						"cents": 3462059
+					},
+					{
+						"sku": "sku-5",
+						"units": 6169,
+						"cents": 3407508
+					},
+					{
+						"sku": "sku-30",
+						"units": 6120,
+						"cents": 3403960
+					},
+					{
+						"sku": "sku-31",
+						"units": 6216,
+						"cents": 3396871
+					}
+				]
+			}
+		},
+		{
+			"type": "go-answered",
+			"t": 4599,
+			"data": {
+				"path": "/api/go/report",
+				"ms": 23,
+				"bytes": 255,
+				"process": "go-routes-8352aae218ae3377617933231b26cddc",
+				"orders": 100000,
+				"top": [
+					{
+						"sku": "sku-19",
+						"units": 6270,
+						"cents": 3522192
+					},
+					{
+						"sku": "sku-35",
+						"units": 6221,
+						"cents": 3462059
+					},
+					{
+						"sku": "sku-5",
+						"units": 6169,
+						"cents": 3407508
+					},
+					{
+						"sku": "sku-30",
+						"units": 6120,
+						"cents": 3403960
+					},
+					{
+						"sku": "sku-31",
+						"units": 6216,
+						"cents": 3396871
+					}
+				]
+			}
+		},
+		{
+			"type": "same-answer",
+			"t": 4601,
+			"data": {
+				"orders": 100000,
+				"top": 5
+			}
+		},
+		{
+			"type": "ts-batch-finished",
+			"t": 7003,
+			"data": {
+				"requests": 200,
+				"ms": 2154,
+				"nodeCpuMs": 2160,
+				"goCpuMs": 0
+			}
+		},
+		{
+			"type": "go-batch-finished",
+			"t": 8327,
+			"data": {
+				"requests": 200,
+				"ms": 1200,
+				"nodeCpuMs": 150,
+				"goCpuMs": 1100
+			}
+		},
+		{
+			"type": "cpu-compared",
+			"t": 8327,
+			"data": {
+				"tsCpuMs": 2160,
+				"goCpuMs": 1250,
+				"saved": 42
+			}
+		}
+	]
+}
