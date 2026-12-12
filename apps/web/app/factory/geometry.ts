@@ -46,9 +46,11 @@ const GATE_X = { confirm: 141, merge: 291 };
 const FLOOR = { x: -14, y: -100, w: 392, d: 184, r: 6 };
 const LINE = { x: -10, y: -40, w: 372, d: 12, r: 1 }; // the line's belt, past Ship to the corner
 const DOWN = { x: 350, y: -28, w: 12, d: 76, r: 1 }; // from the corner across the aisle into main
-// Retest's belt: from behind main's shelf, left into the Retest room, where it stops at the corner, then up
-// across the aisle into the line at CI.
-const RETURN = { x: 244, y: 40, w: 92, d: 10, r: 1 };
+// Retest's belt: off the left end of main's shelf into the Retest room, where it stops, then round a bend
+// and up across the aisle into the line at CI.
+const RETURN = { x: 216, y: 53, w: 64, d: 10, r: 1 }; // from the shelf's left end, level with it
+const RISE = { x: 216, y: 40, w: 12, d: 13, r: 1 }; // the bend, back toward the aisle
+const SPAN = { x: 228, y: 40, w: 28, d: 10, r: 1 }; // over to under CI
 const CROSS = { x: 244, y: -28, w: 12, d: 68, r: 1 };
 const SHELF = { x: 280, y: 51, w: 62, d: 14, r: 1 };
 const DISPATCH = { x: 342, y: 53, w: 44, d: 10, r: 1 }; // main's right end to the truck's open back
@@ -56,6 +58,7 @@ const TRUCK = { x: 386, y: 45, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab
 const CRATE = 10;
 const LINE_Y = LINE.y + LINE.d / 2;
 const RETURN_Y = RETURN.y + RETURN.d / 2;
+const SPAN_Y = SPAN.y + SPAN.d / 2;
 const SHELF_Y = SHELF.y + SHELF.d / 2;
 
 export const P = k.fitProjection(
@@ -109,7 +112,7 @@ const DRAFT_BY: k.Point3 = [162, 26, 0];
 /** Where the crate waits at each Stop of the line, then into main, then round Retest's belt. */
 export const CRATE_AT: Partial<
 	Record<
-		StopId | "corner" | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "rejoin",
+		StopId | "corner" | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "bend" | "rejoin",
 		k.Point3
 	>
 > = {
@@ -125,16 +128,19 @@ export const CRATE_AT: Partial<
 	load: [DISPATCH.x + 4, SHELF_Y, BELT_Z], // main's right end, where the deploy copy sets off
 	dock: [TRUCK.x + 4, SHELF_Y, BELT_Z],
 	stock: [329, SHELF_Y, BELT_Z], // in main: the scene puts it in the shelf's next free slot
-	chute: [329, RETURN_Y, BELT_Z], // off the shelf's back, onto Retest's belt
-	return: [250, RETURN_Y, BELT_Z], // in the Retest room, where the frameworks are updated
-	rejoin: [250, (LINE.y + LINE.d + NEAR.y) / 2, BELT_Z], // across the aisle
+	chute: [RETURN.x + RETURN.w - 5, RETURN_Y, BELT_Z], // off the shelf's left end, onto Retest's belt
+	return: [222, RETURN_Y, BELT_Z], // in the Retest room, where the frameworks are updated
+	bend: [222, SPAN_Y, BELT_Z],
+	rejoin: [250, SPAN_Y, BELT_Z], // under CI, to cross the aisle
 };
 
 /** Retest's belt's centre line, main to CI: the scene runs arrows along it. */
 export const LOOP = k.onTop(
 	[
-		[RETURN.x + RETURN.w - 4, RETURN_Y],
-		[250, RETURN_Y],
+		[RETURN.x + RETURN.w, RETURN_Y],
+		[222, RETURN_Y],
+		[222, SPAN_Y],
+		[250, SPAN_Y],
 		[250, LINE.y + LINE.d],
 	],
 	BELT_Z + 0.3,
@@ -150,7 +156,7 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 	ci: [250, -60, 20],
 	merge: [GATE_X.merge, -60, 16],
 	ship: [332, LINE_Y, 30],
-	retest: [250, RETURN_Y, 22],
+	retest: [222, RETURN_Y, 22],
 	report: [148, 42, 18],
 };
 
@@ -387,6 +393,7 @@ function nearRooms() {
 	}
 
 	// Between Retest and main, a gap for Retest's belt.
+	out.push(fence([274, back], [274, RETURN.y - 1], 8));
 	out.push(fence([274, RETURN.y + RETURN.d + 1], [274, front], 8));
 
 	for (const r of [roomOf("report"), roomOf("retest")]) {
@@ -771,12 +778,16 @@ function shelf(count: number) {
 }
 
 /** The crates on the shelf's top deck, left to right: the scene draws them, so Retest can take the last. */
+// The top deck fills from the right, so the newest crate sits at the left end, where Retest's belt starts.
 export const topCrates = (count: number) =>
-	TOP.slice(0, count).map((x) => ({ x, svg: crateOnShelf([x, SHELF_Y, BELT_Z]) }));
+	TOP.slice(TOP.length - Math.min(count, TOP.length)).map((x) => ({
+		x,
+		svg: crateOnShelf([x, SHELF_Y, BELT_Z]),
+	}));
 
 /** The next free slot on the top deck, where a merged crate lands. */
-// ponytail: with the top deck full it lands just past the shelf's end.
-export const nextSlot = (count: number) => TOP[count] ?? (TOP.at(-1) ?? 0) + 14;
+// ponytail: with the top deck full it lands just past the shelf's left end, on Retest's belt.
+export const nextSlot = (count: number) => TOP[TOP.length - 1 - count] ?? (TOP[0] ?? 0) - 14;
 
 function crateOnShelf([x, y, z]: k.Point3) {
 	const c = CRATE / 2;
@@ -939,6 +950,8 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 			conveyor([
 				[CROSS, "y"],
 				[RETURN, "x"],
+				[RISE, "y"],
+				[SPAN, "x"],
 			]),
 		) +
 		nearRooms() +

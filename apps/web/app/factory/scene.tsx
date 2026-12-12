@@ -58,8 +58,9 @@ const TOUR: Step[] = [
 	{ at: "deploy", dwell: 2600, move: 0, hour: 7.8 },
 	{ at: "wake", dwell: 3200, move: 0, hour: 29, retest: true },
 	{ at: "chute", dwell: 0, move: 500, hour: 29.05, retest: true },
-	{ at: "return", dwell: 2200, move: 1400, hour: 29.1, retest: true },
-	{ at: "rejoin", dwell: 0, move: 800, hour: 29.15, retest: true },
+	{ at: "return", dwell: 2200, move: 1200, hour: 29.1, retest: true },
+	{ at: "bend", dwell: 0, move: 400, hour: 29.12, retest: true },
+	{ at: "rejoin", dwell: 0, move: 600, hour: 29.15, retest: true },
 	{ at: "ci", dwell: 1800, hour: 29.25, retest: true },
 	{ at: "merge", dwell: 1800, hour: 29.4, retest: true },
 	{ at: "ship", dwell: 400, hour: 29.45, retest: true },
@@ -87,6 +88,7 @@ const STOP_OF: Record<Place, StopId | null> = {
 	wake: "retest",
 	chute: "retest",
 	return: "retest",
+	bend: "retest",
 	rejoin: "retest",
 };
 const stopOf = (step: Step) =>
@@ -97,7 +99,7 @@ const at3 = (place: Place) =>
 	(place === "deploy" || place === "wake" ? CRATE_AT.stock : CRATE_AT[place]) ?? [0, 0, 0];
 const START = at3("intake");
 const MOVE = 900; // ms from one Stop to the next
-const RUNS = new Set<Place>(["turn", "chute", "return", "rejoin"]); // stretches of plain belt
+const RUNS = new Set<Place>(["turn", "chute", "return", "bend", "rejoin"]); // stretches of plain belt
 const IN_MAIN = new Set<Place>(["stock", "deploy", "wake"]);
 const VIEW = { x: 0, y: 0, w: W, h: H };
 
@@ -356,7 +358,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 	const dropping = stage === 0 || spot === "stock";
 	const crateAt: k.Point3 = IN_MAIN.has(spot) ? [slot, SHELF_Y, START[2]] : at3(spot);
 	// The camera follows the crate, or goes to the room picked; the overview shows the whole floor.
-	// Wide, it keeps both rows in view and only pans along the line; narrow, it frames the crate's room.
+	// Wide, it pans along the row the crate is in, the line or the rooms across the aisle; narrow, it frames the crate.
 	const look =
 		!mounted || overview
 			? null
@@ -364,7 +366,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 				? lookOf(held)
 				: narrow
 					? crateAt
-					: ([crateAt[0], -46, 8] as k.Point3);
+					: ([crateAt[0], crateAt[1] > 0 ? 20 : -46, 8] as k.Point3);
 
 	return (
 		<figure className="iso flex w-full scroll-mt-4 flex-col items-center gap-6" ref={figure}>
