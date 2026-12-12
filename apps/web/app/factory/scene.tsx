@@ -836,7 +836,7 @@ const TAG_AT: Record<PropId | "clock", k.Point3> = {
 	skills: [30, 42, 30],
 	rules: [76, 39, 28],
 	context: [10, 76, 0],
-	clock: [CLOCK.x, -96, CLOCK.z + CLOCK.r + 3],
+	clock: [CLOCK.x, -120, CLOCK.z + CLOCK.r + 3],
 };
 
 /** An invisible, focusable target over a machine or an object: hover previews it, click or Enter pins it. */

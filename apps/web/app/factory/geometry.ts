@@ -14,7 +14,7 @@ export const W = 960;
 export const H = 400;
 
 type Room = k.Plan & { id: StopId | "main" | "library" };
-const FAR = { y: -96, d: 52 }; // the line's rooms
+const FAR = { y: -120, d: 76 }; // the line's rooms, deep enough for their machines and the details behind them
 const NEAR = { y: 36, d: 44 }; // the rooms beside it
 const BACK = FAR.y; // the back wall's face
 const WALL_H = 60;
@@ -43,7 +43,7 @@ export const ROOMS: Room[] = [
 const roomOf = (id: Room["id"]) => ROOMS.find((r) => r.id === id) as Room;
 const GATE_X = { confirm: 141, merge: 291 };
 
-const FLOOR = { x: -14, y: -100, w: 392, d: 184, r: 6 };
+const FLOOR = { x: -14, y: -124, w: 392, d: 208, r: 6 };
 const LINE = { x: -10, y: -40, w: 372, d: 12, r: 1 }; // the line's belt, past Ship to the corner
 const DOWN = { x: 350, y: -28, w: 12, d: 76, r: 1 }; // from the corner across the aisle into main
 // Retest's belt: off the left end of main's shelf into the Retest room, where it stops, then round a bend
@@ -479,7 +479,7 @@ function intake() {
 			S(k.slabOf({ x: x - 2.5, y: BACK, w: 9, d: 0.8, r: 0.3 }, 47, 4, P, 2, 0.2), { tone: "hi" }),
 			text(x + 2, BACK + 0.8, 48.3, name, Math.min(1.8, 8 / (name.length * 0.65)), "mid"),
 			box(x - 1, BACK, 6, 2, 39, 6, "mid"), // wall collar
-			box(x, BACK, 4, 30, 40, 4, "hi"),
+			box(x, BACK, 4, -66 - BACK, 40, 4, "hi"),
 		);
 	});
 	pipes.push(box(4, -66, 52, 8, 37, 9, "mid", 0.6), box(26, -58, 12, 16, 39, 4, "hi"));
@@ -540,7 +540,7 @@ function printer() {
 
 /** A pallet of empty crates by the hopper, one filled for each new Source. */
 function blanks() {
-	const [x, y] = [50, -84];
+	const [x, y] = [50, BACK + 12];
 	const out = [box(x, y, 12, 12, 0, 1.5, "lo")];
 
 	for (const z of [1.5, 10.5]) {
@@ -641,7 +641,7 @@ function triageRoom() {
 			text(117.5, BACK + 0.6, z + 0.4, label, 1.7, "mid"),
 		);
 	});
-	const cab = { x: 72, y: -94, w: 12, d: 10, r: 0.6 };
+	const cab = { x: 72, y: BACK + 2, w: 12, d: 10, r: 0.6 };
 	out.push(S(k.slabOf(cab, 0, 26, P, 3, 0.4), { tone: "mid" }));
 
 	for (const z of [9, 18]) {
@@ -667,14 +667,14 @@ function draftRoom() {
 
 	out.push(L(lines.join(""), { tone: "faint", free: true }));
 	out.push(D([at(154, BACK + 0.6, 46.5), at(176, BACK + 0.6, 46.5)], { size: 0.45 }));
-	const deck = { x: 190, y: -94, w: 20, d: 10, r: 0.8 };
+	const deck = { x: 190, y: BACK + 2, w: 20, d: 10, r: 0.8 };
 	out.push(S(k.slabOf(deck, 0, 22, P, 3, 0.5), { tone: "mid" }));
 	out.push(L(k.sideSeam(deck, 15, P, 3), { tone: "faint" }));
 	out.push(text(deck.x + 10, deck.y + deck.d, 17.6, "TRACE", 2, "mid"));
 
 	for (const x of [195, 205]) {
-		out.push(S(k.cylinder(x, -89, 3.6, 22, 1, P, 24, 0.3), { tone: "hi" }));
-		out.push(S(k.cylinder(x, -89, 1, 23, 0.6, P, 12), { tone: "lo", crease: "none" }));
+		out.push(S(k.cylinder(x, BACK + 7, 3.6, 22, 1, P, 24, 0.3), { tone: "hi" }));
+		out.push(S(k.cylinder(x, BACK + 7, 1, 23, 0.6, P, 12), { tone: "lo", crease: "none" }));
 	}
 
 	return out.join("");
@@ -683,17 +683,17 @@ function draftRoom() {
 /** The confirm Gate's doorway: its name painted in your colour, and the stand with the ink pad and the notepad you write your reason on. */
 function confirmDoor() {
 	const x = GATE_X.confirm;
-	const stand = { x: x + 1, y: -90, w: 7, d: 6, r: 0.5 };
+	const stand = { x: x + 1, y: BACK + 6, w: 7, d: 6, r: 0.5 };
 
 	return tint(
 		"you",
-		painted(x, -74, "CONFIRM", 2.6, "mid") +
+		painted(x, BACK + 22, "CONFIRM", 2.6, "mid") +
 			S(k.slabOf(stand, 0, 14, P, 3, 0.4), { tone: "mid" }) +
-			S(k.slabOf({ x: x + 1.8, y: -89.2, w: 3, d: 4.4, r: 0.3 }, 14, 0.6, P, 2), {
+			S(k.slabOf({ x: x + 1.8, y: BACK + 6.8, w: 3, d: 4.4, r: 0.3 }, 14, 0.6, P, 2), {
 				tone: "lo",
 				crease: "none",
 			}) +
-			S(k.slabOf({ x: x + 5.2, y: -89.4, w: 2.4, d: 4, r: 0.2 }, 14, 0.4, P, 2), {
+			S(k.slabOf({ x: x + 5.2, y: BACK + 6.6, w: 2.4, d: 4, r: 0.2 }, 14, 0.4, P, 2), {
 				tone: "hi",
 				crease: "none",
 			}),
@@ -848,7 +848,7 @@ function you(x: number, y: number) {
 
 /** CI's room: Turborepo's cache rack, the browser check's screen on the wall, and the bin for failed pull requests. */
 function ciRoom() {
-	const rack = { x: 220, y: -94, w: 12, d: 10, r: 0.6 };
+	const rack = { x: 220, y: BACK + 2, w: 12, d: 10, r: 0.6 };
 	const out = [S(k.slabOf(rack, 0, 34, P, 3, 0.4), { tone: "mid" })];
 	const leds = [];
 
@@ -880,9 +880,12 @@ function ciRoom() {
 		}),
 		text(260.5, BACK + 0.6, 36, "BROWSER CHECK", 1.4, "mid"),
 	);
-	const bin = { x: 268, y: -62, w: 9, d: 8, r: 0.6 };
+	// The bin for pull requests that fail, a rejected draft dropped in it.
+	// Tall enough to show over the belt, right of the cabinet.
+	const bin = { x: 267, y: -68, w: 12, d: 11, r: 0.6 };
 	out.push(
-		`<g class="fx-red">${S(k.slabOf(bin, 0, 8, P, 3, 0.4), { tone: "mid" })}${L(k.planOutline(k.insetPlan(bin, 1), 8, P, 3), { tone: "lo" })}${text(bin.x + 4.5, bin.y + bin.d, 3, "FAIL", 1.8, "hi")}</g>`,
+		`<g class="fx-red">${S(k.slabOf(bin, 0, 17, P, 3, 0.4), { tone: "mid" })}${L(k.planOutline(k.insetPlan(bin, 1), 17, P, 3), { tone: "lo" })}${box(bin.x + 5.5, bin.y, 1, 1, 17, 6)}${S(k.slabOf({ x: bin.x + 1, y: bin.y, w: 10, d: 0.8, r: 0.3 }, 23, 5, P, 2, 0.2), { tone: "mid" })}${text(bin.x + 6, bin.y + 0.8, 24.2, "FAIL", 2.6, "hi")}</g>`,
+		tint("draft", box(bin.x + 1, bin.y + 0.5, CRATE, CRATE, 13, 9, "hi", 0.5)),
 	);
 
 	return out.join("");
@@ -893,19 +896,19 @@ function mergeDoor() {
 	const x = GATE_X.merge;
 
 	return (
-		tint("you", painted(x, -74, "MERGE", 2.6, "mid")) +
+		tint("you", painted(x, BACK + 22, "MERGE", 2.6, "mid")) +
 		tint(
 			"vercel",
-			box(x + 3, -88, 3, 3, 0, 14, "mid") +
-				S(k.slabOf({ x: x - 1, y: -85, w: 11, d: 0.8, r: 0.3 }, 13, 8, P, 2, 0.2), {
+			box(x + 3, BACK + 8, 3, 3, 0, 14, "mid") +
+				S(k.slabOf({ x: x - 1, y: BACK + 11, w: 11, d: 0.8, r: 0.3 }, 13, 8, P, 2, 0.2), {
 					tone: "mid",
 				}) +
-				S(k.slabOf({ x: x - 0.2, y: -84.2, w: 9.4, d: 0.3, r: 0.2 }, 14, 6, P, 2), {
+				S(k.slabOf({ x: x - 0.2, y: BACK + 11.8, w: 9.4, d: 0.3, r: 0.2 }, 14, 6, P, 2), {
 					tone: "hi",
 					crease: "none",
 				}),
 		) +
-		text(x + 4.5, -83.9, 16.4, "PREVIEW", 1.7, "mid")
+		text(x + 4.5, BACK + 12.1, 16.4, "PREVIEW", 1.7, "mid")
 	);
 }
 
@@ -925,7 +928,7 @@ function shipRoom() {
 		`<g class="fx-green">${S(k.slabOf({ x: 306, y: BACK + 0.6, w: 2, d: 0.4, r: 0.3 }, 27.6, 2, P, 2), { tone: "mid", crease: "none" })}</g>`,
 		text(316, BACK + 0.6, 21.4, "LIVE ON THE SITE", 1.4, "lo"),
 	);
-	const [tx, ty] = [345, -82];
+	const [tx, ty] = [345, BACK + 14];
 	out.push(
 		S(k.cylinder(tx, ty, 6, 0, 2, P, 28, 0.4), { tone: "mid" }),
 		S(k.cylinder(tx, ty, 5.4, 2, 22, P, 28, 1.2), { tone: "hi" }),
@@ -1171,7 +1174,7 @@ function clockBack() {
 
 // Each machine wears the colour of what runs it: GitHub Actions, Claude, you, or the library the agents read.
 // The belts and the shelf stay plain.
-const tint = (who: "gh" | "claude" | "you" | "lib" | "vercel", svg: string) =>
+const tint = (who: "gh" | "claude" | "you" | "lib" | "vercel" | "draft", svg: string) =>
 	`<g class="fx-${who}">${svg}</g>`;
 
 export const art = (experiments: number, skills: number, rules: number) => ({
