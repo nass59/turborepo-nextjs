@@ -846,6 +846,96 @@ function you(x: number, y: number) {
 	return out.join("");
 }
 
+/** CI's room: Turborepo's cache rack, the browser check's screen on the wall, and the bin for failed pull requests. */
+function ciRoom() {
+	const rack = { x: 220, y: -94, w: 12, d: 10, r: 0.6 };
+	const out = [S(k.slabOf(rack, 0, 34, P, 3, 0.4), { tone: "mid" })];
+	const leds = [];
+
+	for (let z = 6; z < 30; z += 5) {
+		out.push(L(k.sideSeam(rack, z, P, 3), { tone: "faint" }));
+		leds.push(
+			at(rack.x + 2.5, rack.y + rack.d, z + 2.5),
+			at(rack.x + 4.5, rack.y + rack.d, z + 2.5),
+		);
+	}
+
+	out.push(
+		D(leds, { size: 0.35 }),
+		text(rack.x + 6, rack.y + rack.d, 30.6, "TURBO CACHE", 1.3, "mid"),
+	);
+	// The browser: a window with its three dots and a page of blocks.
+	out.push(wallPlate(250, 21, 26, 16));
+	out.push(L(k.segment([250, BACK + 0.6, 38.5], [271, BACK + 0.6, 38.5], P), { tone: "mid" }));
+	out.push(
+		D(
+			[0, 1, 2].map((i) => at(252 + i * 1.6, BACK + 0.6, 40.3)),
+			{ size: 0.35 },
+		),
+	);
+	out.push(
+		S(k.slabOf({ x: 252.5, y: BACK + 0.6, w: 16, d: 0.3, r: 0.2 }, 28, 7, P, 2), {
+			tone: "lo",
+			crease: "none",
+		}),
+		text(260.5, BACK + 0.6, 36, "BROWSER CHECK", 1.4, "mid"),
+	);
+	const bin = { x: 268, y: -62, w: 9, d: 8, r: 0.6 };
+	out.push(
+		`<g class="fx-red">${S(k.slabOf(bin, 0, 8, P, 3, 0.4), { tone: "mid" })}${L(k.planOutline(k.insetPlan(bin, 1), 8, P, 3), { tone: "lo" })}${text(bin.x + 4.5, bin.y + bin.d, 3, "FAIL", 1.8, "hi")}</g>`,
+	);
+
+	return out.join("");
+}
+
+/** The merge Gate's doorway: its name painted in your colour, and the screen where you try the preview. */
+function mergeDoor() {
+	const x = GATE_X.merge;
+
+	return (
+		tint("you", painted(x, -74, "MERGE", 2.6, "mid")) +
+		tint(
+			"vercel",
+			box(x + 3, -88, 3, 3, 0, 14, "mid") +
+				S(k.slabOf({ x: x - 1, y: -85, w: 11, d: 0.8, r: 0.3 }, 13, 8, P, 2, 0.2), {
+					tone: "mid",
+				}) +
+				S(k.slabOf({ x: x - 0.2, y: -84.2, w: 9.4, d: 0.3, r: 0.2 }, 14, 6, P, 2), {
+					tone: "hi",
+					crease: "none",
+				}),
+		) +
+		text(x + 4.5, -83.9, 16.4, "PREVIEW", 1.7, "mid")
+	);
+}
+
+/** Ship's room: the board of deploys with its LIVE lamp, and Redis's tank of each visitor's daily quota. */
+function shipRoom() {
+	const out = [wallPlate(304, 24, 20, 18), text(316, BACK + 0.6, 34, "DEPLOYS", 2, "mid")];
+	const lines = [];
+
+	for (const [row, width] of [14, 10, 12].entries()) {
+		lines.push(
+			k.segment([310, BACK + 0.6, 29 - row * 2.6], [310 + width, BACK + 0.6, 29 - row * 2.6], P),
+		);
+	}
+
+	out.push(L(lines.join(""), { tone: "faint", free: true }));
+	out.push(
+		`<g class="fx-green">${S(k.slabOf({ x: 306, y: BACK + 0.6, w: 2, d: 0.4, r: 0.3 }, 27.6, 2, P, 2), { tone: "mid", crease: "none" })}</g>`,
+		text(316, BACK + 0.6, 21.4, "LIVE ON THE SITE", 1.4, "lo"),
+	);
+	const [tx, ty] = [345, -82];
+	out.push(
+		S(k.cylinder(tx, ty, 6, 0, 2, P, 28, 0.4), { tone: "mid" }),
+		S(k.cylinder(tx, ty, 5.4, 2, 22, P, 28, 1.2), { tone: "hi" }),
+		L(k.sideArc(tx, ty, 5.4, 10, P, 20) + k.sideArc(tx, ty, 5.4, 18, P, 20), { tone: "faint" }),
+		text(tx, ty + 5.4, 13.4, "QUOTA", 1.8, "mid"),
+	);
+
+	return out.join("");
+}
+
 function ci() {
 	// The test cabinet behind the belt, its lamp row facing the viewer, and the hood over the belt.
 	const cab = { x: 236, y: -78, w: 28, d: 26, r: 1 };
@@ -1090,8 +1180,11 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 		clockBack() +
 		triageRoom() +
 		draftRoom() +
+		ciRoom() +
+		shipRoom() +
 		farRooms() +
 		confirmDoor() +
+		mergeDoor() +
 		intake() +
 		tint("claude", triage() + draft()) +
 		tint("gh", ci() + ship()) +
