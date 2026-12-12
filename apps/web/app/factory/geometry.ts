@@ -346,9 +346,7 @@ function floor() {
 	);
 	const plaque = { x: 66, y: BACK, w: 100, d: 1.4, r: 0.4 };
 	out.push(S(k.slabOf(plaque, 42, 11, P, 3, 0.3), { tone: "mid" }));
-	out.push(
-		text(plaque.x + plaque.w / 2, BACK + 1.4, 45.6, "HOW THIS SITE BUILDS ITSELF", 4.8, "mid"),
-	);
+	out.push(text(plaque.x + plaque.w / 2, BACK + 1.4, 45.6, "SOFTWARE FACTORY", 4.8, "mid"));
 
 	return out.join("");
 }
