@@ -347,7 +347,7 @@ function floor() {
 			{ size: 0.5 },
 		),
 	);
-	const plaque = { x: 20, y: BACK, w: 100, d: 1.4, r: 0.4 };
+	const plaque = { x: 76, y: BACK, w: 100, d: 1.4, r: 0.4 };
 	out.push(S(k.slabOf(plaque, 42, 11, P, 3, 0.3), { tone: "mid" }));
 	out.push(
 		text(plaque.x + plaque.w / 2, BACK + 1.4, 45.6, "HOW THIS SITE BUILDS ITSELF", 4.8, "mid"),
@@ -465,17 +465,92 @@ function report() {
 	);
 }
 
-function intake() {
-	// Three feed pipes from the back wall, one per official feed, into the hopper over the belt's start.
-	const out: string[] = [];
+// The official feeds Intake reads (packages/source-intake/src/feeds.ts), one pipe each.
+const FEEDS = ["NEXT.JS", "TURBO", "REACT", "VERCEL", "CLAUDE"];
 
-	for (const i of [0, 1, 2]) {
-		const x = 22 + i * 8;
-		out.push(box(x - 1, BACK, 6, 2, 41, 6, "mid")); // wall collar
-		out.push(box(x, BACK, 4, 54, 42, 4, "hi")); // the pipe, into the hopper's mouth
+function intake() {
+	// Each feed comes in through the back wall under its name plate, into a header that pours down a chute
+	// into the hopper over the belt's start.
+	const pipes: string[] = [];
+
+	FEEDS.forEach((name, i) => {
+		const x = 6 + i * 10;
+		pipes.push(
+			S(k.slabOf({ x: x - 2.5, y: BACK, w: 9, d: 0.8, r: 0.3 }, 47, 4, P, 2, 0.2), { tone: "hi" }),
+			text(x + 2, BACK + 0.8, 48.3, name, Math.min(1.8, 8 / (name.length * 0.65)), "mid"),
+			box(x - 1, BACK, 6, 2, 39, 6, "mid"), // wall collar
+			box(x, BACK, 4, 30, 40, 4, "hi"),
+		);
+	});
+	pipes.push(box(4, -66, 52, 8, 37, 9, "mid", 0.6), box(26, -58, 12, 16, 39, 4, "hi"));
+	pipes.push(moved(INTAKE_BY, box(-151, -76, 3, 3, 0, 30) + box(-126, -76, 3, 3, 0, 30)));
+
+	return calendar() + blanks() + tint("gh", printer() + pipes.join(""));
+}
+
+/** Intake's schedule on the back wall: a page of days, and the hour it runs. */
+function calendar() {
+	const [x, z] = [43, 20];
+	const dots = [];
+
+	for (let r = 0; r < 3; r++) {
+		for (let c = 0; c < 6; c++) {
+			dots.push(at(x + 2.5 + c * 1.8, BACK + 0.6, z + 2.5 + r * 2.4));
+		}
 	}
 
-	out.push(moved(INTAKE_BY, box(-151, -76, 3, 3, 0, 30) + box(-126, -76, 3, 3, 0, 30)));
+	return [
+		S(k.slabOf({ x, y: BACK, w: 14, d: 0.6, r: 0.3 }, z, 17, P, 2, 0.2), { tone: "hi" }),
+		S(k.slabOf({ x, y: BACK + 0.6, w: 14, d: 0.3, r: 0.2 }, z + 13, 4, P, 2), {
+			tone: "mid",
+			crease: "none",
+		}),
+		D([at(x + 4, BACK + 0.9, z + 17.4), at(x + 10, BACK + 0.9, z + 17.4)], { size: 0.5 }),
+		text(x + 7, BACK + 0.9, z + 14.2, "DAILY", 2, "hi"),
+		text(x + 7, BACK + 0.6, z + 9.2, "06:00", 2.4, "mid"),
+		D(dots, { size: 0.3 }),
+	].join("");
+}
+
+/** The issue printer: GitHub Issues prints one slip per new Source; the last one is still in its mouth. */
+function printer() {
+	const [x, y] = [49, -60];
+	const out = [
+		box(x, y, 12, 10, 0, 12, "mid", 0.6),
+		L(k.lineOnTop([x + 3, y + 4.8], [x + 9, y + 4.8], 12, P), { tone: "lo" }),
+		S(k.slabOf({ x: x + 3, y: y + 4.6, w: 6, d: 0.4, r: 0.2 }, 12, 5, P, 2), {
+			tone: "hi",
+			crease: "none",
+		}),
+		text(x + 6, y + 10, 6.4, "ISSUES", 2, "lo"),
+		box(x + 1, y + 10, 10, 5, 0, 1.2, "lo"),
+	];
+
+	for (const z of [1.2, 1.7, 2.2]) {
+		out.push(
+			S(k.slabOf({ x: x + 3, y: y + 10.6, w: 6, d: 3.6, r: 0.2 }, z, 0.4, P, 2), {
+				tone: "hi",
+				crease: "none",
+			}),
+		);
+	}
+
+	return out.join("");
+}
+
+/** A pallet of empty crates by the hopper, one filled for each new Source. */
+function blanks() {
+	const [x, y] = [50, -84];
+	const out = [box(x, y, 12, 12, 0, 1.5, "lo")];
+
+	for (const z of [1.5, 10.5]) {
+		out.push(box(x + 1, y + 1, CRATE, CRATE, z, 9, "hi", 0.5));
+		out.push(
+			L(k.sideSeam({ x: x + 1, y: y + 1, w: CRATE, d: CRATE, r: 0.6 }, z + 4.5, P, 3), {
+				tone: "faint",
+			}),
+		);
+	}
 
 	return out.join("");
 }
@@ -935,7 +1010,7 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 	back:
 		clockBack() +
 		farRooms() +
-		tint("gh", intake()) +
+		intake() +
 		tint("claude", triage() + draft()) +
 		tint("gh", ci() + ship()) +
 		gatePost(GATE_X.confirm, LINE.y - 3) +
