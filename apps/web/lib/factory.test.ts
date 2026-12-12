@@ -1,13 +1,27 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { STOPS, when } from "./factory";
+import { roomNo, STOPS, when } from "./factory";
 
 const WORKFLOWS = join(import.meta.dirname, "../../../.github/workflows");
 const SKILLS = join(import.meta.dirname, "../../../.claude/skills");
 const read = (file: string) => readFileSync(join(WORKFLOWS, file), "utf8");
 
 describe("the /factory page", () => {
+	it("numbers the seven Station rooms in line order and leaves the Gates out", () => {
+		expect(STOPS.map((s) => roomNo(s.id))).toEqual([
+			"01",
+			"02",
+			null,
+			"03",
+			"04",
+			null,
+			"05",
+			"06",
+			"07",
+		]);
+	});
+
 	it.each(STOPS.filter((s) => s.job))("names $name's real workflow and schedule", (s) => {
 		const yml = read(s.job ?? "");
 

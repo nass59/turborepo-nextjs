@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { listExperiments } from "@/lib/experiments";
-import { STOPS, when } from "@/lib/factory";
+import { roomNo, STOPS, when } from "@/lib/factory";
 import { readLibrary } from "@/lib/factory-library";
 import { join } from "node:path";
 import { FactoryScene } from "./scene";
@@ -11,6 +11,20 @@ export const metadata: Metadata = {
 	description:
 		"The Factory: the scheduled jobs that turn a framework release into an Experiment, and the two Gates where a human decides.",
 };
+
+/** The two storerooms on the floor: they hold things, they run nothing. */
+const ROOMS_WITHOUT_STATION = [
+	{
+		href: "#main",
+		name: "main",
+		does: "The repo's main branch: every merged Experiment lands here, and Vercel deploys it.",
+	},
+	{
+		href: "#skills",
+		name: "Library",
+		does: "What the agents read before acting: skills, rules, context and your lessons.",
+	},
+];
 
 /** The Factory, drawn: every Station and Gate a Source passes on its way to becoming an Experiment. */
 export default function Page() {
@@ -37,21 +51,53 @@ export default function Page() {
 					Station by Station
 				</h2>
 				<ol className="space-y-3">
-					{STOPS.map((s) => (
-						<li className="grid gap-0.5" key={s.id}>
-							<span className="flex flex-wrap items-baseline gap-x-2">
-								<span className="font-semibold">{s.name}</span>
-								<span className="font-mono text-muted-foreground text-xs">{when(s)}</span>
-								{s.job && (
+					{STOPS.map((s) => {
+						const no = roomNo(s.id);
+
+						return (
+							<li className="grid gap-0.5" key={s.id}>
+								<span className="flex flex-wrap items-baseline gap-x-2">
 									<a
-										className="font-mono text-muted-foreground text-xs underline-offset-2 hover:underline"
-										href={`${siteConfig.links.github}/blob/main/.github/workflows/${s.job}`}
+										className="flex items-baseline gap-2 font-semibold underline-offset-2 hover:underline"
+										href={`#${s.id}`}
 									>
-										{s.job}
+										{no ? (
+											<span className="font-mono text-xs" style={{ color: `var(--fx-room-${no})` }}>
+												{no}
+											</span>
+										) : (
+											<span aria-hidden className="font-mono text-muted-foreground text-xs">
+												··
+											</span>
+										)}
+										{s.name}
 									</a>
-								)}
-							</span>
-							<span className="text-muted-foreground text-sm">{s.does}</span>
+									<span className="font-mono text-muted-foreground text-xs">{when(s)}</span>
+									{s.job && (
+										<a
+											className="font-mono text-muted-foreground text-xs underline-offset-2 hover:underline"
+											href={`${siteConfig.links.github}/blob/main/.github/workflows/${s.job}`}
+										>
+											{s.job}
+										</a>
+									)}
+								</span>
+								<span className="text-muted-foreground text-sm">{s.does}</span>
+							</li>
+						);
+					})}
+					{ROOMS_WITHOUT_STATION.map((r) => (
+						<li className="grid gap-0.5" key={r.href}>
+							<a
+								className="flex items-baseline gap-2 font-semibold underline-offset-2 hover:underline"
+								href={r.href}
+							>
+								<span aria-hidden className="font-mono text-muted-foreground text-xs">
+									··
+								</span>
+								{r.name}
+							</a>
+							<span className="text-muted-foreground text-sm">{r.does}</span>
 						</li>
 					))}
 				</ol>
