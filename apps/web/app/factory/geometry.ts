@@ -621,6 +621,85 @@ function triage() {
 	return moved(TRIAGE_BY, out.join(""));
 }
 
+/** A plate on the back wall from x, w wide, bottom at z, h tall. */
+const wallPlate = (x: number, w: number, z: number, h: number) =>
+	S(k.slabOf({ x, y: BACK, w, d: 0.6, r: 0.3 }, z, h, P, 2, 0.2), { tone: "hi" });
+
+/** Triage's room: the labels it may propose on the wall, and the cabinet of your past overrides it reads. */
+function triageRoom() {
+	const out = [wallPlate(103, 24, 20, 20), text(115, BACK + 0.6, 36, "LABELS", 2, "mid")];
+	(
+		[
+			["READY FOR AGENT", "green"],
+			["NEEDS INFO", "amber"],
+			["WONTFIX", "red"],
+		] as const
+	).forEach(([label, lamp], i) => {
+		const z = 31 - i * 4;
+		out.push(
+			`<g class="fx-${lamp}">${S(k.slabOf({ x: 105, y: BACK + 0.6, w: 2, d: 0.4, r: 0.3 }, z, 2, P, 2), { tone: "mid", crease: "none" })}</g>`,
+			text(117.5, BACK + 0.6, z + 0.4, label, 1.7, "mid"),
+		);
+	});
+	const cab = { x: 72, y: -94, w: 12, d: 10, r: 0.6 };
+	out.push(S(k.slabOf(cab, 0, 26, P, 3, 0.4), { tone: "mid" }));
+
+	for (const z of [9, 18]) {
+		out.push(L(k.sideSeam(cab, z, P, 3), { tone: "faint" }));
+		out.push(D([at(cab.x + 6, cab.y + cab.d, z - 2)], { size: 0.4 }));
+	}
+
+	out.push(text(cab.x + 6, cab.y + cab.d, 22, "OVERRIDES", 1.5, "mid"));
+
+	return out.join("");
+}
+
+/** Draft's room: the brief pinned on the wall, and the deck that records the run's Trace. */
+function draftRoom() {
+	const out = [wallPlate(152, 26, 30, 18), text(165, BACK + 0.6, 44, "BRIEF", 2, "mid")];
+	const lines = [];
+
+	for (const [row, width] of [16, 11, 14, 8].entries()) {
+		lines.push(
+			k.segment([155, BACK + 0.6, 40 - row * 2.4], [155 + width, BACK + 0.6, 40 - row * 2.4], P),
+		);
+	}
+
+	out.push(L(lines.join(""), { tone: "faint", free: true }));
+	out.push(D([at(154, BACK + 0.6, 46.5), at(176, BACK + 0.6, 46.5)], { size: 0.45 }));
+	const deck = { x: 190, y: -94, w: 20, d: 10, r: 0.8 };
+	out.push(S(k.slabOf(deck, 0, 22, P, 3, 0.5), { tone: "mid" }));
+	out.push(L(k.sideSeam(deck, 15, P, 3), { tone: "faint" }));
+	out.push(text(deck.x + 10, deck.y + deck.d, 17.6, "TRACE", 2, "mid"));
+
+	for (const x of [195, 205]) {
+		out.push(S(k.cylinder(x, -89, 3.6, 22, 1, P, 24, 0.3), { tone: "hi" }));
+		out.push(S(k.cylinder(x, -89, 1, 23, 0.6, P, 12), { tone: "lo", crease: "none" }));
+	}
+
+	return out.join("");
+}
+
+/** The confirm Gate's doorway: its name painted in your colour, and the stand with the ink pad and the notepad you write your reason on. */
+function confirmDoor() {
+	const x = GATE_X.confirm;
+	const stand = { x: x + 1, y: -90, w: 7, d: 6, r: 0.5 };
+
+	return tint(
+		"you",
+		painted(x, -74, "CONFIRM", 2.6, "mid") +
+			S(k.slabOf(stand, 0, 14, P, 3, 0.4), { tone: "mid" }) +
+			S(k.slabOf({ x: x + 1.8, y: -89.2, w: 3, d: 4.4, r: 0.3 }, 14, 0.6, P, 2), {
+				tone: "lo",
+				crease: "none",
+			}) +
+			S(k.slabOf({ x: x + 5.2, y: -89.4, w: 2.4, d: 4, r: 0.2 }, 14, 0.4, P, 2), {
+				tone: "hi",
+				crease: "none",
+			}),
+	);
+}
+
 /** Draft's wrist and gripper, at the end of the boom: the scene works them over the crate. */
 export const DRAFT_WRIST = moved(
 	DRAFT_BY,
@@ -1009,7 +1088,10 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 	under: floor(),
 	back:
 		clockBack() +
+		triageRoom() +
+		draftRoom() +
 		farRooms() +
+		confirmDoor() +
 		intake() +
 		tint("claude", triage() + draft()) +
 		tint("gh", ci() + ship()) +
