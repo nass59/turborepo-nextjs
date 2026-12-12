@@ -582,7 +582,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								{experiments > SHELF_SLOTS && (
 									<p
 										className="fx-pin -translate-x-1/2 pointer-events-none absolute rounded-md border bg-card px-1.5 text-[11px] text-muted-foreground"
-										style={pin([342, 68, 0])}
+										style={pin([430, 68, 0])}
 									>
 										+{experiments - SHELF_SLOTS} more
 									</p>

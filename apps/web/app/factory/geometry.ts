@@ -30,31 +30,33 @@ const room = (id: Room["id"], x: number, w: number, row: { y: number; d: number 
 
 /** Every room, line first. Each Gate stands in the doorway between two line rooms. */
 export const ROOMS: Room[] = [
-	room("intake", 0, 64, FAR),
-	room("triage", 68, 64, FAR),
-	room("draft", 150, 64, FAR),
-	room("ci", 218, 64, FAR),
-	room("ship", 300, 64, FAR),
-	room("library", 0, 96, NEAR),
-	room("report", 100, 96, NEAR),
-	room("retest", 200, 72, NEAR),
-	room("main", 276, 88, NEAR),
+	room("intake", 0, 80, FAR),
+	room("triage", 84, 80, FAR),
+	room("draft", 190, 80, FAR),
+	room("ci", 274, 80, FAR),
+	room("ship", 380, 80, FAR),
+	room("library", 0, 128, NEAR),
+	room("report", 132, 136, NEAR),
+	room("retest", 272, 80, NEAR),
+	room("main", 356, 104, NEAR),
 ];
 const roomOf = (id: Room["id"]) => ROOMS.find((r) => r.id === id) as Room;
-const GATE_X = { confirm: 141, merge: 291 };
+const GATE_X = { confirm: 177, merge: 367 };
+// The machines were drawn for narrower rooms: each room's are moved whole, to sit in the middle of its room.
+const SHIFT = { intake: 8, triage: 24, draft: 48, ci: 64, ship: 88, report: 52 };
 
-const FLOOR = { x: -14, y: -124, w: 392, d: 208, r: 6 };
-const LINE = { x: -10, y: -40, w: 372, d: 12, r: 1 }; // the line's belt, past Ship to the corner
-const DOWN = { x: 350, y: -28, w: 12, d: 76, r: 1 }; // from the corner across the aisle into main
+const FLOOR = { x: -14, y: -124, w: 480, d: 208, r: 6 };
+const LINE = { x: -10, y: -40, w: 460, d: 12, r: 1 }; // the line's belt, past Ship to the corner
+const DOWN = { x: 438, y: -28, w: 12, d: 76, r: 1 }; // from the corner across the aisle into main
 // Retest's belt: off the left end of main's shelf into the Retest room, where it stops, then round a bend
 // and up across the aisle into the line at CI.
-const RETURN = { x: 216, y: 53, w: 64, d: 10, r: 1 }; // from the shelf's left end, level with it
-const RISE = { x: 216, y: 40, w: 12, d: 13, r: 1 }; // the bend, back toward the aisle
-const SPAN = { x: 228, y: 40, w: 28, d: 10, r: 1 }; // over to under CI
-const CROSS = { x: 244, y: -28, w: 12, d: 68, r: 1 };
-const SHELF = { x: 280, y: 51, w: 62, d: 14, r: 1 };
-const DISPATCH = { x: 342, y: 53, w: 44, d: 10, r: 1 }; // main's right end to the truck's open back
-const TRUCK = { x: 386, y: 45, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits past it
+const RETURN = { x: 280, y: 53, w: 88, d: 10, r: 1 }; // from the shelf's left end, level with it
+const RISE = { x: 280, y: 40, w: 12, d: 13, r: 1 }; // the bend, back toward the aisle
+const SPAN = { x: 292, y: 40, w: 28, d: 10, r: 1 }; // over to under CI
+const CROSS = { x: 308, y: -28, w: 12, d: 68, r: 1 };
+const SHELF = { x: 368, y: 51, w: 62, d: 14, r: 1 };
+const DISPATCH = { x: 430, y: 53, w: 44, d: 10, r: 1 }; // main's right end to the truck's open back
+const TRUCK = { x: 474, y: 45, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits past it
 const CRATE = 10;
 const LINE_Y = LINE.y + LINE.d / 2;
 const RETURN_Y = RETURN.y + RETURN.d / 2;
@@ -97,6 +99,7 @@ const painted = (x: number, y: number, words: string, size: number, tone: k.Tone
 // The machines kept from the first floor were drawn at their old places: move them, whole, into their rooms.
 // Projection is affine, so a world move is one screen translate, and a uniform scale about a point is too.
 const moved = (by: k.Point3, svg: string) => `<g transform="${k.translateAlong(P, by)}">${svg}</g>`;
+const shift = (dx: number, svg: string) => moved([dx, 0, 0], svg);
 const OLD_BACK = -108; // the first floor's back wall, where the library and Report hung
 function placed(from: k.Point3, to: k.Point3, scale: number, svg: string) {
 	const [fx, fy] = at(...from);
@@ -116,32 +119,32 @@ export const CRATE_AT: Partial<
 		k.Point3
 	>
 > = {
-	intake: [32, LINE_Y, BELT_Z],
-	triage: [100, LINE_Y, BELT_Z],
+	intake: [40, LINE_Y, BELT_Z],
+	triage: [124, LINE_Y, BELT_Z],
 	confirm: [GATE_X.confirm, LINE_Y, BELT_Z],
-	draft: [182, LINE_Y, BELT_Z],
-	ci: [250, LINE_Y, BELT_Z],
+	draft: [230, LINE_Y, BELT_Z],
+	ci: [314, LINE_Y, BELT_Z],
 	merge: [GATE_X.merge, LINE_Y, BELT_Z],
-	ship: [332, LINE_Y, BELT_Z],
-	corner: [356, LINE_Y, BELT_Z],
-	turn: [356, DOWN.y + DOWN.d - 4, BELT_Z],
+	ship: [420, LINE_Y, BELT_Z],
+	corner: [444, LINE_Y, BELT_Z],
+	turn: [444, DOWN.y + DOWN.d - 4, BELT_Z],
 	load: [DISPATCH.x + 4, SHELF_Y, BELT_Z], // main's right end, where the deploy copy sets off
 	dock: [TRUCK.x + 4, SHELF_Y, BELT_Z],
-	stock: [329, SHELF_Y, BELT_Z], // in main: the scene puts it in the shelf's next free slot
+	stock: [417, SHELF_Y, BELT_Z], // in main: the scene puts it in the shelf's next free slot
 	chute: [RETURN.x + RETURN.w - 5, RETURN_Y, BELT_Z], // off the shelf's left end, onto Retest's belt
-	return: [222, RETURN_Y, BELT_Z], // in the Retest room, where the frameworks are updated
-	bend: [222, SPAN_Y, BELT_Z],
-	rejoin: [250, SPAN_Y, BELT_Z], // under CI, to cross the aisle
+	return: [286, RETURN_Y, BELT_Z], // in the Retest room, where the frameworks are updated
+	bend: [286, SPAN_Y, BELT_Z],
+	rejoin: [314, SPAN_Y, BELT_Z], // under CI, to cross the aisle
 };
 
 /** Retest's belt's centre line, main to CI: the scene runs arrows along it. */
 export const LOOP = k.onTop(
 	[
 		[RETURN.x + RETURN.w, RETURN_Y],
-		[222, RETURN_Y],
-		[222, SPAN_Y],
-		[250, SPAN_Y],
-		[250, LINE.y + LINE.d],
+		[286, RETURN_Y],
+		[286, SPAN_Y],
+		[314, SPAN_Y],
+		[314, LINE.y + LINE.d],
 	],
 	BELT_Z + 0.3,
 	P,
@@ -149,15 +152,15 @@ export const LOOP = k.onTop(
 
 /** Where a pointer or a tap picks each Stop: the middle of its machine. */
 export const PICK_AT: Record<StopId, k.Point3> = {
-	intake: [32, -40, 30],
-	triage: [100, -66, 18],
+	intake: [40, -40, 30],
+	triage: [124, -66, 18],
 	confirm: [GATE_X.confirm, -60, 16],
-	draft: [182, -64, 24],
-	ci: [250, -60, 20],
+	draft: [230, -64, 24],
+	ci: [314, -60, 20],
 	merge: [GATE_X.merge, -60, 16],
-	ship: [332, LINE_Y, 30],
-	retest: [222, RETURN_Y, 22],
-	report: [148, 42, 18],
+	ship: [420, LINE_Y, 30],
+	retest: [286, RETURN_Y, 22],
+	report: [200, 42, 18],
 };
 
 /** Where the camera looks for each Station, Gate and storeroom: the middle of its room. */
@@ -285,7 +288,7 @@ function floor() {
 	);
 	const arrows = [];
 
-	for (let x = 20; x < 240; x += 48) {
+	for (let x = 20; x < 300; x += 48) {
 		const y = (LINE.y + LINE.d + NEAR.y) / 2;
 		arrows.push(
 			k.onTop(
@@ -347,7 +350,7 @@ function floor() {
 			{ size: 0.5 },
 		),
 	);
-	const plaque = { x: 56, y: BACK, w: 94, d: 1.4, r: 0.4 };
+	const plaque = { x: 66, y: BACK, w: 100, d: 1.4, r: 0.4 };
 	out.push(S(k.slabOf(plaque, 42, 11, P, 3, 0.3), { tone: "mid" }));
 	out.push(
 		text(plaque.x + plaque.w / 2, BACK + 1.4, 45.6, "HOW THIS SITE BUILDS ITSELF", 4.8, "mid"),
@@ -360,7 +363,7 @@ function floor() {
 function farRooms() {
 	const out = [];
 
-	for (const x of [0, 66, 132, 150, 216, 282, 300, 364]) {
+	for (const x of [0, 82, 164, 190, 272, 354, 380, 460]) {
 		out.push(fence([x, FAR.y], [x, FAR.y + FAR.d], 20));
 	}
 
@@ -388,13 +391,13 @@ function nearRooms() {
 	out.push(fence([0, back], [CROSS.x - 1, back], 8));
 	out.push(fence([CROSS.x + CROSS.w + 1, back], [DOWN.x - 1, back], 8));
 
-	for (const x of [0, 98, 198, 364]) {
+	for (const x of [0, 130, 270, 460]) {
 		out.push(fence([x, back], [x, front], 8));
 	}
 
 	// Between Retest and main, a gap for Retest's belt.
-	out.push(fence([274, back], [274, RETURN.y - 1], 8));
-	out.push(fence([274, RETURN.y + RETURN.d + 1], [274, front], 8));
+	out.push(fence([354, back], [354, RETURN.y - 1], 8));
+	out.push(fence([354, RETURN.y + RETURN.d + 1], [354, front], 8));
 
 	for (const r of [roomOf("report"), roomOf("retest")]) {
 		out.push(stackLight(r.x + r.w - 5, r.y + 5, 18));
@@ -405,9 +408,9 @@ function nearRooms() {
 
 function nearFront() {
 	return (
-		fence([0, NEAR.y + NEAR.d], [364, NEAR.y + NEAR.d], 5) +
+		fence([0, NEAR.y + NEAR.d], [460, NEAR.y + NEAR.d], 5) +
 		sign("retest", roomOf("retest").x + 16, NEAR.y + NEAR.d - 8, 0.8, false) +
-		sign("report", roomOf("report").x + 80, NEAR.y + NEAR.d - 8, 0.8, false)
+		sign("report", roomOf("report").x + 100, NEAR.y + NEAR.d - 8, 0.8, false)
 	);
 }
 
@@ -417,8 +420,8 @@ export const LEARN = {
 		[
 			[GATE_X.merge, -58],
 			[GATE_X.merge, -48],
-			[182, -48],
-			[182, -52],
+			[230, -48],
+			[230, -52],
 		],
 		0.8,
 		P,
@@ -427,8 +430,8 @@ export const LEARN = {
 		[
 			[GATE_X.confirm, -58],
 			[GATE_X.confirm, -48],
-			[100, -48],
-			[100, -50],
+			[124, -48],
+			[124, -50],
 		],
 		0.8,
 		P,
@@ -456,7 +459,7 @@ function report() {
 		out.push(text(x + 9, OLD_BACK + 2, 22.4, label, 2.2, "lo"));
 		out.push(D([at(x + 1.2, OLD_BACK + 3, 37.8), at(x + 16.8, OLD_BACK + 3, 37.8)], { size: 0.3 }));
 	});
-	const [x, y] = [116, 40];
+	const [x, y] = [116 + SHIFT.report, 40];
 
 	return (
 		box(x, y, 2, 2, 0, 3) +
@@ -572,7 +575,7 @@ const stampOf = (x: number, tone: k.Tone) =>
 	S(k.cylinder(x, -83.5, 1.8, 25.6, 2, P, 14, 0.5), { tone: "hi" });
 
 /** Triage's "ready for an agent" stamp: the scene presses it on the crate's slip. */
-export const TRIAGE_STAMP = moved(TRIAGE_BY, stampOf(-103, "hi"));
+export const TRIAGE_STAMP = moved(TRIAGE_BY, stampOf(-103 + SHIFT.triage, "hi"));
 
 function triage() {
 	// A sorting desk with three label stamps and a slip, and the sorting robot behind it.
@@ -703,8 +706,8 @@ function confirmDoor() {
 /** Draft's wrist and gripper, at the end of the boom: the scene works them over the crate. */
 export const DRAFT_WRIST = moved(
 	DRAFT_BY,
-	S(k.cylinder(22, -64, 2, 34, 9, P, 14), { tone: "mid", crease: "none" }) +
-		box(19, -66, 6, 4, 31, 3, "mid"),
+	S(k.cylinder(22 + SHIFT.draft, -64, 2, 34, 9, P, 14), { tone: "mid", crease: "none" }) +
+		box(19 + SHIFT.draft, -66, 6, 4, 31, 3, "mid"),
 );
 
 function draft() {
@@ -843,7 +846,8 @@ function you(x: number, y: number) {
 	out.push(S(k.cylinder(x, y, 3.4, 33.6, 7, P, 28, 1.4), { tone: "hi" }));
 	out.push(S(k.cylinder(x, y + 0.6, 3.6, 39.2, 2.2, P, 28, 1.1), { tone: "lo" }));
 
-	return out.join("");
+	// A little smaller than life, so the doorway keeps room around them; scaled about their feet.
+	return placed([x, y, 0], [x, y, 0], 0.8, out.join(""));
 }
 
 /** CI's room: Turborepo's cache rack, the browser check's screen on the wall, and the bin for failed pull requests. */
@@ -969,7 +973,7 @@ function ciFront() {
 }
 
 /** The CI lamps on the cabinet's front, one per check: lint, types, tests, the browser. */
-export const LAMPS = [241, 246.5, 252, 257.5].map((x) => at(x, -52, 29.5));
+export const LAMPS = [241, 246.5, 252, 257.5].map((x) => at(x + SHIFT.ci, -52, 29.5));
 
 function ship() {
 	return box(330, LINE.y - 6, 4, 4, 0, 30, "mid"); // the door's back post
@@ -989,12 +993,12 @@ function shipFront() {
 const lamp = (x: number, y: number, z: number) => (on: boolean) =>
 	S(k.cylinder(x, y, 1.6, z, 0.8, P, 16, 0.2), { tone: "mid" }) +
 	S(k.cylinder(x, y, 1.2, z + 0.8, 2, P, 16, 0.5), { tone: on ? "hi" : "lo", lit: on });
-const beacon = lamp(332, LINE.y + LINE.d + 4, 41);
+const beacon = lamp(332 + SHIFT.ship, LINE.y + LINE.d + 4, 41);
 export const LAMP = {
 	ship: { off: beacon(false), on: beacon(true) },
 };
 
-const TOP = [287, 301, 315, 329];
+const TOP = [375, 389, 403, 417];
 /** How many crates the shelf holds: four on each deck. */
 export const SHELF_SLOTS = TOP.length * 2;
 /** The shelf's middle line, where crates sit in main. */
@@ -1181,16 +1185,16 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 	under: floor(),
 	back:
 		clockBack() +
-		triageRoom() +
-		draftRoom() +
-		ciRoom() +
-		shipRoom() +
+		shift(SHIFT.triage, triageRoom()) +
+		shift(SHIFT.draft, draftRoom()) +
+		shift(SHIFT.ci, ciRoom()) +
+		shift(SHIFT.ship, shipRoom()) +
 		farRooms() +
 		confirmDoor() +
 		mergeDoor() +
-		intake() +
-		tint("claude", triage() + draft()) +
-		tint("gh", ci() + ship()) +
+		shift(SHIFT.intake, intake()) +
+		tint("claude", shift(SHIFT.triage, triage()) + shift(SHIFT.draft, draft())) +
+		tint("gh", shift(SHIFT.ci, ci()) + shift(SHIFT.ship, ship())) +
 		gatePost(GATE_X.confirm, LINE.y - 3) +
 		gatePost(GATE_X.merge, LINE.y - 3) +
 		farSigns() +
@@ -1214,7 +1218,10 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 		shelf(experiments) +
 		tint("vercel", truck()),
 	crate: { source: crate("source"), draft: crate("draft") },
-	front: tint("gh", intakeFront() + ciFront()) + tint("vercel", shipFront()) + nearFront(),
+	front:
+		tint("gh", shift(SHIFT.intake, intakeFront()) + shift(SHIFT.ci, ciFront())) +
+		tint("vercel", shift(SHIFT.ship, shipFront())) +
+		nearFront(),
 	you: {
 		confirm: tint("you", you(GATE_X.confirm, -60)),
 		merge: tint("you", you(GATE_X.merge, -60)),
