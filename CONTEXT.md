@@ -68,9 +68,17 @@ _Avoid_: Date, last updated, compatibility
 The automated loop that turns a Source into a merged Experiment and keeps every Experiment current through the Retest.
 _Avoid_: Pipeline, automation, workflow
 
+**Software Factory**:
+The general pattern a Factory is built from: Stations, Gates, a Library the agents read and a Report; any project can have its own Factory, and this site's is one.
+_Avoid_: Core factory, framework, platform
+
 **Station**:
 One step of the Factory, run by one job: Intake, Triage, Draft, CI, Ship, Retest and Report; the lessons flowing back from reviews are not a Station.
 _Avoid_: Machine, stage, job
+
+**Station skill**:
+A project's own instructions that a Station runs, such as this site's Triage reading Sources; the Station is shared by every Factory, the Station skill is not.
+_Avoid_: Prompt, machine, config
 
 **Gate**:
 A point where the maintainer decides and the Factory waits: confirming a Triage proposal, and merging a draft.
