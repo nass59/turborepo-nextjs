@@ -126,7 +126,7 @@ const lookOf = (id: Pick): k.Point3 =>
 	id in LOOK_AT
 		? LOOK_AT[id as keyof typeof LOOK_AT]
 		: id === "clock"
-			? LOOK_AT.merge
+			? PROP_AT.clock
 			: LOOK_AT.library;
 const PICKS = new Set<string>([
 	...STOPS.map((s) => s.id),
@@ -323,14 +323,30 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 
 			if (PICKS.has(id)) {
 				hold(id as Pick);
-				figure.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+				figure.current?.scrollIntoView({
+					block: "nearest",
+					behavior: matchMedia(REDUCED).matches ? "auto" : "smooth",
+				});
+			}
+		};
+
+		// The same link clicked twice fires no hashchange, so catch that click too.
+		const again = (e: MouseEvent) => {
+			const a = (e.target as Element | null)?.closest?.("a[href^='#']");
+
+			if (a && a.getAttribute("href") === location.hash) {
+				go();
 			}
 		};
 
 		go();
 		addEventListener("hashchange", go);
+		addEventListener("click", again);
 
-		return () => removeEventListener("hashchange", go);
+		return () => {
+			removeEventListener("hashchange", go);
+			removeEventListener("click", again);
+		};
 	}, []);
 
 	const stamp = () => {
@@ -594,7 +610,13 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 							</div>
 							<button
 								className="absolute top-2 right-2 rounded-full border bg-card/90 px-2.5 py-0.5 text-xs shadow-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-								onClick={() => setOverview((on) => !on)}
+								onClick={() => {
+									if (overview) {
+										resume();
+									}
+
+									setOverview(!overview);
+								}}
 								type="button"
 							>
 								{overview ? "Follow the crate" : "Overview"}
