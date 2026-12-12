@@ -252,6 +252,11 @@ ${[1, 2, 3, 4, 5, 6, 7].map((n) => `.fx-room-0${n}{--room:var(--fx-room-0${n})}`
 @keyframes fx-press{40%{transform:${rise(-3.6)}}}
 .fx-work{animation:fx-work 700ms ease-in-out ${MOVE}ms 3}
 @keyframes fx-work{50%{transform:${rise(-4)}}}
+[data-room]>:is(.fx-red,.fx-amber,.fx-green){opacity:.3}
+${["intake", "triage", "draft", "ci", "ship", "retest"].map((id) => `[data-busy="${id}"] [data-room="${id}"]>.fx-green`).join(",")}{opacity:1;filter:drop-shadow(0 0 2px #30a46c)}
+@media (prefers-reduced-motion:no-preference){${["intake", "triage", "draft", "ci", "ship", "retest"].map((id) => `[data-busy="${id}"] [data-room="${id}"]>.fx-green`).join(",")}{animation:fx-pulse 1.2s ease-in-out infinite alternate}[data-busy="retest"] .fx-rerun{animation:fx-blink 500ms steps(2,jump-none) infinite}}
+@keyframes fx-pulse{to{opacity:.55}}
+@keyframes fx-blink{to{opacity:.2}}
 .fx-pick{fill:transparent;cursor:pointer;outline:none}
 .fx-pick:focus-visible{stroke:var(--ring);stroke-width:1.5;vector-effect:non-scaling-stroke}
 @media (prefers-reduced-motion:reduce){.fx-drop,.fx-press,.fx-work,.fx-learn,.fx-loop,.fx-load{animation:none}.fx-glide{transition:none}}`;
@@ -396,6 +401,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 								<svg
 									aria-label="A factory floor in two rows of rooms. Along one straight belt, the line: Intake, Triage, a Gate where you stamp the crate, Draft, CI, a second Gate and Ship, which turns down into main, the stockroom of live Experiments, and on to Vercel's truck. Across the aisle, the library the agents read, Report, and Retest, whose belt brings Experiments from main back to CI."
 									className="iso-svg"
+									data-busy={STOP_OF[spot] ?? undefined}
 									role="img"
 									viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
 								>

@@ -254,15 +254,15 @@ function hazard(x0: number, x1: number, y: number) {
 	return L(stripes.join(""), { tone: "lo" });
 }
 
-/** A stack light on a pole in a room's corner: red, amber and green, all off for now. */
-function stackLight(x: number, y: number, h: number) {
-	return [
+/** A stack light on a pole in a room's corner: red, amber and green. The scene lights the busy room's green. */
+function stackLight(id: Room["id"], x: number, y: number, h: number) {
+	return `<g data-room="${id}">${[
 		S(k.cylinder(x, y, 1.6, 0, 1, P, 14, 0.3), { tone: "mid" }),
 		S(k.cylinder(x, y, 0.5, 1, h, P, 8), { tone: "mid", crease: "none" }),
 		`<g class="fx-red">${S(k.cylinder(x, y, 1.2, h + 1, 2, P, 14), { tone: "mid", crease: "none" })}</g>`,
 		`<g class="fx-amber">${S(k.cylinder(x, y, 1.2, h + 3, 2, P, 14), { tone: "mid", crease: "none" })}</g>`,
 		`<g class="fx-green">${S(k.cylinder(x, y, 1.2, h + 5, 2, P, 14, 0.4), { tone: "mid", crease: "none" })}</g>`,
-	].join("");
+	].join("")}</g>`;
 }
 
 function floor() {
@@ -362,7 +362,7 @@ function farRooms() {
 	}
 
 	for (const r of ROOMS.filter((r) => r.y === FAR.y)) {
-		out.push(stackLight(r.x + r.w - 5, r.y + 6, 26));
+		out.push(stackLight(r.id, r.x + r.w - 5, r.y + 6, 26));
 	}
 
 	return out.join("");
@@ -394,7 +394,7 @@ function nearRooms() {
 	out.push(fence([354, RETURN.y + RETURN.d + 1], [354, front], 8));
 
 	for (const r of [roomOf("report"), roomOf("retest")]) {
-		out.push(stackLight(r.x + r.w - 5, r.y + 5, 18));
+		out.push(stackLight(r.id, r.x + r.w - 5, r.y + 5, 18));
 	}
 
 	return out.join("");
@@ -794,10 +794,11 @@ function retestRoom() {
 		box(hood.x + hood.w - 4, front, 3, 2, 0, 20, "mid"),
 		box(hood.x, RETURN.y - 4, hood.w, front + 2 - (RETURN.y - 4), 20, 5, "mid", 0.5),
 		text(hood.x + hood.w / 2, front + 2, 21.4, "RE-RUN", 2, "hi"),
-		D(
+		// The hood's lamps: the scene blinks them while the crate waits in the room.
+		`<g class="fx-rerun">${D(
 			[0, 1, 2, 3].map((i) => at(hood.x + 2.5 + i * 2.3, front + 2, 23.6)),
 			{ size: 0.35 },
-		),
+		)}</g>`,
 	];
 	// The board of ranges, standing at the back of the room.
 	const board = { x: 278, y: 38 };
