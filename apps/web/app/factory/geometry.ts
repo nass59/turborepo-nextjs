@@ -742,6 +742,150 @@ function draft() {
 	return moved(DRAFT_BY, out.join(""));
 }
 
+/** Ship's forklift, parked facing the line: body, cage, mast and forks. */
+function forklift(x: number, y: number) {
+	const out = [];
+
+	for (const [dx, dy] of [
+		[1, -1],
+		[8, -1],
+	] as const) {
+		out.push(box(x + dx, y + dy, 4, 1, 0, 4, "lo", 0.2));
+	}
+
+	out.push(box(x, y, 13, 8, 2, 7, "mid", 0.5)); // the body
+	out.push(box(x, y + 1, 3, 6, 9, 3, "mid", 0.4)); // the counterweight
+	out.push(box(x + 4, y + 2, 4, 4, 9, 2, "lo", 0.3)); // the seat
+
+	for (const [dx, dy] of [
+		[3.5, 0.5],
+		[10, 0.5],
+		[3.5, 6.5],
+		[10, 6.5],
+	] as const) {
+		out.push(box(x + dx, y + dy, 1, 1, 9, 9, "mid", 0.1));
+	}
+
+	out.push(box(x + 3, y, 8.5, 8, 18, 1, "mid", 0.3)); // the roof
+	out.push(
+		box(x + 13, y + 1, 1.4, 1.4, 0, 20, "mid", 0.1),
+		box(x + 13, y + 5.6, 1.4, 1.4, 0, 20, "mid", 0.1),
+	);
+	out.push(box(x + 13, y + 1, 1.4, 6, 18, 1.2, "mid", 0.1)); // the mast's crossbar
+	out.push(
+		box(x + 14.4, y + 1.4, 7, 1.2, 1, 0.6, "hi", 0.1),
+		box(x + 14.4, y + 5.4, 7, 1.2, 1, 0.6, "hi", 0.1),
+	);
+
+	for (const [dx, dy] of [
+		[1, 8],
+		[8, 8],
+	] as const) {
+		out.push(box(x + dx, y + dy, 4, 1, 0, 4, "lo", 0.2));
+	}
+
+	return out.join("");
+}
+
+/** Retest's room: the hood its belt runs every changed Experiment through again, and the ranges it updates within. */
+function retestRoom() {
+	const hood = { x: 296, w: 12 };
+	const front = RETURN.y + RETURN.d + 2;
+	// ponytail: the ranges are copied from apps/web/package.json and the root's; update them with a major bump.
+	const ranges = ["NEXT ^16.5", "REACT ~19.2", "TURBO ^2.11"];
+	const out = [
+		box(hood.x + 1, RETURN.y - 4, 3, 2, 0, 20, "mid"),
+		box(hood.x + hood.w - 4, RETURN.y - 4, 3, 2, 0, 20, "mid"),
+		box(hood.x + 1, front, 3, 2, 0, 20, "mid"),
+		box(hood.x + hood.w - 4, front, 3, 2, 0, 20, "mid"),
+		box(hood.x, RETURN.y - 4, hood.w, front + 2 - (RETURN.y - 4), 20, 5, "mid", 0.5),
+		text(hood.x + hood.w / 2, front + 2, 21.4, "RE-RUN", 2, "hi"),
+		D(
+			[0, 1, 2, 3].map((i) => at(hood.x + 2.5 + i * 2.3, front + 2, 23.6)),
+			{ size: 0.35 },
+		),
+	];
+	// The board of ranges, standing at the back of the room.
+	const board = { x: 322, y: 38 };
+	out.push(box(board.x + 1, board.y, 1, 1, 0, 10), box(board.x + 20, board.y, 1, 1, 0, 10));
+	out.push(
+		S(k.slabOf({ x: board.x, y: board.y + 1, w: 22, d: 0.8, r: 0.3 }, 10, 16, P, 2, 0.2), {
+			tone: "hi",
+		}),
+		text(board.x + 11, board.y + 1.8, 22.6, "VERSIONS", 2, "mid"),
+	);
+	ranges.forEach((range, i) =>
+		out.push(text(board.x + 11, board.y + 1.8, 18.6 - i * 3.2, range, 1.7, "lo")),
+	);
+
+	return tint("gh", out.join(""));
+}
+
+/** Report's room: a bar chart of the week, and the desk where Monday's report is printed. */
+function reportRoom() {
+	const out = [box(140, 62, 20, 8, 0, 2, "mid", 0.3)];
+	[6, 11, 16, 9].forEach((h, i) => out.push(box(142 + i * 4.4, 64, 3.2, 4, 2, h, "hi", 0.3)));
+	const desk = { x: 246, y: 58, w: 18, d: 12, r: 0.6 };
+	out.push(S(k.slabOf(desk, 0, 10, P, 3, 0.4), { tone: "mid" }));
+	out.push(text(desk.x + desk.w / 2, desk.y + desk.d, 5.4, "MONDAY", 1.8, "lo"));
+
+	for (const z of [10, 10.6, 11.2, 11.8]) {
+		out.push(
+			S(k.slabOf({ x: desk.x + 3, y: desk.y + 2, w: 8, d: 6, r: 0.2 }, z, 0.4, P, 2), {
+				tone: "hi",
+				crease: "none",
+			}),
+		);
+	}
+
+	return tint("gh", out.join(""));
+}
+
+/** The library's reading table: an open book and a lamp, where the agents read before they work. */
+function readingTable() {
+	const t = { x: 98, y: 52, w: 24, d: 14, r: 0.6 };
+	const out = [];
+
+	for (const [x, y] of [
+		[t.x + 1, t.y + 1],
+		[t.x + t.w - 3, t.y + 1],
+		[t.x + 1, t.y + t.d - 3],
+		[t.x + t.w - 3, t.y + t.d - 3],
+	] as const) {
+		out.push(box(x, y, 2, 2, 0, 9, "mid", 0.2));
+	}
+
+	out.push(S(k.slabOf(t, 9, 1.4, P, 3, 0.3), { tone: "mid" }));
+	out.push(
+		S(k.slabOf({ x: t.x + 4, y: t.y + 4, w: 6, d: 7, r: 0.3 }, 10.4, 0.6, P, 2), {
+			tone: "hi",
+			crease: "none",
+		}),
+		S(k.slabOf({ x: t.x + 10.4, y: t.y + 4, w: 6, d: 7, r: 0.3 }, 10.4, 0.6, P, 2), {
+			tone: "hi",
+			crease: "none",
+		}),
+		S(k.cylinder(t.x + 20, t.y + 4, 2, 10.4, 0.8, P, 14), { tone: "mid" }),
+		S(k.cylinder(t.x + 20, t.y + 4, 0.4, 11.2, 7, P, 8), { tone: "mid", crease: "none" }),
+		S(k.cylinder(t.x + 20, t.y + 4, 2.6, 17, 3, P, 16, 0.6), { tone: "hi" }),
+	);
+
+	return out.join("");
+}
+
+/** main's sign: the branch's name and how many Experiments are live on the site. */
+function mainSign(experiments: number) {
+	const [x, y] = [374, 39];
+
+	return [
+		box(x + 1, y, 1, 1, 0, 24),
+		box(x + 36, y, 1, 1, 0, 24),
+		S(k.slabOf({ x, y: y + 1, w: 38, d: 0.8, r: 0.3 }, 22, 9, P, 2, 0.2), { tone: "hi" }),
+		text(x + 19, y + 1.8, 26.4, "MAIN", 3.4, "mid"),
+		text(x + 19, y + 1.8, 23.2, `${experiments} LIVE ON THE SITE`, 1.8, "lo"),
+	].join("");
+}
+
 /** A belt on legs, in straight runs: each run's rollers cross the way it goes. */
 function conveyor(runs: [k.Plan, "x" | "y"][]) {
 	const out: string[] = [];
@@ -850,7 +994,7 @@ function you(x: number, y: number) {
 	return placed([x, y, 0], [x, y, 0], 0.8, out.join(""));
 }
 
-/** CI's room: Turborepo's cache rack, the browser check's screen on the wall, and the bin for failed pull requests. */
+/** CI's room: Turborepo's cache rack and the browser check's screen on the wall. */
 function ciRoom() {
 	const rack = { x: 220, y: BACK + 2, w: 12, d: 10, r: 0.6 };
 	const out = [S(k.slabOf(rack, 0, 34, P, 3, 0.4), { tone: "mid" })];
@@ -883,13 +1027,6 @@ function ciRoom() {
 			crease: "none",
 		}),
 		text(260.5, BACK + 0.6, 36, "BROWSER CHECK", 1.4, "mid"),
-	);
-	// The bin for pull requests that fail, a rejected draft dropped in it.
-	// Tall enough to show over the belt, right of the cabinet.
-	const bin = { x: 267, y: -68, w: 12, d: 11, r: 0.6 };
-	out.push(
-		`<g class="fx-red">${S(k.slabOf(bin, 0, 17, P, 3, 0.4), { tone: "mid" })}${L(k.planOutline(k.insetPlan(bin, 1), 17, P, 3), { tone: "lo" })}${box(bin.x + 5.5, bin.y, 1, 1, 17, 6)}${S(k.slabOf({ x: bin.x + 1, y: bin.y, w: 10, d: 0.8, r: 0.3 }, 23, 5, P, 2, 0.2), { tone: "mid" })}${text(bin.x + 6, bin.y + 0.8, 24.2, "FAIL", 2.6, "hi")}</g>`,
-		tint("draft", box(bin.x + 1, bin.y + 0.5, CRATE, CRATE, 13, 9, "hi", 0.5)),
 	);
 
 	return out.join("");
@@ -932,7 +1069,8 @@ function shipRoom() {
 		`<g class="fx-green">${S(k.slabOf({ x: 306, y: BACK + 0.6, w: 2, d: 0.4, r: 0.3 }, 27.6, 2, P, 2), { tone: "mid", crease: "none" })}</g>`,
 		text(316, BACK + 0.6, 21.4, "LIVE ON THE SITE", 1.4, "lo"),
 	);
-	const [tx, ty] = [345, BACK + 14];
+	out.push(tint("vercel", forklift(330, BACK + 28)));
+	const [tx, ty] = [357, BACK + 13];
 	out.push(
 		S(k.cylinder(tx, ty, 6, 0, 2, P, 28, 0.4), { tone: "mid" }),
 		S(k.cylinder(tx, ty, 5.4, 2, 22, P, 28, 1.2), { tone: "hi" }),
@@ -1178,7 +1316,7 @@ function clockBack() {
 
 // Each machine wears the colour of what runs it: GitHub Actions, Claude, you, or the library the agents read.
 // The belts and the shelf stay plain.
-const tint = (who: "gh" | "claude" | "you" | "lib" | "vercel" | "draft", svg: string) =>
+const tint = (who: "gh" | "claude" | "you" | "lib" | "vercel", svg: string) =>
 	`<g class="fx-${who}">${svg}</g>`;
 
 export const art = (experiments: number, skills: number, rules: number) => ({
@@ -1212,8 +1350,11 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 			]),
 		) +
 		nearRooms() +
+		retestRoom() +
 		tint("gh", report()) +
-		tint("lib", binders(skills) + poster(rules) + cabinet()) +
+		reportRoom() +
+		tint("lib", binders(skills) + poster(rules) + cabinet() + readingTable()) +
+		mainSign(experiments) +
 		conveyor([[DISPATCH, "x"]]) +
 		shelf(experiments) +
 		tint("vercel", truck()),
