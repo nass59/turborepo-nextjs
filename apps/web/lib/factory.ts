@@ -184,3 +184,10 @@ export function when({ cron, on }: Pick<Stop, "cron" | "on">): string {
 
 	return day === "*" ? `${time} daily` : `${DAYS[Number(day)]} ${time}`;
 }
+
+/** A Station's room number on the floor, "01" to "07" in the order STOPS lists them; Gates have none. */
+export function roomNo(id: StopId): string | null {
+	const i = STOPS.filter((stop) => stop.kind === "station").findIndex((stop) => stop.id === id);
+
+	return i < 0 ? null : String(i + 1).padStart(2, "0");
+}

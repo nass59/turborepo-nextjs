@@ -1,42 +1,75 @@
 import * as k from "@workspace/iso-kit";
-import { STOPS, type StopId, when } from "@/lib/factory";
+import { roomNo, STOPS, type StopId, when } from "@/lib/factory";
 import type { PropId } from "@/lib/factory-library";
 
-// The Factory floor, drawn once at module load. World units: x along the back wall, y toward the viewer, z up.
-// The line is an L: Intake, Triage and the first Gate along the back, then Draft at the corner, and CI, the
-// second Gate and Ship coming forward. The shelf at the line's end is main, the repo's main branch: each merged
-// crate lands there, and a belt takes a copy of main into Vercel's truck. Retest's return belt carries
-// Experiments from main back to CI.
+// The Factory floor, drawn once at module load. World units: x along the line, y toward the viewer, z up.
+// Two rows of rooms face each other across an aisle. The far row is the line, one room per Station, along
+// one straight belt: Intake, Triage, the confirm Gate in the doorway, Draft, CI, the merge Gate, Ship.
+// The line turns down into main, the stockroom, and a belt takes a copy of main to Vercel's truck outside.
+// The near row holds what runs beside the line: the library the agents read, Report, Retest and main.
+// Retest's belt runs back along the aisle from main into CI. Each Station's room has its own washed floor
+// colour and its number painted on it; the storerooms stay concrete.
 
-export const W = 640;
-export const H = 420;
-const FLOOR = { x: -170, y: -112, w: 338, d: 208, r: 6 };
-const WALL_H = 76; // tall enough for the day clock above the Report board
-const BACK = FLOOR.y + 4; // the back wall's face
-const BELT_Z = 12; // the belt's top
-const BACK_ROW = { x: -156, y: -67, w: 183, d: 14, r: 1 }; // along x, to the corner
-const LEG = { x: 13, y: -53, w: 14, d: 119, r: 1 }; // forward along y, to the shelf
-const SHELF = { x: 8, y: 68, w: 150, d: 22, r: 1 };
-// Ship's belt, from main's left end (the shelf) to the truck's open back.
-const DISPATCH = { x: -75, y: 74, w: 83, d: 10, r: 1 };
-const TRUCK = { x: -132, y: 66, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits on its far side
-// Retest's return belt, round the right of the floor: off the shelf's far end, back along the side, then
-// across into the line just before CI. With the line it closes the loop.
-const CHUTE = { x: 158, y: 74, w: 10, d: 10, r: 1 }; // along x, off the shelf
-const UP = { x: 158, y: -45, w: 10, d: 119, r: 1 }; // along y, away from the viewer
-const IN = { x: 27, y: -45, w: 131, d: 10, r: 1 }; // along x, into the line
+export const W = 960;
+export const H = 400;
+
+type Room = k.Plan & { id: StopId | "main" | "library" };
+const FAR = { y: -120, d: 76 }; // the line's rooms, deep enough for their machines and the details behind them
+const NEAR = { y: 36, d: 44 }; // the rooms beside it
+const BACK = FAR.y; // the back wall's face
+const WALL_H = 60;
+const BELT_Z = 12; // the belts' top
+const room = (id: Room["id"], x: number, w: number, row: { y: number; d: number }): Room => ({
+	id,
+	x,
+	y: row.y,
+	w,
+	d: row.d,
+	r: 0.6,
+});
+
+/** Every room, line first. Each Gate stands in the doorway between two line rooms. */
+export const ROOMS: Room[] = [
+	room("intake", 0, 80, FAR),
+	room("triage", 84, 80, FAR),
+	room("draft", 190, 80, FAR),
+	room("ci", 274, 80, FAR),
+	room("ship", 380, 80, FAR),
+	room("library", 0, 128, NEAR),
+	room("report", 132, 136, NEAR),
+	room("retest", 272, 80, NEAR),
+	room("main", 356, 104, NEAR),
+];
+const roomOf = (id: Room["id"]) => ROOMS.find((r) => r.id === id) as Room;
+const GATE_X = { confirm: 177, merge: 367 };
+// The machines were drawn for narrower rooms: each room's are moved whole, to sit in the middle of its room.
+const SHIFT = { intake: 8, triage: 24, draft: 48, ci: 64, ship: 88, report: 52 };
+
+const FLOOR = { x: -14, y: -124, w: 480, d: 208, r: 6 };
+const LINE = { x: -10, y: -40, w: 460, d: 12, r: 1 }; // the line's belt, past Ship to the corner
+const DOWN = { x: 438, y: -28, w: 12, d: 76, r: 1 }; // from the corner across the aisle into main
+// Retest's belt is an L: off the left end of main's shelf into the Retest room, where it stops, then one
+// turn and straight up across the aisle into the line at CI.
+const CROSS = { x: 308, y: -28, w: 12, d: 81, r: 1 }; // from the corner up to the line, under CI
+const RETURN = { x: 308, y: 53, w: 60, d: 10, r: 1 }; // from the shelf's left end, level with it, to the corner
+const SHELF = { x: 368, y: 51, w: 62, d: 14, r: 1 };
+const DISPATCH = { x: 430, y: 53, w: 44, d: 10, r: 1 }; // main's right end to the truck's open back
+const TRUCK = { x: 474, y: 45, w: 56, d: 26, r: 1.4 }; // the cargo box; the cab sits past it
 const CRATE = 10;
+const LINE_Y = LINE.y + LINE.d / 2;
+const RETURN_Y = RETURN.y + RETURN.d / 2;
+const SHELF_Y = SHELF.y + SHELF.d / 2;
 
 export const P = k.fitProjection(
 	[
 		...k.boxCorners(FLOOR, -6, 0),
 		[FLOOR.x, FLOOR.y, WALL_H],
 		[FLOOR.x + FLOOR.w, FLOOR.y, WALL_H],
-		[SHELF.x, SHELF.y + SHELF.d, 40],
+		[TRUCK.x + TRUCK.w + 22, TRUCK.y + TRUCK.d, 36],
 	],
 	W,
 	H,
-	{ pad: 4, azimuth: 36 },
+	{ pad: 6, azimuth: 70 },
 );
 
 export const at = (x: number, y: number, z: number) => k.iso([x, y, z], P);
@@ -57,44 +90,55 @@ const halo = (x: number, y: number, w: number, d: number) =>
 	`<path class="iso-halo" d="${k.haloOf({ x, y, w, d, r: Math.min(w, d) / 2 }, 0, 0.1, P)}" style="filter:blur(3px)"/>`;
 const text = (x: number, faceY: number, z: number, words: string, size: number, tone: k.Tone) =>
 	k.faceTextSvg(k.sideMatrix([x, faceY], z, P, "left"), words, { size, tone, anchor: "middle" });
-// The same on a face toward +x, the right-hand side as seen: the words run toward the back wall.
-const textRight = (
-	faceX: number,
-	y: number,
-	z: number,
-	words: string,
-	size: number,
-	tone: k.Tone,
-) =>
-	k.faceTextSvg(k.sideMatrix([faceX, y], z, P, "right"), words, { size, tone, anchor: "middle" });
+const painted = (x: number, y: number, words: string, size: number, tone: k.Tone) =>
+	k.faceTextSvg(k.topMatrix([x, y], 0.7, P), words, { size, tone, anchor: "middle" });
 
-/** Where the crate waits at each Stop of the line, on Ship's belt, then round Retest's return belt. */
+// The machines kept from the first floor were drawn at their old places: move them, whole, into their rooms.
+// Projection is affine, so a world move is one screen translate, and a uniform scale about a point is too.
+const moved = (by: k.Point3, svg: string) => `<g transform="${k.translateAlong(P, by)}">${svg}</g>`;
+const shift = (dx: number, svg: string) => moved([dx, 0, 0], svg);
+const OLD_BACK = -108; // the first floor's back wall, where the library and Report hung
+function placed(from: k.Point3, to: k.Point3, scale: number, svg: string) {
+	const [fx, fy] = at(...from);
+	const [tx, ty] = at(...to);
+
+	return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${scale}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})">${svg}</g>`;
+}
+
+const INTAKE_BY: k.Point3 = [169, 26, 0];
+const TRIAGE_BY: k.Point3 = [192, 26, 0];
+const DRAFT_BY: k.Point3 = [162, 26, 0];
+
+/** Where the crate waits at each Stop of the line, then into main, then round Retest's belt. */
 export const CRATE_AT: Partial<
-	Record<StopId | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "rejoin", k.Point3>
+	Record<
+		StopId | "corner" | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "bend",
+		k.Point3
+	>
 > = {
-	intake: [-137, -60, BELT_Z],
-	triage: [-92, -60, BELT_Z],
-	confirm: [-66, -60, BELT_Z],
-	draft: [20, -60, BELT_Z],
-	ci: [20, -14, BELT_Z],
-	merge: [20, 20, BELT_Z],
-	ship: [20, 50, BELT_Z],
-	turn: [20, 61, BELT_Z],
-	load: [20, 79, BELT_Z], // main's left end, where the deploy copy sets off
-	dock: [-70, 79, BELT_Z],
-	stock: [140, 79, BELT_Z], // in main: the scene puts it in the shelf's next free slot
-	chute: [163, 79, BELT_Z],
-	return: [163, -40, BELT_Z],
-	rejoin: [20, -40, BELT_Z],
+	intake: [40, LINE_Y, BELT_Z],
+	triage: [124, LINE_Y, BELT_Z],
+	confirm: [GATE_X.confirm, LINE_Y, BELT_Z],
+	draft: [230, LINE_Y, BELT_Z],
+	ci: [314, LINE_Y, BELT_Z],
+	merge: [GATE_X.merge, LINE_Y, BELT_Z],
+	ship: [420, LINE_Y, BELT_Z],
+	corner: [444, LINE_Y, BELT_Z],
+	turn: [444, DOWN.y + DOWN.d - 4, BELT_Z],
+	load: [DISPATCH.x + 4, SHELF_Y, BELT_Z], // main's right end, where the deploy copy sets off
+	dock: [TRUCK.x + 4, SHELF_Y, BELT_Z],
+	stock: [417, SHELF_Y, BELT_Z], // in main: the scene puts it in the shelf's next free slot
+	chute: [RETURN.x + RETURN.w - 5, RETURN_Y, BELT_Z], // off the shelf's left end, onto Retest's belt
+	return: [343, RETURN_Y, BELT_Z], // in the Retest room, by its hood, where the frameworks are updated
+	bend: [314, RETURN_Y, BELT_Z], // the L's corner, to cross the aisle
 };
 
-/** The return belt's centre line, shelf to CI: the scene runs arrows along it. */
+/** Retest's belt's centre line, main to CI: the scene runs arrows along it. */
 export const LOOP = k.onTop(
 	[
-		[146, 79],
-		[163, 79],
-		[163, -40],
-		[29, -40],
+		[RETURN.x + RETURN.w, RETURN_Y],
+		[314, RETURN_Y],
+		[314, LINE.y + LINE.d],
 	],
 	BELT_Z + 0.3,
 	P,
@@ -102,41 +146,41 @@ export const LOOP = k.onTop(
 
 /** Where a pointer or a tap picks each Stop: the middle of its machine. */
 export const PICK_AT: Record<StopId, k.Point3> = {
-	intake: [-137, -60, 32],
-	triage: [-92, -84, 18],
-	confirm: [-34, -44, 16],
-	draft: [18, -86, 24],
-	ci: [43, -12, 18],
-	merge: [50, 26, 16],
-	ship: [-104, 79, 30],
-	retest: [120, -40, 16],
-	report: [110, BACK, 34],
+	intake: [40, -40, 30],
+	triage: [124, -66, 18],
+	confirm: [GATE_X.confirm, -60, 16],
+	draft: [230, -64, 24],
+	ci: [314, -60, 20],
+	merge: [GATE_X.merge, -60, 16],
+	ship: [420, LINE_Y, 30],
+	retest: [343, RETURN_Y, 22],
+	report: [200, 42, 18],
 };
 
-/** The day clock on the back wall, above the Report board: its centre and radius. */
-export const CLOCK = { x: 108, z: 64, r: 8 };
+/** Where the camera looks for each Station, Gate and storeroom: the middle of its room. */
+export const LOOK_AT: Record<Room["id"] | "confirm" | "merge", k.Point3> = {
+	...(Object.fromEntries(ROOMS.map((r) => [r.id, [r.x + r.w / 2, r.y + r.d / 2, 8]])) as Record<
+		Room["id"],
+		k.Point3
+	>),
+	confirm: [GATE_X.confirm, -60, 8],
+	merge: [GATE_X.merge, -60, 8],
+};
+
+/** The day clock on the back wall, above the merge Gate's doorway: its centre and radius. */
+export const CLOCK = { x: GATE_X.merge, z: 44, r: 8 };
 export const CLOCK_AT = k.sideMatrix([CLOCK.x, BACK + 1.4], CLOCK.z, P, "left");
 
 /** Where a pointer or a tap picks each object of the library. */
 export const PROP_AT: Record<PropId | "clock", k.Point3> = {
-	skills: [-40, BACK, 36],
-	rules: [32, BACK, 52],
-	context: [-158, -16, 22],
+	skills: [30, 42, 14],
+	rules: [76, 39, 14],
+	context: [10, 68, 16],
 	clock: [CLOCK.x, BACK, CLOCK.z],
 };
 
-/** A label plate on a face toward the viewer: the Stop's name and when it runs, engraved. */
-function plate(id: StopId, x: number, faceY: number, z: number) {
-	return plateOn("left", id, x, faceY, z);
-}
-
-/** The same plate on a face toward +x, centred on y. */
-function plateRight(id: StopId, faceX: number, y: number, z: number) {
-	return plateOn("right", id, faceX, y, z);
-}
-
-// left: a is the plate's centre x and b the face's y; right: a is the face's x and b the plate's centre y.
-function plateOn(face: "left" | "right", id: StopId, a: number, b: number, z: number) {
+/** A room's sign: its number and name, and when it runs, engraved on a plate facing the viewer. */
+function sign(id: StopId, x: number, faceY: number, z: number, posts: boolean) {
 	const s = STOPS.find((stop) => stop.id === id);
 
 	if (!s) {
@@ -144,139 +188,366 @@ function plateOn(face: "left" | "right", id: StopId, a: number, b: number, z: nu
 	}
 
 	const w = 24;
-	const left = face === "left";
 	const time = when(s).toUpperCase();
-	const slab = left
-		? { x: a - w / 2, y: b, w, d: 0.8, r: 0.3 }
-		: { x: a, y: b - w / 2, w: 0.8, d: w, r: 0.3 };
-	// A point on the plate's face, t along the way the words run.
-	const on = (t: number, dz: number) =>
-		left ? at(a + t, b + 0.8, z + dz) : at(a + 0.8, b - t, z + dz);
-	const words = (dz: number, line: string, size: number) =>
-		left
-			? text(a, b + 0.8, z + dz, line, size, "mid")
-			: textRight(a + 0.8, b, z + dz, line, size, "mid");
+	const on = (t: number, dz: number) => at(x + t, faceY + 0.8, z + dz);
+	const out = posts
+		? [box(x - w / 2 + 1, faceY, 1, 0.8, 0, z), box(x + w / 2 - 2, faceY, 1, 0.8, 0, z)]
+		: [];
 
-	return [
-		S(k.slabOf(slab, z, 8, P, 2, 0.2), { tone: "hi" }),
+	out.push(
+		S(k.slabOf({ x: x - w / 2, y: faceY, w, d: 0.8, r: 0.3 }, z, 8, P, 2, 0.2), { tone: "hi" }),
 		D([on(-w / 2 + 1.4, 6.6), on(w / 2 - 1.4, 6.6)], { size: 0.35 }),
-		words(4.8, s.name.replace("Gate: ", "").toUpperCase(), 2.6),
+		text(x, faceY + 0.8, z + 4.8, `${roomNo(id)} ${s.name.toUpperCase()}`, 2.6, "mid"),
 		// Long times shrink to fit the plate: about 0.65 of the size per letter, a margin each side.
-		words(1.5, time, Math.min(2.2, (w - 3) / (time.length * 0.65))),
-	].join("");
+		text(x, faceY + 0.8, z + 1.5, time, Math.min(2.2, (w - 3) / (time.length * 0.65)), "mid"),
+	);
+
+	return out.join("");
+}
+
+/** A see-through mesh fence from a to b on the floor: posts, a top rail and the crossed wire between. */
+function fence([x0, y0]: k.Plane, [x1, y1]: k.Plane, h: number) {
+	const len = Math.hypot(x1 - x0, y1 - y0);
+	const p = (u: number, v: number): k.Point3 => [
+		x0 + ((x1 - x0) * u) / len,
+		y0 + ((y1 - y0) * u) / len,
+		v,
+	];
+	const wire = [];
+
+	// Both diagonals, every 4 units, clipped to the panel.
+	for (let c = -h; c < len; c += 4) {
+		wire.push(
+			k.segment(
+				p(Math.max(c, 0), Math.max(-c, 0)),
+				p(Math.min(c + h, len), Math.min(len - c, h)),
+				P,
+			),
+			k.segment(
+				p(Math.max(c, 0), Math.min(h + c, h)),
+				p(Math.min(c + h, len), Math.max(c + h - len, 0)),
+				P,
+			),
+		);
+	}
+
+	const posts = [];
+
+	for (let u = 0; u <= len + 0.1; u += len / Math.max(1, Math.round(len / 16))) {
+		posts.push(k.segment(p(u, 0), p(u, h + 1), P));
+	}
+
+	return (
+		L(wire.join(""), { tone: "faint" }) +
+		L(posts.join("") + k.segment(p(0, h + 1), p(len, h + 1), P), { tone: "mid" })
+	);
+}
+
+/** Yellow-and-black hazard stripes painted along a room's edge, from a to b at y. */
+function hazard(x0: number, x1: number, y: number) {
+	const stripes = [];
+
+	for (let x = x0 + 1; x < x1 - 2; x += 3) {
+		stripes.push(k.lineOnTop([x, y + 2], [x + 2, y], 0.7, P));
+	}
+
+	return L(stripes.join(""), { tone: "lo" });
+}
+
+/** A stack light on a pole in a room's corner: red, amber and green. The scene lights the busy room's green. */
+function stackLight(id: Room["id"], x: number, y: number, h: number) {
+	return `<g data-room="${id}">${[
+		S(k.cylinder(x, y, 1.6, 0, 1, P, 14, 0.3), { tone: "mid" }),
+		S(k.cylinder(x, y, 0.5, 1, h, P, 8), { tone: "mid", crease: "none" }),
+		`<g class="fx-red">${S(k.cylinder(x, y, 1.2, h + 1, 2, P, 14), { tone: "mid", crease: "none" })}</g>`,
+		`<g class="fx-amber">${S(k.cylinder(x, y, 1.2, h + 3, 2, P, 14), { tone: "mid", crease: "none" })}</g>`,
+		`<g class="fx-green">${S(k.cylinder(x, y, 1.2, h + 5, 2, P, 14, 0.4), { tone: "mid", crease: "none" })}</g>`,
+	].join("")}</g>`;
 }
 
 function floor() {
 	const out = [`<path class="iso-halo" d="${k.haloOf(FLOOR, -6, 6, P)}"/>`];
 	out.push(S(k.slabOf(FLOOR, -6, 6, P, 6, 1), { tone: "mid" }));
-	const tiles = [];
-
-	for (let x = FLOOR.x + 24; x < FLOOR.x + FLOOR.w; x += 24) {
-		tiles.push(k.lineOnTop([x, FLOOR.y + 4], [x, FLOOR.y + FLOOR.d], 0, P));
-	}
-
-	for (let y = FLOOR.y + 28; y < FLOOR.y + FLOOR.d; y += 24) {
-		tiles.push(k.lineOnTop([FLOOR.x + 4, y], [FLOOR.x + FLOOR.w, y], 0, P));
-	}
-
-	out.push(L(tiles.join(""), { tone: "faint" }));
-	// The back wall (the left side stays open, onto the line's start), a skirting line and a row of bolts along the top.
-	out.push(box(FLOOR.x, FLOOR.y, FLOOR.w, 4, 0, WALL_H, "mid", 0.6));
-	out.push(L(k.lineOnTop([FLOOR.x + 4, BACK], [FLOOR.x + FLOOR.w, BACK], 4, P), { tone: "lo" }));
-	out.push(
-		D(
-			Array.from({ length: 8 }, (_, i) => at(FLOOR.x + 22 + i * 46, BACK, WALL_H - 5)),
-			{ size: 0.5 },
-		),
-	);
-	// The factory's sign, high on the wall above Triage, clear of Intake's feed pipes.
-	const sign = { x: -130, y: BACK, w: 100, d: 1.4, r: 0.4 };
-	out.push(S(k.slabOf(sign, 56, 11, P, 3, 0.3), { tone: "mid" }));
-	out.push(text(sign.x + sign.w / 2, BACK + 1.4, 59.6, "HOW THIS SITE BUILDS ITSELF", 4.8, "mid"));
-	// Safety lines painted on the floor along the line.
+	// The aisle: a lane line each side and arrows the way the line runs.
 	out.push(
 		L(
+			k.lineOnTop(
+				[FLOOR.x + 4, LINE.y + LINE.d + 3],
+				[FLOOR.x + FLOOR.w - 4, LINE.y + LINE.d + 3],
+				0,
+				P,
+			) + k.lineOnTop([FLOOR.x + 4, NEAR.y - 3], [FLOOR.x + FLOOR.w - 4, NEAR.y - 3], 0, P),
+			{ tone: "lo" },
+		),
+	);
+	const arrows = [];
+
+	for (let x = 20; x < 300; x += 48) {
+		const y = (LINE.y + LINE.d + NEAR.y) / 2;
+		arrows.push(
 			k.onTop(
 				[
-					[BACK_ROW.x, BACK_ROW.y + BACK_ROW.d + 5],
-					[LEG.x - 5, BACK_ROW.y + BACK_ROW.d + 5],
-					[LEG.x - 5, SHELF.y - 2],
+					[x, y - 3],
+					[x + 5, y],
+					[x, y + 3],
 				],
 				0,
 				P,
 			),
-			{ tone: "lo" },
+		);
+	}
+
+	out.push(L(arrows.join(""), { tone: "lo" }));
+
+	// The rooms: a washed floor in the room's colour, its number painted on it, and stripes on its open edge.
+	for (const r of ROOMS) {
+		const no = r.id === "main" || r.id === "library" ? null : roomNo(r.id);
+		const far = r.y === FAR.y;
+		const paint = no ? `fx-floor fx-room-${no}` : "fx-store";
+		const words = [];
+
+		if (far) {
+			words.push(painted(r.x + r.w / 2, r.y + 14, no ?? "", 12, "mid"));
+			words.push(
+				painted(
+					r.x + r.w / 2,
+					r.y + 19,
+					(STOPS.find((s) => s.id === r.id)?.name ?? "").toUpperCase(),
+					3.6,
+					"mid",
+				),
+			);
+		} else {
+			const name = no ? (STOPS.find((s) => s.id === r.id)?.name ?? "") : r.id;
+			words.push(
+				painted(
+					r.x + r.w / 2 + (no ? 18 : 0),
+					r.y + r.d - 4,
+					`${no ? `${no} ` : ""}${name.toUpperCase()}`,
+					no ? 4 : 5,
+					"mid",
+				),
+			);
+		}
+
+		out.push(
+			`<g class="${paint}">${S(k.slabOf(r, 0, 0.7, P, 3, 0.2), { tone: "mid", crease: "none" })}${words.join("")}${hazard(r.x, r.x + r.w, far ? r.y + r.d - 2 : r.y)}</g>`,
+		);
+	}
+
+	// The back wall, a skirting line, a row of bolts along the top and the factory's sign.
+	out.push(box(FLOOR.x, FLOOR.y, FLOOR.w, 4, 0, WALL_H, "mid", 0.6));
+	out.push(L(k.lineOnTop([FLOOR.x + 4, BACK], [FLOOR.x + FLOOR.w, BACK], 4, P), { tone: "lo" }));
+	out.push(
+		D(
+			Array.from({ length: 9 }, (_, i) => at(FLOOR.x + 22 + i * 44, BACK, WALL_H - 5)),
+			{ size: 0.5 },
 		),
+	);
+	const plaque = { x: 66, y: BACK, w: 100, d: 1.4, r: 0.4 };
+	out.push(S(k.slabOf(plaque, 42, 11, P, 3, 0.3), { tone: "mid" }));
+	out.push(
+		text(plaque.x + plaque.w / 2, BACK + 1.4, 45.6, "HOW THIS SITE BUILDS ITSELF", 4.8, "mid"),
 	);
 
 	return out.join("");
+}
+
+/** The line's rooms behind the belt: their side fences, stack lights and signs. */
+function farRooms() {
+	const out = [];
+
+	for (const x of [0, 82, 164, 190, 272, 354, 380, 460]) {
+		out.push(fence([x, FAR.y], [x, FAR.y + FAR.d], 20));
+	}
+
+	for (const r of ROOMS.filter((r) => r.y === FAR.y)) {
+		out.push(stackLight(r.id, r.x + r.w - 5, r.y + 6, 26));
+	}
+
+	return out.join("");
+}
+
+/** The line's signs, hung above the belt at the front of each room, left of where the crate stops. */
+function farSigns() {
+	return ROOMS.filter((r) => r.y === FAR.y)
+		.map((r) => sign(r.id as StopId, r.x + 14, FAR.y + FAR.d - 1, 14, true))
+		.join("");
+}
+
+/** The rooms beside the line: low fences, so the line behind stays in view, and Retest's and Report's signs. */
+function nearRooms() {
+	const out = [];
+	const back = NEAR.y;
+	const front = NEAR.y + NEAR.d;
+	// The back fence stops for the belts that come in: the line's down-run and Retest's chute.
+	// The back fence stops where Retest's belt leaves for CI, and where the line comes down into main.
+	out.push(fence([0, back], [CROSS.x - 1, back], 8));
+	out.push(fence([CROSS.x + CROSS.w + 1, back], [DOWN.x - 1, back], 8));
+
+	for (const x of [0, 130, 270, 460]) {
+		out.push(fence([x, back], [x, front], 8));
+	}
+
+	// Between Retest and main, a gap for Retest's belt.
+	out.push(fence([354, back], [354, RETURN.y - 1], 8));
+	out.push(fence([354, RETURN.y + RETURN.d + 1], [354, front], 8));
+
+	for (const r of [roomOf("report"), roomOf("retest")]) {
+		out.push(stackLight(r.id, r.x + r.w - 5, r.y + 5, 18));
+	}
+
+	return out.join("");
+}
+
+function nearFront() {
+	return (
+		fence([0, NEAR.y + NEAR.d], [460, NEAR.y + NEAR.d], 5) +
+		sign("retest", roomOf("retest").x + 16, NEAR.y + NEAR.d - 8, 0.8, false) +
+		sign("report", roomOf("report").x + 100, NEAR.y + NEAR.d - 8, 0.8, false)
+	);
 }
 
 /** Learn: the lessons from both Gates, flowing back under the floor to Triage and Draft. */
 export const LEARN = {
 	toDraft: k.onTop(
 		[
-			[50, 26],
-			[2, 26],
-			[2, -44],
-			[2, -74],
+			[GATE_X.merge, -58],
+			[GATE_X.merge, -48],
+			[230, -48],
+			[230, -52],
 		],
-		0,
+		0.8,
 		P,
 	),
 	toTriage: k.onTop(
 		[
-			[-34, -44],
-			[-92, -44],
-			[-92, -72],
+			[GATE_X.confirm, -58],
+			[GATE_X.confirm, -48],
+			[124, -48],
+			[124, -50],
 		],
-		0,
+		0.8,
 		P,
 	),
 };
 
-function channel() {
-	// A covered channel in the floor: a groove with a cover plate's two edges.
-	const groove = LEARN.toDraft + LEARN.toTriage;
-
-	return `<path class="iso-line" data-tone="lo" d="${groove}" style="stroke-width:3.2;stroke-linejoin:round;vector-effect:non-scaling-stroke"/>`;
-}
-
 function report() {
-	// The gauge board on the back wall: four windows, each labelled. No numbers: the real ones are in the issue.
+	// The gauge board, now standing on legs in Report's room: four windows, each labelled.
 	const x0 = 56;
-	const out = [box(x0, BACK, 104, 2, 16, 34, "mid", 0.5)];
-	out.push(L(k.lineOnTop([x0 + 2, BACK + 2], [x0 + 102, BACK + 2], 46, P), { tone: "faint" }));
+	const out = [box(x0, OLD_BACK, 104, 2, 16, 34, "mid", 0.5)];
+	out.push(
+		L(k.lineOnTop([x0 + 2, OLD_BACK + 2], [x0 + 102, OLD_BACK + 2], 46, P), { tone: "faint" }),
+	);
 	["SOURCES", "DRAFTS", "RETESTS", "LEAD TIME"].forEach((label, i) => {
 		const x = x0 + 6 + i * 25;
 		out.push(
-			S(k.slabOf({ x, y: BACK + 2, w: 18, d: 1, r: 0.6 }, 26, 13, P, 3, 0.3), { tone: "hi" }),
+			S(k.slabOf({ x, y: OLD_BACK + 2, w: 18, d: 1, r: 0.6 }, 26, 13, P, 3, 0.3), { tone: "hi" }),
 		);
 		out.push(
-			S(k.slabOf({ x: x + 2, y: BACK + 3, w: 14, d: 0.4, r: 0.4 }, 28, 9, P, 3), {
+			S(k.slabOf({ x: x + 2, y: OLD_BACK + 3, w: 14, d: 0.4, r: 0.4 }, 28, 9, P, 3), {
 				tone: "lo",
 				crease: "none",
 			}),
 		);
-		out.push(text(x + 9, BACK + 2, 22.4, label, 2.2, "lo"));
-		out.push(D([at(x + 1.2, BACK + 3, 37.8), at(x + 16.8, BACK + 3, 37.8)], { size: 0.3 }));
+		out.push(text(x + 9, OLD_BACK + 2, 22.4, label, 2.2, "lo"));
+		out.push(D([at(x + 1.2, OLD_BACK + 3, 37.8), at(x + 16.8, OLD_BACK + 3, 37.8)], { size: 0.3 }));
 	});
-	out.push(plate("report", x0 + 52, BACK + 2, 40.6));
+	const [x, y] = [116 + SHIFT.report, 40];
+
+	return (
+		box(x, y, 2, 2, 0, 3) +
+		box(x + 70, y, 2, 2, 0, 3) +
+		placed([x0, OLD_BACK, 16], [x, y, 2], 0.7, out.join(""))
+	);
+}
+
+// The official feeds Intake reads (packages/source-intake/src/feeds.ts), one pipe each.
+const FEEDS = ["NEXT.JS", "TURBO", "REACT", "VERCEL", "CLAUDE"];
+
+function intake() {
+	// Each feed comes in through the back wall under its name plate, into a header that pours down a chute
+	// into the hopper over the belt's start.
+	const pipes: string[] = [];
+
+	FEEDS.forEach((name, i) => {
+		const x = 6 + i * 10;
+		pipes.push(
+			S(k.slabOf({ x: x - 2.5, y: BACK, w: 9, d: 0.8, r: 0.3 }, 47, 4, P, 2, 0.2), { tone: "hi" }),
+			text(x + 2, BACK + 0.8, 48.3, name, Math.min(1.8, 8 / (name.length * 0.65)), "mid"),
+			box(x - 1, BACK, 6, 2, 39, 6, "mid"), // wall collar
+			box(x, BACK, 4, -66 - BACK, 40, 4, "hi"),
+		);
+	});
+	pipes.push(box(4, -66, 52, 8, 37, 9, "mid", 0.6), box(26, -58, 12, 16, 39, 4, "hi"));
+	pipes.push(moved(INTAKE_BY, box(-151, -76, 3, 3, 0, 30) + box(-126, -76, 3, 3, 0, 30)));
+
+	return calendar() + blanks() + tint("gh", printer() + pipes.join(""));
+}
+
+/** Intake's schedule on the back wall: a page of days, and the hour it runs. */
+function calendar() {
+	const [x, z] = [43, 20];
+	const dots = [];
+
+	for (let r = 0; r < 3; r++) {
+		for (let c = 0; c < 6; c++) {
+			dots.push(at(x + 2.5 + c * 1.8, BACK + 0.6, z + 2.5 + r * 2.4));
+		}
+	}
+
+	return [
+		S(k.slabOf({ x, y: BACK, w: 14, d: 0.6, r: 0.3 }, z, 17, P, 2, 0.2), { tone: "hi" }),
+		S(k.slabOf({ x, y: BACK + 0.6, w: 14, d: 0.3, r: 0.2 }, z + 13, 4, P, 2), {
+			tone: "mid",
+			crease: "none",
+		}),
+		D([at(x + 4, BACK + 0.9, z + 17.4), at(x + 10, BACK + 0.9, z + 17.4)], { size: 0.5 }),
+		text(x + 7, BACK + 0.9, z + 14.2, "DAILY", 2, "hi"),
+		text(x + 7, BACK + 0.6, z + 9.2, "06:00", 2.4, "mid"),
+		D(dots, { size: 0.3 }),
+	].join("");
+}
+
+/** The issue printer: GitHub Issues prints one slip per new Source; the last one is still in its mouth. */
+function printer() {
+	const [x, y] = [49, -60];
+	const out = [
+		box(x, y, 12, 10, 0, 12, "mid", 0.6),
+		L(k.lineOnTop([x + 3, y + 4.8], [x + 9, y + 4.8], 12, P), { tone: "lo" }),
+		S(k.slabOf({ x: x + 3, y: y + 4.6, w: 6, d: 0.4, r: 0.2 }, 12, 5, P, 2), {
+			tone: "hi",
+			crease: "none",
+		}),
+		text(x + 6, y + 10, 6.4, "ISSUES", 2, "lo"),
+		box(x + 1, y + 10, 10, 5, 0, 1.2, "lo"),
+	];
+
+	for (const z of [1.2, 1.7, 2.2]) {
+		out.push(
+			S(k.slabOf({ x: x + 3, y: y + 10.6, w: 6, d: 3.6, r: 0.2 }, z, 0.4, P, 2), {
+				tone: "hi",
+				crease: "none",
+			}),
+		);
+	}
 
 	return out.join("");
 }
 
-function intakeBack() {
-	// Three feed pipes from the wall, one per official feed, and the hopper's two back legs.
-	const out: string[] = [];
+/** A pallet of empty crates by the hopper, one filled for each new Source. */
+function blanks() {
+	const [x, y] = [50, BACK + 12];
+	const out = [box(x, y, 12, 12, 0, 1.5, "lo")];
 
-	for (const i of [0, 1, 2]) {
-		const x = -147 + i * 8;
-		out.push(box(x - 1, BACK, 6, 2, 41, 6, "mid")); // wall collar
-		out.push(box(x, BACK, 4, 40, 42, 4, "hi")); // the pipe, into the hopper's mouth
+	for (const z of [1.5, 10.5]) {
+		out.push(box(x + 1, y + 1, CRATE, CRATE, z, 9, "hi", 0.5));
+		out.push(
+			L(k.sideSeam({ x: x + 1, y: y + 1, w: CRATE, d: CRATE, r: 0.6 }, z + 4.5, P, 3), {
+				tone: "faint",
+			}),
+		);
 	}
-
-	out.push(box(-151, -76, 3, 3, 0, 30), box(-126, -76, 3, 3, 0, 30));
 
 	return out.join("");
 }
@@ -289,9 +560,8 @@ function intakeFront() {
 	out.push(S(k.slabOf(hopper, 30, 12, P, 3, 0.6), { tone: "mid" }));
 	out.push(L(k.planOutline(k.insetPlan(hopper, 3), 42, P, 3), { tone: "lo" }));
 	out.push(L(k.sideSeam(hopper, 36, P, 3), { tone: "faint" }));
-	out.push(plate("intake", -137, hopper.y + hopper.d, 32));
 
-	return out.join("");
+	return moved(INTAKE_BY, out.join(""));
 }
 
 const stampOf = (x: number, tone: k.Tone) =>
@@ -299,7 +569,7 @@ const stampOf = (x: number, tone: k.Tone) =>
 	S(k.cylinder(x, -83.5, 1.8, 25.6, 2, P, 14, 0.5), { tone: "hi" });
 
 /** Triage's "ready for an agent" stamp: the scene presses it on the crate's slip. */
-export const TRIAGE_STAMP = stampOf(-103, "hi");
+export const TRIAGE_STAMP = moved(TRIAGE_BY, stampOf(-103 + SHIFT.triage, "hi"));
 
 function triage() {
 	// A sorting desk with three label stamps and a slip, and the sorting robot behind it.
@@ -344,18 +614,98 @@ function triage() {
 			tone: "faint",
 		}),
 	);
-	out.push(plate("triage", -92, desk.y + desk.d, 10)); // high on the desk, above the belt
+
+	return moved(TRIAGE_BY, out.join(""));
+}
+
+/** A plate on the back wall from x, w wide, bottom at z, h tall. */
+const wallPlate = (x: number, w: number, z: number, h: number) =>
+	S(k.slabOf({ x, y: BACK, w, d: 0.6, r: 0.3 }, z, h, P, 2, 0.2), { tone: "hi" });
+
+/** Triage's room: the labels it may propose on the wall, and the cabinet of your past overrides it reads. */
+function triageRoom() {
+	const out = [wallPlate(103, 24, 20, 20), text(115, BACK + 0.6, 36, "LABELS", 2, "mid")];
+	(
+		[
+			["READY FOR AGENT", "green"],
+			["NEEDS INFO", "amber"],
+			["WONTFIX", "red"],
+		] as const
+	).forEach(([label, lamp], i) => {
+		const z = 31 - i * 4;
+		out.push(
+			`<g class="fx-${lamp}">${S(k.slabOf({ x: 105, y: BACK + 0.6, w: 2, d: 0.4, r: 0.3 }, z, 2, P, 2), { tone: "mid", crease: "none" })}</g>`,
+			text(117.5, BACK + 0.6, z + 0.4, label, 1.7, "mid"),
+		);
+	});
+	const cab = { x: 72, y: BACK + 2, w: 12, d: 10, r: 0.6 };
+	out.push(S(k.slabOf(cab, 0, 26, P, 3, 0.4), { tone: "mid" }));
+
+	for (const z of [9, 18]) {
+		out.push(L(k.sideSeam(cab, z, P, 3), { tone: "faint" }));
+		out.push(D([at(cab.x + 6, cab.y + cab.d, z - 2)], { size: 0.4 }));
+	}
+
+	out.push(text(cab.x + 6, cab.y + cab.d, 22, "OVERRIDES", 1.5, "mid"));
 
 	return out.join("");
 }
 
+/** Draft's room: the brief pinned on the wall, and the deck that records the run's Trace. */
+function draftRoom() {
+	const out = [wallPlate(152, 26, 30, 18), text(165, BACK + 0.6, 44, "BRIEF", 2, "mid")];
+	const lines = [];
+
+	for (const [row, width] of [16, 11, 14, 8].entries()) {
+		lines.push(
+			k.segment([155, BACK + 0.6, 40 - row * 2.4], [155 + width, BACK + 0.6, 40 - row * 2.4], P),
+		);
+	}
+
+	out.push(L(lines.join(""), { tone: "faint", free: true }));
+	out.push(D([at(154, BACK + 0.6, 46.5), at(176, BACK + 0.6, 46.5)], { size: 0.45 }));
+	const deck = { x: 190, y: BACK + 2, w: 20, d: 10, r: 0.8 };
+	out.push(S(k.slabOf(deck, 0, 22, P, 3, 0.5), { tone: "mid" }));
+	out.push(L(k.sideSeam(deck, 15, P, 3), { tone: "faint" }));
+	out.push(text(deck.x + 10, deck.y + deck.d, 17.6, "TRACE", 2, "mid"));
+
+	for (const x of [195, 205]) {
+		out.push(S(k.cylinder(x, BACK + 7, 3.6, 22, 1, P, 24, 0.3), { tone: "hi" }));
+		out.push(S(k.cylinder(x, BACK + 7, 1, 23, 0.6, P, 12), { tone: "lo", crease: "none" }));
+	}
+
+	return out.join("");
+}
+
+/** The confirm Gate's doorway: its name painted in your colour, and the stand with the ink pad and the notepad you write your reason on. */
+function confirmDoor() {
+	const x = GATE_X.confirm;
+	const stand = { x: x + 1, y: BACK + 6, w: 7, d: 6, r: 0.5 };
+
+	return tint(
+		"you",
+		painted(x, BACK + 22, "CONFIRM", 2.6, "mid") +
+			S(k.slabOf(stand, 0, 14, P, 3, 0.4), { tone: "mid" }) +
+			S(k.slabOf({ x: x + 1.8, y: BACK + 6.8, w: 3, d: 4.4, r: 0.3 }, 14, 0.6, P, 2), {
+				tone: "lo",
+				crease: "none",
+			}) +
+			S(k.slabOf({ x: x + 5.2, y: BACK + 6.6, w: 2.4, d: 4, r: 0.2 }, 14, 0.4, P, 2), {
+				tone: "hi",
+				crease: "none",
+			}),
+	);
+}
+
 /** Draft's wrist and gripper, at the end of the boom: the scene works them over the crate. */
-export const DRAFT_WRIST =
-	S(k.cylinder(22, -64, 2, 34, 9, P, 14), { tone: "mid", crease: "none" }) +
-	box(19, -66, 6, 4, 31, 3, "mid");
+export const DRAFT_WRIST = moved(
+	DRAFT_BY,
+	S(k.cylinder(22 + SHIFT.draft, -64, 2, 34, 9, P, 14), { tone: "mid", crease: "none" }) +
+		box(19 + SHIFT.draft, -66, 6, 4, 31, 3, "mid"),
+);
 
 function draft() {
-	// A workbench at the corner: a screen of code, and a robot arm reaching over the belt.
+	// A workbench: a screen of code, and a robot arm reaching over the belt.
 	const bench = { x: -6, y: -100, w: 50, d: 26, r: 1 };
 	const out = [halo(bench.x, bench.y, bench.w, bench.d)];
 	out.push(S(k.slabOf(bench, 0, 16, P, 3, 0.6), { tone: "mid" }));
@@ -382,9 +732,153 @@ function draft() {
 	out.push(S(k.cylinder(ax, ay, 3.4, 41, 4, P, 20, 0.6), { tone: "mid" }));
 	out.push(box(ax - 1.6, ay, 3.2, 22, 41.5, 3, "hi"));
 	out.push(D([at(ax, ay, 45), at(ax, ay + 22, 44.5)], { size: 0.45 }));
-	out.push(plate("draft", 31, bench.y + bench.d, 7)); // right of the belt's corner, so it stays in view
+
+	return moved(DRAFT_BY, out.join(""));
+}
+
+/** Ship's forklift, parked facing the line: body, cage, mast and forks. */
+function forklift(x: number, y: number) {
+	const out = [];
+
+	for (const [dx, dy] of [
+		[1, -1],
+		[8, -1],
+	] as const) {
+		out.push(box(x + dx, y + dy, 4, 1, 0, 4, "lo", 0.2));
+	}
+
+	out.push(box(x, y, 13, 8, 2, 7, "mid", 0.5)); // the body
+	out.push(box(x, y + 1, 3, 6, 9, 3, "mid", 0.4)); // the counterweight
+	out.push(box(x + 4, y + 2, 4, 4, 9, 2, "lo", 0.3)); // the seat
+
+	for (const [dx, dy] of [
+		[3.5, 0.5],
+		[10, 0.5],
+		[3.5, 6.5],
+		[10, 6.5],
+	] as const) {
+		out.push(box(x + dx, y + dy, 1, 1, 9, 9, "mid", 0.1));
+	}
+
+	out.push(box(x + 3, y, 8.5, 8, 18, 1, "mid", 0.3)); // the roof
+	out.push(
+		box(x + 13, y + 1, 1.4, 1.4, 0, 20, "mid", 0.1),
+		box(x + 13, y + 5.6, 1.4, 1.4, 0, 20, "mid", 0.1),
+	);
+	out.push(box(x + 13, y + 1, 1.4, 6, 18, 1.2, "mid", 0.1)); // the mast's crossbar
+	out.push(
+		box(x + 14.4, y + 1.4, 7, 1.2, 1, 0.6, "hi", 0.1),
+		box(x + 14.4, y + 5.4, 7, 1.2, 1, 0.6, "hi", 0.1),
+	);
+
+	for (const [dx, dy] of [
+		[1, 8],
+		[8, 8],
+	] as const) {
+		out.push(box(x + dx, y + dy, 4, 1, 0, 4, "lo", 0.2));
+	}
 
 	return out.join("");
+}
+
+/** Retest's room: the hood its belt runs every changed Experiment through again, and the ranges it updates within. */
+function retestRoom() {
+	const hood = { x: 321, w: 12 }; // the crate waits right of it, then goes through it to CI
+	const front = RETURN.y + RETURN.d + 2;
+	// ponytail: the ranges are copied from apps/web/package.json and the root's; update them with a major bump.
+	const ranges = ["NEXT ^16.5", "REACT ~19.2", "TURBO ^2.11"];
+	const out = [
+		box(hood.x + 1, RETURN.y - 4, 3, 2, 0, 20, "mid"),
+		box(hood.x + hood.w - 4, RETURN.y - 4, 3, 2, 0, 20, "mid"),
+		box(hood.x + 1, front, 3, 2, 0, 20, "mid"),
+		box(hood.x + hood.w - 4, front, 3, 2, 0, 20, "mid"),
+		box(hood.x, RETURN.y - 4, hood.w, front + 2 - (RETURN.y - 4), 20, 5, "mid", 0.5),
+		text(hood.x + hood.w / 2, front + 2, 21.4, "RE-RUN", 2, "hi"),
+		// The hood's lamps: the scene blinks them while the crate waits in the room.
+		`<g class="fx-rerun">${D(
+			[0, 1, 2, 3].map((i) => at(hood.x + 2.5 + i * 2.3, front + 2, 23.6)),
+			{ size: 0.35 },
+		)}</g>`,
+	];
+	// The board of ranges, standing at the back of the room.
+	const board = { x: 278, y: 38 };
+	out.push(box(board.x + 1, board.y, 1, 1, 0, 10), box(board.x + 20, board.y, 1, 1, 0, 10));
+	out.push(
+		S(k.slabOf({ x: board.x, y: board.y + 1, w: 22, d: 0.8, r: 0.3 }, 10, 16, P, 2, 0.2), {
+			tone: "hi",
+		}),
+		text(board.x + 11, board.y + 1.8, 22.6, "VERSIONS", 2, "mid"),
+	);
+	ranges.forEach((range, i) =>
+		out.push(text(board.x + 11, board.y + 1.8, 18.6 - i * 3.2, range, 1.7, "lo")),
+	);
+
+	return tint("gh", out.join(""));
+}
+
+/** Report's room: a bar chart of the week, and the desk where Monday's report is printed. */
+function reportRoom() {
+	const out = [box(140, 62, 20, 8, 0, 2, "mid", 0.3)];
+	[6, 11, 16, 9].forEach((h, i) => out.push(box(142 + i * 4.4, 64, 3.2, 4, 2, h, "hi", 0.3)));
+	const desk = { x: 246, y: 58, w: 18, d: 12, r: 0.6 };
+	out.push(S(k.slabOf(desk, 0, 10, P, 3, 0.4), { tone: "mid" }));
+	out.push(text(desk.x + desk.w / 2, desk.y + desk.d, 5.4, "MONDAY", 1.8, "lo"));
+
+	for (const z of [10, 10.6, 11.2, 11.8]) {
+		out.push(
+			S(k.slabOf({ x: desk.x + 3, y: desk.y + 2, w: 8, d: 6, r: 0.2 }, z, 0.4, P, 2), {
+				tone: "hi",
+				crease: "none",
+			}),
+		);
+	}
+
+	return tint("gh", out.join(""));
+}
+
+/** The library's reading table: an open book and a lamp, where the agents read before they work. */
+function readingTable() {
+	const t = { x: 98, y: 52, w: 24, d: 14, r: 0.6 };
+	const out = [];
+
+	for (const [x, y] of [
+		[t.x + 1, t.y + 1],
+		[t.x + t.w - 3, t.y + 1],
+		[t.x + 1, t.y + t.d - 3],
+		[t.x + t.w - 3, t.y + t.d - 3],
+	] as const) {
+		out.push(box(x, y, 2, 2, 0, 9, "mid", 0.2));
+	}
+
+	out.push(S(k.slabOf(t, 9, 1.4, P, 3, 0.3), { tone: "mid" }));
+	out.push(
+		S(k.slabOf({ x: t.x + 4, y: t.y + 4, w: 6, d: 7, r: 0.3 }, 10.4, 0.6, P, 2), {
+			tone: "hi",
+			crease: "none",
+		}),
+		S(k.slabOf({ x: t.x + 10.4, y: t.y + 4, w: 6, d: 7, r: 0.3 }, 10.4, 0.6, P, 2), {
+			tone: "hi",
+			crease: "none",
+		}),
+		S(k.cylinder(t.x + 20, t.y + 4, 2, 10.4, 0.8, P, 14), { tone: "mid" }),
+		S(k.cylinder(t.x + 20, t.y + 4, 0.4, 11.2, 7, P, 8), { tone: "mid", crease: "none" }),
+		S(k.cylinder(t.x + 20, t.y + 4, 2.6, 17, 3, P, 16, 0.6), { tone: "hi" }),
+	);
+
+	return out.join("");
+}
+
+/** main's sign: the branch's name and how many Experiments are live on the site. */
+function mainSign(experiments: number) {
+	const [x, y] = [374, 39];
+
+	return [
+		box(x + 1, y, 1, 1, 0, 24),
+		box(x + 36, y, 1, 1, 0, 24),
+		S(k.slabOf({ x, y: y + 1, w: 38, d: 0.8, r: 0.3 }, 22, 9, P, 2, 0.2), { tone: "hi" }),
+		text(x + 19, y + 1.8, 26.4, "MAIN", 3.4, "mid"),
+		text(x + 19, y + 1.8, 23.2, `${experiments} LIVE ON THE SITE`, 1.8, "lo"),
+	].join("");
 }
 
 /** A belt on legs, in straight runs: each run's rollers cross the way it goes. */
@@ -422,73 +916,27 @@ function conveyor(runs: [k.Plan, "x" | "y"][]) {
 	return out.join("");
 }
 
-function returnBelt() {
-	// Retest's belt, a plate under its run into the line.
-	return (
-		conveyor([
-			[IN, "x"],
-			[UP, "y"],
-			[CHUTE, "x"],
-		]) + plate("retest", 100, IN.y + IN.d, 1)
-	);
-}
-
 function truck() {
-	// Vercel's truck, backed up to Ship's belt: a cargo box open at the back, a cab, wheels and a sign.
-	const cab = { x: TRUCK.x - 22, y: TRUCK.y + 2, w: 22, d: 22, r: 2 };
-	const out = [halo(cab.x, TRUCK.y, TRUCK.w + cab.w, TRUCK.d)];
+	// Vercel's truck, backed up to main's dispatch belt: a cargo box open at the back, a cab, wheels and a sign.
+	const cab = { x: TRUCK.x + TRUCK.w, y: TRUCK.y + 2, w: 22, d: 22, r: 2 };
+	const wheels = [TRUCK.x + 8, TRUCK.x + 38, cab.x + 6];
+	const out = [halo(TRUCK.x, TRUCK.y, TRUCK.w + cab.w, TRUCK.d)];
 
-	for (const x of [cab.x + 6, TRUCK.x + 8, TRUCK.x + 38]) {
+	for (const x of wheels) {
 		out.push(box(x, TRUCK.y - 1, 10, 3, 0, 8, "lo", 0.4));
 	}
 
-	out.push(S(k.slabOf(cab, 6, 22, P, 4, 0.8), { tone: "mid" }));
-	out.push(box(cab.x + 4, cab.y + cab.d, 14, 0.6, 18, 7, "lo", 0.2)); // the side window
 	out.push(S(k.slabOf(TRUCK, 6, 30, P, 3, 0.6), { tone: "mid" }));
 	out.push(L(k.sideSeam(TRUCK, 32, P, 3), { tone: "faint" }));
-	out.push(box(TRUCK.x + TRUCK.w - 0.6, TRUCK.y + 3, 1, TRUCK.d - 6, 8, 25, "lo", 0.2)); // the open back
+	out.push(box(TRUCK.x - 0.4, TRUCK.y + 3, 1, TRUCK.d - 6, 8, 25, "lo", 0.2)); // the open back
+	out.push(S(k.slabOf(cab, 6, 22, P, 4, 0.8), { tone: "mid" }));
+	out.push(box(cab.x + 4, cab.y + cab.d, 14, 0.6, 18, 7, "lo", 0.2)); // the side window
 	out.push(text(TRUCK.x + TRUCK.w / 2, TRUCK.y + TRUCK.d, 22, "TO THE SITE", 4, "mid"));
 	out.push(text(TRUCK.x + TRUCK.w / 2, TRUCK.y + TRUCK.d, 16, "ON EVERY MERGE", 2.4, "lo"));
 
-	for (const x of [cab.x + 6, TRUCK.x + 8, TRUCK.x + 38]) {
+	for (const x of wheels) {
 		out.push(box(x, TRUCK.y + TRUCK.d - 2, 10, 3, 0, 8, "lo", 0.4));
 	}
-
-	return out.join("");
-}
-
-function belt() {
-	// The conveyor: a frame on legs, a belt with roller seams, and side rails.
-	const out: string[] = [];
-	const legs: [number, number][] = [];
-
-	for (let x = BACK_ROW.x + 4; x < LEG.x; x += 26) {
-		legs.push([x, BACK_ROW.y], [x, BACK_ROW.y + BACK_ROW.d - 2]);
-	}
-
-	for (let y = LEG.y + 14; y < LEG.y + LEG.d; y += 26) {
-		legs.push([LEG.x, y], [LEG.x + LEG.w - 2, y]);
-	}
-
-	for (const [x, y] of legs) {
-		out.push(box(x, y, 2, 2, 0, BELT_Z - 3, "lo", 0.2));
-	}
-
-	for (const plan of [BACK_ROW, LEG]) {
-		out.push(S(k.slabOf(plan, BELT_Z - 3, 3, P, 3, 0.3), { tone: "mid" }));
-	}
-
-	const rollers = [];
-
-	for (let x = BACK_ROW.x + 3; x < BACK_ROW.x + BACK_ROW.w - 2; x += 4) {
-		rollers.push(k.lineOnTop([x, BACK_ROW.y + 1.5], [x, BACK_ROW.y + BACK_ROW.d - 1.5], BELT_Z, P));
-	}
-
-	for (let y = LEG.y + 2; y < LEG.y + LEG.d - 2; y += 4) {
-		rollers.push(k.lineOnTop([LEG.x + 1.5, y], [LEG.x + LEG.w - 1.5, y], BELT_Z, P));
-	}
-
-	out.push(L(rollers.join(""), { tone: "faint" }));
 
 	return out.join("");
 }
@@ -501,17 +949,15 @@ function gatePost(x: number, y: number) {
 	].join("");
 }
 
+const arms = (x: number) => ({
+	closed:
+		box(x - 1, LINE.y - 5, 2, LINE.d + 12, 23, 2, "hi") +
+		D([at(x, LINE.y + LINE.d + 6, 25)], { size: 0.4 }),
+	open: box(x - 1, LINE.y - 7, 2, 2, 26, 22, "hi"),
+});
+
 /** The barrier arms, closed (across the belt) and open (straight up), for both Gates. */
-export const ARMS = {
-	confirm: {
-		closed: box(-53, -73, 2, 24, 23, 2, "hi") + D([at(-52, -51, 25)], { size: 0.4 }),
-		open: box(-53, -75, 2, 2, 26, 22, "hi"),
-	},
-	merge: {
-		closed: box(5, 31, 26, 2, 23, 2, "hi") + D([at(29, 32, 25)], { size: 0.4 }),
-		open: box(5, 31, 2, 2, 26, 22, "hi"),
-	},
-};
+export const ARMS = { confirm: arms(GATE_X.confirm), merge: arms(GATE_X.merge) };
 
 function you(x: number, y: number) {
 	// The maintainer: shoes, legs, a coat, an arm holding the stamp out, and a head.
@@ -539,49 +985,139 @@ function you(x: number, y: number) {
 	out.push(S(k.cylinder(x, y, 3.4, 33.6, 7, P, 28, 1.4), { tone: "hi" }));
 	out.push(S(k.cylinder(x, y + 0.6, 3.6, 39.2, 2.2, P, 28, 1.1), { tone: "lo" }));
 
+	// A little smaller than life, so the doorway keeps room around them; scaled about their feet.
+	return placed([x, y, 0], [x, y, 0], 0.8, out.join(""));
+}
+
+/** CI's room: Turborepo's cache rack and the browser check's screen on the wall. */
+function ciRoom() {
+	const rack = { x: 220, y: BACK + 2, w: 12, d: 10, r: 0.6 };
+	const out = [S(k.slabOf(rack, 0, 34, P, 3, 0.4), { tone: "mid" })];
+	const leds = [];
+
+	for (let z = 6; z < 30; z += 5) {
+		out.push(L(k.sideSeam(rack, z, P, 3), { tone: "faint" }));
+		leds.push(
+			at(rack.x + 2.5, rack.y + rack.d, z + 2.5),
+			at(rack.x + 4.5, rack.y + rack.d, z + 2.5),
+		);
+	}
+
+	out.push(
+		D(leds, { size: 0.35 }),
+		text(rack.x + 6, rack.y + rack.d, 30.6, "TURBO CACHE", 1.3, "mid"),
+	);
+	// The browser: a window with its three dots and a page of blocks.
+	out.push(wallPlate(250, 21, 26, 16));
+	out.push(L(k.segment([250, BACK + 0.6, 38.5], [271, BACK + 0.6, 38.5], P), { tone: "mid" }));
+	out.push(
+		D(
+			[0, 1, 2].map((i) => at(252 + i * 1.6, BACK + 0.6, 40.3)),
+			{ size: 0.35 },
+		),
+	);
+	out.push(
+		S(k.slabOf({ x: 252.5, y: BACK + 0.6, w: 16, d: 0.3, r: 0.2 }, 28, 7, P, 2), {
+			tone: "lo",
+			crease: "none",
+		}),
+		text(260.5, BACK + 0.6, 36, "BROWSER CHECK", 1.4, "mid"),
+	);
+
 	return out.join("");
 }
 
-function ciBack() {
-	// The hood's inner post, behind the belt.
-	return box(5, -19, 4, 6, 0, 30, "mid");
+/** The merge Gate's doorway: its name painted in your colour, and the screen where you try the preview. */
+function mergeDoor() {
+	const x = GATE_X.merge;
+
+	return (
+		tint("you", painted(x, BACK + 22, "MERGE", 2.6, "mid")) +
+		tint(
+			"vercel",
+			box(x + 3, BACK + 8, 3, 3, 0, 14, "mid") +
+				S(k.slabOf({ x: x - 1, y: BACK + 11, w: 11, d: 0.8, r: 0.3 }, 13, 8, P, 2, 0.2), {
+					tone: "mid",
+				}) +
+				S(k.slabOf({ x: x - 0.2, y: BACK + 11.8, w: 9.4, d: 0.3, r: 0.2 }, 14, 6, P, 2), {
+					tone: "hi",
+					crease: "none",
+				}),
+		) +
+		text(x + 4.5, BACK + 12.1, 16.4, "PREVIEW", 1.7, "mid")
+	);
 }
 
-function ciFront() {
-	// The test cabinet beside the belt: a door with vents, a lamp row, and the hood over the belt.
-	const cab = { x: 31, y: -28, w: 24, d: 30, r: 1 };
+/** Ship's room: the board of deploys with its LIVE lamp, and Redis's tank of each visitor's daily quota. */
+function shipRoom() {
+	const out = [wallPlate(304, 24, 20, 18), text(316, BACK + 0.6, 34, "DEPLOYS", 2, "mid")];
+	const lines = [];
+
+	for (const [row, width] of [14, 10, 12].entries()) {
+		lines.push(
+			k.segment([310, BACK + 0.6, 29 - row * 2.6], [310 + width, BACK + 0.6, 29 - row * 2.6], P),
+		);
+	}
+
+	out.push(L(lines.join(""), { tone: "faint", free: true }));
+	out.push(
+		`<g class="fx-green">${S(k.slabOf({ x: 306, y: BACK + 0.6, w: 2, d: 0.4, r: 0.3 }, 27.6, 2, P, 2), { tone: "mid", crease: "none" })}</g>`,
+		text(316, BACK + 0.6, 21.4, "LIVE ON THE SITE", 1.4, "lo"),
+	);
+	out.push(tint("vercel", forklift(330, BACK + 28)));
+	const [tx, ty] = [357, BACK + 13];
+	out.push(
+		S(k.cylinder(tx, ty, 6, 0, 2, P, 28, 0.4), { tone: "mid" }),
+		S(k.cylinder(tx, ty, 5.4, 2, 22, P, 28, 1.2), { tone: "hi" }),
+		L(k.sideArc(tx, ty, 5.4, 10, P, 20) + k.sideArc(tx, ty, 5.4, 18, P, 20), { tone: "faint" }),
+		text(tx, ty + 5.4, 13.4, "QUOTA", 1.8, "mid"),
+	);
+
+	return out.join("");
+}
+
+function ci() {
+	// The test cabinet behind the belt, its lamp row facing the viewer, and the hood over the belt.
+	const cab = { x: 236, y: -78, w: 28, d: 26, r: 1 };
 	const out = [halo(cab.x, cab.y, cab.w, cab.d)];
 	out.push(S(k.slabOf(cab, 0, 34, P, 3, 0.6), { tone: "mid" }));
 	out.push(L(k.sideSeam(cab, 30, P, 3), { tone: "faint" }));
 	const vents = [];
+	const face = cab.y + cab.d;
 
 	for (let z = 6; z < 14; z += 2) {
-		vents.push(k.segment([cab.x + cab.w, cab.y + 6, z], [cab.x + cab.w, cab.y + 24, z], P));
+		vents.push(k.segment([cab.x + 5, face, z], [cab.x + cab.w - 5, face, z], P));
 	}
 
 	out.push(L(vents.join(""), { tone: "lo" }));
-	out.push(box(5, -19, 30, 6, 30, 4, "mid"));
-	out.push(S(k.slabOf({ x: 16, y: -18, w: 8, d: 4, r: 0.5 }, 27, 3, P, 2, 0.3), { tone: "hi" }));
-	// On the side toward the back, where you at the merge Gate don't stand in front of it.
-	out.push(plateRight("ci", cab.x + cab.w, cab.y + cab.d / 2, 20));
+	out.push(box(248, LINE.y - 6, 4, 4, 0, 30, "mid")); // the hood's back post
+
+	return out.join("");
+}
+
+function ciFront() {
+	const out = [box(248, LINE.y + LINE.d + 2, 4, 4, 0, 30, "mid")]; // the front post
+	out.push(box(247, LINE.y - 6, 6, LINE.d + 12, 30, 4, "mid"));
+	out.push(
+		S(k.slabOf({ x: 248, y: LINE_Y - 4, w: 4, d: 8, r: 0.5 }, 27, 3, P, 2, 0.3), { tone: "hi" }),
+	);
 
 	return out.join("");
 }
 
 /** The CI lamps on the cabinet's front, one per check: lint, types, tests, the browser. */
-export const LAMPS = [35, 40.5, 46, 51.5].map((x) => at(x, 2, 29.5));
+export const LAMPS = [241, 246.5, 252, 257.5].map((x) => at(x + SHIFT.ci, -52, 29.5));
 
-function shipBack() {
-	return box(6, 46, 4, 6, 0, 30, "mid");
+function ship() {
+	return box(330, LINE.y - 6, 4, 4, 0, 30, "mid"); // the door's back post
 }
 
 function shipFront() {
-	// The loading door over the end of the line, rolled up, and its outer post.
-	const out = [box(30, 46, 4, 6, 0, 30, "mid")];
-	out.push(box(5, 45, 30, 8, 30, 6, "mid", 0.5));
-	out.push(S(k.slabOf({ x: 7, y: 46.5, w: 26, d: 5, r: 2.4 }, 36, 5, P, 6, 0.4), { tone: "hi" }));
-	out.push(L(k.sideSeam({ x: 7, y: 46.5, w: 26, d: 5, r: 2.4 }, 38.5, P, 6), { tone: "faint" }));
-	out.push(text(20, 53, 31.6, "SHIP  ON EVERY MERGE", 1.9, "lo"));
+	// The loading door over the end of the line, rolled up, and its front post.
+	const out = [box(330, LINE.y + LINE.d + 2, 4, 4, 0, 30, "mid")];
+	out.push(box(328, LINE.y - 7, 8, LINE.d + 14, 30, 6, "mid", 0.5));
+	const roll = { x: 329.5, y: LINE.y - 5, w: 5, d: LINE.d + 10, r: 2.4 };
+	out.push(S(k.slabOf(roll, 36, 5, P, 6, 0.4), { tone: "hi" }));
 
 	return out.join("");
 }
@@ -590,16 +1126,19 @@ function shipFront() {
 const lamp = (x: number, y: number, z: number) => (on: boolean) =>
 	S(k.cylinder(x, y, 1.6, z, 0.8, P, 16, 0.2), { tone: "mid" }) +
 	S(k.cylinder(x, y, 1.2, z + 0.8, 2, P, 16, 0.5), { tone: on ? "hi" : "lo", lit: on });
-const beacon = lamp(30, 49, 41);
+const beacon = lamp(332 + SHIFT.ship, LINE.y + LINE.d + 4, 41);
 export const LAMP = {
 	ship: { off: beacon(false), on: beacon(true) },
 };
 
-/** How many crates the shelf holds. */
-export const SHELF_SLOTS = 11;
+const TOP = [375, 389, 403, 417];
+/** How many crates the shelf holds: four on each deck. */
+export const SHELF_SLOTS = TOP.length * 2;
+/** The shelf's middle line, where crates sit in main. */
+export { SHELF_Y };
 
 function shelf(count: number) {
-	// The shelf of live Experiments: two decks on posts, one crate per Experiment on the site.
+	// The shelf of live Experiments in main: two decks on posts, one crate per Experiment on the site.
 	const out = [halo(SHELF.x, SHELF.y, SHELF.w, SHELF.d)];
 	const posts = [SHELF.x, SHELF.x + SHELF.w - 2];
 	out.push(S(k.slabOf(SHELF, 0, 1.5, P, 3, 0.3), { tone: "mid" }));
@@ -608,44 +1147,31 @@ function shelf(count: number) {
 		out.push(box(x, SHELF.y, 2, 2, 0, BELT_Z - 1.5, "mid"));
 	}
 
-	// ponytail: 11 slots (6 below, 5 on top next to the new one's); the scene counts the rest as "+n more".
-	const slots: k.Point3[] = [
-		...[20, 44, 68, 92, 116, 140].map((x): k.Point3 => [x, 79, 1.5]),
-		...[44, 68, 92, 116, 140].map((x): k.Point3 => [x, 79, BELT_Z]),
-	];
-	// The top deck fills first, beside the slot the new crate lands in, so the live ones are in view.
-	const filled = [...slots.slice(6), ...slots.slice(0, 6)].slice(0, count);
-	out.push(...filled.filter(([, , z]) => z < BELT_Z).map(crateOnShelf));
+	// The top deck fills first, so the live ones are in view; the rest go below.
+	out.push(
+		...TOP.slice(0, Math.max(0, count - TOP.length)).map((x) => crateOnShelf([x, SHELF_Y, 1.5])),
+	);
 
 	for (const x of posts) {
 		out.push(box(x, SHELF.y + SHELF.d - 2, 2, 2, 0, BELT_Z - 1.5, "mid"));
 	}
 
 	out.push(S(k.slabOf(SHELF, BELT_Z - 1.5, 1.5, P, 3, 0.3), { tone: "mid" }));
-	// The board over it: main, a branch line with a commit dot over each Experiment.
-	// It stands over the shelf's right part, clear of Ship's gate at the line's end.
-	const board = { x: 88, y: SHELF.y + 10, w: SHELF.x + SHELF.w - 88, d: 1.4, r: 0.4 };
-	out.push(box(board.x, board.y, 2, 1.4, BELT_Z, 28, "mid"));
-	out.push(box(board.x + board.w - 2, board.y, 2, 1.4, BELT_Z, 28, "mid"));
-	out.push(S(k.slabOf(board, 30, 14, P, 3, 0.3), { tone: "mid" }));
-	const face = board.y + board.d;
-	out.push(text(board.x + board.w - 18, face, 34.4, "MAIN", 6, "mid"));
-	out.push(
-		L(k.segment([board.x + 6, face, 37], [board.x + board.w - 34, face, 37], P), { tone: "mid" }),
-	);
-	out.push(
-		D(
-			Array.from({ length: Math.min(count, 5) }, (_, i) => at(board.x + 10 + i * 7, face, 37)),
-			{ size: 1.2 },
-		),
-	);
 
 	return out.join("");
 }
 
 /** The crates on the shelf's top deck, left to right: the scene draws them, so Retest can take the last. */
+// The top deck fills from the right, so the newest crate sits at the left end, where Retest's belt starts.
 export const topCrates = (count: number) =>
-	[44, 68, 92, 116, 140].slice(0, count).map((x) => ({ x, svg: crateOnShelf([x, 79, BELT_Z]) }));
+	TOP.slice(TOP.length - Math.min(count, TOP.length)).map((x) => ({
+		x,
+		svg: crateOnShelf([x, SHELF_Y, BELT_Z]),
+	}));
+
+/** The next free slot on the top deck, where a merged crate lands. */
+// ponytail: with the top deck full it lands just past the shelf's left end, on Retest's belt.
+export const nextSlot = (count: number) => TOP[TOP.length - 1 - count] ?? (TOP[0] ?? 0) - 14;
 
 function crateOnShelf([x, y, z]: k.Point3) {
 	const c = CRATE / 2;
@@ -685,52 +1211,53 @@ function crate(kind: "source" | "draft") {
 }
 
 function binders(count: number) {
-	// The skills: a wall shelf of binders between Triage and Draft, one per skill in .claude/skills.
-	const out = [box(-62, BACK, 2, 6, 23, 5, "mid"), box(-20, BACK, 2, 6, 23, 5, "mid")];
-	out.push(box(-66, BACK, 52, 8, 28, 1.6, "mid", 0.3));
-	out.push(text(-36, BACK, 43, "SKILLS", 3.4, "mid"));
+	// The skills: a low shelf of binders in the library, one per skill in .claude/skills.
+	const out = [box(-62, OLD_BACK, 2, 6, 23, 5, "mid"), box(-20, OLD_BACK, 2, 6, 23, 5, "mid")];
+	out.push(box(-66, OLD_BACK, 52, 8, 28, 1.6, "mid", 0.3));
+	out.push(text(-36, OLD_BACK, 43, "SKILLS", 3.4, "mid"));
 
 	for (let i = 0; i < count; i++) {
 		const x = -63 + i * 6.6;
 		const h = 10 + (i % 3);
-		out.push(box(x, BACK + 1, 5.4, 6, 29.6, h, i % 2 ? "mid" : "hi", 0.3));
+		out.push(box(x, OLD_BACK + 1, 5.4, 6, 29.6, h, i % 2 ? "mid" : "hi", 0.3));
 		out.push(
-			L(k.segment([x + 2.7, BACK + 7, 31.6], [x + 2.7, BACK + 7, 29.6 + h - 3], P), {
+			L(k.segment([x + 2.7, OLD_BACK + 7, 31.6], [x + 2.7, OLD_BACK + 7, 29.6 + h - 3], P), {
 				tone: "faint",
 			}),
 		);
-		out.push(D([at(x + 2.7, BACK + 7, 29.6 + h - 1.6)], { size: 0.4 }));
+		out.push(D([at(x + 2.7, OLD_BACK + 7, 29.6 + h - 1.6)], { size: 0.4 }));
 	}
 
-	return out.join("");
+	// A low cabinet under them, in place of the wall they hung on.
+	return box(2, 38, 56, 9, 0, 3, "mid") + moved([70, 146, -20], out.join(""));
 }
 
 function poster(lines: number) {
-	// The rules: a poster above Draft's bench, one printed line per section of the code standards.
-	const out = [box(14, BACK, 36, 1, 40, 22, "hi", 0.2)];
-	out.push(text(32, BACK + 1, 57.6, "RULES", 3.4, "mid"));
+	// The rules: a board on legs in the library, one printed line per section of the code standards.
+	const out = [box(14, OLD_BACK, 36, 1, 40, 22, "hi", 0.2)];
+	out.push(text(32, OLD_BACK + 1, 57.6, "RULES", 3.4, "mid"));
 	const rows = [];
 
 	for (let i = 0; i < lines; i++) {
 		const z = 54 - i * 1.9;
-		rows.push(k.segment([18.5, BACK + 1, z], [18.5 + 14 + ((i * 7) % 11), BACK + 1, z], P));
+		rows.push(k.segment([18.5, OLD_BACK + 1, z], [18.5 + 14 + ((i * 7) % 11), OLD_BACK + 1, z], P));
 	}
 
 	out.push(L(rows.join(""), { tone: "lo", free: true }));
 	out.push(
 		D(
-			Array.from({ length: lines }, (_, i) => at(16.6, BACK + 1, 54 - i * 1.9)),
+			Array.from({ length: lines }, (_, i) => at(16.6, OLD_BACK + 1, 54 - i * 1.9)),
 			{ size: 0.3 },
 		),
 	);
-	out.push(D([at(15.4, BACK + 1, 60.8), at(48.6, BACK + 1, 60.8)], { size: 0.4 }));
+	out.push(D([at(15.4, OLD_BACK + 1, 60.8), at(48.6, OLD_BACK + 1, 60.8)], { size: 0.4 }));
 
-	return out.join("");
+	return box(59, 38, 2, 1, 0, 2) + box(91, 38, 2, 1, 0, 2) + moved([44, 146, -38], out.join(""));
 }
 
 function cabinet() {
-	// The context: a filing cabinet in the open front corner, clear of Intake, CONTEXT.md lying on top.
-	const plan = { x: -166, y: -24, w: 16, d: 16, r: 0.8 };
+	// The context: a filing cabinet at the library's front, CONTEXT.md lying on top.
+	const plan = { x: 2, y: 60, w: 16, d: 16, r: 0.8 };
 	// Its drawers face +x, into the room.
 	const front = plan.x + plan.w;
 	const out = [
@@ -750,8 +1277,16 @@ function cabinet() {
 	}
 
 	out.push(
-		textRight(front + 0.2, plan.y + 8, 27.2, "CONTEXT", 1.8, "lo"),
-		textRight(front + 0.2, plan.y + 8, 17.2, "DECISIONS", 1.8, "lo"),
+		k.faceTextSvg(k.sideMatrix([front + 0.2, plan.y + 8], 27.2, P, "right"), "CONTEXT", {
+			size: 1.8,
+			tone: "lo",
+			anchor: "middle",
+		}),
+		k.faceTextSvg(k.sideMatrix([front + 0.2, plan.y + 8], 17.2, P, "right"), "DECISIONS", {
+			size: 1.8,
+			tone: "lo",
+			anchor: "middle",
+		}),
 	);
 	const doc = { x: plan.x + 3, y: plan.y + 4, w: 10, d: 8, r: 0.4 };
 	out.push(S(k.slabOf(doc, 30, 1.6, P, 2, 0.2), { tone: "hi" }));
@@ -780,24 +1315,50 @@ const tint = (who: "gh" | "claude" | "you" | "lib" | "vercel", svg: string) =>
 	`<g class="fx-${who}">${svg}</g>`;
 
 export const art = (experiments: number, skills: number, rules: number) => ({
-	under: floor() + channel(),
+	under: floor(),
 	back:
-		tint("gh", report()) +
 		clockBack() +
-		tint("lib", binders(skills) + poster(rules)) +
-		tint("gh", intakeBack()) +
-		tint("claude", triage() + draft()) +
-		tint("gh", ciBack()) +
-		tint("vercel", shipBack() + truck()) +
-		gatePost(-52, -74) +
-		gatePost(6, 32) +
-		tint("gh", returnBelt()) +
-		belt() +
+		shift(SHIFT.triage, triageRoom()) +
+		shift(SHIFT.draft, draftRoom()) +
+		shift(SHIFT.ci, ciRoom()) +
+		shift(SHIFT.ship, shipRoom()) +
+		farRooms() +
+		confirmDoor() +
+		mergeDoor() +
+		shift(SHIFT.intake, intake()) +
+		tint("claude", shift(SHIFT.triage, triage()) + shift(SHIFT.draft, draft())) +
+		tint("gh", shift(SHIFT.ci, ci()) + shift(SHIFT.ship, ship())) +
+		gatePost(GATE_X.confirm, LINE.y - 3) +
+		gatePost(GATE_X.merge, LINE.y - 3) +
+		farSigns() +
+		conveyor([
+			[LINE, "x"],
+			[DOWN, "y"],
+		]) +
+		tint(
+			"gh",
+			conveyor([
+				[CROSS, "y"],
+				[RETURN, "x"],
+			]),
+		) +
+		nearRooms() +
+		retestRoom() +
+		tint("gh", report()) +
+		reportRoom() +
+		tint("lib", binders(skills) + poster(rules) + cabinet() + readingTable()) +
+		mainSign(experiments) +
 		conveyor([[DISPATCH, "x"]]) +
-		shelf(experiments),
+		shelf(experiments) +
+		tint("vercel", truck()),
 	crate: { source: crate("source"), draft: crate("draft") },
 	front:
-		tint("lib", cabinet()) + tint("gh", intakeFront() + ciFront()) + tint("vercel", shipFront()),
-	you: { confirm: tint("you", you(-34, -44)), merge: tint("you", you(50, 26)) },
+		tint("gh", shift(SHIFT.intake, intakeFront()) + shift(SHIFT.ci, ciFront())) +
+		tint("vercel", shift(SHIFT.ship, shipFront())) +
+		nearFront(),
+	you: {
+		confirm: tint("you", you(GATE_X.confirm, -60)),
+		merge: tint("you", you(GATE_X.merge, -60)),
+	},
 	top: topCrates(experiments),
 });
