@@ -1,6 +1,6 @@
 # 0010: API Design Standards
 
-**Status:** Proposed
+**Status:** Superseded by [ADR-0012](0012-experiment-site-replaces-app-builder.md): proposed for the AI App Builder, never adopted
 **Date:** 2025-08-25
 **Deciders:** [List of people involved]
 

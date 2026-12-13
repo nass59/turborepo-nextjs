@@ -8,27 +8,29 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 |-----|-------|--------|------|--------|
 | [0001](0001-typescript-strict-mode.md) | Use TypeScript with Strict Mode | ✅ Accepted | 2025-01-25 | High |
 | [0002](0002-turborepo-monorepo-management.md) | Use Turborepo for Monorepo Management | ✅ Accepted | 2025-01-25 | High |
-| [0003](0003-biome-linting-formatting.md) | Use Biome for Linting and Formatting | ✅ Accepted | 2025-01-25 | Medium |
+| [0003](0003-biome-linting-formatting.md) | Use Biome for Linting and Formatting | ⛔ Superseded by Vite+ (#117) | 2025-01-25 | Medium |
 | [0004](0004-testing-strategy-proposal.md) | Choose Testing Strategy | ⛔ Superseded by 0016 | 2025-01-25 | High |
 | [0005](0005-database-selection-for-user-data.md) | Database Selection for User Data | ⛔ Superseded by 0012 | 2025-01-25 | High |
 | [0006](0006-authentication-flow-implementation.md) | Authentication Flow Implementation | ⛔ Superseded by 0012 | 2025-01-25 | High |
-| [0007](0007-error-handling-strategy.md) | Error Handling Strategy | 🔄 Proposed | 2025-01-25 | High |
-| [0008](0008-state-management-strategy.md) | State Management Strategy | 🔄 Proposed | 2025-01-25 | Medium |
-| [0009](0009-performance-monitoring-and-observability.md) | Performance Monitoring and Observability | 🔄 Proposed | 2025-01-25 | High |
-| [0010](0010-api-design-standards.md) | API Design Standards | 🔄 Proposed | 2025-01-25 | High |
+| [0007](0007-error-handling-strategy.md) | Error Handling Strategy | ⛔ Superseded by 0012 | 2025-01-25 | High |
+| [0008](0008-state-management-strategy.md) | State Management Strategy | ⛔ Superseded by 0012 | 2025-01-25 | Medium |
+| [0009](0009-performance-monitoring-and-observability.md) | Performance Monitoring and Observability | ⛔ Superseded by 0012 | 2025-01-25 | High |
+| [0010](0010-api-design-standards.md) | API Design Standards | ⛔ Superseded by 0012 | 2025-01-25 | High |
 | [0011](0011-adoption-of-data-a11y-attributes.md) | Adoption of `data-a11y` Attributes | ✅ Accepted | 2025-08-29 | Medium |
 | [0012](0012-experiment-site-replaces-app-builder.md) | Replace the AI App Builder with a static Experiment site | ✅ Accepted | 2026-12-05 | High |
 | [0013](0013-trace-driven-visualization.md) | Visualizations are driven by real Traces | ✅ Accepted | 2026-12-05 | High |
 | [0014](0014-ai-drafted-human-merged.md) | AI drafts Experiments, a human merges them | ✅ Accepted | 2026-12-05 | High |
 | [0015](0015-one-package-per-experiment.md) | One Turborepo package per Experiment | ✅ Accepted | 2026-12-05 | High |
 | [0016](0016-vitest-and-one-generic-smoke-check.md) | Vitest for everything, one generic browser smoke check | ✅ Accepted | 2026-12-06 | Medium |
+| [0017](0017-anatomy-house-style-for-visualizations.md) | Visualizations are drawn in the anatomy house style | ✅ Accepted | 2026-12-08 | High |
+| [0018](0018-shared-software-factory-with-upgrade-prs.md) | Every Factory runs shared Stations, pinned and upgraded through a Gate | 🔄 Proposed | 2026-12-12 | High |
 
 ## ADR Statuses
 
 - **✅ Accepted** - Decision has been made and implemented
 - **🔄 Proposed** - Decision is proposed and under discussion
 - **🚫 Deprecated** - Decision is no longer relevant
-- **🔄 Superseded** - Decision has been replaced by a newer ADR
+- **⛔ Superseded** - Decision has been replaced by a newer ADR or tool
 
 ## How to Use ADRs
 
@@ -75,31 +77,6 @@ Create an ADR when making decisions about:
 4. **Consider Alternatives**: List other options considered
 5. **Think About AI**: Include AI context for better understanding
 6. **Keep Updated**: Update status as decisions evolve
-
-## Future ADRs to Consider
-
-### Immediate Needs (Created ✅)
-- [x] **Database Strategy**: PostgreSQL with Prisma on NeonDB → [ADR-0005](0005-database-selection-for-user-data.md)
-- [x] **Authentication System**: Detailed Clerk integration decisions → [ADR-0006](0006-authentication-flow-implementation.md)
-- [x] **State Management**: Zustand vs other solutions for complex state → [ADR-0008](0008-state-management-strategy.md)
-- [x] **Error Handling**: Comprehensive error handling strategy → [ADR-0007](0007-error-handling-strategy.md)
-- [x] **Performance Monitoring**: APM and analytics tools → [ADR-0009](0009-performance-monitoring-and-observability.md)
-
-### Medium-term Decisions
-- [ ] **Internationalization (i18n)**: Language support strategy
-- [ ] **CDN Strategy**: Asset delivery optimization
-- [ ] **SEO Optimization**: Technical SEO implementation
-- [x] **API Design Standards**: REST vs GraphQL vs tRPC → [ADR-0010](0010-api-design-standards.md)
-- [ ] **Form Management**: React Hook Form integration patterns
-- [ ] **Data Validation**: Zod schemas and validation strategies
-
-### Long-term Considerations
-- [ ] **Scaling Strategy**: Horizontal scaling and microservices
-- [ ] **Security Framework**: Comprehensive security approach
-- [ ] **Mobile Strategy**: Mobile app or PWA considerations
-- [ ] **Data Analytics**: User analytics and business intelligence
-- [ ] **CI/CD Pipeline**: Deployment and testing automation
-- [ ] **Documentation Strategy**: API docs, user guides, and knowledge base
 
 ## Benefits for AI Development
 

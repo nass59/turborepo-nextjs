@@ -1,6 +1,6 @@
 # 0009: Performance Monitoring and Observability
 
-**Status:** Proposed
+**Status:** Superseded by [ADR-0012](0012-experiment-site-replaces-app-builder.md): proposed for the AI App Builder, never adopted
 **Date:** 2025-01-25
 **Deciders:** Development Team
 

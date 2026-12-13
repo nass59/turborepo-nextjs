@@ -1,34 +1,27 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# web
 
-## Getting Started
-
-First, run the development server:
+The Next.js 16 site: every Experiment's Steps and Visualization, the Run API and the `/factory` page. See the [root README](../../README.md) for how it fits together.
 
 ```bash
-npm run dev
-# or
-yarn dev
+pnpm dev          # from the repo root: localhost:3000 (and Storybook)
+pnpm --filter web test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`pnpm dev`, `build` and `typecheck` first run `scripts/registry.ts`, which finds every package under `experiments/` and writes `generated/experiments.ts` (ADR 0015). Never edit that file.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+- `app/[experiment]/[step]`: an Experiment's Step pages.
+- `app/api/run/[experiment]`: starts a Run and streams its Trace. `lib/run-handler.ts` holds the guards: BotID, then the daily quota in `lib/run-quota.ts`.
+- `app/demos/[experiment]`: the Demo pages a Run requests.
+- `app/factory` and `lib/factory*.ts`: the `/factory` page.
+- `tests/smoke.test.ts`: the one browser check of every Step (ADR 0016).
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Environment
 
-## Learn More
+Nothing is required locally. On Vercel:
 
-To learn more about Next.js, take a look at the following resources:
+- `KV_REST_API_URL` or `UPSTASH_REDIS_REST_URL` (with its token): a Redis store for the Run quota. Without one, the quota is counted per server instance.
+- BotID runs only on Vercel; elsewhere every request passes.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Agents: read [AGENTS.md](AGENTS.md) before changing Next.js or ui-sdk code.
