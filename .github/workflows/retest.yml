@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  # actions: starts CI and the Code review on the Retest branch.
+  actions: write
   contents: write
   issues: write
   pull-requests: write
@@ -141,6 +143,8 @@ jobs:
           # A pull request opened with GITHUB_TOKEN starts no workflow: start CI by hand, and merge
           # once it passes (CI is a required check on main).
           gh workflow run ci.yml --ref "$branch"
+          # Code review is required too; on a Retest pull request it passes without reviewing.
+          gh workflow run code-review.yml --ref "$branch"
           gh pr merge "$url" --auto --squash --delete-branch
           # Open drafts were recorded on the old versions (this one merges in a few minutes): `check` fails on them until re-recorded.
           for pr in $(gh pr list --label agent-draft --state open --json number --jq '.[].number'); do
