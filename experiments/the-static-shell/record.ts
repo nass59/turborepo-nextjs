@@ -1,7 +1,8 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { Trace } from "@workspace/trace";
+import { parseTrace, type Trace } from "@workspace/trace";
+import experiment from "./experiment.ts";
 import { run } from "./run.ts";
 
 // Builds the Demo, serves it with `next start`, and times one real request as it streams.
@@ -18,7 +19,8 @@ async function measure(): Promise<Trace> {
 		events.push(event);
 	}
 
-	return { events };
+	// Fails loudly on an event the Steps can't read, before anything is written.
+	return parseTrace({ events }, experiment.vocabulary);
 }
 
 async function waitForServer(server: ChildProcess) {

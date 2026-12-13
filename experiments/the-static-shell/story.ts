@@ -13,6 +13,7 @@ export const ms = (t: number) => `${Math.round(t)} ms`;
  */
 export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const find = (type: string) => trace.events.find((e) => e.type === type);
+	// O(n) in events; n is 4 per Trace.
 	const seen = (e?: TraceEvent) => e !== undefined && trace.events.indexOf(e) <= step.at;
 	const text = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
 	const shell = find("shell-received");
@@ -24,11 +25,15 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const stock = text(hole, "stock");
 	const product = text(shell, "product");
 	const [name = "", price = ""] = product.split(",").map((part) => part.trim());
-	// The timer counts what the Trace says: a 900 ms Run turns it 0.9 of a turn, and the walk back takes as long.
+	// The timer counts what the Trace says: a 900 ms Run turns it 0.9 of a turn.
 	const counted = Math.min(now, holeT);
+	// The clerk's walk to the stockroom and back is drawn 1.4× the wait, so the count lands after the
+	// needle stops; at least 300 ms, so a fast Run still shows the trip. The walk back takes half of it.
 	const wait = Math.round(Math.max(300, counted * 1.4));
 	const fallback = text(shell, "fallback");
 	const end = find("response-end");
+	const stage = experiment.steps.findIndex((s) => s.title === step.title);
+	const browsing = shellIn && !holeIn; // the visitor looks at the keyboard on show
 	// The Analogy, made visible: `from` is the Step where each part first matters.
 	const behind: Behind[] = [
 		{ scene: "The visitor's question", real: "the request", value: "", from: 0 },
@@ -40,12 +45,13 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 
 	return {
 		// The shell and fallback Steps share one instant of the Trace; the story tells them one after the other.
-		stage: experiment.steps.findIndex((s) => s.title === step.title),
+		stage,
 		shellIn,
 		holeIn,
-		browsing: shellIn && !holeIn, // the visitor looks at the keyboard on show
-		done: seen(find("response-end")),
-		product,
+		browsing,
+		// The clerk is in the stockroom: from the fallback's Step until the hole arrives.
+		away: browsing && stage >= 2,
+		done: seen(end),
 		name,
 		price,
 		fallback,
@@ -60,5 +66,3 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		readout: `${vocabulary[trace.events[step.at]?.type ?? ""] ?? ""} · ${ms(now)} · waited ${ms(counted)}`,
 	};
 }
-
-export type Story = ReturnType<typeof story>;

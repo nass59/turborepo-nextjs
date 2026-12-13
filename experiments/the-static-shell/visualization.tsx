@@ -388,10 +388,12 @@ export default function Store(props: VisualizationProps) {
 		holeIn,
 		browsing,
 		done,
-		product,
+		name,
+		price,
 		fallback,
 		stock,
 		inStock,
+		away,
 		counted,
 		wait,
 		back,
@@ -400,7 +402,6 @@ export default function Store(props: VisualizationProps) {
 		holeT,
 		behind,
 	} = story(props);
-	const away = browsing && stage >= 2; // the clerk is in the stockroom
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
@@ -435,7 +436,8 @@ export default function Store(props: VisualizationProps) {
 								fallback={fallback}
 								hole={holeIn}
 								holeDelay={wait}
-								product={product}
+								name={name}
+								price={price}
 								shell={shellIn}
 								stock={stock}
 							/>
@@ -478,8 +480,7 @@ export default function Store(props: VisualizationProps) {
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
 						<Say at={SAYS.customer} on={stage === 0}>
-							Is the <b className="text-[var(--shop-shell)]">{product.split(",")[0]}</b> still
-							available?
+							Do you still have this one in stock?
 						</Say>
 						{/* "One moment" is said at the counter just before leaving: it fades as the clerk walks off. */}
 						{away ? (
@@ -506,7 +507,9 @@ export default function Store(props: VisualizationProps) {
 					<Key color="var(--shop-shell)">
 						Shell: the keyboard and its price, made at build time, there at {ms(shellT)}
 					</Key>
-					<Key color="var(--shop-fallback)">Fallback: shown while the clerk is away</Key>
+					<Key color="var(--shop-fallback)">
+						Fallback: shown while the clerk is away, there at {ms(shellT)}
+					</Key>
 					<Key color="var(--shop-hole)">
 						Hole: the stock count, made for this request, there at {ms(holeT)}
 					</Key>
@@ -562,7 +565,8 @@ function Poster(props: {
 	shell: boolean;
 	hole: boolean;
 	holeDelay: number;
-	product: string;
+	name: string;
+	price: string;
 	fallback: string;
 	stock: string;
 }) {
@@ -571,7 +575,7 @@ function Poster(props: {
 		transition: `opacity 300ms ease ${on ? delay : 0}ms`,
 	});
 	const line = { vectorEffect: "non-scaling-stroke" } as const;
-	const [name = "", price = ""] = props.product.split(",").map((part) => part.trim());
+	const { name, price } = props;
 	const keys = [];
 
 	for (let row = 0; row < 3; row++) {

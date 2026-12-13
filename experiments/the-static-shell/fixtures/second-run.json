@@ -3,7 +3,9 @@
 		{
 			"type": "request-start",
 			"t": 0,
-			"data": {}
+			"data": {
+				"url": "localhost:3210/"
+			}
 		},
 		{
 			"type": "shell-received",
