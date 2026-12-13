@@ -13,6 +13,7 @@
 		"@ai-sdk/gateway": "^4.0.165",
 		"@workspace/design-system": "workspace:*",
 		"@workspace/iso-kit": "workspace:*",
+		"@workspace/trace": "workspace:*",
 		"ai": "^7.1.5",
 		"react": "~19.2.9",
 		"react-dom": "~19.2.9"
@@ -21,7 +22,6 @@
 		"@types/node": "^24.0.15",
 		"@types/react": "~19.2.18",
 		"@types/react-dom": "~19.2.7",
-		"@workspace/trace": "workspace:*",
 		"@workspace/typescript-config": "workspace:*",
 		"typescript": "^7.0.2",
 		"vite-plus": "^1.8.0"

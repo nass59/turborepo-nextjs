@@ -21,8 +21,12 @@ describe("Trace contract on Token by token", () => {
 		expect(events.at(-2)?.data).toEqual({ chunks: chunks.length });
 	});
 
-	it("counts more tokens than chunks: later chunks carry several tokens", () => {
-		expect(Number(events.at(-1)?.data.outputTokens)).toBeGreaterThan(chunks.length);
+	it("counts more tokens than chunks on a Run whose later chunks carry several tokens", () => {
+		const secondChunks = secondRun.events.filter((e) => e.type === "chunk");
+
+		const outputTokens = Number(secondRun.events.at(-1)?.data.outputTokens);
+
+		expect(outputTokens).toBeGreaterThan(secondChunks.length);
 	});
 
 	it("anchors every Step on the Reference Trace", () => {

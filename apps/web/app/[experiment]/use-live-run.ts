@@ -14,11 +14,14 @@ export type LiveRun =
 	| { status: "running" }
 	| { status: "failed"; error: string }
 	/** The Demo didn't run live (quota reached or unavailable): the stage replays the Reference Trace. */
-	| { status: "replay" }
+	| { status: "replay"; reason: ReplaySignal["replay"] }
 	| { status: "done"; trace: Trace; steps: ResolvedStep[]; shown: boolean };
 
 const isReplay = (line: unknown): line is ReplaySignal =>
-	typeof line === "object" && line !== null && "replay" in line;
+	typeof line === "object" &&
+	line !== null &&
+	"replay" in line &&
+	(line.replay === "quota" || line.replay === "unavailable");
 
 /**
  * Starts a Run and validates the streamed Trace with the shared contract. Returns `replay` when the
@@ -28,7 +31,7 @@ export async function startRun(
 	slug: string,
 	steps: Step[],
 	vocabulary: Vocabulary,
-): Promise<{ replay: true } | { trace: Trace; steps: ResolvedStep[] }> {
+): Promise<ReplaySignal | { trace: Trace; steps: ResolvedStep[] }> {
 	const res = await fetch(`/api/run/${slug}`, { cache: "no-store" });
 
 	if (!res.ok) {
@@ -41,8 +44,10 @@ export async function startRun(
 		.filter(Boolean)
 		.map((l) => JSON.parse(l));
 
-	if (lines.some(isReplay)) {
-		return { replay: true };
+	const signal = lines.find(isReplay);
+
+	if (signal) {
+		return { replay: signal.replay };
 	}
 
 	const trace = parseTrace({ events: lines }, vocabulary);
@@ -63,7 +68,9 @@ export function useLiveRun(slug: string, steps: Step[], vocabulary: Vocabulary) 
 		try {
 			const result = await startRun(slug, steps, vocabulary);
 			setRun(
-				"replay" in result ? { status: "replay" } : { status: "done", shown: true, ...result },
+				"replay" in result
+					? { status: "replay", reason: result.replay }
+					: { status: "done", shown: true, ...result },
 			);
 		} catch (error) {
 			setRun({ status: "failed", error: error instanceof Error ? error.message : String(error) });

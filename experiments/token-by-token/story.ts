@@ -5,7 +5,7 @@ import experiment from "./experiment";
 export const ms = (t: number) => `${Math.round(t)} ms`;
 
 /** Longest the "chunk after chunk" Step takes to play the chunks back; a slower Run is sped up to fit. */
-export const PLAYBACK_MS = 4000;
+const PLAYBACK_MS = 4000;
 
 const num = (e: TraceEvent | undefined, key: string) => Number(e?.data[key] ?? 0);
 const str = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
@@ -23,7 +23,9 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const { events } = trace;
 	const stage = experiment.steps.findIndex((s) => s.title === step.title);
 	const find = (type: string) => events.find((e) => e.type === type);
-	const seen = (e?: TraceEvent) => e !== undefined && events.indexOf(e) <= step.at;
+	// O(n) in events to build, then O(1) per lookup; n is about 50 per Trace.
+	const indexOf = new Map(events.map((e, i) => [e, i]));
+	const seen = (e?: TraceEvent) => e !== undefined && (indexOf.get(e) ?? Infinity) <= step.at;
 	const prompt = find("prompt-sent");
 	const end = find("text-end");
 	const finish = find("finish");
@@ -45,26 +47,13 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const now = events[step.at]?.t ?? 0;
 	const inputTokens = num(finish, "inputTokens");
 	const outputTokens = num(finish, "outputTokens");
-	// The Analogy, made visible: `from` is the Step where each part first matters.
-	const behind: Behind[] = [
-		{ scene: "The listener's request", real: "the prompt", value: "", from: 0 },
-		{ scene: "The ranger", real: "your app's server", value: "streamText", from: 0 },
-		{ scene: "The tent of stories", real: "AI Gateway", value: "", from: 0 },
-		{ scene: "The book's title", real: "the model", value: str(prompt, "model"), from: 0 },
-		{ scene: "The pause", real: "time to first token", value: ms(firstT), from: 1 },
-		{ scene: "Each breath", real: "one chunk of text", value: `${chunks.length} chunks`, from: 2 },
-		{ scene: "Falling quiet", real: "the last chunk", value: ms(lastT), from: 3 },
-		{
-			scene: "The tally",
-			real: "usage, in tokens",
-			value: `${inputTokens} in · ${outputTokens} out`,
-			from: 4,
-		},
-	];
+	const promptText = str(prompt, "prompt");
 
 	return {
 		stage,
-		prompt: str(prompt, "prompt"),
+		prompt: promptText,
+		// What the listener asks for, read from the prompt so the bubble follows the Demo.
+		subject: /about (.+?)\.?$/.exec(promptText)?.[1] ?? promptText,
 		model: str(prompt, "model"),
 		heard,
 		count: chunks.length,
@@ -76,7 +65,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		quiet: seen(end),
 		inputTokens,
 		outputTokens,
-		behind,
+		behind: behindOf(str(prompt, "model"), firstT, lastT, chunks.length, inputTokens, outputTokens),
 		tallied: seen(finish),
 		readout: playing
 			? `${chunks.length} chunks · last at ${ms(lastT)}`
@@ -84,4 +73,28 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	};
 }
 
-export type Story = ReturnType<typeof story>;
+/** The Analogy, made visible: `from` is the Step where each part first matters. */
+function behindOf(
+	model: string,
+	firstT: number,
+	lastT: number,
+	chunks: number,
+	inputTokens: number,
+	outputTokens: number,
+): Behind[] {
+	return [
+		{ scene: "The listener's request", real: "the prompt", value: "", from: 0 },
+		{ scene: "The ranger", real: "your app's server", value: "streamText", from: 0 },
+		{ scene: "The tent of stories", real: "AI Gateway", value: "", from: 0 },
+		{ scene: "The book's title", real: "the model", value: model, from: 0 },
+		{ scene: "The pause", real: "time to first token", value: ms(firstT), from: 1 },
+		{ scene: "Each breath", real: "one chunk of text", value: `${chunks} chunks`, from: 2 },
+		{ scene: "Falling quiet", real: "the last chunk", value: ms(lastT), from: 3 },
+		{
+			scene: "The tally",
+			real: "usage, in tokens",
+			value: `${inputTokens} in · ${outputTokens} out`,
+			from: 4,
+		},
+	];
+}

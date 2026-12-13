@@ -69,12 +69,13 @@ export function defaultCounter(): CountRun {
 }
 
 /**
- * The key for one visitor's Runs of one Experiment today (UTC). There are no accounts, so the
- * visitor is their IP address, hashed so the store never holds it.
+ * The key for one visitor's Runs today (UTC), shared by every Live Experiment: the quota is 10 Runs
+ * per visitor, not per Experiment. There are no accounts, so the visitor is their IP address, hashed
+ * so the store never holds it.
  */
-export function quotaKey(slug: string, request: Request, now: Date) {
+export function quotaKey(request: Request, now: Date) {
 	const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 	const visitor = createHash("sha256").update(ip).digest("hex").slice(0, 16);
 
-	return `run:${slug}:${now.toISOString().slice(0, 10)}:${visitor}`;
+	return `run:${now.toISOString().slice(0, 10)}:${visitor}`;
 }

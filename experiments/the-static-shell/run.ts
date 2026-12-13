@@ -3,11 +3,18 @@ import type { TraceEvent } from "@workspace/trace";
 const round = (ms: number) => Math.round(ms * 10) / 10;
 
 /** Visible text of the element with this id, once it's in the HTML received so far. */
-const textOf = (html: string, id: string) =>
-	html
+function textOf(html: string, id: string) {
+	const text = html
 		.match(new RegExp(`id="${id}"[^>]*>(.*?)</`, "s"))?.[1]
 		?.replace(/<!-- -->/g, "")
 		.trim();
+
+	if (text === undefined) {
+		throw new Error(`the Demo's HTML has no readable #${id}: did its markup change?`);
+	}
+
+	return text;
+}
 
 /**
  * Runs the Demo: requests its page and yields a Trace event as each part of the response arrives.

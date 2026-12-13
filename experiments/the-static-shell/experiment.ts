@@ -71,7 +71,7 @@ const experiment: Experiment = {
 	steps: [
 		{
 			title: "One request",
-			text: "The browser asks for the page. The page has two components. `Product` shows the product name and price, the same for everyone. `Stock` shows how many are left, which must be fresh on every request.",
+			text: "The browser asks for the page, like a visitor asking at a shop counter. The page has two components. `Product` shows the product name and price, the same for everyone, like the keyboard on show. `Stock` shows how many are left, which a clerk must count fresh on every request.",
 			anchor: "request-start",
 			lines: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
 			soFar: ["request-start"],
@@ -89,6 +89,8 @@ const experiment: Experiment = {
 		{
 			title: "A fallback holds the place",
 			text: "`Stock` is wrapped in `<Suspense>`, React's way of marking a part of the page that may not be ready yet. Its `fallback`, here the text “Checking stock…”, is part of the shell. The visitor sees the whole layout at once, with a placeholder where the stock count will go.",
+			notice:
+				"Like a clerk saying “one moment”, the fallback answers at once, before the real count is ready.",
 			anchor: "shell-received",
 			lines: [8, 9, 10],
 			soFar: ["request-start", "shell-received"],
@@ -100,13 +102,15 @@ const experiment: Experiment = {
 			notice:
 				"The browser makes no extra request: the stock count arrives on the same connection as the shell.",
 			anchor: "hole-received",
-			lines: [20, 21, 22, 23, 24, 25],
+			lines: [21, 22, 23, 24, 25, 26],
 			soFar: ["request-start", "shell-received", "hole-received"],
 			docs: [docs.connection, docs.requestTimeApis, docs.htmlStream],
 		},
 		{
 			title: "One response, two speeds",
 			text: "The response ends right after the hole is filled. Compare the two timings: the visitor saw the product almost immediately and the stock count once it was ready. Without the static shell, they would see a blank page until the slowest part finished.",
+			notice:
+				"Unlike the one keyboard on show, the shell is a copy: every visitor gets the same HTML at once, without queueing.",
 			anchor: "response-end",
 			lines: [],
 			soFar: ["request-start", "shell-received", "hole-received", "response-end"],

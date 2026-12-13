@@ -119,6 +119,7 @@ export function ExperimentView(props: Props) {
 						>
 							<TraceLabel
 								lastT={trace.events.at(-1)?.t ?? 0}
+								replayReason={run.status === "replay" ? run.reason : undefined}
 								shown={traceShown(run.status, showingRun)}
 							/>
 							{run.status === "failed" && (
@@ -433,7 +434,15 @@ function traceShown(status: LiveRun["status"], showingRun: boolean): Shown {
 }
 
 /** Says which Trace the stage shows, so a Replay is never mistaken for a live Run. */
-function TraceLabel({ shown, lastT }: { shown: Shown; lastT: number }) {
+function TraceLabel({
+	shown,
+	lastT,
+	replayReason,
+}: {
+	shown: Shown;
+	lastT: number;
+	replayReason?: Extract<LiveRun, { status: "replay" }>["reason"];
+}) {
 	if (shown === "run") {
 		return (
 			<>
@@ -447,7 +456,10 @@ function TraceLabel({ shown, lastT }: { shown: Shown; lastT: number }) {
 		return (
 			<>
 				<span aria-hidden className="size-2 rounded-full bg-amber-500" />
-				<span>Replay · live quota reached, showing the Reference Trace</span>
+				<span>
+					Replay · {replayReason === "quota" ? "live quota reached" : "live Runs unavailable now"},
+					showing the Reference Trace
+				</span>
 			</>
 		);
 	}

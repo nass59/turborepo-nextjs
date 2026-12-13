@@ -5,7 +5,8 @@ import type { AddressInfo } from "node:net";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Trace } from "@workspace/trace";
+import type { Trace, TraceEvent } from "@workspace/trace";
+import { parseSummary, summaryEvents } from "./summary.ts";
 
 // Runs `turbo run build` on the Demo three times and turns each Run Summary into Trace events:
 // 1. a cold build on "your laptop", 2. the same build again (local cache), 3. a fresh copy with no
@@ -14,14 +15,9 @@ import type { Trace } from "@workspace/trace";
 // Usage: node record.ts [output file], defaults to reference-trace.json.
 const out = process.argv[2] ?? "reference-trace.json";
 const turbo = createRequire(import.meta.url).resolve("turbo/bin/turbo");
-type Event = Trace["events"][number];
-const events: Event[] = [];
-// Set once when the first run starts; every event's `t` is measured from it.
-let t0 = 0;
-const now = () => Date.now() - t0;
 
 /** A minimal Remote Cache: artifacts kept in memory by hash, with the duration turbo reports. */
-function remoteCache() {
+function remoteCache(onUpload: (hash: string, bytes: number) => void) {
 	const artifacts = new Map<string, { body: Buffer; duration: string }>();
 
 	return createServer(async (req, res) => {
@@ -45,7 +41,7 @@ function remoteCache() {
 		if (req.method === "PUT") {
 			const body = Buffer.concat(chunks);
 			artifacts.set(hash, { body, duration: String(req.headers["x-artifact-duration"] ?? 0) });
-			events.push({ type: "artifact-uploaded", t: now(), data: { hash, bytes: body.length } });
+			onUpload(hash, body.length);
 			res.writeHead(202, { "content-type": "application/json" });
 
 			return res.end('{"urls":[]}');
@@ -80,24 +76,19 @@ function checkout() {
 	return dir;
 }
 
-type Summary = {
-	execution: { startTime: number; endTime: number; cached: number; attempted: number };
-	tasks: {
-		taskId: string;
-		hash: string;
-		logFile: string;
-		cache: { status: "HIT" | "MISS"; source?: "LOCAL" | "REMOTE"; timeSaved: number };
-		execution: { startTime: number; endTime: number };
-	}[];
-};
-
-async function build(dir: string, run: number, machine: string, api: string) {
+/** Runs `turbo run build` once in `dir` and returns its Trace events, timed from `t0`. */
+async function build(
+	dir: string,
+	run: { n: number; machine: string; t0: number },
+	api: string,
+): Promise<TraceEvent[]> {
+	const now = () => Date.now() - run.t0;
 	const start = now();
-	events.push({
+	const started = {
 		type: "run-started",
 		t: start,
-		data: { run, machine, command: "turbo run build" },
-	});
+		data: { run: run.n, machine: run.machine, command: "turbo run build" },
+	};
 	const child = spawn(process.execPath, [turbo, "run", "build", "--summarize"], {
 		cwd: dir,
 		stdio: "inherit",
@@ -109,7 +100,10 @@ async function build(dir: string, run: number, machine: string, api: string) {
 			TURBO_TELEMETRY_DISABLED: "1",
 		},
 	});
-	const code = await new Promise((resolve) => child.on("exit", resolve));
+	const code = await new Promise((resolve, reject) => {
+		child.on("exit", resolve);
+		child.on("error", reject);
+	});
 	const end = now();
 
 	if (code !== 0) {
@@ -118,51 +112,34 @@ async function build(dir: string, run: number, machine: string, api: string) {
 
 	const runs = join(dir, ".turbo/runs");
 	const file = readdirSync(runs).sort().at(-1) ?? "";
-	const summary: Summary = JSON.parse(readFileSync(join(runs, file), "utf8"));
+	const summary = parseSummary(readFileSync(join(runs, file), "utf8"));
 	rmSync(runs, { recursive: true });
+	const logOf = (logFile: string) => readFileSync(join(dir, logFile), "utf8");
 
-	for (const task of summary.tasks) {
-		const { status, source } = task.cache;
-		const type =
-			status === "MISS"
-				? "cache-miss"
-				: source === "REMOTE"
-					? "cache-hit-remote"
-					: "cache-hit-local";
-		const log = readFileSync(join(dir, task.logFile), "utf8").trim().split("\n").at(-1) ?? "";
-		events.push({
-			type,
-			t: task.execution.startTime - t0,
-			data: {
-				task: task.taskId,
-				hash: task.hash,
-				ms: task.execution.endTime - task.execution.startTime,
-				saved: task.cache.timeSaved,
-				log,
-			},
-		});
-	}
-
-	const { cached, attempted } = summary.execution;
-	events.push({
-		type: cached === attempted ? "full-turbo" : "run-finished",
-		t: end,
-		data: { run, machine, ms: end - start, cached, attempted },
-	});
+	return [started, ...summaryEvents(summary, { ...run, end, ms: end - start }, logOf)];
 }
 
-const server = remoteCache().listen(0);
+const uploads: TraceEvent[] = [];
+// Uploads only happen during the builds, after t0 is set below.
+const server = remoteCache((hash, bytes) =>
+	uploads.push({ type: "artifact-uploaded", t: Date.now() - t0, data: { hash, bytes } }),
+).listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 // A server listening on a TCP port reports an AddressInfo; only a pipe reports a string.
 const api = `http://localhost:${(server.address() as AddressInfo).port}`;
 const laptop = checkout();
 const ci = checkout();
+// Every event's `t` is measured from the first run's start.
+const t0 = Date.now();
 
 try {
-	t0 = Date.now();
-	await build(laptop, 1, "laptop", api);
-	await build(laptop, 2, "laptop", api);
-	await build(ci, 3, "ci", api);
+	const events = [
+		...(await build(laptop, { n: 1, machine: "laptop", t0 }, api)),
+		...(await build(laptop, { n: 2, machine: "laptop", t0 }, api)),
+		...(await build(ci, { n: 3, machine: "ci", t0 }, api)),
+		...uploads,
+	];
+	// O(n log n) in events; n is about 20 per recording. Uploads land between a run's task events.
 	const trace: Trace = { events: events.sort((a, b) => a.t - b.t) };
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, trace.events.map((e) => `${e.type} ${e.t}ms`).join(", "));
