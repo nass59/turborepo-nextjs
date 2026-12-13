@@ -47,4 +47,19 @@ jobs:
           claude_args: >-
             --model claude-sonnet-5-5
             --max-turns 80
-            --allowedTools "Read,Glob,Grep,WebFetch,Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue edit:*)"
+            --allowedTools "Read,Glob,Grep,WebFetch,Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
+
+      # The agent can only comment: issue bodies are written by strangers, so it never
+      # touches labels. The label that marks a proposal is added here instead.
+      - name: Mark the proposals
+        if: steps.waiting.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label needs-triage --limit 100 \
+            --json number,labels,comments \
+            --jq '.[] | select([.labels[].name] | index("triage-proposed") | not)
+              | select(any(.comments[]; .author.login == "github-actions" and (.body | startswith("<!-- source-triage -->"))))
+              | .number'); do
+            gh issue edit "$n" --repo "$GITHUB_REPOSITORY" --add-label triage-proposed
+          done

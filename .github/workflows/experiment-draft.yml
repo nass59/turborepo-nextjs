@@ -11,15 +11,12 @@ concurrency:
   group: experiment-draft
   cancel-in-progress: false
 
-permissions:
-  actions: write
-  contents: write
-  issues: write
-  pull-requests: write
-  id-token: write
+# The agent runs code it writes, so its job holds a token that can only read
+# the repo and comment on issues. A second job, which runs nothing from the
+# draft, pushes the commit and opens the pull request.
+permissions: {}
 
 env:
-  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   # Drafts wait for review: past this many open, draft nothing new.
   MAX_OPEN_DRAFTS: 2
 
@@ -28,23 +25,52 @@ jobs:
     name: Draft one Source
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    outputs:
+      issue: ${{ steps.wip.outputs.issue }}
+      drafted: ${{ steps.hand.outputs.drafted }}
     steps:
-      # Start Claude only when there is room for a draft and a Source waiting for one.
+      # The workflow picks the issue, not the agent: only a Source the maintainer
+      # labelled ready-for-agent, not drafted since their last comment, with no open draft.
       - name: Anything to draft?
         id: wip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --label agent-draft --state open --json number --jq length)
-          # Waiting: confirmed Sources whose last comment isn't the agent's own draft or stop note.
-          waiting=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label ready-for-agent \
-            --search "New Source in:title" --json comments \
-            --jq '[.[] | select((.comments | last | .body // "") | startswith("<!-- experiment-draft -->") | not)] | length')
-          echo "Open drafts: $open, Sources waiting: $waiting"
-          echo "full=$([ "$open" -ge "$MAX_OPEN_DRAFTS" ] || [ "$waiting" -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          owner=${GITHUB_REPOSITORY%/*}
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --label agent-draft --state open --json body \
+            --jq '[.[].body | capture("Closes #(?<n>[0-9]+)").n]')
+          echo "Open drafts: $open"
+          issue=""
+          if [ "$(echo "$open" | jq length)" -lt "$MAX_OPEN_DRAFTS" ]; then
+            for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label ready-for-agent \
+              --search "New Source in:title" --limit 50 --json number,createdAt --jq 'sort_by(.createdAt) | .[].number'); do
+              echo "$open" | jq -e --arg n "$n" 'index($n)' > /dev/null && continue
+              labeller=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$n/events" \
+                --jq '.[] | select(.event == "labeled" and .label.name == "ready-for-agent") | .actor.login' | tail -n 1)
+              [ "$labeller" = "$owner" ] || { echo "#$n: ready-for-agent added by ${labeller:-nobody}, skipped"; continue; }
+              # Drafted or stopped already, unless the maintainer replied since.
+              gh issue view "$n" --repo "$GITHUB_REPOSITORY" --json comments --jq "
+                .comments
+                | ([.[] | select(.author.login == \"github-actions\" and (.body | startswith(\"<!-- experiment-draft -->\"))) | .createdAt] | max) as \$draft
+                | ([.[] | select(.author.login == \"$owner\") | .createdAt] | max) as \$reply
+                | \$draft == null or (\$reply != null and \$reply > \$draft)" | grep -q true || continue
+              issue=$n
+              break
+            done
+          fi
+          echo "Source to draft: ${issue:-none}"
+          echo "issue=$issue" >> "$GITHUB_OUTPUT"
+          echo "full=$([ -n "$issue" ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         if: steps.wip.outputs.full == 'false'
         with:
-          # The agent commits but never pushes: the last step does.
+          # The agent commits but never pushes: the publish job does.
           persist-credentials: false
 
       - uses: pnpm/action-setup@v4
@@ -67,6 +93,8 @@ jobs:
       # The agent can't call the API; it reads what the maintainer said on the last 10 drafts here.
       - name: Collect past reviews
         if: steps.wip.outputs.full == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p /tmp/experiment-draft
           out=/tmp/experiment-draft/reviews.md
@@ -90,26 +118,74 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          prompt: Follow .claude/skills/experiment-draft/SKILL.md.
+          prompt: Follow .claude/skills/experiment-draft/SKILL.md for issue #${{ steps.wip.outputs.issue }}.
           claude_args: >-
             --model claude-opus-5-5
             --max-turns 400
-            --allowedTools "Read,Write,Edit,Glob,Grep,WebFetch,Skill,Bash(pnpm:*),Bash(node:*),Bash(ls:*),Bash(cp:*),Bash(mkdir:*),Bash(git switch:*),Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebFetch,Skill,Bash(pnpm:*),Bash(node:*),Bash(ls:*),Bash(cp:*),Bash(mkdir:*),Bash(git switch:*),Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
 
-      - name: Push and open the pull request
+      # The commit leaves this job as a patch: the publish job never runs the draft's code.
+      - name: Hand the draft over
+        id: hand
         if: steps.wip.outputs.full == 'false'
         run: |
           set -euo pipefail
           dir=/tmp/experiment-draft
           [ -f "$dir/pr.md" ] || { echo "Nothing drafted."; exit 0; }
-          branch=$(git branch --show-current)
-          issue=$(tr -dc 0-9 < "$dir/issue")
-          [[ "$branch" == draft/* ]] || { echo "Refusing to push $branch"; exit 1; }
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+          git branch --show-current > "$dir/branch"
+          git format-patch --binary "$GITHUB_SHA..HEAD" -o "$dir/patches"
+          echo "drafted=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.hand.outputs.drafted == 'true'
+        with:
+          name: experiment-draft
+          path: |
+            /tmp/experiment-draft/pr.md
+            /tmp/experiment-draft/branch
+            /tmp/experiment-draft/patches
+
+  publish:
+    name: Open the pull request
+    needs: draft
+    if: needs.draft.outputs.drafted == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE: ${{ needs.draft.outputs.issue }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: experiment-draft
+          path: /tmp/experiment-draft
+
+      - name: Push and open the pull request
+        run: |
+          set -euo pipefail
+          dir=/tmp/experiment-draft
+          branch=$(cat "$dir/branch")
+          [[ "$branch" =~ ^draft/[0-9]+-[a-z0-9-]+$ ]] || { echo "Refusing to push $branch"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git am "$dir"/patches/*.patch
+          # A draft changes Experiments and the site, never the workflows that run it.
+          if git diff --name-only "$GITHUB_SHA" HEAD | grep -q '^\.github/'; then
+            echo "Refusing a draft that touches .github/"; exit 1
+          fi
+          git push -u origin "$branch"
           tail -n +3 "$dir/pr.md" > "$dir/body.md"
           url=$(gh pr create --base main --head "$branch" --label agent-draft \
             --title "$(head -n 1 "$dir/pr.md")" --body-file "$dir/body.md")
           # A pull request opened with GITHUB_TOKEN starts no workflow, so start CI by hand.
           gh workflow run ci.yml --ref "$branch"
-          gh issue comment "$issue" --body "<!-- experiment-draft -->
+          gh issue comment "$ISSUE" --body "<!-- experiment-draft -->
           **Drafted** in $url. Review it on the Vercel preview."
