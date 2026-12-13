@@ -3,7 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-12-05
 
-Each Experiment is a workspace package, `experiments/<slug>/`, holding its definition and Steps (`experiment.ts`), its Demo code, its Visualization (`visualization.tsx`, imported by `apps/web`), its `reference-trace.json`, and a `package.json` with two tasks: `record` (run the Demo, write the Trace) and `check` (anchors present, Sources reachable). Tested On is read from that `package.json`'s `next` / `turbo` / `ai` versions, so it can't drift. One folder = one Experiment = one pull request, the easiest unit for an agent to draft and a human to review. The site also uses Turborepo the way it teaches it: CI runs `turbo run check --affected`, and the daily Retest is a cached `turbo run record`.
+Each Experiment is a workspace package, `experiments/<slug>/`, holding its definition and Steps (`experiment.ts`), its Demo code, its Visualization (`visualization.tsx`, imported by `apps/web`), its `reference-trace.json`, and a `package.json` with two tasks: `record` (run the Demo, write the Trace) and `check` (anchors present, Sources reachable). Tested On is the installed `next` / `turbo` / `ai` versions, written into the Reference Trace by `record`; `check` fails when they differ from those installed now, so it can't drift. One folder = one Experiment = one pull request, the easiest unit for an agent to draft and a human to review. The site also uses Turborepo the way it teaches it: CI runs `turbo run check --affected`, and the daily Retest is a cached `turbo run record`.
 
 ## Considered Options
 

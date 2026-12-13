@@ -61,7 +61,7 @@ A label naming a technology an Experiment covers, such as nextjs, turborepo, ver
 _Avoid_: Track, category, topic
 
 **Tested On**:
-The exact framework versions an Experiment was last verified against.
+The exact framework versions an Experiment's Reference Trace was recorded with, stored in the Trace by `record`.
 _Avoid_: Date, last updated, compatibility
 
 **Factory**:

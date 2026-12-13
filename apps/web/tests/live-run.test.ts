@@ -5,8 +5,22 @@ import { startRun } from "@/app/[experiment]/use-live-run";
 const vocabulary = { "request-start": "Request sent", "response-end": "Response ended" };
 
 const steps: Step[] = [
-	{ title: "Sent", text: "", anchor: "request-start", lines: [], soFar: ["request-start"] },
-	{ title: "Ended", text: "", anchor: "response-end", lines: [], soFar: ["response-end"] },
+	{
+		id: "sent",
+		title: "Sent",
+		text: "",
+		anchor: "request-start",
+		lines: [],
+		soFar: ["request-start"],
+	},
+	{
+		id: "ended",
+		title: "Ended",
+		text: "",
+		anchor: "response-end",
+		lines: [],
+		soFar: ["response-end"],
+	},
 ];
 
 function serve(body: string, status = 200) {
