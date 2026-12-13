@@ -3,6 +3,7 @@
 import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
+import { Key } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { ms, story, TURN_MS, WALK } from "./story";
@@ -519,16 +520,6 @@ export default function Store(props: VisualizationProps) {
 				</span>
 			</figcaption>
 		</figure>
-	);
-}
-
-/** One legend entry: a swatch in the scene's colour, then what that colour stands for. */
-function Key({ color, children }: { color: string; children: ReactNode }) {
-	return (
-		<span className="iso-key">
-			<span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: color }} />
-			{children}
-		</span>
 	);
 }
 

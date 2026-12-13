@@ -1,8 +1,9 @@
 "use client";
 
 import type { VisualizationProps } from "@workspace/trace";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
+import { Key, Say } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { dollars, ms, type Product, story } from "./story";
@@ -552,26 +553,5 @@ export default function Kitchen(props: VisualizationProps) {
 				</span>
 			</figcaption>
 		</figure>
-	);
-}
-
-/** One legend entry: a swatch in the scene's colour, then what that colour stands for. */
-function Key({ color, children }: { color: string; children: ReactNode }) {
-	return (
-		<span className="iso-key">
-			<span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: color }} />
-			<span>{children}</span>
-		</span>
-	);
-}
-
-function Say({ at, on, children }: { at: CSSProperties; on: boolean; children: ReactNode }) {
-	return (
-		<p
-			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute max-w-[18rem] rounded-lg border bg-card px-2 py-1 text-center text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
-			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? 150 : 0}ms` }}
-		>
-			{children}
-		</p>
 	);
 }
