@@ -55,20 +55,20 @@ afterEach(() => {
 });
 
 describe("run", () => {
-	it("records the prompt, every chunk in order, the last chunk and the usage", async () => {
+	it("records the prompt, the first chunk apart from the rest, the last chunk and the usage", async () => {
 		tokens("Once", " upon", " a time");
 
 		const events = await collect();
 
 		expect(events.map((e) => e.type)).toEqual([
 			"prompt-sent",
-			"chunk",
+			"first-chunk",
 			"chunk",
 			"chunk",
 			"text-end",
 			"finish",
 		]);
-		expect(events.filter((e) => e.type === "chunk").map((e) => e.data.text)).toEqual([
+		expect(events.filter((e) => e.type.endsWith("chunk")).map((e) => e.data.text)).toEqual([
 			"Once",
 			" upon",
 			" a time",

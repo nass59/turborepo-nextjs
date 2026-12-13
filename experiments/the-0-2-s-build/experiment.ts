@@ -71,6 +71,8 @@ const experiment: Experiment = {
 		"cache-hit-remote": "Remote cache hit",
 	},
 	code: "demo/turbo.json",
+	// Three runs in one Trace: "So far" times count from the start of each run.
+	runStart: "run-started",
 	analogy: {
 		place: "workshop",
 		cast: ["robot builder", "CI runner"],
@@ -88,6 +90,7 @@ const experiment: Experiment = {
 	},
 	steps: [
 		{
+			id: "fingerprint",
 			title: "A fingerprint per task",
 			text: "The Demo is a small monorepo: a web app that uses a UI package, and both have a build task. Before running anything, `turbo run build` hashes each task's inputs into a short fingerprint, the task hash. The inputs are the files matched by `inputs`, the package's `package.json` and the task's settings.",
 			notice:
@@ -98,6 +101,7 @@ const experiment: Experiment = {
 			docs: [docs.taskInputs, docs.inputs],
 		},
 		{
+			id: "cold",
 			title: "A cold build",
 			text: 'This is the first run, so no cache holds anything under these hashes. Turborepo reports a cache miss and runs each build script for real. `dependsOn: ["^build"]` makes `ui` build first, because `web` depends on it.',
 			anchor: "cache-miss",
@@ -106,6 +110,7 @@ const experiment: Experiment = {
 			docs: [docs.firstRun, docs.dependsOn],
 		},
 		{
+			id: "saved",
 			title: "Saved under its hash",
 			text: "When a task finishes, Turborepo packs the files matched by `outputs` together with the task's terminal log into one archive, named after the task hash. It keeps the archive in `.turbo/cache` on this machine and uploads a copy to the remote cache.",
 			notice:
@@ -116,6 +121,7 @@ const experiment: Experiment = {
 			docs: [docs.outputs, docs.whatGetsCached, docs.selfHosting],
 		},
 		{
+			id: "local-hit",
 			title: "The local cache hit",
 			text: "The same command runs again on the same laptop. Nothing changed, so every task gets the same hash, and `.turbo/cache` already has an archive for it. Turborepo restores `dist/` from the archive and replays the saved log instead of running the build script.",
 			notice:
@@ -126,6 +132,7 @@ const experiment: Experiment = {
 			docs: [docs.hitTheCache, docs.logs],
 		},
 		{
+			id: "full-turbo",
 			title: "FULL TURBO",
 			text: "Every task was a cache hit, so Turborepo prints `>>> FULL TURBO`. Compare the two runs. The cold build waited for each build script; the second one only copied files out of the cache, in well under 0.2 s. The Run Summary records how much time each hit saved.",
 			anchor: "full-turbo",
@@ -134,6 +141,7 @@ const experiment: Experiment = {
 			docs: [docs.hitTheCache, docs.summaries],
 		},
 		{
+			id: "remote-hit",
 			title: "A machine that never built it",
 			text: "Now a fresh copy of the repository, like a CI runner or a teammate's laptop, with an empty `.turbo/cache`. The files are the same, so the hashes are the same. The local lookup misses, Turborepo asks the remote cache, downloads the archives and restores them. No build script runs here either.",
 			notice:

@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import type { Trace } from "@workspace/trace";
+import { testedOn } from "@workspace/trace/check";
 import { run } from "./run.ts";
 
 // Asks the real model for one story through AI Gateway and records every token as it arrives.
@@ -12,9 +13,10 @@ for await (const event of run()) {
 	events.push(event);
 }
 
-writeFileSync(out, `${JSON.stringify({ events }, null, "\t")}\n`);
+const trace: Trace = { testedOn: testedOn(import.meta.dirname), events };
+writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 
-const first = events.find((e) => e.type === "chunk");
+const first = events.find((e) => e.type === "first-chunk");
 console.log(
 	`Wrote ${out}: ${events.length} events, first chunk at ${first?.t} ms, last at ${events.at(-1)?.t} ms`,
 );

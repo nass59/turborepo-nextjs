@@ -1,6 +1,9 @@
 import type { Behind } from "@workspace/design-system/components/behind-the-scene";
-import type { TraceEvent, VisualizationProps } from "@workspace/trace";
+import { stepIndex, type TraceEvent, type VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
+
+/** The position of the Step with this id; throws on a typo. */
+export const stepAt = (id: string) => stepIndex(experiment.steps, id);
 
 export const WALK = 700; // one leg of a walk that the Trace doesn't time
 export const TURN_MS = 1000; // one turn of the counter timer's needle
@@ -32,15 +35,30 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const wait = Math.round(Math.max(300, counted * 1.4));
 	const fallback = text(shell, "fallback");
 	const end = find("response-end");
-	const stage = experiment.steps.findIndex((s) => s.title === step.title);
+	const stage = step.index;
 	const browsing = shellIn && !holeIn; // the visitor looks at the keyboard on show
 	// The Analogy, made visible: `from` is the Step where each part first matters.
 	const behind: Behind[] = [
-		{ scene: "The visitor's question", real: "the request", value: "", from: 0 },
-		{ scene: "The keyboard on show", real: "the static shell", value: ms(shell?.t ?? 0), from: 1 },
-		{ scene: "“One moment”", real: "the Suspense fallback", value: fallback, from: 2 },
-		{ scene: "The stock count", real: "the dynamic hole", value: ms(holeT), from: 3 },
-		{ scene: "The same counter", real: "one response", value: ms(end?.t ?? holeT), from: 4 },
+		{ scene: "The visitor's question", real: "the request", value: "", from: stepAt("request") },
+		{
+			scene: "The keyboard on show",
+			real: "the static shell",
+			value: ms(shell?.t ?? 0),
+			from: stepAt("shell"),
+		},
+		{
+			scene: "“One moment”",
+			real: "the Suspense fallback",
+			value: fallback,
+			from: stepAt("fallback"),
+		},
+		{ scene: "The stock count", real: "the dynamic hole", value: ms(holeT), from: stepAt("hole") },
+		{
+			scene: "The same counter",
+			real: "one response",
+			value: ms(end?.t ?? holeT),
+			from: stepAt("response"),
+		},
 	];
 
 	return {
@@ -50,7 +68,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		holeIn,
 		browsing,
 		// The clerk is in the stockroom: from the fallback's Step until the hole arrives.
-		away: browsing && stage >= 2,
+		away: browsing && stage >= stepAt("fallback"),
 		done: seen(end),
 		name,
 		price,

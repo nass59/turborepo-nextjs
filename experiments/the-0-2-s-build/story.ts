@@ -1,6 +1,9 @@
 import type { Behind } from "@workspace/design-system/components/behind-the-scene";
-import type { TraceEvent, VisualizationProps } from "@workspace/trace";
+import { stepIndex, type TraceEvent, type VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
+
+/** The position of the Step with this id; throws on a typo. */
+export const stepAt = (id: string) => stepIndex(experiment.steps, id);
 
 export const ms = (t: number) => `${Math.round(t)} ms`;
 const HITS = ["cache-hit-local", "cache-hit-remote"];
@@ -52,7 +55,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 
 	return {
 		// Step order, so the drawing can tell each Step's moment.
-		stage: experiment.steps.findIndex((s) => s.title === step.title),
+		stage: step.index,
 		run: current?.n ?? 1,
 		machine: current?.machine ?? "laptop",
 		runs: runs.map(({ n, machine, ms: took, done }) => ({ n, machine, ms: took, done })),
@@ -153,12 +156,47 @@ function behindOf(
 	times: { cold: number; warm: number; saved: number; ci: number },
 ): Behind[] {
 	return [
-		{ scene: "The robot builder", real: "turbo run build", value: `${tasks} tasks`, from: 0 },
-		{ scene: "Each box's label", real: "the task hash", value: firstHash, from: 0 },
-		{ scene: "Building from scratch", real: "a cache miss", value: ms(times.cold), from: 1 },
-		{ scene: "The shared store", real: "the Remote Cache", value: `${archives} archives`, from: 2 },
-		{ scene: "A box off the shelf", real: "a local cache hit", value: ms(times.warm), from: 3 },
-		{ scene: "Nothing to build", real: "FULL TURBO", value: `${ms(times.saved)} saved`, from: 4 },
-		{ scene: "The CI runner", real: "a machine with no cache", value: ms(times.ci), from: 5 },
+		{
+			scene: "The robot builder",
+			real: "turbo run build",
+			value: `${tasks} tasks`,
+			from: stepAt("fingerprint"),
+		},
+		{
+			scene: "Each box's label",
+			real: "the task hash",
+			value: firstHash,
+			from: stepAt("fingerprint"),
+		},
+		{
+			scene: "Building from scratch",
+			real: "a cache miss",
+			value: ms(times.cold),
+			from: stepAt("cold"),
+		},
+		{
+			scene: "The shared store",
+			real: "the Remote Cache",
+			value: `${archives} archives`,
+			from: stepAt("saved"),
+		},
+		{
+			scene: "A box off the shelf",
+			real: "a local cache hit",
+			value: ms(times.warm),
+			from: stepAt("local-hit"),
+		},
+		{
+			scene: "Nothing to build",
+			real: "FULL TURBO",
+			value: `${ms(times.saved)} saved`,
+			from: stepAt("full-turbo"),
+		},
+		{
+			scene: "The CI runner",
+			real: "a machine with no cache",
+			value: ms(times.ci),
+			from: stepAt("remote-hit"),
+		},
 	];
 }

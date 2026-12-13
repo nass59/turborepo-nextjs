@@ -6,7 +6,7 @@ import referenceTrace from "./reference-trace.json" with { type: "json" };
 
 const { steps, vocabulary } = experiment;
 const events = referenceTrace.events;
-const chunks = events.filter((e) => e.type === "chunk");
+const chunks = events.filter((e) => e.type === "first-chunk" || e.type === "chunk");
 
 describe("Trace contract on Token by token", () => {
 	it("accepts the Reference Trace", () => {
@@ -22,7 +22,9 @@ describe("Trace contract on Token by token", () => {
 	});
 
 	it("counts more tokens than chunks on a Run whose later chunks carry several tokens", () => {
-		const secondChunks = secondRun.events.filter((e) => e.type === "chunk");
+		const secondChunks = secondRun.events.filter(
+			(e) => e.type === "first-chunk" || e.type === "chunk",
+		);
 
 		const outputTokens = Number(secondRun.events.at(-1)?.data.outputTokens);
 

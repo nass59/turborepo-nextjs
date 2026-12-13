@@ -6,7 +6,7 @@ import { SceneWithPanel } from "@workspace/design-system/components/behind-the-s
 import { Key, Say } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
-import { type Heard, ms, story } from "./story";
+import { type Heard, ms, stepAt, story } from "./story";
 
 // World units: x across the clearing, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -292,6 +292,10 @@ const SAYS = {
 	ranger: pin(RANGER.x, RANGER.y, 48),
 };
 const BACK_LISTENER = pin(BACK?.x ?? 0, BACK?.y ?? 0, 46);
+// The pause, drawn at the tent's door: three dots while the ranger waits for the first words.
+const WAIT_DOTS = [0, 1, 2].map((i) =>
+	at(TENT.x1 + 4, (TENT.y0 + TENT.y1) / 2 - 3 + i * 3, TENT.h * 0.7),
+);
 
 // One colour per kind of time: a warm one for what the model has written, a quiet one for the wait.
 const TINT_CSS = `
@@ -305,7 +309,8 @@ const TINT_CSS = `
   --anatomy-lit-shade:var(--anatomy-shade-1);
   --anatomy-hi:var(--tint-line);--anatomy-mid:var(--tint-line);--anatomy-lo:var(--tint-line);--anatomy-lit:var(--tint-line)}
 .cf-flow{stroke:var(--anatomy-mid);stroke-width:1.2;stroke-dasharray:3 4}
-.iso .iso-plate{padding:40px 8px 44px}`;
+.iso .iso-plate{padding:40px 8px 44px}
+@keyframes cf-wait{50%{opacity:.35}}`;
 
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
 const motion = "motion-reduce:transition-none";
@@ -350,7 +355,10 @@ export default function Campfire(props: VisualizationProps) {
 							<path
 								className={`iso-line cf-flow ${motion}`}
 								d={ART.request}
-								style={{ opacity: s.stage === 0 ? 1 : 0, transition: "opacity 300ms ease" }}
+								style={{
+									opacity: s.stage === stepAt("prompt") ? 1 : 0,
+									transition: "opacity 300ms ease",
+								}}
 							/>
 							<g dangerouslySetInnerHTML={html(ART.hearth)} />
 							<g
@@ -359,25 +367,42 @@ export default function Campfire(props: VisualizationProps) {
 								style={{ opacity: s.quiet ? 0.45 : 1, transition: "opacity 400ms ease" }}
 							/>
 							<g dangerouslySetInnerHTML={html(ART.listeners + ART.entrance)} />
+							<g
+								aria-hidden
+								className={motion}
+								style={{ opacity: s.waiting ? 1 : 0, transition: "opacity 300ms ease" }}
+							>
+								{WAIT_DOTS.map(([x, y], i) => (
+									<circle
+										className="motion-reduce:animate-none"
+										cx={x}
+										cy={y}
+										fill="var(--cf-wait)"
+										key={`${x}-${y}`}
+										r={1.4}
+										style={{ animation: `cf-wait 1.2s ease-in-out ${i * 200}ms infinite` }}
+									/>
+								))}
+							</g>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.listener} on={s.stage === 0}>
+						<Say at={SAYS.listener} on={s.stage === stepAt("prompt")}>
 							Tell us a story about {s.subject}!
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === 0}>
+						<Say at={SAYS.ranger} on={s.stage === stepAt("prompt")}>
 							I'll grab a book from the tent:{" "}
 							<span className="whitespace-nowrap">“{s.model}”.</span>
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === 1}>
+						<Say at={SAYS.ranger} on={s.stage === stepAt("first-token")}>
 							“{s.firstChunk}…”
 						</Say>
-						<Say at={BACK_LISTENER} on={s.stage === 2}>
+						<Say at={BACK_LISTENER} on={s.stage === stepAt("chunks")}>
 							We hear the story as it's told!
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === 3}>
+						<Say at={SAYS.ranger} on={s.stage === stepAt("ends")}>
 							…and that's the end.
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === 4}>
+						<Say at={SAYS.ranger} on={s.stage === stepAt("tally")}>
 							Noted in the camp's tally.
 						</Say>
 					</div>
@@ -429,7 +454,7 @@ function Transcript({
 					style={{
 						width: share(firstT),
 						background: "var(--cf-wait)",
-						opacity: stage >= 1 ? 1 : 0,
+						opacity: stage >= stepAt("first-token") ? 1 : 0,
 					}}
 				/>
 				<span
@@ -437,7 +462,7 @@ function Transcript({
 					style={{
 						width: share(lastT - firstT),
 						background: "var(--cf-token)",
-						opacity: stage >= 2 ? 1 : 0,
+						opacity: stage >= stepAt("chunks") ? 1 : 0,
 					}}
 				/>
 			</div>

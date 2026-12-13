@@ -1,6 +1,9 @@
 import type { Behind } from "@workspace/design-system/components/behind-the-scene";
-import type { TraceEvent, VisualizationProps } from "@workspace/trace";
+import { stepIndex, type TraceEvent, type VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
+
+/** The position of the Step with this id; throws on a typo. */
+export const stepAt = (id: string) => stepIndex(experiment.steps, id);
 
 export const ms = (t: number) => `${Math.round(t).toLocaleString("en-US")} ms`;
 const num = (e: TraceEvent | undefined, key: string) => Number(e?.data[key] ?? 0);
@@ -47,7 +50,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	// O(n) in events; n is 9 per Trace.
 	const find = (type: string) => events.find((e) => e.type === type);
 	const seen = (type: string) => events.findIndex((e) => e.type === type) <= step.at;
-	const stage = experiment.steps.findIndex((s) => s.title === step.title);
+	const stage = step.index;
 
 	const compiled = find("go-compiled");
 	const tsAnswer = find("ts-answered");
@@ -77,10 +80,10 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		stage,
 		executable: str(compiled, "name"),
 		// Which station is cooking at this Step: the main stove for route.ts, the grill for route.go.
-		stoveOn: stage === 2 || stage === 5,
+		stoveOn: stage === stepAt("ts-report") || stage === stepAt("ts-batch"),
 		grillLit: seen("go-answered"),
-		grillOn: stage === 3 || stage === 6,
-		passing: stage === 3 || stage === 6,
+		grillOn: stage === stepAt("grill") || stage === stepAt("go-batch"),
+		passing: stage === stepAt("grill") || stage === stepAt("go-batch"),
 		plates: { ts: seen("ts-answered"), go: seen("go-answered") },
 		top,
 		first,
@@ -110,19 +113,54 @@ function behindOf(
 	const megabytes = `${(num(compiled, "bytes") / 1_000_000).toFixed(1)} MB`;
 
 	return [
-		{ scene: "The grill station", real: "the Go executable", value: megabytes, from: 0 },
+		{
+			scene: "The grill station",
+			real: "the Go executable",
+			value: megabytes,
+			from: stepAt("recipes"),
+		},
 		{
 			scene: "Setting it up",
 			real: "next build, Go cache warm",
 			value: ms(num(compiled, "buildMs")),
-			from: 0,
+			from: stepAt("recipes"),
 		},
-		{ scene: "The head cook", real: "next start, on Node.js", value: "every request", from: 1 },
-		{ scene: "The main stove", real: "route.ts", value: ms(num(tsAnswer, "ms")), from: 2 },
-		{ scene: "The grill cook", real: "route.go", value: ms(num(goAnswer, "ms")), from: 3 },
-		{ scene: "The plate", real: "the JSON answer", value: first?.sku ?? "", from: 4 },
-		{ scene: "Stove gas, all tickets", real: "route.ts CPU time", value: ms(tsCpu), from: 5 },
-		{ scene: "Grill gas, plus passing", real: "route.go CPU time", value: ms(goCpu), from: 6 },
-		{ scene: "Gas saved", real: "less CPU time", value: `${saved}%`, from: 6 },
+		{
+			scene: "The head cook",
+			real: "next start, on Node.js",
+			value: "every request",
+			from: stepAt("opens"),
+		},
+		{
+			scene: "The main stove",
+			real: "route.ts",
+			value: ms(num(tsAnswer, "ms")),
+			from: stepAt("ts-report"),
+		},
+		{
+			scene: "The grill cook",
+			real: "route.go",
+			value: ms(num(goAnswer, "ms")),
+			from: stepAt("grill"),
+		},
+		{
+			scene: "The plate",
+			real: "the JSON answer",
+			value: first?.sku ?? "",
+			from: stepAt("plates"),
+		},
+		{
+			scene: "Stove gas, all tickets",
+			real: "route.ts CPU time",
+			value: ms(tsCpu),
+			from: stepAt("ts-batch"),
+		},
+		{
+			scene: "Grill gas, plus passing",
+			real: "route.go CPU time",
+			value: ms(goCpu),
+			from: stepAt("go-batch"),
+		},
+		{ scene: "Gas saved", real: "less CPU time", value: `${saved}%`, from: stepAt("go-batch") },
 	];
 }

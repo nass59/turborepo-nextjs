@@ -39,14 +39,17 @@ export async function* run(): AsyncGenerator<TraceEvent> {
 
 type Part = ReturnType<typeof tellStory> extends AsyncIterable<infer P> ? P : never;
 
-/** The Trace event one stream part becomes, if any; `chunks` counts the chunks so far. */
+/**
+ * The Trace event one stream part becomes, if any; `chunks` counts the chunks so far. The first chunk
+ * has its own type, so a Step can anchor on it and another on the chunks that follow.
+ */
 function eventOf(part: Part, t: number, chunks: number): TraceEvent | undefined {
 	if (part.type === "error") {
 		throw part.error;
 	}
 
 	if (part.type === "text-delta" && part.text) {
-		return { type: "chunk", t, data: { text: part.text } };
+		return { type: chunks === 0 ? "first-chunk" : "chunk", t, data: { text: part.text } };
 	}
 
 	if (part.type === "text-end") {
@@ -69,7 +72,7 @@ async function* streamed(): AsyncGenerator<TraceEvent> {
 	for await (const part of tellStory()) {
 		const event = eventOf(part, round(performance.now() - start), chunks);
 
-		if (event?.type === "chunk") {
+		if (event?.type === "first-chunk" || event?.type === "chunk") {
 			chunks += 1;
 		}
 

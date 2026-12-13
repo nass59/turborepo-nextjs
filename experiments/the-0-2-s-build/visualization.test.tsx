@@ -7,11 +7,11 @@ import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { story } from "./story.ts";
 import Workshop from "./visualization.tsx";
 
-const { steps, vocabulary } = experiment;
+const { steps, vocabulary, runStart } = experiment;
 
 function at(recording: unknown, n: number) {
 	const trace = parseTrace(recording, vocabulary);
-	const step = resolveSteps(steps, trace, vocabulary)[n];
+	const step = resolveSteps(steps, trace, vocabulary, runStart)[n];
 
 	if (!step) {
 		throw new Error(`no Step ${n}`);

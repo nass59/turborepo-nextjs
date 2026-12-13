@@ -6,7 +6,7 @@ import { SceneWithPanel } from "@workspace/design-system/components/behind-the-s
 import { Key, Say } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
-import { dollars, ms, type Product, story } from "./story";
+import { dollars, ms, type Product, stepAt, story } from "./story";
 
 // World units: x along the kitchen, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -513,25 +513,25 @@ export default function Kitchen(props: VisualizationProps) {
 							</g>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.grill} on={stage === 0}>
+						<Say at={SAYS.grill} on={stage === stepAt("recipes")}>
 							My station is set up. No Go compiler needed tonight.
 						</Say>
-						<Say at={SAYS.head} on={stage === 1}>
+						<Say at={SAYS.head} on={stage === stepAt("opens")}>
 							Doors open! Every ticket comes to me first.
 						</Say>
-						<Say at={SAYS.head} on={stage === 2}>
+						<Say at={SAYS.head} on={stage === stepAt("ts-report")}>
 							One sales report. I'll cook this one myself.
 						</Say>
-						<Say at={SAYS.grill} on={stage === 3}>
+						<Say at={SAYS.grill} on={stage === stepAt("grill")}>
 							My first ticket! Lighting the grill.
 						</Say>
-						<Say at={SAYS.head} on={stage === 4}>
+						<Say at={SAYS.head} on={stage === stepAt("plates")}>
 							Two plates, not a crumb different.
 						</Say>
-						<Say at={SAYS.head} on={stage === 5}>
+						<Say at={SAYS.head} on={stage === stepAt("ts-batch")}>
 							{ts.requests} tickets. Watch my gas meter!
 						</Say>
-						<Say at={SAYS.grill} on={stage === 6}>
+						<Say at={SAYS.grill} on={stage === stepAt("go-batch")}>
 							Same {go.requests} plates, less gas.
 						</Say>
 					</div>
