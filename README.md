@@ -15,30 +15,7 @@ Every Experiment explains one topic in numbered **Steps** over an animated **Vis
 - **Replay.** Past 10 Runs a day per visitor, or when the AI budget is used up, the Visualization replays the Reference Trace instead, and labels it as a Replay.
 - **Steps.** Each Step is anchored to a kind of event in the Trace, so the Steps stay correct when the Trace is re-recorded.
 
-```mermaid
-flowchart LR
-    subgraph pkg["experiments/[slug]: one package per Experiment"]
-        direction TB
-        story["experiment.ts · story.ts<br/>title, Steps, Sources"]
-        demo["run.ts · app/page.tsx<br/>the Demo"]
-        viz["visualization.tsx<br/>built on iso-kit"]
-        ref[("reference-trace.json<br/>Trace + Tested On")]
-        demo -- "pnpm record" --> ref
-    end
-
-    trace["packages/trace<br/>schema · Step resolution · check"]
-    registry["apps/web/scripts/registry.ts<br/>finds every Experiment"]
-    web["apps/web<br/>Next.js 16 on Vercel"]
-    api["/api/run/[slug]<br/>BotID · 10 Runs a day"]
-    visitor(("Visitor"))
-
-    trace -. validates .-> ref
-    pkg --> registry --> web
-    visitor <-- "Steps over the Visualization" --> web
-    web -- "Run" --> api
-    api -- "runs" --> demo
-    api -. "Trace events as they happen,<br/>or a Replay signal" .-> web
-```
+<img src="docs/images/architecture.svg" alt="An Experiment package (Steps, Visualization, Demo, Reference Trace) feeds the site through registry.ts; a visitor reads the Steps on apps/web and starts a Run on /api/run, which runs the Demo and streams Trace events back, or a Replay past the quota." width="100%">
 
 When you add an Experiment, you don't edit the web app. `registry.ts` finds every package under `experiments/` and generates the site's list of Experiments ([ADR 0015](docs/adr/0015-one-package-per-experiment.md)).
 
@@ -46,34 +23,7 @@ When you add an Experiment, you don't edit the web app. `registry.ts` finds ever
 
 The **Factory** is the automated loop that turns an official Source (a blog post, a changelog entry or a post on X) into a merged Experiment, then keeps every Experiment current. It is a chain of **Stations**, each run by one GitHub Actions workflow. Two **Gates** are where the maintainer decides and the Factory waits: agents draft, a human merges ([ADR 0014](docs/adr/0014-ai-drafted-human-merged.md), [ADR 0018](docs/adr/0018-shared-software-factory-with-upgrade-prs.md)).
 
-```mermaid
-flowchart TD
-    feeds[/"Official feeds<br/>Next.js · Turborepo · React · Vercel · Claude"/]
-    manual[/"Post on X<br/>New Source issue template"/]
-
-    intake["<b>Intake</b> · 06:00<br/>opens a needs-triage issue per new item"]
-    triage["<b>Triage</b> · 06:30 · Sonnet<br/>comments a proposal;<br/>the workflow adds triage-proposed"]
-    gate1{{"<b>Gate: confirm</b><br/>maintainer labels ready-for-agent"}}
-    draft["<b>Draft</b> · 07:00 · Opus<br/>read-only token: writes the Experiment<br/>and records its Reference Trace"]
-    publish["publish job<br/>refuses .github/ changes,<br/>pushes draft/ branch, opens PR"]
-    ci["<b>CI</b><br/>lint · typecheck · build · sherif ·<br/>tests · check:experiments · boundaries"]
-    gate2{{"<b>Gate: merge</b><br/>maintainer reviews and merges"}}
-    ship["<b>Ship</b><br/>Vercel deploys main"]
-    retest["<b>Retest</b> · 05:00 daily<br/>bumps framework versions,<br/>re-records every Reference Trace"]
-    report["<b>Report</b> · Mondays 08:00<br/>weekly numbers on pinned issue #211"]
-    wontfix(["wontfix / needs-info"])
-
-    feeds --> intake
-    manual --> triage
-    intake --> triage --> gate1
-    gate1 -- "no" --> wontfix
-    gate1 -- "yes" --> draft --> publish --> ci --> gate2 --> ship
-    ship --> retest
-    retest -- "only versions and Traces changed:<br/>auto-merge once CI passes" --> ci
-    retest -- "anything else changed:<br/>opens a needs-triage issue" --> triage
-    ship -.-> report
-    retest -.-> report
-```
+<img src="docs/images/factory.svg" alt="The Factory: Sources go to Intake, Triage, Gate: confirm, Draft, Publish, CI, Gate: merge and Ship. Retest opens a PR that merges itself once CI passes when only versions and Traces changed, and a needs-triage issue otherwise. Report posts the weekly numbers." width="100%">
 
 | Station | Workflow | When (UTC) | What it may do |
 | --- | --- | --- | --- |
