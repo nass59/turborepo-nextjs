@@ -1,0 +1,98 @@
+name: Code review
+
+# Claude reviews every pull request before it can merge (a required check on main): a bug or
+# security finding fails the check, nits only comment. Retest pull requests skip it: they change
+# only versions and Reference Traces, which CI checks.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  # Draft and Retest start it on their branch: a pull request opened with GITHUB_TOKEN starts no workflow.
+  workflow_dispatch:
+
+concurrency:
+  group: code-review-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+jobs:
+  review:
+    name: Code review
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Which pull request?
+        id: pr
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          n=${NUMBER:-$(gh pr view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json number --jq .number)}
+          IFS=$'\t' read -r head sha author fork < <(gh pr view "$n" --repo "$GITHUB_REPOSITORY" \
+            --json headRefName,headRefOid,author,isCrossRepository \
+            --jq '[.headRefName, .headRefOid, .author.login, .isCrossRepository] | @tsv')
+          skip=false
+          # Only the Retest workflow's own branches: anyone can name a branch retest/.
+          if [[ "$head" == retest/* && "$author" == "app/github-actions" && "$fork" == "false" ]]; then
+            skip=true
+            echo "Retest pull request: no review needed."
+          fi
+          {
+            echo "number=$n"
+            echo "sha=$sha"
+            echo "skip=$skip"
+            echo "start=$(date -u +%FT%TZ)"
+          } >> "$GITHUB_OUTPUT"
+
+      # The review's rules come from main, the code under review from pr/: a pull request
+      # can't rewrite the instructions it is reviewed by.
+      - uses: actions/checkout@v5
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/checkout@v5
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          path: pr
+          persist-credentials: false
+
+      - uses: anthropics/claude-code-action@v1
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          # Either one: an API key, or a token from `claude setup-token`.
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: >-
+            Follow .claude/skills/pr-review/SKILL.md for pull request #${{ steps.pr.outputs.number }}.
+            The repository owner is ${{ github.repository_owner }}.
+          claude_args: >-
+            --model claude-opus-5-5
+            --max-turns 80
+            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+
+      # The skill ends with one summary comment whose second line is the verdict.
+      - name: Verdict
+        if: steps.pr.outputs.skip != 'true'
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+          START: ${{ steps.pr.outputs.start }}
+        run: |
+          set -euo pipefail
+          body=$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json comments --jq '
+            [.comments[] | select(.author.login == "github-actions" and (.body | startswith("<!-- code-review -->")) and .createdAt >= env.START)]
+            | last | .body // ""')
+          verdict=$(printf '%s\n' "$body" | sed -n 2p | tr -d '\r')
+          case "$verdict" in
+            "Verdict: pass") echo "No bug or security finding." ;;
+            "Verdict: block") echo "::error::The review found a bug or security issue: see its comment on the pull request."; exit 1 ;;
+            *) echo "::error::The review posted no verdict."; exit 1 ;;
+          esac

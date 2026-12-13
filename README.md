@@ -23,19 +23,19 @@ When you add an Experiment, you don't edit the web app. `registry.ts` finds ever
 
 The **Factory** is the automated loop that turns an official Source (a blog post, a changelog entry or a post on X) into a merged Experiment, then keeps every Experiment current. It is a chain of **Stations**, each run by one GitHub Actions workflow. Two **Gates** are where the maintainer decides and the Factory waits: agents draft, a human merges ([ADR 0014](docs/adr/0014-ai-drafted-human-merged.md), [ADR 0018](docs/adr/0018-shared-software-factory-with-upgrade-prs.md)).
 
-<img src="docs/images/factory.svg" alt="The Factory: Sources go to Intake, Triage, Gate: confirm, Draft, Publish, CI, Gate: merge and Ship. Retest opens a PR that merges itself once CI passes when only versions and Traces changed, and a needs-triage issue otherwise. Report posts the weekly numbers." width="100%">
+<img src="docs/images/factory.svg" alt="The Factory: Sources go to Intake, Triage, Gate: confirm, Draft, Publish, CI and Code review, Gate: merge and Ship. Retest opens a PR that merges itself once CI passes when only versions and Traces changed, and a needs-triage issue otherwise. Report posts the weekly numbers." width="100%">
 
 | Station | Workflow | When (UTC) | What it may do |
 | --- | --- | --- | --- |
 | Intake | [`source-intake.yml`](.github/workflows/source-intake.yml) | daily 06:00 | Open one `needs-triage` issue per new feed item |
 | Triage | [`source-triage.yml`](.github/workflows/source-triage.yml) | daily 06:30 | Comment its proposal; never touch a label or close |
 | Draft | [`experiment-draft.yml`](.github/workflows/experiment-draft.yml) | daily 07:00 | Commit with a read-only token; a second job opens the PR. Never merge |
-| CI | [`ci.yml`](.github/workflows/ci.yml) | every PR | Block the merge on any failed check |
+| CI | [`ci.yml`](.github/workflows/ci.yml), [`code-review.yml`](.github/workflows/code-review.yml) | every PR | Block the merge on a failed check, or on a bug or security issue found by Claude's review (`pr-review` skill; nits only comment, Retest PRs skip it) |
 | Ship | Vercel | on merge | Deploy `main` |
 | Retest | [`retest.yml`](.github/workflows/retest.yml) | daily 05:00 | Merge itself once CI passes, only if it changed nothing but versions and Reference Traces |
 | Report | [`factory-report.yml`](.github/workflows/factory-report.yml) | Mondays 08:00 | Post the week's numbers on the pinned issue |
 
-The agents follow the **Station skills** in [`.claude/skills`](.claude/skills): `source-triage`, `experiment-draft`, and the writing skills a draft uses (`experiment-analogy`, `anatomy`, `experiment-writing`). `pnpm check:experiments` enforces the writing limits, so the merge Gate never has to.
+The agents follow the **Station skills** in [`.claude/skills`](.claude/skills): `source-triage`, `experiment-draft`, `pr-review`, and the writing skills a draft uses (`experiment-analogy`, `anatomy`, `experiment-writing`). `pnpm check:experiments` enforces the writing limits, so the merge Gate never has to.
 
 ## Getting started
 

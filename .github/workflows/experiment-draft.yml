@@ -185,7 +185,8 @@ jobs:
           tail -n +3 "$dir/pr.md" > "$dir/body.md"
           url=$(gh pr create --base main --head "$branch" --label agent-draft \
             --title "$(head -n 1 "$dir/pr.md")" --body-file "$dir/body.md")
-          # A pull request opened with GITHUB_TOKEN starts no workflow, so start CI by hand.
+          # A pull request opened with GITHUB_TOKEN starts no workflow, so start CI and the review by hand.
           gh workflow run ci.yml --ref "$branch"
+          gh workflow run code-review.yml --ref "$branch"
           gh issue comment "$ISSUE" --body "<!-- experiment-draft -->
           **Drafted** in $url. Review it on the Vercel preview."
