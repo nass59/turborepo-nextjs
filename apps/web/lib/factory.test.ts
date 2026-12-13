@@ -34,6 +34,7 @@ describe("the /factory page", () => {
 
 	it.each(STOPS.filter((s) => s.brain))("names $name's real model", (s) => {
 		const model = (s.brain ?? "").toLowerCase().replaceAll(/[ .]/g, "-");
+
 		expect(read(s.job ?? "")).toContain(`--model ${model}`);
 	});
 

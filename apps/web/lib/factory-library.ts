@@ -1,8 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** One entry of a Prop's card: a skill, a rule, a term or an ADR. */
-export type Item = { label: string; detail?: string; href?: string };
+type Item = { label: string; detail?: string; href?: string };
 
 /** The Factory's library, drawn as objects on the floor: skills, rules, context and the clock. */
 export type Prop = { id: PropId; name: string; does: string; items: Item[] };
@@ -38,7 +38,11 @@ const firstSentence = (text: string) => text.match(/^.+?[.:](\s|$)/)?.[0].trim()
 export function readLibrary(root: string, blob: string): Prop[] {
 	const read = (...path: string[]) => readFileSync(join(root, ...path), "utf8");
 	const skillsDir = join(root, ".claude/skills");
-	const skills = readdirSync(skillsDir)
+	// Only the repo's own skills: a symlink is one installed on this machine, absent from the deploy,
+	// and a stray file (.DS_Store) has no SKILL.md.
+	const skills = readdirSync(skillsDir, { withFileTypes: true })
+		.filter((d) => d.isDirectory() && existsSync(join(skillsDir, d.name, "SKILL.md")))
+		.map((d) => d.name)
 		.sort()
 		.flatMap((dir): Item[] => {
 			const skill = parseSkill(read(".claude/skills", dir, "SKILL.md"));
