@@ -420,9 +420,14 @@ export default function Kitchen(props: VisualizationProps) {
 		tsCpu,
 		goCpu,
 		saved,
+		shown,
 		readout,
 		behind,
 	} = story(props);
+	// The totals join the description once measured, so a screen reader meets them on Step 7 too.
+	const cpuSentence = shown.go
+		? ` Over ${go.requests} requests each, route.ts burned ${ms(tsCpu)} of CPU and route.go ${ms(goCpu)}, ${saved}% less.`
+		: "";
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-4">
@@ -447,7 +452,7 @@ export default function Kitchen(props: VisualizationProps) {
 				<SceneWithPanel rows={behind} stage={stage}>
 					<div className="relative">
 						<svg
-							aria-label={`A kitchen. The head cook, Node.js, cooks the sales report from route.ts at the main stove; the grill cook, the Go executable, cooks it from route.go. Both plates show ${first?.sku ?? ""} as the best seller. Over 200 requests each, route.ts burned ${ms(tsCpu)} of CPU and route.go ${ms(goCpu)}, ${saved}% less. Now: ${readout}.`}
+							aria-label={`A kitchen. The head cook, Node.js, cooks the sales report from route.ts at the main stove; the grill cook, the Go executable, cooks it from route.go. Both plates show ${first?.sku ?? ""} as the best seller.${cpuSentence} Now: ${readout}.`}
 							className="iso-svg"
 							role="img"
 							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
@@ -459,9 +464,9 @@ export default function Kitchen(props: VisualizationProps) {
 								at={METER_AT.stove}
 								cpu={meters.stove}
 								lang={meters.forGo ? "go" : "ts"}
-								took={meters.stoveMs}
+								took={meters.ms}
 							/>
-							<Meter at={METER_AT.grill} cpu={meters.grill} lang="go" took={go.ms} />
+							<Meter at={METER_AT.grill} cpu={meters.grill} lang="go" took={meters.ms} />
 							<g dangerouslySetInnerHTML={html(ART.prep + ART.stove + ART.grill)} />
 							<g
 								className={`kt-ts ${motion} motion-reduce:animate-none`}
@@ -523,10 +528,10 @@ export default function Kitchen(props: VisualizationProps) {
 							Two plates, not a crumb different.
 						</Say>
 						<Say at={SAYS.head} on={stage === 5}>
-							Two hundred tickets. Watch my gas meter!
+							{ts.requests} tickets. Watch my gas meter!
 						</Say>
 						<Say at={SAYS.grill} on={stage === 6}>
-							Same two hundred plates, less gas.
+							Same {go.requests} plates, less gas.
 						</Say>
 					</div>
 				</SceneWithPanel>
@@ -534,15 +539,16 @@ export default function Kitchen(props: VisualizationProps) {
 			<figcaption className="iso-legend">
 				<span className="iso-keys">
 					<Key color="var(--kt-ts)">
-						<code>route.ts</code>, cooked by Node.js: {ms(tsCpu)} of CPU for {ts.requests} requests
+						<code>route.ts</code>, cooked by Node.js
+						{shown.ts ? `: ${ms(tsCpu)} of CPU for ${ts.requests} requests` : ""}
 					</Key>
 					<Key color="var(--kt-go)">
-						<code>route.go</code>, cooked by the Go executable: {ms(goCpu)} of CPU for {go.requests}{" "}
-						requests, forwarding included
+						<code>route.go</code>, cooked by the Go executable and passed on by Node.js
+						{shown.go ? `: ${ms(goCpu)} of CPU for ${go.requests} requests, both counted` : ""}
 					</Key>
 				</span>
 				<span className="iso-caption">
-					Each gas meter shows the CPU time its process spent on the latest 200 requests.
+					Each gas meter shows the CPU time its process spent on the latest {ts.requests} requests.
 				</span>
 			</figcaption>
 		</figure>

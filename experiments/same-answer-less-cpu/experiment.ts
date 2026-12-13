@@ -85,7 +85,8 @@ const experiment: Experiment = {
 			title: "The head cook's report",
 			text: "The first request goes to `/api/ts/report`. Its handler runs inside Node.js. It invents 100,000 orders, totals them per product and returns the five best sellers as JSON.",
 			anchor: "ts-answered",
-			lines: [23, 24, 25, 26, 27, 28],
+			// The code panel shows route.go; this Step is about route.ts, so nothing is highlighted.
+			lines: [],
 			soFar: ["server-ready", "ts-answered"],
 			docs: [docs.routeTs],
 		},

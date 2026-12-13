@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { cpuSaved, parseStat, sameReport } from "./measure.ts";
+import { cpuSaved, parseReport, parseStat, sameReport } from "./measure.ts";
 
 // A real /proc/<pid>/stat line from the Go executable, with utime 110 and stime 8 ticks.
 const GO_STAT =
@@ -49,5 +49,18 @@ describe("sameReport", () => {
 		const other = { orders: 3, top: [{ sku: "sku-1", units: 2, cents: 401 }] };
 
 		expect(sameReport(report, other)).toBe(false);
+	});
+});
+
+describe("parseReport", () => {
+	it("reads a route's answer", () => {
+		const body = '{"orders":3,"top":[{"sku":"sku-1","units":2,"cents":400}]}\n';
+
+		expect(parseReport(body)).toEqual({ orders: 3, top: [{ sku: "sku-1", units: 2, cents: 400 }] });
+	});
+
+	it("fails loudly on an answer that isn't a report", () => {
+		expect(() => parseReport("{}")).toThrow("not a sales report");
+		expect(() => parseReport('{"orders":3,"top":[{"sku":1}]}')).toThrow("not a sales report");
 	});
 });

@@ -2,8 +2,15 @@ import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join } from "node:path";
-import type { Trace } from "@workspace/trace";
-import { type Batch, cpuSaved, parseStat, type Report, sameReport } from "./measure.ts";
+import type { Trace, TraceEvent } from "@workspace/trace";
+import {
+	type Batch,
+	cpuSaved,
+	parseReport,
+	parseStat,
+	type Report,
+	sameReport,
+} from "./measure.ts";
 
 // Builds the Demo with `next build`, serves it with `next start`, then asks the same sales report
 // of route.ts and route.go: once each to compare the answers, then 200 times each while reading
@@ -19,7 +26,6 @@ const REQUESTS = 200;
 const WARM_UP = 20;
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const ticksPerSecond = Number(execFileSync("getconf", ["CLK_TCK"], { encoding: "utf8" }));
-const events: Trace["events"] = [];
 const t0 = Date.now();
 const now = () => Date.now() - t0;
 
@@ -86,25 +92,27 @@ async function waitForServer(server: ChildProcess) {
 }
 
 /** The first answer of one route, timed, and the name of the process that computed it. */
-async function answer(lang: "ts" | "go", nodePid: number) {
+async function answer(
+	lang: "ts" | "go",
+	nodePid: number,
+): Promise<{ report: Report; event: TraceEvent }> {
 	const start = now();
 	const body = await get(paths[lang]);
 	const ms = now() - start;
-	// The route's own JSON: sameReport compares it whole, so a wrong shape fails there.
-	const report = JSON.parse(body) as Report;
+	const report = parseReport(body);
 	// `next start` launches the Go executable on the first Go request, not before.
-	const process = processName(lang === "go" ? goChild(nodePid) : nodePid);
-	events.push({
-		type: `${lang}-answered`,
-		t: now(),
-		data: { path: paths[lang], ms, bytes: body.length, process, ...report },
-	});
+	const servedBy = processName(lang === "go" ? goChild(nodePid) : nodePid);
+	const data = { path: paths[lang], ms, bytes: body.length, process: servedBy, ...report };
 
-	return report;
+	return { report, event: { type: `${lang}-answered`, t: now(), data } };
 }
 
 /** REQUESTS requests to one route, one after another, with the CPU each process spent. */
-async function batch(lang: "ts" | "go", nodePid: number, goPid: number): Promise<Batch> {
+async function batch(
+	lang: "ts" | "go",
+	nodePid: number,
+	goPid: number,
+): Promise<TraceEvent & { data: Batch }> {
 	for (let i = 0; i < WARM_UP; i++) {
 		await get(paths[lang]);
 	}
@@ -115,15 +123,14 @@ async function batch(lang: "ts" | "go", nodePid: number, goPid: number): Promise
 		await get(paths[lang]);
 	}
 
-	const result = {
+	const data = {
 		requests: REQUESTS,
 		ms: now() - start,
 		nodeCpuMs: stat(nodePid).cpuMs - node0,
 		goCpuMs: stat(goPid).cpuMs - go0,
 	};
-	events.push({ type: `${lang}-batch-finished`, t: now(), data: result });
 
-	return result;
+	return { type: `${lang}-batch-finished`, t: now(), data };
 }
 
 /** The Go executable `next build` compiled from every route.go. */
@@ -140,7 +147,7 @@ function executable() {
 
 // A fresh build, so the Trace times the Go compile; Go's own build cache stays warm.
 rmSync(join(demo, ".next"), { recursive: true, force: true });
-events.push({ type: "build-started", t: 0, data: { command: "next build" } });
+const events: TraceEvent[] = [{ type: "build-started", t: 0, data: { command: "next build" } }];
 execFileSync(process.execPath, [next, "build"], { cwd: demo, stdio: "inherit" });
 events.push({ type: "go-compiled", t: now(), data: { ...executable(), buildMs: now() } });
 
@@ -150,27 +157,37 @@ const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
 });
 
 try {
+	const nodePid = server.pid;
+
+	if (nodePid === undefined) {
+		throw new Error("next start did not get a process id");
+	}
+
 	await waitForServer(server);
-	const nodePid = server.pid ?? 0;
 	events.push({ type: "server-ready", t: now(), data: { port, process: processName(nodePid) } });
 	const ts = await answer("ts", nodePid);
+	events.push(ts.event);
 	const go = await answer("go", nodePid);
+	events.push(go.event);
 	const goPid = goChild(nodePid);
 
-	if (!sameReport(ts, go)) {
+	if (!sameReport(ts.report, go.report)) {
 		throw new Error("route.ts and route.go gave different answers");
 	}
 
-	events.push({ type: "same-answer", t: now(), data: { orders: ts.orders, top: ts.top.length } });
+	const { orders, top } = ts.report;
+	events.push({ type: "same-answer", t: now(), data: { orders, top: top.length } });
 	const tsBatch = await batch("ts", nodePid, goPid);
+	events.push(tsBatch);
 	const goBatch = await batch("go", nodePid, goPid);
+	events.push(goBatch);
 	events.push({
 		type: "cpu-compared",
 		t: now(),
 		data: {
-			tsCpuMs: tsBatch.nodeCpuMs + tsBatch.goCpuMs,
-			goCpuMs: goBatch.nodeCpuMs + goBatch.goCpuMs,
-			saved: cpuSaved(tsBatch, goBatch),
+			tsCpuMs: tsBatch.data.nodeCpuMs + tsBatch.data.goCpuMs,
+			goCpuMs: goBatch.data.nodeCpuMs + goBatch.data.goCpuMs,
+			saved: cpuSaved(tsBatch.data, goBatch.data),
 		},
 	});
 	const trace: Trace = { events };

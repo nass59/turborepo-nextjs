@@ -1,7 +1,7 @@
 // Pure helpers for record.ts: reading a process's CPU time and comparing the two kitchens.
 
 /** One line of `/proc/<pid>/stat`, split into its process name, parent pid and CPU time. */
-export type ProcStat = { name: string; ppid: number; cpuMs: number };
+type ProcStat = { name: string; ppid: number; cpuMs: number };
 
 /**
  * Parse `/proc/<pid>/stat`. The name sits in brackets and may hold spaces, so fields are counted
@@ -47,6 +47,41 @@ export function cpuSaved(ts: Batch, go: Batch): number {
 
 /** The report both routes return. */
 export type Report = { orders: number; top: { sku: string; units: number; cents: number }[] };
+
+/** One product line, checked field by field. */
+function isProduct(p: unknown): p is Report["top"][number] {
+	if (typeof p !== "object" || p === null) {
+		return false;
+	}
+
+	// Safe: p is a non-null object, and every field is checked below.
+	const { sku, units, cents } = p as Record<string, unknown>;
+
+	return typeof sku === "string" && typeof units === "number" && typeof cents === "number";
+}
+
+/** Parse a route's JSON answer, failing loudly on anything that isn't a report. */
+export function parseReport(body: string): Report {
+	const data: unknown = JSON.parse(body);
+
+	if (typeof data !== "object" || data === null) {
+		throw new Error(`not a sales report: ${body.slice(0, 80)}`);
+	}
+
+	// Safe: data is a non-null object, and both fields are checked below.
+	const { orders, top } = data as Record<string, unknown>;
+
+	if (
+		typeof orders !== "number" ||
+		!Array.isArray(top) ||
+		top.length === 0 ||
+		!top.every(isProduct)
+	) {
+		throw new Error(`not a sales report: ${body.slice(0, 80)}`);
+	}
+
+	return { orders, top };
+}
 
 /** True when both routes gave the same answer, field by field. */
 export function sameReport(a: Report, b: Report): boolean {

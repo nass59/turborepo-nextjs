@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
-import { dollars, ms } from "./story.ts";
+import { dollars, ms, story } from "./story.ts";
 import Kitchen from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
@@ -24,6 +24,18 @@ const drawWith = (input: unknown) => {
 };
 
 const draw = drawWith(referenceTrace);
+const trace = parseTrace(referenceTrace, vocabulary);
+const resolved = resolveSteps(steps, trace, vocabulary);
+const storyAt = (n: number) => {
+	const step = resolved[n];
+
+	if (!step) {
+		throw new Error(`no Step ${n}`);
+	}
+
+	return story({ step, trace, vocabulary });
+};
+
 const event = (type: string) => referenceTrace.events.find((e) => e.type === type);
 
 describe("anatomy kitchen", () => {
@@ -42,16 +54,24 @@ describe("anatomy kitchen", () => {
 	});
 
 	it("keeps the grill cook dim until the first Go request", () => {
-		expect(draw(2)).toContain("opacity:0.4");
-		expect(draw(3)).not.toContain("opacity:0.4");
+		expect(storyAt(2).grillLit).toBe(false);
+		expect(storyAt(3).grillLit).toBe(true);
 	});
 
-	it("sweeps the stove's meter over the route.ts batch's real time", () => {
+	it("reads the stove's meter from the route.ts batch, over its real time", () => {
 		const batch = event("ts-batch-finished")?.data;
-		const html = draw(5);
+		const { meters } = storyAt(5);
 
-		expect(html).toContain(`animation:kt-sweep ${batch?.ms}ms`);
-		expect(html).toContain(`${ms(Number(batch?.nodeCpuMs))} CPU`);
+		expect(meters).toMatchObject({ stove: batch?.nodeCpuMs, ms: batch?.ms, forGo: false });
+		expect(draw(5)).toContain(`${ms(Number(batch?.nodeCpuMs))} CPU`);
+	});
+
+	it("keeps the CPU totals hidden until Step 7", () => {
+		const compared = event("cpu-compared")?.data;
+
+		for (const n of [0, 1, 2, 3, 4, 5]) {
+			expect(draw(n)).not.toContain(`${ms(Number(compared?.goCpuMs))} of CPU`);
+		}
 	});
 
 	it("counts the stove's forwarding for route.go on the last Step", () => {

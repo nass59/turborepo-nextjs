@@ -21,11 +21,12 @@ function topOf(e: TraceEvent | undefined): Product[] {
 		return [];
 	}
 
-	return top.map((p: Record<string, unknown>) => ({
-		sku: String(p.sku ?? ""),
-		units: Number(p.units ?? 0),
-		cents: Number(p.cents ?? 0),
-	}));
+	// record.ts checked every product with parseReport before writing the Trace.
+	return top.filter(isProduct);
+}
+
+function isProduct(p: unknown): p is Product {
+	return typeof p === "object" && p !== null && "sku" in p && "units" in p && "cents" in p;
 }
 
 /** CPU time a batch cost, per process. */
@@ -59,7 +60,6 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const saved = num(compared, "saved");
 	const top = topOf(tsAnswer);
 	const first = top[0];
-	const megabytes = `${(num(compiled, "bytes") / 1_000_000).toFixed(1)} MB`;
 
 	// What each station's gas meter reads at this Step: the latest batch, or nothing yet.
 	// During the route.go batch, the stove's reading is Node.js forwarding tickets: it counts for Go.
@@ -68,27 +68,14 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const meters = {
 		stove: latest ? batches[latest].node : 0,
 		grill: latest ? batches[latest].go : 0,
-		stoveMs: latest ? batches[latest].ms : 0,
+		// The real time of the latest batch: both needles sweep over it.
+		ms: latest ? batches[latest].ms : 0,
 		forGo: latest === "go",
 	};
-
-	// The Analogy, made visible: `from` is the Step where each part first matters.
-	const behind: Behind[] = [
-		{ scene: "The grill station", real: "the Go executable", value: megabytes, from: 0 },
-		{ scene: "Setting it up", real: "next build", value: ms(num(compiled, "buildMs")), from: 0 },
-		{ scene: "The head cook", real: "next start, on Node.js", value: "every request", from: 1 },
-		{ scene: "The main stove", real: "route.ts", value: ms(num(tsAnswer, "ms")), from: 2 },
-		{ scene: "The grill cook", real: "route.go", value: ms(num(goAnswer, "ms")), from: 3 },
-		{ scene: "The plate", real: "the JSON answer", value: first?.sku ?? "", from: 4 },
-		{ scene: "Stove gas, 200 tickets", real: "route.ts CPU time", value: ms(tsCpu), from: 5 },
-		{ scene: "Grill gas, plus passing", real: "route.go CPU time", value: ms(goCpu), from: 6 },
-		{ scene: "Gas saved", real: "less CPU time", value: `${saved}%`, from: 6 },
-	];
 
 	return {
 		stage,
 		executable: str(compiled, "name"),
-		megabytes,
 		// Which station is cooking at this Step: the main stove for route.ts, the grill for route.go.
 		stoveOn: stage === 2 || stage === 5,
 		grillLit: seen("go-answered"),
@@ -103,9 +90,39 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		tsCpu,
 		goCpu,
 		saved,
-		behind,
+		// Each total shows once its batch ran, so the comparison stays Step 7's moment.
+		shown: { ts: seen("ts-batch-finished"), go: seen("go-batch-finished") },
+		behind: behindOf(compiled, tsAnswer, goAnswer, first, tsCpu, goCpu, saved),
 		readout: `${vocabulary[events[step.at]?.type ?? ""] ?? ""} · ${ms(events[step.at]?.t ?? 0)}`,
 	};
 }
 
-export type Story = ReturnType<typeof story>;
+/** The Analogy, made visible: `from` is the Step where each part first matters. */
+function behindOf(
+	compiled: TraceEvent | undefined,
+	tsAnswer: TraceEvent | undefined,
+	goAnswer: TraceEvent | undefined,
+	first: Product | undefined,
+	tsCpu: number,
+	goCpu: number,
+	saved: number,
+): Behind[] {
+	const megabytes = `${(num(compiled, "bytes") / 1_000_000).toFixed(1)} MB`;
+
+	return [
+		{ scene: "The grill station", real: "the Go executable", value: megabytes, from: 0 },
+		{
+			scene: "Setting it up",
+			real: "next build, Go cache warm",
+			value: ms(num(compiled, "buildMs")),
+			from: 0,
+		},
+		{ scene: "The head cook", real: "next start, on Node.js", value: "every request", from: 1 },
+		{ scene: "The main stove", real: "route.ts", value: ms(num(tsAnswer, "ms")), from: 2 },
+		{ scene: "The grill cook", real: "route.go", value: ms(num(goAnswer, "ms")), from: 3 },
+		{ scene: "The plate", real: "the JSON answer", value: first?.sku ?? "", from: 4 },
+		{ scene: "Stove gas, all tickets", real: "route.ts CPU time", value: ms(tsCpu), from: 5 },
+		{ scene: "Grill gas, plus passing", real: "route.go CPU time", value: ms(goCpu), from: 6 },
+		{ scene: "Gas saved", real: "less CPU time", value: `${saved}%`, from: 6 },
+	];
+}
