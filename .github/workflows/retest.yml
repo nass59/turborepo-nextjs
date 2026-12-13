@@ -137,9 +137,12 @@ jobs:
           git push -u origin "$branch"
           url=$(gh pr create --base main --head "$branch" --title "Retest $(date -u +%F)" --body "$(printf '%s\n\n%s\n\n%s' \
             "Re-recorded and re-checked on the new versions:" "$summary" \
-            "Every gate passed in the Retest run (record, check, tests, lint, boundaries, typecheck, build, sherif), and the diff touches only versions and Reference Traces. Merged by the workflow (ADR 0014).")")
-          gh pr merge "$url" --squash --delete-branch
-          # Open drafts were recorded on the old versions: `check` fails on them until re-recorded.
+            "Every gate passed in the Retest run (record, check, tests, lint, boundaries, typecheck, build, sherif), and the diff touches only versions and Reference Traces. Merges itself once CI passes (ADR 0014).")")
+          # A pull request opened with GITHUB_TOKEN starts no workflow: start CI by hand, and merge
+          # once it passes (CI is a required check on main).
+          gh workflow run ci.yml --ref "$branch"
+          gh pr merge "$url" --auto --squash --delete-branch
+          # Open drafts were recorded on the old versions (this one merges in a few minutes): `check` fails on them until re-recorded.
           for pr in $(gh pr list --label agent-draft --state open --json number --jq '.[].number'); do
             gh pr comment "$pr" --body "Retest moved \`main\` to new versions in $url. Re-record this draft's Reference Trace on them (\`pnpm --filter @experiments/<slug> record\`) and push, or \`check\` fails on Tested On."
           done
