@@ -89,6 +89,13 @@ describe("run", () => {
 		await expect(collect()).rejects.toThrow(LiveUnavailable);
 	});
 
+	// The AI SDK retries a 429 twice with backoff before giving up, so this test waits about 6 s.
+	it("gives way to a Replay when the Gateway still rate-limits the call after retrying", async () => {
+		refuse(new GatewayResponseError({ message: "rate_limit_exceeded", statusCode: 429 }));
+
+		await expect(collect()).rejects.toThrow(LiveUnavailable);
+	}, 15_000);
+
 	it("fails for real on any other error, such as a wrong model name", async () => {
 		refuse(new GatewayModelNotFoundError({ message: "Model not found", modelId: MODEL }));
 

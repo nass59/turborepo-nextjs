@@ -34,7 +34,7 @@ const experiment: Experiment = {
 	intro:
 		"A language model writes its answer one small piece at a time. Streaming shows each piece as soon as it arrives. Step through one real story, or press Run live to ask for your own.",
 	published: "2026-12-09",
-	tags: ["ai", "vercel"],
+	tags: ["ai", "vercel", "nextjs"],
 	sources: [
 		{ title: "Streaming (AI SDK)", url: "https://ai-sdk.dev/docs/foundations/streaming" },
 		{
@@ -82,13 +82,13 @@ const experiment: Experiment = {
 			notice:
 				"Until the first token arrives, the visitor sees nothing new. That wait is the one streaming can't remove.",
 			anchor: "chunk",
-			lines: [7],
+			lines: [],
 			soFar: ["prompt-sent", "chunk"],
 			docs: [docs.streaming, docs.generatingText],
 		},
 		{
 			title: "Chunk after chunk",
-			text: "The model keeps writing, and its text is sent on in chunks as it comes. At first a chunk holds one token, later a few. `stream` hands the chunks over one by one, so a `for await` loop can show each as it arrives. The listener hears the story grow.",
+			text: "The model keeps writing, and its text is sent on in chunks as it comes. At first a chunk holds one token, later a few. `stream` hands the chunks over one by one, as they arrive. Unlike a book in the tent, this story isn't written yet: the model writes it as the ranger speaks.",
 			anchor: "chunk",
 			lines: [13],
 			soFar: ["prompt-sent", "chunk"],

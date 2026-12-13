@@ -182,7 +182,11 @@ function tentSign() {
 	].join("");
 }
 
-/** The convex hull of screen points (monotone chain): a cone's silhouette is the hull of its base and apex. */
+/**
+ * The convex hull of screen points (monotone chain): a cone's silhouette is the hull of its base and apex.
+ * O(n log n) for the sort, then O(n) for each half: every point is pushed and popped at most once.
+ * n is 29 per cone (28 base points and the apex), and runs once per cone at module load.
+ */
 function hull(points: k.Flat[]) {
 	const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 	const cross = (o: k.Flat, a: k.Flat, b: k.Flat) =>
@@ -191,6 +195,7 @@ function hull(points: k.Flat[]) {
 		const out: k.Flat[] = [];
 
 		for (const p of list) {
+			// Safe: the loop only runs while `out` holds at least two points.
 			while (out.length >= 2 && cross(out.at(-2)!, out.at(-1)!, p) <= 0) {
 				out.pop();
 			}
@@ -356,7 +361,7 @@ export default function Campfire(props: VisualizationProps) {
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
 						<Say at={SAYS.listener} on={s.stage === 0}>
-							Tell us a story about a lighthouse keeper!
+							Tell us a story about {s.subject}!
 						</Say>
 						<Say at={SAYS.ranger} on={s.stage === 0}>
 							I'll grab a book from the tent:{" "}

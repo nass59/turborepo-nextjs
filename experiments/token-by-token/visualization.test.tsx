@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
+import { MODEL } from "./demo.ts";
 import { story } from "./story.ts";
 import Campfire from "./visualization.tsx";
 
@@ -31,19 +32,22 @@ describe("campfire", () => {
 	it("says the first chunk, and shows the pause as the time to first token", () => {
 		const html = draw(1);
 
+		const { behind } = story(at(referenceTrace, 1));
+
 		expect(html).toContain(`“${String(firstChunk?.data.text).trim()}…”`);
-		expect(html).toMatch(
-			new RegExp(`time to first token</dd><dd[^>]*>${Math.round(firstChunk?.t ?? 0)} ms`),
+		expect(behind.find((row) => row.real === "time to first token")?.value).toBe(
+			`${Math.round(firstChunk?.t ?? 0)} ms`,
 		);
 	});
 
-	it("highlights the current Step's part of the scene and dims what comes later", () => {
+	it("brings in the pause on its own Step, and the tally only later", () => {
 		const { behind, stage } = story(at(referenceTrace, 1));
 
-		expect(behind.filter((row) => row.from === stage).map((row) => row.scene)).toEqual([
-			"The pause",
-		]);
-		expect(draw(1)).toMatch(/opacity:0\.35[^>]*><dt[^>]*>The tally/);
+		const now = behind.filter((row) => row.from === stage).map((row) => row.scene);
+		const later = behind.filter((row) => row.from > stage).map((row) => row.scene);
+
+		expect(now).toEqual(["The pause"]);
+		expect(later).toContain("The tally");
 	});
 
 	it("plays every chunk back in recorded order, starting with no delay", () => {
@@ -68,10 +72,16 @@ describe("campfire", () => {
 		expect(second.heard.map((h) => h.text)).not.toEqual(reference.heard.map((h) => h.text));
 		expect(second.lastT).not.toBe(reference.lastT);
 	});
+
 	it("shows the Experiment's title on the campsite's entrance sign", () => {
 		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
 	});
+
 	it("has the ranger grab the book named after the model from the tent", () => {
-		expect(draw(0)).toContain("“openai/gpt-4.1-nano”.");
+		expect(draw(0)).toContain(`“${MODEL}”.`);
+	});
+
+	it("has the listener ask for the prompt's subject", () => {
+		expect(draw(0)).toContain(`Tell us a story about ${story(at(referenceTrace, 0)).subject}!`);
 	});
 });

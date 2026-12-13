@@ -1,5 +1,6 @@
 import { GatewayAuthenticationError, GatewayError } from "@ai-sdk/gateway";
 import { LiveUnavailable, type TraceEvent } from "@workspace/trace";
+import { RetryError } from "ai";
 import { MODEL, PROMPT, tellStory } from "./demo.ts";
 
 const round = (ms: number) => Math.round(ms * 10) / 10;
@@ -12,11 +13,13 @@ const REFUSED = new Set([402, 429]);
  * live now and the site plays a Replay. Anything else, a wrong model name included, is a real failure.
  */
 function liveFailure(error: unknown) {
+	// A 429 is retried by the AI SDK first, then thrown wrapped in a RetryError.
+	const cause = RetryError.isInstance(error) ? error.lastError : error;
 	const refused =
-		GatewayAuthenticationError.isInstance(error) ||
-		(GatewayError.isInstance(error) && REFUSED.has(error.statusCode));
+		GatewayAuthenticationError.isInstance(cause) ||
+		(GatewayError.isInstance(cause) && REFUSED.has(cause.statusCode));
 
-	return refused ? new LiveUnavailable(error.message) : error;
+	return refused ? new LiveUnavailable(cause.message) : error;
 }
 
 /**
@@ -25,33 +28,53 @@ function liveFailure(error: unknown) {
  * The URL and headers of a Run are unused: the Demo calls the model, not a page.
  */
 export async function* run(): AsyncGenerator<TraceEvent> {
-	const start = performance.now();
-	const since = () => round(performance.now() - start);
-	let chunks = 0;
-
 	yield { type: "prompt-sent", t: 0, data: { model: MODEL, prompt: PROMPT } };
 
 	try {
-		for await (const part of tellStory()) {
-			if (part.type === "error") {
-				throw part.error;
-			}
-
-			if (part.type === "text-delta" && part.text) {
-				chunks += 1;
-				yield { type: "chunk", t: since(), data: { text: part.text } };
-			}
-
-			if (part.type === "text-end") {
-				yield { type: "text-end", t: since(), data: { chunks } };
-			}
-
-			if (part.type === "finish") {
-				const { inputTokens = 0, outputTokens = 0 } = part.totalUsage;
-				yield { type: "finish", t: since(), data: { inputTokens, outputTokens } };
-			}
-		}
+		yield* streamed();
 	} catch (error) {
 		throw liveFailure(error);
+	}
+}
+
+type Part = ReturnType<typeof tellStory> extends AsyncIterable<infer P> ? P : never;
+
+/** The Trace event one stream part becomes, if any; `chunks` counts the chunks so far. */
+function eventOf(part: Part, t: number, chunks: number): TraceEvent | undefined {
+	if (part.type === "error") {
+		throw part.error;
+	}
+
+	if (part.type === "text-delta" && part.text) {
+		return { type: "chunk", t, data: { text: part.text } };
+	}
+
+	if (part.type === "text-end") {
+		return { type: "text-end", t, data: { chunks } };
+	}
+
+	if (part.type === "finish") {
+		const { inputTokens = 0, outputTokens = 0 } = part.totalUsage;
+
+		return { type: "finish", t, data: { inputTokens, outputTokens } };
+	}
+
+	return undefined;
+}
+
+async function* streamed(): AsyncGenerator<TraceEvent> {
+	const start = performance.now();
+	let chunks = 0;
+
+	for await (const part of tellStory()) {
+		const event = eventOf(part, round(performance.now() - start), chunks);
+
+		if (event?.type === "chunk") {
+			chunks += 1;
+		}
+
+		if (event) {
+			yield event;
+		}
 	}
 }
