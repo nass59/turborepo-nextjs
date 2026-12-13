@@ -23,6 +23,7 @@
 		"@workspace/trace": "workspace:*",
 		"@workspace/typescript-config": "workspace:*",
 		"typescript": "^7.0.2",
-		"vite-plus": "^1.8.0"
+		"vite-plus": "^1.8.0",
+		"zod": "^4.6.7"
 	}
 }

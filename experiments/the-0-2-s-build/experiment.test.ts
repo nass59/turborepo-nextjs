@@ -14,9 +14,11 @@ describe("Trace contract on The 0.2 s build", () => {
 
 	it("records a cold run, a local cache hit and a remote cache hit, in that order", () => {
 		const firstAt = (type: string) => events.findIndex((e) => e.type === type);
+
+		const hashes = (type: string) => events.filter((e) => e.type === type).map((e) => e.data.hash);
+
 		expect(firstAt("cache-miss")).toBeLessThan(firstAt("cache-hit-local"));
 		expect(firstAt("cache-hit-local")).toBeLessThan(firstAt("cache-hit-remote"));
-		const hashes = (type: string) => events.filter((e) => e.type === type).map((e) => e.data.hash);
 		// The same inputs give the same hashes, on the laptop and on the CI runner.
 		expect(hashes("cache-hit-local")).toEqual(hashes("cache-miss"));
 		expect(hashes("cache-hit-remote")).toEqual(hashes("cache-miss"));
@@ -24,12 +26,15 @@ describe("Trace contract on The 0.2 s build", () => {
 
 	it("anchors every Step on the Reference Trace", () => {
 		const resolved = resolveSteps(steps, parseTrace(referenceTrace, vocabulary), vocabulary);
+
 		expect(resolved.map((s) => events[s.at]?.type)).toEqual(steps.map((s) => s.anchor));
 	});
 
 	it("resolves the same Steps against a second recording with different timings", () => {
 		const first = resolveSteps(steps, parseTrace(referenceTrace, vocabulary), vocabulary);
+
 		const second = resolveSteps(steps, parseTrace(secondRun, vocabulary), vocabulary);
+
 		expect(second.map((s) => s.at)).toEqual(first.map((s) => s.at));
 		expect(second.at(-1)?.values).not.toEqual(first.at(-1)?.values);
 	});

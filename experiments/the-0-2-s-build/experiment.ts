@@ -80,6 +80,10 @@ const experiment: Experiment = {
 			"local cache": "the shelf in the laptop's corner",
 			"cache hit": "taking the labelled box off the shelf instead of building",
 			"remote cache": "the shared store a CI runner with an empty shelf fetches from",
+			"turbo run build": "the robot builder starting a job",
+			"FULL TURBO": "a job where every box came off a shelf",
+			"how long a run took": "the wall clock above the bench",
+			"a build script running": "the press pumping",
 		},
 	},
 	steps: [
@@ -91,7 +95,7 @@ const experiment: Experiment = {
 			anchor: "run-started",
 			lines: [4, 5, 6],
 			soFar: ["run-started"],
-			docs: [docs.taskInputs, docs.inputs, docs.dependsOn],
+			docs: [docs.taskInputs, docs.inputs],
 		},
 		{
 			title: "A cold build",
@@ -114,6 +118,8 @@ const experiment: Experiment = {
 		{
 			title: "The local cache hit",
 			text: "The same command runs again on the same laptop. Nothing changed, so every task gets the same hash, and `.turbo/cache` already has an archive for it. Turborepo restores `dist/` from the archive and replays the saved log instead of running the build script.",
+			notice:
+				"Unlike a box of parts, the archive also brings back the build's log, so the terminal looks the same.",
 			anchor: "cache-hit-local",
 			lines: [6, 7],
 			soFar: ["run-finished", "cache-hit-local"],

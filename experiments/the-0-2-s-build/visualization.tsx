@@ -348,7 +348,8 @@ function Boxes({
 					key={kind}
 					style={
 						sliding
-							? ({
+							? // Safe: CSSProperties has no index signature for the custom properties --dx and --dy.
+								({
 									"--dx": `${from[0]}px`,
 									"--dy": `${from[1]}px`,
 									animation: `ws-slide 420ms cubic-bezier(0.23, 1, 0.32, 1) ${i * 90}ms both`,
