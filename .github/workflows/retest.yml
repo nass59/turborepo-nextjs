@@ -82,6 +82,7 @@ jobs:
           done
           if [ ! -s /tmp/failures ]; then
             gate site lint pnpm lint &&
+              gate site boundaries pnpm boundaries &&
               gate site typecheck pnpm typecheck &&
               gate site build pnpm build &&
               gate site test pnpm test &&
@@ -127,5 +128,5 @@ jobs:
           git push -u origin "$branch"
           url=$(gh pr create --base main --head "$branch" --title "Retest $(date -u +%F)" --body "$(printf '%s\n\n%s\n\n%s' \
             "Re-recorded and re-checked on the new versions:" "$summary" \
-            "Every gate passed in the Retest run (record, check, tests, lint, typecheck, build, sherif), and the diff touches only versions and Reference Traces. Merged by the workflow (ADR 0014).")")
+            "Every gate passed in the Retest run (record, check, tests, lint, boundaries, typecheck, build, sherif), and the diff touches only versions and Reference Traces. Merged by the workflow (ADR 0014).")")
           gh pr merge "$url" --squash --delete-branch
