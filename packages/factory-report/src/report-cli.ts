@@ -3,11 +3,13 @@ import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { buildReport, marker } from "./report.ts";
+import { buildReport, heading, marker } from "./report.ts";
 
 // Run by .github/workflows/factory-report.yml with GH_TOKEN set; reads and writes through `gh`.
 // `--print` shows the report without writing to GitHub.
 const gh = (args: string[]) => execFileSync("gh", args, { encoding: "utf8" });
+// A malformed date would quietly drop out of every count: fail instead.
+const date = z.iso.datetime();
 const read = <T extends z.ZodType>(schema: T, args: string[]): z.infer<T> =>
 	schema.parse(JSON.parse(gh(args)));
 
@@ -16,10 +18,10 @@ const sources = read(
 		z.object({
 			number: z.number(),
 			title: z.string(),
-			createdAt: z.string(),
+			createdAt: date,
 			state: z.string(),
 			labels: z.array(z.object({ name: z.string() })),
-			comments: z.array(z.object({ body: z.string(), createdAt: z.string() })),
+			comments: z.array(z.object({ body: z.string(), createdAt: date })),
 		}),
 	),
 	[
@@ -37,9 +39,9 @@ const repo = gh(["repo", "view", "--json=nameWithOwner", "--jq=.nameWithOwner"])
 const drafts = read(
 	z.array(
 		z.object({
-			createdAt: z.string(),
-			mergedAt: z.string().nullable(),
-			closedAt: z.string().nullable(),
+			createdAt: date,
+			mergedAt: date.nullable(),
+			closedAt: date.nullable(),
 			commits: z.object({ totalCount: z.number() }),
 			body: z.string(),
 		}),
@@ -52,7 +54,7 @@ const drafts = read(
 		"--raw-field=query=query($q: String!) { search(query: $q, type: ISSUE, first: 100) { nodes { ... on PullRequest { createdAt mergedAt closedAt body commits { totalCount } } } } }",
 	],
 );
-const retests = read(z.array(z.object({ createdAt: z.string(), conclusion: z.string() })), [
+const retests = read(z.array(z.object({ createdAt: date, conclusion: z.string() })), [
 	"run",
 	"list",
 	"--workflow=retest.yml",
@@ -60,6 +62,7 @@ const retests = read(z.array(z.object({ createdAt: z.string(), conclusion: z.str
 	"--json=createdAt,conclusion",
 ]);
 
+const now = new Date();
 const report = buildReport(
 	{
 		sources: sources
@@ -74,7 +77,7 @@ const report = buildReport(
 		drafts: drafts.map((d) => ({ ...d, commits: d.commits.totalCount })),
 		retests,
 	},
-	new Date(),
+	now,
 );
 
 if (process.argv.includes("--print")) {
@@ -86,13 +89,11 @@ const file = join(tmpdir(), "factory-report.md");
 writeFileSync(file, report);
 
 // One pinned issue holds the latest report; a comment per week keeps the history.
-const existing = read(z.array(z.object({ number: z.number(), body: z.string() })), [
-	"issue",
-	"list",
-	"--label=factory-report",
-	"--state=open",
-	"--json=number,body",
-]);
+// Closed by hand or by a stray "Closes", it is still the one: reopen it rather than start another.
+const existing = read(
+	z.array(z.object({ number: z.number(), body: z.string(), state: z.string() })),
+	["issue", "list", "--label=factory-report", "--state=all", "--json=number,body,state"],
+);
 const issue = existing.find((i) => i.body.startsWith(marker));
 const target = issue
 	? String(issue.number)
@@ -104,13 +105,23 @@ const target = issue
 			`--body-file=${file}`,
 		]).trim();
 
+// A rerun in the same week refreshes the numbers but adds no second comment.
+const postedThisWeek = issue?.body.includes(heading(now)) ?? false;
+
+if (issue?.state === "CLOSED") {
+	gh(["issue", "reopen", target]);
+}
+
 if (issue) {
 	gh(["issue", "edit", target, `--body-file=${file}`]);
 } else {
 	pin(target);
 }
 
-gh(["issue", "comment", target, `--body-file=${file}`]);
+if (!postedThisWeek) {
+	gh(["issue", "comment", target, `--body-file=${file}`]);
+}
+
 console.log(`Report posted on ${target}`);
 
 // Pinning may need more than the workflow token's rights: the report still works unpinned.

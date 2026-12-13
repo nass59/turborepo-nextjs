@@ -19,7 +19,7 @@ export type Draft = {
 	body: string;
 };
 
-/** One run of the Retest workflow. */
+/** One run of the Retest workflow; `conclusion` is empty while it runs. */
 export type RetestRun = { createdAt: string; conclusion: string };
 
 export type Facts = { sources: SourceIssue[]; drafts: Draft[]; retests: RetestRun[] };
@@ -32,12 +32,16 @@ const triageLabels = ["ready-for-agent", "ready-for-human", "wontfix", "needs-in
 
 /**
  * The weekly report of the software factory, as Markdown: what waits at each station now,
- * what moved in the 7 days before `now`, and how often the maintainer keeps the triage proposal.
- * O(n) in issues, pull requests and runs; n is a few hundred at most.
+ * what moved in the week up to the last Monday 08:00 UTC, and how often the maintainer keeps the
+ * triage proposal. O(n) in issues, pull requests and runs; n is a few hundred at most.
  */
 export function buildReport(facts: Facts, now: Date): string {
-	const since = now.getTime() - week;
-	const inWeek = (iso: string | null) => iso !== null && Date.parse(iso) > since;
+	const end = weekEnd(now);
+	const inWeek = (iso: string | null) => {
+		const t = iso === null ? Number.NaN : Date.parse(iso);
+
+		return t > end - week && t <= end;
+	};
 
 	const queues = queueSizes(facts);
 	const merged = facts.drafts.filter((d) => inWeek(d.mergedAt));
@@ -45,7 +49,10 @@ export function buildReport(facts: Facts, now: Date): string {
 	const stops = facts.sources
 		.flatMap((s) => s.comments)
 		.filter((c) => isDraftComment(c) && c.body.includes("Draft stopped") && inWeek(c.createdAt));
-	const retests = facts.retests.filter((r) => inWeek(r.createdAt));
+	// Only finished runs that passed or failed: one still running or cancelled says nothing.
+	const retests = facts.retests.filter(
+		(r) => inWeek(r.createdAt) && (r.conclusion === "success" || r.conclusion === "failure"),
+	);
 	const agreement = triageAgreement(facts.sources);
 
 	const rows: [string, string][] = [
@@ -75,7 +82,7 @@ export function buildReport(facts: Facts, now: Date): string {
 
 	return [
 		marker,
-		`## Software factory, week to ${now.toISOString().slice(0, 10)}`,
+		heading(now),
 		"",
 		"| | |",
 		"|---|---|",
@@ -83,6 +90,25 @@ export function buildReport(facts: Facts, now: Date): string {
 		"",
 		"Updated every Monday by `.github/workflows/factory-report.yml`. Each week's report is also kept as a comment below, so the trend reads from top to bottom.",
 	].join("\n");
+}
+
+/** The week's heading: a run that finds it already posted only refreshes the issue. */
+export function heading(now: Date): string {
+	return `## Software factory, week to ${new Date(weekEnd(now)).toISOString().slice(0, 10)}`;
+}
+
+/** The latest Monday 08:00 UTC at or before `now`: the week stays put however late the run starts. */
+function weekEnd(now: Date): number {
+	const end = new Date(now);
+
+	end.setUTCHours(8, 0, 0, 0);
+	end.setUTCDate(end.getUTCDate() - ((end.getUTCDay() + 6) % 7));
+
+	if (end > now) {
+		end.setUTCDate(end.getUTCDate() - 7);
+	}
+
+	return end.getTime();
 }
 
 function queueSizes(facts: Facts) {
@@ -142,7 +168,11 @@ function leadTime(merged: Draft[], sources: SourceIssue[]): string {
 
 	days.sort((a, b) => a - b);
 
-	return `${(days[Math.floor((days.length - 1) / 2)] ?? 0).toFixed(1)} days`;
+	const mid = Math.floor(days.length / 2);
+	const median =
+		days.length % 2 === 0 ? ((days[mid - 1] ?? 0) + (days[mid] ?? 0)) / 2 : (days[mid] ?? 0);
+
+	return `${median.toFixed(1)} days`;
 }
 
 function ratio(part: number, whole: number): string {

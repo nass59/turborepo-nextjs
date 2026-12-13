@@ -107,6 +107,54 @@ describe("factory report", () => {
 		expect(row(report, "Lead time")).toContain("3.0 days");
 	});
 
+	it("averages the two middle lead times when the count is even", () => {
+		const facts: Facts = {
+			...empty,
+			sources: [
+				source({ number: 1, createdAt: daysAgo(5) }),
+				source({ number: 2, createdAt: daysAgo(3) }),
+			],
+			drafts: [1, 2].map((n) =>
+				draft({ body: `Closes #${n}`, mergedAt: daysAgo(1), closedAt: daysAgo(1) }),
+			),
+		};
+
+		const report = buildReport(facts, now);
+
+		expect(row(report, "Lead time")).toContain("3.0 days");
+	});
+
+	it("counts only Retests that finished green or red", () => {
+		const facts: Facts = {
+			...empty,
+			retests: ["success", "failure", "", "cancelled"].map((conclusion) => ({
+				createdAt: daysAgo(1),
+				conclusion,
+			})),
+		};
+
+		const report = buildReport(facts, now);
+
+		expect(row(report, "Retests green")).toContain("1 of 2 (50%)");
+	});
+
+	it("keeps the same week however late the run starts", () => {
+		const late = new Date(now.getTime() + 5 * 60 * 60 * 1000);
+		const facts: Facts = {
+			...empty,
+			sources: [
+				source({ createdAt: daysAgo(6.9) }),
+				source({ createdAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString() }),
+			],
+		};
+
+		const onTime = buildReport(facts, now);
+		const delayed = buildReport(facts, late);
+
+		expect(row(delayed, "Sources in")).toContain("| 1 |");
+		expect(delayed).toBe(onTime);
+	});
+
 	it("counts a kept proposal only once the maintainer has confirmed it", () => {
 		const facts: Facts = {
 			...empty,
