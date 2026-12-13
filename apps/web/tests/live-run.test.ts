@@ -36,10 +36,20 @@ describe("startRun", () => {
 		expect(resolved[1]?.values).toEqual([{ type: "response-end", label: "Response ended", t: 42 }]);
 	});
 
-	it("returns a Replay when the endpoint sends the Replay signal", async () => {
+	it("returns a Replay, with its reason, when the endpoint sends the Replay signal", async () => {
 		serve(`${JSON.stringify({ replay: "quota" })}\n`);
 
-		expect(await startRun("demo", steps, vocabulary)).toEqual({ replay: true });
+		const result = await startRun("demo", steps, vocabulary);
+
+		expect(result).toEqual({ replay: "quota" });
+	});
+
+	it("tells a Replay for an unavailable Demo apart from a reached quota", async () => {
+		serve(`${JSON.stringify({ replay: "unavailable" })}\n`);
+
+		const result = await startRun("demo", steps, vocabulary);
+
+		expect(result).toEqual({ replay: "unavailable" });
 	});
 
 	it("fails with the status when the Run endpoint refuses", async () => {

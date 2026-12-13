@@ -52,7 +52,7 @@ export function createRunHandler({ countRun, isBot, now = () => new Date() }: Ru
 			return new Response("Bots can't start a Run", { status: 403 });
 		}
 
-		if ((await countRun(quotaKey(slug, request, now()))) > RUNS_PER_DAY) {
+		if ((await countRun(quotaKey(request, now()))) > RUNS_PER_DAY) {
 			return replay("quota");
 		}
 
