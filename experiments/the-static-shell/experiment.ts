@@ -70,6 +70,7 @@ const experiment: Experiment = {
 	},
 	steps: [
 		{
+			id: "request",
 			title: "One request",
 			text: "The browser asks for the page, like a visitor asking at a shop counter. The page has two components. `Product` shows the product name and price, the same for everyone, like the keyboard on show. `Stock` shows how many are left, which a clerk must count fresh on every request.",
 			anchor: "request-start",
@@ -78,6 +79,7 @@ const experiment: Experiment = {
 			docs: [docs.staticShell, docs.ppr, docs.prerendering],
 		},
 		{
+			id: "shell",
 			title: "The shell arrives",
 			text: "`Product` starts with `use cache`. That tells Next.js its output can be reused, so it was rendered once during `next build` and saved as HTML. When the request comes in, the server sends that HTML right away without running `Product` again. The browser can already show the product name and price.",
 			notice: "The shell never waits for the stock count: nothing in it depends on the request.",
@@ -87,6 +89,7 @@ const experiment: Experiment = {
 			docs: [docs.useCache, docs.staticShell],
 		},
 		{
+			id: "fallback",
 			title: "A fallback holds the place",
 			text: "`Stock` is wrapped in `<Suspense>`, React's way of marking a part of the page that may not be ready yet. Its `fallback`, here the text “Checking stock…”, is part of the shell. The visitor sees the whole layout at once, with a placeholder where the stock count will go.",
 			notice:
@@ -97,6 +100,7 @@ const experiment: Experiment = {
 			docs: [docs.suspense, docs.fallback],
 		},
 		{
+			id: "hole",
 			title: "The hole streams in",
 			text: "`connection()` tells Next.js that `Stock` needs the real request, so it can't be rendered ahead of time. It runs on the server for this request only. Here it waits 600 ms to stand in for a slow database. When it finishes, its HTML is sent down the same response and replaces the fallback.",
 			notice:
@@ -107,6 +111,7 @@ const experiment: Experiment = {
 			docs: [docs.connection, docs.requestTimeApis, docs.htmlStream],
 		},
 		{
+			id: "response",
 			title: "One response, two speeds",
 			text: "The response ends right after the hole is filled. Compare the two timings: the visitor saw the product almost immediately and the stock count once it was ready. Without the static shell, they would see a blank page until the slowest part finished.",
 			notice:

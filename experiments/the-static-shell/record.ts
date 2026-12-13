@@ -2,6 +2,7 @@ import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { parseTrace, type Trace } from "@workspace/trace";
+import { testedOn } from "@workspace/trace/check";
 import experiment from "./experiment.ts";
 import { run } from "./run.ts";
 
@@ -20,7 +21,7 @@ async function measure(): Promise<Trace> {
 	}
 
 	// Fails loudly on an event the Steps can't read, before anything is written.
-	return parseTrace({ events }, experiment.vocabulary);
+	return parseTrace({ testedOn: testedOn(import.meta.dirname), events }, experiment.vocabulary);
 }
 
 async function waitForServer(server: ChildProcess) {

@@ -3,6 +3,7 @@ import type { Experiment, Step } from "./index.ts";
 import { captionProblems, sentences, terms, words, writingProblems } from "./writing.ts";
 
 const step = (overrides: Partial<Step>): Step => ({
+	id: "request",
 	title: "One request",
 	text: "The browser asks for the page.",
 	anchor: "start",

@@ -1,4 +1,7 @@
 {
+	"testedOn": {
+		"next": "16.5.1"
+	},
 	"events": [
 		{
 			"type": "build-started",

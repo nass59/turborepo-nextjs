@@ -31,6 +31,8 @@ type Props = {
 	steps: ResolvedStep[];
 	trace: Trace;
 	vocabulary: Vocabulary;
+	/** The event type that starts a run, if the Trace holds several: a live Run's Steps are timed by it. */
+	runStart?: string;
 	/** Highlighted lines of the Demo code: each token with its light and dark colors. */
 	code: { text: string; style?: Record<string, string> }[][];
 	codePath: string;
@@ -67,7 +69,7 @@ export function ExperimentView(props: Props) {
 	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, sources, live } = props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
-	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary);
+	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary, props.runStart);
 	const showingRun = run.status === "done" && run.shown;
 	const { trace, steps } = showingRun ? run : props;
 	const step = steps[n - 1] ?? steps[0];

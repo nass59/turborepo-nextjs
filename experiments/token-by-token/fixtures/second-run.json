@@ -1,4 +1,7 @@
 {
+	"testedOn": {
+		"ai": "7.1.5"
+	},
 	"events": [
 		{
 			"type": "prompt-sent",
@@ -9,312 +12,284 @@
 			}
 		},
 		{
-			"type": "chunk",
-			"t": 631.3,
+			"type": "first-chunk",
+			"t": 983.6,
 			"data": {
-				"text": "As"
+				"text": "One"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 634.8,
-			"data": {
-				"text": " the"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 639.2,
+			"t": 984,
 			"data": {
 				"text": " storm"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 644.5,
+			"t": 993.7,
 			"data": {
-				"text": " r"
+				"text": "y"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 652.1,
+			"t": 997.7,
 			"data": {
-				"text": "aged"
+				"text": " night"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 672.9,
-			"data": {
-				"text": " outside"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 673,
+			"t": 1005.8,
 			"data": {
 				"text": ","
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 692.8,
-			"data": {
-				"text": " the"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 693.1,
-			"data": {
-				"text": " lighthouse"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 693.3,
-			"data": {
-				"text": " keeper"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 707.6,
-			"data": {
-				"text": " noticed"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 707.8,
+			"t": 1012.3,
 			"data": {
 				"text": " a"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 714.6,
+			"t": 1017.1,
+			"data": {
+				"text": " lonely"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1024.8,
+			"data": {
+				"text": " lighthouse"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1029.2,
+			"data": {
+				"text": " keeper"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1035.2,
+			"data": {
+				"text": " noticed"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1042.7,
+			"data": {
+				"text": " a"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1043.3,
 			"data": {
 				"text": " faint"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 719.3,
-			"data": {
-				"text": ","
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 725.8,
+			"t": 1050.6,
 			"data": {
 				"text": " flick"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 731.2,
+			"t": 1053.8,
 			"data": {
-				"text": "ering"
+				"text": "er"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 749.8,
+			"t": 1089.9,
 			"data": {
-				"text": " light at"
+				"text": " of"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 750.2,
+			"t": 1091.8,
 			"data": {
-				"text": " the edge"
+				"text": " a"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 758.8,
+			"t": 1091.9,
 			"data": {
-				"text": " of the"
+				"text": " ship’s"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 766.3,
+			"t": 1092.7,
 			"data": {
-				"text": " rocky cliffs"
+				"text": " light on"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 772.4,
+			"t": 1092.8,
 			"data": {
-				"text": "—someone"
+				"text": " the horizon"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 787.4,
+			"t": 1096.3,
 			"data": {
-				"text": " or something"
+				"text": ", but"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 794.5,
+			"t": 1098,
 			"data": {
-				"text": " was trying"
+				"text": " it vanished"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 805.2,
+			"t": 1103.6,
 			"data": {
-				"text": " to signal him"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 813.7,
-			"data": {
-				"text": ". When he"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 814.8,
-			"data": {
-				"text": " ventured out into"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 834,
-			"data": {
-				"text": " the howling"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 839.3,
-			"data": {
-				"text": " wind, he"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 957.8,
-			"data": {
-				"text": " found no one"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 958.1,
-			"data": {
-				"text": " there, only a"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 958.3,
-			"data": {
-				"text": " small, wet,"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 958.5,
-			"data": {
-				"text": " feathered creature trembling"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 958.7,
-			"data": {
-				"text": " on the rocks, whisper"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 958.9,
-			"data": {
-				"text": "ing, \"Help us"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 959.1,
-			"data": {
-				"text": ".\" That night, the"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 959.2,
-			"data": {
-				"text": " lighthouse’s light flickered violently"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 959.3,
-			"data": {
-				"text": ", and the"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1112.1,
-			"data": {
-				"text": " next morning, the keeper found"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1112.5,
-			"data": {
-				"text": " the bird gone but a trail of"
+				"text": " before he"
 			}
 		},
 		{
 			"type": "chunk",
 			"t": 1112.7,
 			"data": {
-				"text": " tiny"
+				"text": " could warn"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1112.8,
+			"t": 1117.6,
 			"data": {
-				"text": ", glowing footprints leading down the cliff"
+				"text": " anyone. That"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1113,
+			"t": 1128.6,
 			"data": {
-				"text": "side into the dark ocean."
+				"text": " very night,"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1135.9,
+			"data": {
+				"text": " the ship was"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1142.3,
+			"data": {
+				"text": " wrecked on"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1159.7,
+			"data": {
+				"text": " the treacher"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1411.7,
+			"data": {
+				"text": "ous rocks,"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1411.9,
+			"data": {
+				"text": " sinking into the dark"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1412,
+			"data": {
+				"text": " waters forever. Now"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1412.2,
+			"data": {
+				"text": ", on stormy"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1412.4,
+			"data": {
+				"text": " nights, villagers say a"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1412.6,
+			"data": {
+				"text": " ghostly lighthouse keeper’s"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1412.7,
+			"data": {
+				"text": " light still appears in the"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1412.9,
+			"data": {
+				"text": " fog, guiding lost ships to"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1413,
+			"data": {
+				"text": " their doom with"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1413,
+			"data": {
+				"text": " a haunting glow."
 			}
 		},
 		{
 			"type": "text-end",
-			"t": 1114.3,
+			"t": 1414,
 			"data": {
-				"chunks": 42
+				"chunks": 38
 			}
 		},
 		{
 			"type": "finish",
-			"t": 1132.7,
+			"t": 1431.7,
 			"data": {
 				"inputTokens": 20,
-				"outputTokens": 112
+				"outputTokens": 89
 			}
 		}
 	]

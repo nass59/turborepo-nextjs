@@ -64,6 +64,7 @@ const experiment: Experiment = {
 	},
 	steps: [
 		{
+			id: "recipes",
 			title: "One dish, two recipes",
 			text: "The Demo is a Next.js app with one sales report written twice, as `route.ts` and `route.go`. With the `experimental.goRoutes` option on, the build compiles every `route.go` into one Go executable. Go is needed to build the app, not to run it.",
 			notice:
@@ -74,6 +75,7 @@ const experiment: Experiment = {
 			docs: [docs.setup, docs.convention, docs.deployment],
 		},
 		{
+			id: "opens",
 			title: "The kitchen opens",
 			text: "`next start` serves the build. Node.js owns the port and takes every request, like a head cook at the pass. The Go executable isn't running yet: Next.js starts it when a Go route gets its first request.",
 			anchor: "server-ready",
@@ -82,6 +84,7 @@ const experiment: Experiment = {
 			docs: [docs.nextStart, docs.errors],
 		},
 		{
+			id: "ts-report",
 			title: "The head cook's report",
 			text: "The first request goes to `/api/ts/report`. Its handler runs inside Node.js. It invents 100,000 orders, totals them per product and returns the five best sellers as JSON.",
 			anchor: "ts-answered",
@@ -91,6 +94,7 @@ const experiment: Experiment = {
 			docs: [docs.routeTs],
 		},
 		{
+			id: "grill",
 			title: "The grill lights up",
 			text: "Now the same report from `/api/go/report`. Next.js starts the Go executable and forwards the request to it. The handler is a plain `GET(w, r)` function from Go's `net/http` package, with no web framework.",
 			anchor: "go-answered",
@@ -99,6 +103,7 @@ const experiment: Experiment = {
 			docs: [docs.methods, docs.errors],
 		},
 		{
+			id: "plates",
 			title: "Two identical plates",
 			text: "The two routes return the same five products, with the same units and the same totals. The Go answer is one byte longer, because Go's JSON encoder ends its output with a newline.",
 			notice: "Only the language changed: same orders, same sums, same answer.",
@@ -108,6 +113,7 @@ const experiment: Experiment = {
 			docs: [docs.post],
 		},
 		{
+			id: "ts-batch",
 			title: "200 tickets for the stove",
 			text: "Each route now gets 200 requests, one after another, after 20 to warm up. While Node.js answers `route.ts`, the record script reads the CPU time its process spent from Linux's `/proc` files.",
 			notice: "CPU time counts the work, not the waiting: it is the gas each station burned.",
@@ -117,6 +123,7 @@ const experiment: Experiment = {
 			docs: [docs.routeTs],
 		},
 		{
+			id: "go-batch",
 			title: "Same plates, less gas",
 			text: "Then 200 requests to `route.go`. Its total counts the Go executable and the CPU Node.js spends forwarding each request. A head cook burns no gas passing a ticket, but Node.js spends CPU forwarding. Even so, the Go route spent less CPU time in all.",
 			notice:

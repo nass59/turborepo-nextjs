@@ -31,6 +31,7 @@ export async function startRun(
 	slug: string,
 	steps: Step[],
 	vocabulary: Vocabulary,
+	runStart?: string,
 ): Promise<ReplaySignal | { trace: Trace; steps: ResolvedStep[] }> {
 	const res = await fetch(`/api/run/${slug}`, { cache: "no-store" });
 
@@ -52,21 +53,21 @@ export async function startRun(
 
 	const trace = parseTrace({ events: lines }, vocabulary);
 
-	return { trace, steps: resolveSteps(steps, trace, vocabulary) };
+	return { trace, steps: resolveSteps(steps, trace, vocabulary, runStart) };
 }
 
 /**
  * A visitor's live Run of the Demo: idle, running, failed with a message, or done with its own
  * Trace, which the visitor can show or hide against the Reference Trace.
  */
-export function useLiveRun(slug: string, steps: Step[], vocabulary: Vocabulary) {
+export function useLiveRun(slug: string, steps: Step[], vocabulary: Vocabulary, runStart?: string) {
 	const [run, setRun] = useState<LiveRun>({ status: "idle" });
 
 	const start = async () => {
 		setRun({ status: "running" });
 
 		try {
-			const result = await startRun(slug, steps, vocabulary);
+			const result = await startRun(slug, steps, vocabulary, runStart);
 			setRun(
 				"replay" in result
 					? { status: "replay", reason: result.replay }

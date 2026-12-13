@@ -1,4 +1,7 @@
 {
+	"testedOn": {
+		"next": "16.5.1"
+	},
 	"events": [
 		{
 			"type": "request-start",
@@ -9,7 +12,7 @@
 		},
 		{
 			"type": "shell-received",
-			"t": 4.5,
+			"t": 5.7,
 			"data": {
 				"bytes": 974,
 				"product": "Mechanical keyboard, 89 €",
@@ -18,17 +21,17 @@
 		},
 		{
 			"type": "hole-received",
-			"t": 608.1,
+			"t": 615.7,
 			"data": {
-				"bytes": 9434,
-				"stock": "18 left in stock"
+				"bytes": 9432,
+				"stock": "3 left in stock"
 			}
 		},
 		{
 			"type": "response-end",
-			"t": 608.7,
+			"t": 617.3,
 			"data": {
-				"bytes": 9448
+				"bytes": 9446
 			}
 		}
 	]

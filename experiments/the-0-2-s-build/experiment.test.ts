@@ -4,7 +4,7 @@ import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 
-const { steps, vocabulary } = experiment;
+const { steps, vocabulary, runStart } = experiment;
 const events = referenceTrace.events;
 
 describe("Trace contract on The 0.2 s build", () => {
@@ -25,17 +25,36 @@ describe("Trace contract on The 0.2 s build", () => {
 	});
 
 	it("anchors every Step on the Reference Trace", () => {
-		const resolved = resolveSteps(steps, parseTrace(referenceTrace, vocabulary), vocabulary);
+		const resolved = resolveSteps(
+			steps,
+			parseTrace(referenceTrace, vocabulary),
+			vocabulary,
+			runStart,
+		);
 
 		expect(resolved.map((s) => events[s.at]?.type)).toEqual(steps.map((s) => s.anchor));
 	});
 
 	it("resolves the same Steps against a second recording with different timings", () => {
-		const first = resolveSteps(steps, parseTrace(referenceTrace, vocabulary), vocabulary);
+		const first = resolveSteps(steps, parseTrace(referenceTrace, vocabulary), vocabulary, runStart);
 
-		const second = resolveSteps(steps, parseTrace(secondRun, vocabulary), vocabulary);
+		const second = resolveSteps(steps, parseTrace(secondRun, vocabulary), vocabulary, runStart);
 
 		expect(second.map((s) => s.at)).toEqual(first.map((s) => s.at));
 		expect(second.at(-1)?.values).not.toEqual(first.at(-1)?.values);
+	});
+
+	it("times FULL TURBO in So far from its own run's start, not the recording's", () => {
+		const turbo = events.find((e) => e.type === "full-turbo");
+
+		const resolved = resolveSteps(
+			steps,
+			parseTrace(referenceTrace, vocabulary),
+			vocabulary,
+			runStart,
+		);
+		const value = resolved.at(-2)?.values.find((v) => v.type === "full-turbo");
+
+		expect(value?.t).toBe(turbo?.data.ms);
 	});
 });

@@ -22,7 +22,7 @@ function at(recording: unknown, n: number) {
 }
 
 const draw = (n: number) => renderToStaticMarkup(<Campfire {...at(referenceTrace, n)} />);
-const firstChunk = referenceTrace.events.find((e) => e.type === "chunk");
+const firstChunk = referenceTrace.events.find((e) => e.type === "first-chunk");
 
 describe("campfire", () => {
 	it("hears nothing before the first chunk arrives", () => {
@@ -48,6 +48,12 @@ describe("campfire", () => {
 
 		expect(now).toEqual(["The pause"]);
 		expect(later).toContain("The tally");
+	});
+
+	it("shows the pause in the scene until the first chunk, then lets the story flow", () => {
+		const waiting = [0, 1, 2].map((n) => story(at(referenceTrace, n)).waiting);
+
+		expect(waiting).toEqual([true, true, false]);
 	});
 
 	it("plays every chunk back in recorded order, starting with no delay", () => {

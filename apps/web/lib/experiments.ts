@@ -43,10 +43,10 @@ export function getExperiment(slug: string) {
 		return undefined;
 	}
 
-	const { vocabulary, steps } = entry.experiment;
+	const { vocabulary, steps, runStart } = entry.experiment;
 	const trace = parseTrace(entry.trace, vocabulary);
 
-	return { ...entry, trace, steps: resolveSteps(steps, trace, vocabulary) };
+	return { ...entry, trace, steps: resolveSteps(steps, trace, vocabulary, runStart) };
 }
 
 /** Every Experiment as a link, newest first. */

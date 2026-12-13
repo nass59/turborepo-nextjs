@@ -1,6 +1,9 @@
 import type { Behind } from "@workspace/design-system/components/behind-the-scene";
-import type { TraceEvent, VisualizationProps } from "@workspace/trace";
+import { stepIndex, type TraceEvent, type VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
+
+/** The position of the Step with this id; throws on a typo. */
+export const stepAt = (id: string) => stepIndex(experiment.steps, id);
 
 export const ms = (t: number) => `${Math.round(t)} ms`;
 
@@ -21,7 +24,7 @@ export type Heard = { text: string; t: number; delay: number; shown: boolean };
  */
 export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const { events } = trace;
-	const stage = experiment.steps.findIndex((s) => s.title === step.title);
+	const stage = step.index;
 	const find = (type: string) => events.find((e) => e.type === type);
 	// O(n) in events to build, then O(1) per lookup; n is about 50 per Trace.
 	const indexOf = new Map(events.map((e, i) => [e, i]));
@@ -29,19 +32,19 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const prompt = find("prompt-sent");
 	const end = find("text-end");
 	const finish = find("finish");
-	const chunks = events.filter((e) => e.type === "chunk");
+	const chunks = events.filter((e) => e.type === "first-chunk" || e.type === "chunk");
 	const firstT = chunks[0]?.t ?? 0;
 	const lastT = end?.t ?? chunks.at(-1)?.t ?? firstT;
 	// Chunks play back at their real pace, sped up only if the Run took longer than PLAYBACK_MS.
 	const speed = Math.max(1, (lastT - firstT) / PLAYBACK_MS);
-	// The "chunk after chunk" Step shares the first chunk's instant; it plays the rest of the story.
-	const playing = stage === 2;
+	// The "chunk after chunk" Step lands on the second chunk; it plays the rest of the story.
+	const playing = stage === stepAt("chunks");
 
 	const heard: Heard[] = chunks.map((e, i) => ({
 		text: str(e, "text"),
 		t: e.t,
 		delay: playing && i > 0 ? Math.round((e.t - firstT) / speed) : 0,
-		shown: seen(e) || stage >= 2,
+		shown: seen(e) || stage >= stepAt("chunks"),
 	}));
 
 	const now = events[step.at]?.t ?? 0;
@@ -61,7 +64,9 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		firstT,
 		lastT,
 		streamMs: lastT - firstT,
-		speaking: stage === 1 || playing,
+		speaking: stage === stepAt("first-token") || playing,
+		// The pause before the first token: from the request until the first chunk is heard.
+		waiting: stage <= stepAt("first-token"),
 		quiet: seen(end),
 		inputTokens,
 		outputTokens,
@@ -83,18 +88,28 @@ function behindOf(
 	outputTokens: number,
 ): Behind[] {
 	return [
-		{ scene: "The listener's request", real: "the prompt", value: "", from: 0 },
-		{ scene: "The ranger", real: "your app's server", value: "streamText", from: 0 },
-		{ scene: "The tent of stories", real: "AI Gateway", value: "", from: 0 },
-		{ scene: "The book's title", real: "the model", value: model, from: 0 },
-		{ scene: "The pause", real: "time to first token", value: ms(firstT), from: 1 },
-		{ scene: "Each breath", real: "one chunk of text", value: `${chunks} chunks`, from: 2 },
-		{ scene: "Falling quiet", real: "the last chunk", value: ms(lastT), from: 3 },
+		{ scene: "The listener's request", real: "the prompt", value: "", from: stepAt("prompt") },
+		{ scene: "The ranger", real: "your app's server", value: "streamText", from: stepAt("prompt") },
+		{ scene: "The tent of stories", real: "AI Gateway", value: "", from: stepAt("prompt") },
+		{ scene: "The book's title", real: "the model", value: model, from: stepAt("prompt") },
+		{
+			scene: "The pause",
+			real: "time to first token",
+			value: ms(firstT),
+			from: stepAt("first-token"),
+		},
+		{
+			scene: "Each breath",
+			real: "one chunk of text",
+			value: `${chunks} chunks`,
+			from: stepAt("chunks"),
+		},
+		{ scene: "Falling quiet", real: "the last chunk", value: ms(lastT), from: stepAt("ends") },
 		{
 			scene: "The tally",
 			real: "usage, in tokens",
 			value: `${inputTokens} in · ${outputTokens} out`,
-			from: 4,
+			from: stepAt("tally"),
 		},
 	];
 }

@@ -6,7 +6,7 @@ import { SceneWithPanel } from "@workspace/design-system/components/behind-the-s
 import { Key } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
-import { ms, story, TURN_MS, WALK } from "./story";
+import { ms, stepAt, story, TURN_MS, WALK } from "./story";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -480,7 +480,7 @@ export default function Store(props: VisualizationProps) {
 							</Walk>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.customer} on={stage === 0}>
+						<Say at={SAYS.customer} on={stage === stepAt("request")}>
 							Do you still have this one in stock?
 						</Say>
 						{/* "One moment" is said at the counter just before leaving: it fades as the clerk walks off. */}
@@ -492,12 +492,12 @@ export default function Store(props: VisualizationProps) {
 						<Say at={SAYS.rack} delay={WALK * 2} on={away}>
 							<span className="text-[var(--shop-fallback)]">{fallback}</span>
 						</Say>
-						<Say at={SAYS.clerk} delay={wait} on={holeIn && stage === 3}>
+						<Say at={SAYS.clerk} delay={wait} on={holeIn && stage === stepAt("hole")}>
 							<b className="rounded bg-primary/40 px-1">
 								{inStock ? `Here's one: ${stock}` : `Sorry, ${stock}`}
 							</b>
 						</Say>
-						<Say at={SAYS.customer} on={stage === 4}>
+						<Say at={SAYS.customer} on={stage === stepAt("response")}>
 							{inStock ? "Great, I'll take it!" : "Oh well, thanks!"}
 						</Say>
 					</div>

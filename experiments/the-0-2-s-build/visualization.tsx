@@ -6,7 +6,7 @@ import { SceneWithPanel } from "@workspace/design-system/components/behind-the-s
 import { Key, Say } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
-import { type Line, ms, story } from "./story";
+import { type Line, ms, stepAt, story } from "./story";
 
 // World units: x along the workshop, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -460,7 +460,7 @@ export default function Workshop(props: VisualizationProps) {
 							<g dangerouslySetInnerHTML={html(ART.room + ART.back)} />
 							<Clock
 								done={runs[run - 1]?.done ?? false}
-								ms={stage === 0 ? 0 : (runs[run - 1]?.ms ?? 0)}
+								ms={stage === stepAt("fingerprint") ? 0 : (runs[run - 1]?.ms ?? 0)}
 								run={run}
 							/>
 							<g className="ws-remote" dangerouslySetInnerHTML={html(screenText(stored))} />
@@ -477,7 +477,8 @@ export default function Workshop(props: VisualizationProps) {
 								className="motion-reduce:animate-none"
 								dangerouslySetInnerHTML={html(PRESS.laptop)}
 								style={{
-									animation: stage === 1 ? "ws-pump 380ms ease-in-out infinite" : undefined,
+									animation:
+										stage === stepAt("cold") ? "ws-pump 380ms ease-in-out infinite" : undefined,
 								}}
 							/>
 							<g
@@ -487,7 +488,11 @@ export default function Workshop(props: VisualizationProps) {
 							/>
 							<Boxes
 								at={ART.laptopBench}
-								kinds={stage === 0 ? tasks.map(() => "planned") : laptopBench.map((b) => b.kind)}
+								kinds={
+									stage === stepAt("fingerprint")
+										? tasks.map(() => "planned")
+										: laptopBench.map((b) => b.kind)
+								}
 								slide={SLIDE.laptop}
 								tasks={tasks}
 							/>
@@ -502,32 +507,38 @@ export default function Workshop(props: VisualizationProps) {
 								<path
 									className={`iso-line ws-flow ${motion}`}
 									d={UPLOAD}
-									style={{ opacity: stage === 2 ? 1 : 0, transition: "opacity 300ms ease" }}
+									style={{
+										opacity: stage === stepAt("saved") ? 1 : 0,
+										transition: "opacity 300ms ease",
+									}}
 								/>
 								<path
 									className={`iso-line ws-flow ${motion}`}
 									d={DOWNLOAD}
-									style={{ opacity: stage === 5 ? 1 : 0, transition: "opacity 300ms ease" }}
+									style={{
+										opacity: stage === stepAt("remote-hit") ? 1 : 0,
+										transition: "opacity 300ms ease",
+									}}
 								/>
 							</g>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.laptop} on={stage === 0}>
+						<Say at={SAYS.laptop} on={stage === stepAt("fingerprint")}>
 							First, a label for every part.
 						</Say>
-						<Say at={SAYS.laptop} on={stage === 1}>
+						<Say at={SAYS.laptop} on={stage === stepAt("cold")}>
 							No box with this label. I'll build it.
 						</Say>
-						<Say at={SAYS.remote} on={stage === 2}>
+						<Say at={SAYS.remote} on={stage === stepAt("saved")}>
 							A copy for the shared store!
 						</Say>
-						<Say at={SAYS.laptop} on={stage === 3}>
+						<Say at={SAYS.laptop} on={stage === stepAt("local-hit")}>
 							I know this label! No building.
 						</Say>
-						<Say at={SAYS.laptop} on={stage === 4}>
+						<Say at={SAYS.laptop} on={stage === stepAt("full-turbo")}>
 							Every box was on the shelf. Done!
 						</Say>
-						<Say at={SAYS.ci} on={stage === 5}>
+						<Say at={SAYS.ci} on={stage === stepAt("remote-hit")}>
 							My shelf is empty, but the shared store has the boxes.
 						</Say>
 					</div>

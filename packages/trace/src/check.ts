@@ -2,19 +2,25 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type Experiment, parseTrace, resolveSteps } from "./index.ts";
+import { type Experiment, parseTrace, resolveSteps, type Step } from "./index.ts";
 import { writingProblems } from "./writing.ts";
 
 const FRAMEWORKS = ["next", "turbo", "ai"];
 const INTRO_MAX = 240;
 
-/** Load an Experiment package: its definition, Reference Trace, Demo code and Tested On versions. */
+/**
+ * Load an Experiment package: its definition, Reference Trace, Demo code, and the Tested On
+ * versions its Reference Trace was recorded with.
+ */
 export async function loadExperiment(dir: string) {
 	const experiment = await importExperiment(dir);
-	const trace: unknown = JSON.parse(readFileSync(join(dir, "reference-trace.json"), "utf8"));
+	const trace = parseTrace(
+		JSON.parse(readFileSync(join(dir, "reference-trace.json"), "utf8")),
+		experiment.vocabulary,
+	);
 	const code = readFileSync(join(dir, experiment.code), "utf8");
 
-	return { experiment, trace, code, testedOn: testedOn(dir) };
+	return { experiment, trace, code, testedOn: trace.testedOn ?? {} };
 }
 
 async function importExperiment(dir: string): Promise<Experiment> {
@@ -67,6 +73,35 @@ export function testedOn(dir: string): Record<string, string> {
 	return versions;
 }
 
+/** Every id more than one Step uses. O(n) in Steps. */
+export function duplicateStepIds(steps: Pick<Step, "id">[]): string[] {
+	const seen = new Set<string>();
+	const repeated = new Set<string>();
+
+	for (const { id } of steps) {
+		(seen.has(id) ? repeated : seen).add(id);
+	}
+
+	return [...repeated];
+}
+
+/** Whether the Reference Trace was recorded with the framework versions installed now. */
+export function testedOnProblems(
+	recorded: Record<string, string> | undefined,
+	installed: Record<string, string>,
+): string[] {
+	if (!recorded) {
+		return ["Reference Trace has no Tested On: run `record` to re-record it"];
+	}
+
+	return Object.entries(installed)
+		.filter(([name, version]) => recorded[name] !== version)
+		.map(
+			([name, version]) =>
+				`Reference Trace was recorded with ${name}@${recorded[name] ?? "nothing"}, but ${name}@${version} is installed: run \`record\` again`,
+		);
+}
+
 async function sourceStatus(url: string) {
 	const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(15_000) });
 
@@ -76,12 +111,18 @@ async function sourceStatus(url: string) {
 /** Every problem that should block an Experiment from merging. Empty means it passes. */
 export async function checkExperiment(dir: string): Promise<string[]> {
 	const problems: string[] = [];
-	const { experiment, trace, code, testedOn } = await loadExperiment(dir);
+	const { experiment, trace, code } = await loadExperiment(dir);
 
 	try {
-		resolveSteps(experiment.steps, parseTrace(trace, experiment.vocabulary), experiment.vocabulary);
+		resolveSteps(experiment.steps, trace, experiment.vocabulary, experiment.runStart);
 	} catch (error) {
 		problems.push(`Reference Trace: ${error instanceof Error ? error.message : String(error)}`);
+	}
+
+	problems.push(...testedOnProblems(trace.testedOn, testedOn(dir)));
+
+	for (const id of duplicateStepIds(experiment.steps)) {
+		problems.push(`Steps: more than one Step has the id "${id}"`);
 	}
 
 	// ponytail: a character cap, so the intro stays readable at a glance; the Steps carry the detail.
@@ -119,7 +160,7 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 		),
 	);
 	console.log(
-		`Tested On: ${Object.entries(testedOn)
+		`Tested On: ${Object.entries(trace.testedOn ?? {})
 			.map(([n, v]) => `${n}@${v}`)
 			.join(", ")}`,
 	);
