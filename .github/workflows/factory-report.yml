@@ -6,6 +6,11 @@ on:
     - cron: "0 8 * * 1"
   workflow_dispatch:
 
+# A manual run next to the Monday one waits, then finds this week already posted.
+concurrency:
+  group: factory-report
+  cancel-in-progress: false
+
 permissions:
   actions: read
   contents: read
