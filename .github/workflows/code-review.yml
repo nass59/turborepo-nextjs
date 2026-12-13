@@ -1,71 +1,106 @@
 name: Code review
 
-# Claude reviews every pull request before it can merge (a required check on main): a bug or
-# security finding fails the check, nits only comment. Retest pull requests skip it: they change
-# only versions and Reference Traces, which CI checks.
+# Claude reviews every pull request before it can merge: a bug or security finding fails the
+# "Code review" commit status (a required check on main), nits only comment. Retest pull requests
+# skip it: they change only versions and Reference Traces, which CI checks.
+#
+# pull_request_target runs this file as it is on main, never a pull request's copy, so a pull
+# request can't edit its way past the review. The pull request's code is only read, never run.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
   # Draft and Retest start it on their branch: a pull request opened with GITHUB_TOKEN starts no workflow.
   workflow_dispatch:
 
 concurrency:
-  group: code-review-${{ github.head_ref || github.ref_name }}
+  group: code-review-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
   contents: read
   pull-requests: write
+  statuses: write
   id-token: write
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  STATUS: Code review
 
 jobs:
   review:
-    name: Code review
+    name: Review
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Which pull request?
         id: pr
         env:
           NUMBER: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          # Empty on workflow_dispatch, which only someone with write access (or this repo's workflows) can start.
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
         run: |
           set -euo pipefail
           n=${NUMBER:-$(gh pr view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json number --jq .number)}
-          IFS=$'\t' read -r head sha author fork < <(gh pr view "$n" --repo "$GITHUB_REPOSITORY" \
-            --json headRefName,headRefOid,author,isCrossRepository \
-            --jq '[.headRefName, .headRefOid, .author.login, .isCrossRepository] | @tsv')
-          skip=false
-          # Only the Retest workflow's own branches: anyone can name a branch retest/.
-          if [[ "$head" == retest/* && "$author" == "app/github-actions" && "$fork" == "false" ]]; then
-            skip=true
+          IFS=$'\t' read -r head sha author fork repo < <(gh pr view "$n" --repo "$GITHUB_REPOSITORY" \
+            --json headRefName,headRefOid,author,isCrossRepository,headRepository,headRepositoryOwner \
+            --jq '[.headRefName, .headRefOid, .author.login, .isCrossRepository, "\(.headRepositoryOwner.login)/\(.headRepository.name)"] | @tsv')
+          # Only the owner, collaborators and this repo's own workflows get a review without asking:
+          # anyone else's pull request waits for the maintainer's safe-to-review label.
+          trusted=false
+          case "${ASSOCIATION:-DISPATCH}" in OWNER|MEMBER|COLLABORATOR|DISPATCH) trusted=true ;; esac
+          [[ "$author" == "app/github-actions" ]] && trusted=true
+          labels=$(gh pr view "$n" --repo "$GITHUB_REPOSITORY" --json labels --jq '[.labels[].name] | join(",")')
+          run=review
+          if [[ "$ACTION" == "labeled" && "$LABEL" != "safe-to-review" ]]; then
+            run=none
+          elif [[ "$head" == retest/* && "$author" == "app/github-actions" && "$fork" == "false" ]]; then
+            run=pass
             echo "Retest pull request: no review needed."
+          elif [[ "$trusted" == "false" && ",$labels," != *",safe-to-review,"* ]]; then
+            run=wait
           fi
           {
             echo "number=$n"
             echo "sha=$sha"
-            echo "skip=$skip"
+            echo "repo=$repo"
+            echo "run=$run"
             echo "start=$(date -u +%FT%TZ)"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Set the status
+        if: steps.pr.outputs.run != 'none'
+        env:
+          SHA: ${{ steps.pr.outputs.sha }}
+          RUN: ${{ steps.pr.outputs.run }}
+        run: |
+          case "$RUN" in
+            pass) state=success; text="Retest pull request: no review needed" ;;
+            wait) state=pending; text="Waiting for the maintainer's safe-to-review label" ;;
+            *) state=pending; text="Claude is reviewing" ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$state" -f context="$STATUS" \
+            -f description="$text" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
       # The review's rules come from main, the code under review from pr/: a pull request
       # can't rewrite the instructions it is reviewed by.
       - uses: actions/checkout@v5
-        if: steps.pr.outputs.skip != 'true'
+        if: steps.pr.outputs.run == 'review'
         with:
           ref: main
           persist-credentials: false
 
       - uses: actions/checkout@v5
-        if: steps.pr.outputs.skip != 'true'
+        if: steps.pr.outputs.run == 'review'
         with:
+          repository: ${{ steps.pr.outputs.repo }}
           ref: ${{ steps.pr.outputs.sha }}
           path: pr
           persist-credentials: false
 
       - uses: anthropics/claude-code-action@v1
-        if: steps.pr.outputs.skip != 'true'
+        if: steps.pr.outputs.run == 'review'
         with:
           # Either one: an API key, or a token from `claude setup-token`.
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -81,9 +116,10 @@ jobs:
 
       # The skill ends with one summary comment whose second line is the verdict.
       - name: Verdict
-        if: steps.pr.outputs.skip != 'true'
+        if: steps.pr.outputs.run == 'review'
         env:
           NUMBER: ${{ steps.pr.outputs.number }}
+          SHA: ${{ steps.pr.outputs.sha }}
           START: ${{ steps.pr.outputs.start }}
         run: |
           set -euo pipefail
@@ -92,7 +128,23 @@ jobs:
             | last | .body // ""')
           verdict=$(printf '%s\n' "$body" | sed -n 2p | tr -d '\r')
           case "$verdict" in
-            "Verdict: pass") echo "No bug or security finding." ;;
-            "Verdict: block") echo "::error::The review found a bug or security issue: see its comment on the pull request."; exit 1 ;;
-            *) echo "::error::The review posted no verdict."; exit 1 ;;
+            "Verdict: pass") state=success; text="No bug or security finding" ;;
+            "Verdict: block") state=failure; text="A bug or security issue: see the review comment" ;;
+            *) state=error; text="The review posted no verdict" ;;
           esac
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$state" -f context="$STATUS" \
+            -f description="$text" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "$text"
+          [[ "$state" == success ]]
+
+      # A crash before the verdict must not leave the status pending forever.
+      - name: Mark a failed review
+        if: failure() && steps.pr.outputs.run == 'review'
+        env:
+          SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq "[.statuses[] | select(.context == env.STATUS)][0].state")
+          if [[ "$state" == pending ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=error -f context="$STATUS" \
+              -f description="The review failed to run" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
