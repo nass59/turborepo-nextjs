@@ -1,6 +1,6 @@
 # 0003: Use Biome for Linting and Formatting
 
-**Status:** Accepted
+**Status:** Superseded: lint and format moved to Vite+ (`vp check`) in [#117](https://github.com/nass59/turborepo-nextjs/pull/117)
 **Date:** 2025-01-25
 **Deciders:** Development Team
 

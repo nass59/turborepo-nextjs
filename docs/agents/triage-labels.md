@@ -10,7 +10,7 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
 | `wontfix`                  | `wontfix`            | Will not be actioned                     |
 
-`triage-proposed` is not a triage role: the daily Source triage (`.claude/skills/source-triage`) adds it to each issue that has its proposal comment (the agent itself only comments), and the issue keeps `needs-triage` until the maintainer confirms.
+`triage-proposed` is not a triage role: the Source triage workflow adds it to each issue that has the agent's proposal comment (the agent, following `.claude/skills/source-triage`, only comments), and the issue keeps `needs-triage` until the maintainer confirms.
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 

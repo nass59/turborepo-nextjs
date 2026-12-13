@@ -2,7 +2,7 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-This repo is **single-context**: one `CONTEXT.md` and one `docs/adr/` at the repo root cover the whole monorepo (`apps/web`, `apps/storybook`, `packages/*`).
+This repo is **single-context**: one `CONTEXT.md` and one `docs/adr/` at the repo root cover the whole monorepo (`apps/web`, `apps/storybook`, `experiments/*`, `packages/*`).
 
 ## Before exploring, read these
 
