@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="684" viewBox="0 0 1400 684" role="img" aria-label="The Factory">
+<title>The Factory</title>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8b949e"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3fb950"/></marker>
+  <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f0b72f"/></marker>
+</defs>
+<rect width="1400" height="684" rx="16" fill="#0d1117"/>
+<text x="40" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e6edf3" text-anchor="start">The Factory</text>
+<text x="40" y="76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#8b949e" text-anchor="start">From an official Source to a merged Experiment, then kept current. Each Station is one GitHub Actions workflow; agents draft, you merge.</text>
+<rect x="40" y="120" width="190" height="104" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="135.0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Sources</text>
+<text x="135.0" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">Next.js · Turborepo · React</text>
+<text x="135.0" y="185" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">Vercel · Claude</text>
+<text x="135.0" y="202" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">+ posts on X, by hand</text>
+<rect x="266" y="120" width="190" height="104" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<rect x="266" y="132" width="3" height="80" rx="1.5" fill="#58a6ff"/>
+<text x="361.0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Intake</text>
+<text x="361.0" y="167" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#58a6ff" text-anchor="middle">daily 06:00 · script</text>
+<text x="361.0" y="187" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">one needs-triage issue</text>
+<text x="361.0" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">per new item</text>
+<rect x="492" y="120" width="190" height="104" rx="10" fill="#161b22" stroke="#bc8cff" stroke-width="1.5"/>
+<rect x="492" y="132" width="3" height="80" rx="1.5" fill="#bc8cff"/>
+<text x="587.0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Triage</text>
+<text x="587.0" y="167" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#bc8cff" text-anchor="middle">daily 06:30 · Sonnet</text>
+<text x="587.0" y="187" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">comments a label proposal;</text>
+<text x="587.0" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">never sets a label</text>
+<rect x="718" y="120" width="190" height="104" rx="10" fill="#161b22" stroke="#f0b72f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="718" y="132" width="3" height="80" rx="1.5" fill="#f0b72f"/>
+<text x="813.0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Gate: confirm</text>
+<text x="813.0" y="167" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#f0b72f" text-anchor="middle">you</text>
+<text x="813.0" y="187" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">label the issue</text>
+<text x="813.0" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">ready-for-agent</text>
+<rect x="944" y="120" width="190" height="104" rx="10" fill="#161b22" stroke="#bc8cff" stroke-width="1.5"/>
+<rect x="944" y="132" width="3" height="80" rx="1.5" fill="#bc8cff"/>
+<text x="1039.0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Draft</text>
+<text x="1039.0" y="167" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#bc8cff" text-anchor="middle">daily 07:00 · Opus</text>
+<text x="1039.0" y="187" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">writes the Experiment and</text>
+<text x="1039.0" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">records its Trace, read-only</text>
+<rect x="1170" y="120" width="190" height="104" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<rect x="1170" y="132" width="3" height="80" rx="1.5" fill="#58a6ff"/>
+<text x="1265.0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Publish</text>
+<text x="1265.0" y="167" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#58a6ff" text-anchor="middle">second job · write token</text>
+<text x="1265.0" y="187" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">checks the patch, pushes</text>
+<text x="1265.0" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">draft/…, opens the PR</text>
+<path d="M230 172.0 H264" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M456 172.0 H490" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M682 172.0 H716" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M908 172.0 H942" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1134 172.0 H1168" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="926.0" y="164.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#f0b72f" text-anchor="middle">yes</text>
+<path d="M813.0 224 V254" fill="none" stroke="#f0b72f" stroke-width="1.6" marker-end="url(#o)"/>
+<rect x="733.0" y="256" width="160" height="28" rx="14" fill="#161b22" stroke="#30363d"/>
+<text x="813.0" y="275" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8b949e" text-anchor="middle">no → wontfix / needs-info</text>
+<rect x="1170" y="340" width="190" height="104" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<rect x="1170" y="352" width="3" height="80" rx="1.5" fill="#3fb950"/>
+<text x="1265.0" y="368" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">CI</text>
+<text x="1265.0" y="387" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#3fb950" text-anchor="middle">every pull request</text>
+<text x="1265.0" y="407" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">lint · types · build · tests</text>
+<text x="1265.0" y="424" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">check · boundaries · sherif</text>
+<rect x="944" y="340" width="190" height="104" rx="10" fill="#161b22" stroke="#f0b72f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="944" y="352" width="3" height="80" rx="1.5" fill="#f0b72f"/>
+<text x="1039.0" y="368" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Gate: merge</text>
+<text x="1039.0" y="387" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#f0b72f" text-anchor="middle">you</text>
+<text x="1039.0" y="407" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">review the draft</text>
+<text x="1039.0" y="424" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">and merge it</text>
+<rect x="718" y="340" width="190" height="104" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<rect x="718" y="352" width="3" height="80" rx="1.5" fill="#3fb950"/>
+<text x="813.0" y="368" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Ship</text>
+<text x="813.0" y="387" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#3fb950" text-anchor="middle">Vercel</text>
+<text x="813.0" y="407" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">deploys main</text>
+<path d="M1265.0 224 V338" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1170 392.0 H1136" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M944 392.0 H910" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="40" y="340" width="416" height="104" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<rect x="40" y="352" width="3" height="80" rx="1.5" fill="#58a6ff"/>
+<text x="248.0" y="368" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Report</text>
+<text x="248.0" y="387" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#58a6ff" text-anchor="middle">Mondays 08:00 · script</text>
+<text x="248.0" y="407" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">the week&#x27;s numbers from every Station&#x27;s runs,</text>
+<text x="248.0" y="424" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">posted on the pinned issue #211</text>
+<rect x="1170" y="540" width="190" height="104" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<rect x="1170" y="552" width="3" height="80" rx="1.5" fill="#58a6ff"/>
+<text x="1265.0" y="568" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Retest</text>
+<text x="1265.0" y="587" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#58a6ff" text-anchor="middle">daily 05:00 · script</text>
+<text x="1265.0" y="607" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">bumps framework versions,</text>
+<text x="1265.0" y="624" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">re-records every Trace</text>
+<path d="M1265.0 540 V446" fill="none" stroke="#3fb950" stroke-width="1.6" marker-end="url(#g)"/>
+<text x="1253.0" y="506" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#3fb950" text-anchor="end">only versions and Traces changed:</text>
+<text x="1253.0" y="522" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8b949e" text-anchor="end">a PR that merges itself once CI passes</text>
+<path d="M1170 592.0 H587.0 V226" fill="none" stroke="#f0b72f" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#o)"/>
+<text x="853.0" y="582.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#f0b72f" text-anchor="middle">anything else changed: a needs-triage issue</text>
+<rect x="40" y="550" width="12" height="12" rx="3" fill="#58a6ff"/>
+<text x="62" y="560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="start">script Station</text>
+<rect x="40" y="572" width="12" height="12" rx="3" fill="#bc8cff"/>
+<text x="62" y="582" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="start">agent Station (Claude)</text>
+<rect x="40" y="594" width="12" height="12" rx="3" fill="#3fb950"/>
+<text x="62" y="604" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="start">CI and Vercel</text>
+<rect x="40" y="616" width="12" height="12" rx="3" fill="#f0b72f"/>
+<text x="62" y="626" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="start">Gate: you decide</text>
+</svg>

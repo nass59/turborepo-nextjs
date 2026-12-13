@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="590" viewBox="0 0 1220 590" role="img" aria-label="How an Experiment works">
+<title>How an Experiment works</title>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8b949e"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3fb950"/></marker>
+  <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f0b72f"/></marker>
+</defs>
+<rect width="1220" height="590" rx="16" fill="#0d1117"/>
+<text x="40" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e6edf3" text-anchor="start">How an Experiment works</text>
+<text x="40" y="76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#8b949e" text-anchor="start">One package per Experiment. The site finds them all; a Run streams the real Demo&#x27;s Trace to the Visualization.</text>
+<rect x="40" y="104" width="540" height="300" rx="14" fill="none" stroke="#30363d" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="60" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" fill="#e6edf3" text-anchor="start">experiments/[slug]</text>
+<text x="232" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="start">one package per Experiment</text>
+<rect x="60" y="150" width="240" height="92" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="180.0" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">experiment.ts · story.ts</text>
+<text x="180.0" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">title, Steps, Sources</text>
+<rect x="320" y="150" width="240" height="92" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="440.0" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">visualization.tsx</text>
+<text x="440.0" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">the animated scene,</text>
+<text x="440.0" y="215" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">built on iso-kit</text>
+<rect x="60" y="290" width="240" height="92" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="180.0" y="318" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">reference-trace.json</text>
+<text x="180.0" y="338" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">the recorded Trace</text>
+<text x="180.0" y="355" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">+ Tested On versions</text>
+<rect x="320" y="290" width="240" height="92" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="440.0" y="318" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">run.ts · app/page.tsx</text>
+<text x="440.0" y="338" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">the Demo: the real code</text>
+<text x="440.0" y="355" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">the Experiment is about</text>
+<path d="M320 336 H302" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="310" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500" fill="#8b949e" text-anchor="middle">pnpm record</text>
+<rect x="60" y="450" width="240" height="92" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<rect x="60" y="462" width="3" height="68" rx="1.5" fill="#58a6ff"/>
+<text x="180.0" y="478" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">packages/trace</text>
+<text x="180.0" y="498" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">schema · Step resolution</text>
+<text x="180.0" y="515" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">· the shared check</text>
+<path d="M180 450 V384" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="190" y="422" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e" text-anchor="start">validates</text>
+<rect x="650" y="150" width="230" height="92" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<rect x="650" y="162" width="3" height="68" rx="1.5" fill="#58a6ff"/>
+<text x="765.0" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">registry.ts</text>
+<text x="765.0" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">generates the site&#x27;s</text>
+<text x="765.0" y="215" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">list of Experiments</text>
+<path d="M580 196 H648" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="950" y="150" width="230" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<rect x="950" y="162" width="3" height="68" rx="1.5" fill="#3fb950"/>
+<text x="1065.0" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">apps/web</text>
+<text x="1065.0" y="197" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#3fb950" text-anchor="middle">the site</text>
+<text x="1065.0" y="217" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">Next.js 16 on Vercel</text>
+<path d="M880 196 H948" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="650" y="450" width="230" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<rect x="650" y="462" width="3" height="68" rx="1.5" fill="#3fb950"/>
+<text x="765.0" y="478" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">/api/run/[slug]</text>
+<text x="765.0" y="498" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">BotID · 10 Runs a day</text>
+<text x="765.0" y="515" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e" text-anchor="middle">per visitor</text>
+<path d="M650 496 H610 V336 H562" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="600" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e" text-anchor="end">runs the Demo</text>
+<circle cx="1065" cy="496" r="46" fill="#161b22" stroke="#e6edf3" stroke-width="1.5"/>
+<text x="1065" y="501" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="middle">Visitor</text>
+<path d="M1065 448 V244" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="1077" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e" text-anchor="start">reads the Steps</text>
+<text x="1077" y="366" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8b949e" text-anchor="start">over the Visualization</text>
+<path d="M1019 478 H882" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="950" y="470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e" text-anchor="middle">Run</text>
+<path d="M882 516 H1019" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#g)"/>
+<text x="950" y="536" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#3fb950" text-anchor="middle">Trace events, live</text>
+<text x="950" y="552" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8b949e" text-anchor="middle">or a Replay past the quota</text>
+</svg>
