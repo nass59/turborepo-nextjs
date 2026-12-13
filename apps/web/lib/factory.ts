@@ -72,7 +72,7 @@ export const STOPS: Stop[] = [
 		brain: "Claude Sonnet 5.5",
 		skills: ["source-triage"],
 		rules: ["CONTEXT.md", "triage-labels.md", "your past overrides"],
-		may: "Comment and add one label. Never close or relabel.",
+		may: "Comment its proposal; the workflow adds triage-proposed. Never touch a label or close.",
 	},
 	{
 		id: "confirm",
@@ -99,7 +99,7 @@ export const STOPS: Stop[] = [
 		brain: "Claude Opus 5.5",
 		skills: ["experiment-draft", "experiment-analogy", "anatomy", "experiment-writing"],
 		rules: ["CLAUDE.md", "code-standards.md", "CONTEXT.md", "ADR 0014–0017", "your past reviews"],
-		may: "Push a draft/ branch and open a pull request. Never merge.",
+		may: "Commit, with a read-only token: a second job pushes the draft/ branch and opens the pull request. Never merge.",
 	},
 	{
 		id: "ci",
@@ -154,7 +154,7 @@ export const STOPS: Stop[] = [
 		brain: null,
 		skills: [],
 		rules: ["ADR 0014"],
-		may: "Merge itself when every check is green and it changed only versions and Reference Traces.",
+		may: "Merge itself once CI passes, when every check is green and it changed only versions and Reference Traces.",
 	},
 	{
 		id: "report",
