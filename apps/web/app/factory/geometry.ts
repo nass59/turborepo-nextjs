@@ -29,7 +29,7 @@ const room = (id: Room["id"], x: number, w: number, row: { y: number; d: number 
 });
 
 /** Every room, line first. Each Gate stands in the doorway between two line rooms. */
-export const ROOMS: Room[] = [
+const ROOMS: Room[] = [
 	room("intake", 0, 80, FAR),
 	room("triage", 84, 80, FAR),
 	room("draft", 190, 80, FAR),
@@ -40,7 +40,16 @@ export const ROOMS: Room[] = [
 	room("retest", 272, 80, NEAR),
 	room("main", 356, 104, NEAR),
 ];
-const roomOf = (id: Room["id"]) => ROOMS.find((r) => r.id === id) as Room;
+function roomOf(id: Room["id"]): Room {
+	const found = ROOMS.find((r) => r.id === id);
+
+	if (!found) {
+		throw new Error(`No room "${id}" on the floor`);
+	}
+
+	return found;
+}
+
 const GATE_X = { confirm: 177, merge: 367 };
 // The machines were drawn for narrower rooms: each room's are moved whole, to sit in the middle of its room.
 const SHIFT = { intake: 8, triage: 24, draft: 48, ci: 64, ship: 88, report: 52 };
@@ -110,11 +119,18 @@ const TRIAGE_BY: k.Point3 = [192, 26, 0];
 const DRAFT_BY: k.Point3 = [162, 26, 0];
 
 /** Where the crate waits at each Stop of the line, then into main, then round Retest's belt. */
-export const CRATE_AT: Partial<
-	Record<
-		StopId | "corner" | "turn" | "load" | "dock" | "stock" | "chute" | "return" | "bend",
-		k.Point3
-	>
+// Every place has a point: Retest and Report's rooms have none, as the crate never stops there.
+export const CRATE_AT: Record<
+	| Exclude<StopId, "retest" | "report">
+	| "corner"
+	| "turn"
+	| "load"
+	| "dock"
+	| "stock"
+	| "chute"
+	| "return"
+	| "bend",
+	k.Point3
 > = {
 	intake: [40, LINE_Y, BELT_Z],
 	triage: [124, LINE_Y, BELT_Z],
@@ -159,6 +175,7 @@ export const PICK_AT: Record<StopId, k.Point3> = {
 
 /** Where the camera looks for each Station, Gate and storeroom: the middle of its room. */
 export const LOOK_AT: Record<Room["id"] | "confirm" | "merge", k.Point3> = {
+	// as: fromEntries types its keys as string; ROOMS has one entry per room id.
 	...(Object.fromEntries(ROOMS.map((r) => [r.id, [r.x + r.w / 2, r.y + r.d / 2, 8]])) as Record<
 		Room["id"],
 		k.Point3
@@ -368,9 +385,12 @@ function farRooms() {
 
 /** The line's signs, hung above the belt at the front of each room, left of where the crate stops. */
 function farSigns() {
-	return ROOMS.filter((r) => r.y === FAR.y)
-		.map((r) => sign(r.id as StopId, r.x + 14, FAR.y + FAR.d - 1, 14, true))
-		.join("");
+	return (
+		ROOMS.filter((r) => r.y === FAR.y)
+			// as: every room in the far row is a Station's.
+			.map((r) => sign(r.id as StopId, r.x + 14, FAR.y + FAR.d - 1, 14, true))
+			.join("")
+	);
 }
 
 /** The rooms beside the line: low fences, so the line behind stays in view, and Retest's and Report's signs. */
@@ -1161,7 +1181,7 @@ function shelf(count: number) {
 
 /** The crates on the shelf's top deck, left to right: the scene draws them, so Retest can take the last. */
 // The top deck fills from the right, so the newest crate sits at the left end, where Retest's belt starts.
-export const topCrates = (count: number) =>
+const topCrates = (count: number) =>
 	TOP.slice(TOP.length - Math.min(count, TOP.length)).map((x) => ({
 		x,
 		svg: crateOnShelf([x, SHELF_Y, BELT_Z]),
@@ -1185,7 +1205,7 @@ function crateOnShelf([x, y, z]: k.Point3) {
 
 /** The crate on the line, built at the intake and moved along the line. Before Draft it's a Source, after it a draft. */
 function crate(kind: "source" | "draft") {
-	const [x, y, z] = CRATE_AT.intake ?? [0, 0, 0];
+	const [x, y, z] = CRATE_AT.intake;
 	const c = CRATE / 2;
 	const plan = { x: x - c, y: y - c, w: CRATE, d: CRATE, r: 0.6 };
 	const out = [S(k.slabOf(plan, z, 9, P, 3, 0.5), { tone: "hi" })];

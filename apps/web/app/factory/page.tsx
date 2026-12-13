@@ -9,7 +9,7 @@ import { FactoryScene } from "./scene";
 export const metadata: Metadata = {
 	title: "Software Factory",
 	description:
-		"The Factory: the scheduled jobs that turn a framework release into an Experiment, and the two Gates where a human decides.",
+		"The Factory: the scheduled Stations that turn a framework release into an Experiment, and the two Gates where a human decides.",
 };
 
 /** The two storerooms on the floor: they hold things, they run nothing. */
@@ -33,9 +33,9 @@ export default function Page() {
 			<header className="max-w-2xl space-y-3">
 				<h1 className="font-semibold text-3xl tracking-tight">Software Factory</h1>
 				<p className="text-muted-foreground">
-					How this site builds itself: each morning, jobs read the framework releases, pick what is
-					fun to try and draft an Experiment for it. A human stamps the crate twice: nothing reaches
-					the site without that.
+					How this site builds itself: each morning, Stations read the framework releases, pick what
+					is fun to try and draft an Experiment for it. A human stamps the crate twice: nothing
+					reaches the site without that.
 				</p>
 			</header>
 			<div className="rounded-[2rem] border bg-canvas p-3 md:p-4">
