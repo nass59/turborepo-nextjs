@@ -20,6 +20,7 @@ export function choreEvent(line: string, start: number): TraceEvent | undefined 
 		return undefined;
 	}
 
+	// Safe: both fields stay `unknown` until the checks below narrow them.
 	const { chore, at } = parsed as { chore?: unknown; at?: unknown };
 
 	if (typeof chore !== "string" || !CHORES.includes(chore) || typeof at !== "number") {

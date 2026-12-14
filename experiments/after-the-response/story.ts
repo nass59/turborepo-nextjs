@@ -26,6 +26,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const emailT = email?.t ?? visitT;
 	const seen = (t: number | undefined) => t !== undefined && t <= now;
 	const answered = seen(response?.t);
+	// Safe: `order` stays `unknown` until the next line checks it is a string.
 	const body = response?.data.body as { order?: unknown } | undefined;
 	const confirmed = typeof body?.order === "string" ? body.order : "";
 	// How far along the belt the bag is: the email chore's share of its time, from the response on.

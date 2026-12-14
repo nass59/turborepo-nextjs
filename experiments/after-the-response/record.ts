@@ -67,11 +67,12 @@ function order(lines: AsyncIterator<string>): Promise<TraceEvent[]> {
 
 	const response = (async () => {
 		const res = await fetch(url, { method: "POST" });
-		const body = await res.json();
 
 		if (!res.ok) {
 			throw new Error(`the Demo answered ${res.status}`);
 		}
+
+		const body = await res.json();
 
 		return {
 			type: "response-received",
