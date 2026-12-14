@@ -1,5 +1,5 @@
 import type { Behind } from "@workspace/design-system/components/behind-the-scene";
-import { stepIndex, type VisualizationProps } from "@workspace/trace";
+import { stepIndex, type TraceEvent, type VisualizationProps } from "@workspace/trace";
 import experiment from "./experiment";
 
 /** The position of the Step with this id; throws on a typo. */
@@ -24,8 +24,9 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const responseT = response?.t ?? 0;
 	const visitT = visit?.t ?? responseT;
 	const emailT = email?.t ?? visitT;
-	const seen = (t: number | undefined) => t !== undefined && t <= now;
-	const answered = seen(response?.t);
+	// By position, not time: two events can share a timestamp, and Steps anchor on positions.
+	const seen = (e?: TraceEvent) => e !== undefined && trace.events.indexOf(e) <= step.at;
+	const answered = seen(response);
 	// Safe: `order` stays `unknown` until the next line checks it is a string.
 	const body = response?.data.body as { order?: unknown } | undefined;
 	const confirmed = typeof body?.order === "string" ? body.order : "";
@@ -59,8 +60,8 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	return {
 		stage,
 		answered,
-		counted: seen(visit?.t),
-		loaded: seen(email?.t),
+		counted: seen(visit),
+		loaded: seen(email),
 		confirmed,
 		ride,
 		// The belt moves from one Step's place to the next in the time the Trace took, slowed down.

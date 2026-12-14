@@ -51,6 +51,28 @@ describe("anatomy check-in desk", () => {
 		);
 	});
 
+	it("reads what has happened by position, even when two chores share a timestamp", () => {
+		const tie = structuredClone(referenceTrace);
+		const email = tie.events.find((e) => e.type === "email-sent");
+		const visit = tie.events.find((e) => e.type === "visit-counted");
+
+		if (!email || !visit) {
+			throw new Error("the Reference Trace has no chores");
+		}
+
+		email.t = visit.t;
+
+		expect(story(at(tie, stepAt("visit"))).loaded).toBe(false);
+		expect(story(at(tie, stepAt("email"))).loaded).toBe(true);
+	});
+
+	it("hides the speech bubbles of other Steps from screen readers", () => {
+		const html = draw(stepAt("order"));
+
+		expect(html).toMatch(/<p aria-hidden="false"[^>]*>One bag to check, please\.<\/p>/);
+		expect(html).toMatch(/<p aria-hidden="true"[^>]*><b[^>]*>Bag on board/);
+	});
+
 	it("shows the Experiment's title on the terminal sign", () => {
 		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
 	});
