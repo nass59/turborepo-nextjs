@@ -15,11 +15,13 @@ export function Key({ color, children }: { color: string; children: ReactNode })
 
 /**
  * A speech bubble over a Visualization: HTML on top of the figure, so the words stay readable at
- * any size. `at` places its tip, as a share of the figure; it fades in while `on`.
+ * any size. `at` places its tip, as a share of the figure; it fades in while `on`. Off, it is
+ * hidden from screen readers too, so they read only the current Step's dialogue.
  */
 export function Say({ at, on, children }: { at: CSSProperties; on: boolean; children: ReactNode }) {
 	return (
 		<p
+			aria-hidden={!on}
 			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute max-w-[18rem] rounded-lg border bg-card px-2 py-1 text-center text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
 			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? 150 : 0}ms` }}
 		>

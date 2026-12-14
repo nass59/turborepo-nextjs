@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
-import { story } from "./story.ts";
+import { stepAt, story } from "./story.ts";
 import Workshop from "./visualization.tsx";
 
 const { steps, vocabulary, runStart } = experiment;
@@ -69,6 +69,13 @@ describe("anatomy workshop", () => {
 
 		expect(behind.find((row) => row.real === "the task hash")?.value).toBe(hash);
 		expect(bubbles).not.toContain(hash);
+	});
+
+	it("hides the bubbles of other Steps from screen readers", () => {
+		const html = draw(stepAt("cold"));
+
+		expect(html).toMatch(/<p aria-hidden="false"[^>]*>No box with this label\./);
+		expect(html.match(/<p aria-hidden="false"/g)).toHaveLength(1);
 	});
 
 	it("shows the Experiment's title on the workshop floor", () => {

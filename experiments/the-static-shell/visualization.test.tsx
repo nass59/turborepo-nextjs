@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import slowRun from "./fixtures/slow-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
-import { story } from "./story.ts";
+import { stepAt, story } from "./story.ts";
 import Store from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
@@ -63,6 +63,13 @@ describe("anatomy computer store", () => {
 		expect(rowAt(1, "the static shell")).toBe(`${Math.round(shell?.t ?? 0)} ms`);
 		expect(rowAt(1, "the dynamic hole")).toBeUndefined();
 		expect(rowAt(3, "the dynamic hole")).toBe(`${Math.round(hole?.t ?? 0)} ms`);
+	});
+
+	it("hides the bubbles of other Steps from screen readers", () => {
+		const html = draw(referenceTrace, stepAt("request"));
+
+		expect(html).toMatch(/<p aria-hidden="false"[^>]*>Do you still have this one in stock\?<\/p>/);
+		expect(html).not.toMatch(/<p aria-hidden="false"[^>]*>(?!Do you still)/);
 	});
 
 	it("shows the Experiment's title on the shop sign", () => {

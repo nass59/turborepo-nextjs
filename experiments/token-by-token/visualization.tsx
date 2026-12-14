@@ -313,7 +313,8 @@ const TINT_CSS = `
 @keyframes cf-wait{50%{opacity:.35}}`;
 
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
-const motion = "motion-reduce:transition-none";
+// Important, so it beats the inline `transition` each moving part sets.
+const motion = "motion-reduce:transition-none!";
 
 /**
  * A campfire at night. A listener asks for a story; the ranger asks the AI Gateway tent, which is full
