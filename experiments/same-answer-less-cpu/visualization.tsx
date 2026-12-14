@@ -345,7 +345,8 @@ const TINT_CSS = `
 @keyframes kt-flicker{50%{opacity:.55}}`;
 
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
-const motion = "motion-reduce:transition-none";
+// Important, so it beats the inline `transition` each moving part sets.
+const motion = "motion-reduce:transition-none!";
 const show = (on: boolean, delay = 0): CSSProperties => ({
 	opacity: on ? 1 : 0,
 	transition: `opacity 300ms ease ${on ? delay : 0}ms`,

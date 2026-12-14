@@ -305,7 +305,8 @@ const TINT_CSS = `
 @keyframes ws-pump{50%{transform:translateY(1.6px)}}`;
 
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
-const motion = "motion-reduce:transition-none";
+// Important, so it beats the inline `transition` each moving part sets.
+const motion = "motion-reduce:transition-none!";
 const fade = (on: boolean, delay = 0): CSSProperties => ({
 	opacity: on ? 1 : 0,
 	transform: on ? "none" : "translateY(-6px)",
