@@ -1,0 +1,28 @@
+{
+	"name": "@experiments/after-the-response",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"record": "node record.ts",
+		"check": "node ../../packages/trace/src/check-cli.ts",
+		"test": "vp test",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@workspace/design-system": "workspace:*",
+		"@workspace/iso-kit": "workspace:*",
+		"next": "^16.5.1",
+		"react": "~19.2.9",
+		"react-dom": "~19.2.9"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.15",
+		"@types/react": "~19.2.18",
+		"@types/react-dom": "~19.2.7",
+		"@workspace/trace": "workspace:*",
+		"@workspace/typescript-config": "workspace:*",
+		"typescript": "^7.0.2",
+		"vite-plus": "^1.8.0"
+	}
+}
