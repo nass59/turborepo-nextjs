@@ -191,6 +191,46 @@ importers:
         specifier: ^1.8.0
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/ui@5.1.1(vitest@5.1.1))(jiti@2.6.1)(playwright@1.65.2)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1)
 
+  experiments/after-the-response:
+    dependencies:
+      '@workspace/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
+      '@workspace/iso-kit':
+        specifier: workspace:*
+        version: link:../../packages/iso-kit
+      next:
+        specifier: ^16.5.1
+        version: 16.5.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      react:
+        specifier: ~19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: ~19.2.9
+        version: 19.2.9(react@19.2.9)
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.15
+        version: 24.0.15
+      '@types/react':
+        specifier: ~19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: ~19.2.7
+        version: 19.2.7(@types/react@19.2.18)
+      '@workspace/trace':
+        specifier: workspace:*
+        version: link:../../packages/trace
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vite-plus:
+        specifier: ^1.8.0
+        version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/ui@5.1.1(vitest@5.1.1))(jiti@2.6.1)(playwright@1.65.2)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1)
+
   experiments/same-answer-less-cpu:
     dependencies:
       '@workspace/design-system':
@@ -5929,7 +5969,7 @@ snapshots:
   '@jridgewell/trace-mapping@0.3.31':
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@mdx-js/react@3.1.1(@types/react@19.2.18)(react@19.2.9)':
     dependencies:
@@ -6544,7 +6584,7 @@ snapshots:
 
   '@testing-library/dom@10.4.2':
     dependencies:
-      '@babel/code-frame': 7.27.1
+      '@babel/code-frame': 7.29.17
       '@babel/runtime': 7.27.6
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
@@ -6787,12 +6827,25 @@ snapshots:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.13(@testing-library/dom@10.4.2)
       '@vitest/browser': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.0.15)(jiti@2.6.1)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.1)
-      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.0.15)(jiti@2.6.1)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1))
+      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
+
+  '@vitest/browser-preview@5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vitest@5.1.1)':
+    dependencies:
+      '@testing-library/dom': 10.4.2
+      '@testing-library/user-event': 14.6.13(@testing-library/dom@10.4.2)
+      '@vitest/browser': 5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vitest@5.1.1)
+      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
 
   '@vitest/browser@3.2.4(playwright@1.65.2)(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vitest@3.2.4)':
     dependencies:
@@ -6823,13 +6876,32 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.0.15)(jiti@2.6.1)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1))
+      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
       ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
+
+  '@vitest/browser@5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vitest@5.1.1)':
+    dependencies:
+      '@blazediff/core': 1.10.0
+      '@vitest/mocker': 5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      '@vitest/ui': 5.1.1(vitest@5.1.1)
+      '@vitest/utils': 5.1.1
+      magic-string: 1.4.5
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      ws: 8.23.0
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
 
   '@vitest/coverage-v8@3.2.4(@vitest/browser@3.2.4)(vitest@3.2.4)':
     dependencies:
@@ -6877,6 +6949,15 @@ snapshots:
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.0.15)(jiti@2.6.1)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1)'
 
+  '@vitest/mocker@5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))':
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@vitest/spy': 5.1.1
+      estree-walker: 3.0.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      vite: 7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)
+
   '@vitest/pretty-format@3.2.4':
     dependencies:
       tinyrainbow: 2.0.0
@@ -6918,7 +6999,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.0.15)(jiti@2.6.1)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1))
+      vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
 
   '@vitest/utils@3.2.4':
     dependencies:
@@ -7989,7 +8070,7 @@ snapshots:
       '@next/safe-image-optimization': 0.0.5
       '@swc/helpers': 0.5.24
       baseline-browser-mapping: 2.11.41
-      caniuse-lite: 1.0.30001741
+      caniuse-lite: 1.0.30001830
       postcss: 8.5.23
       react: 19.2.9
       react-dom: 19.2.9(react@19.2.9)
@@ -9023,7 +9104,31 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@types/node': 24.0.15
-      '@vitest/browser-preview': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.0.15)(jiti@2.6.1)(terser@5.44.0)(tsx@4.20.6)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.1)
+      '@vitest/browser-preview': 5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vitest@5.1.1)
+      '@vitest/ui': 5.1.1(vitest@5.1.1)
+    transitivePeerDependencies:
+      - msw
+
+  vitest@5.1.1(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1(vitest@5.1.1))(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)):
+    dependencies:
+      '@types/chai': 5.2.2
+      '@vitest/mocker': 5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.4.5
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.5
+      tinyexec: 1.4.0
+      tinyglobby: 0.2.17
+      vite: 7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@opentelemetry/api': 1.10.0
+      '@types/node': 24.0.15
+      '@vitest/browser-preview': 5.1.1(vite@7.0.5(@types/node@24.0.15)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vitest@5.1.1)
       '@vitest/ui': 5.1.1(vitest@5.1.1)
     transitivePeerDependencies:
       - msw
