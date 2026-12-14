@@ -282,7 +282,8 @@ const TINT_CSS = `
 
 const ease = "cubic-bezier(0.77, 0, 0.175, 1)";
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
-const motion = "motion-reduce:transition-none";
+// Important, so it beats the inline `transition` the ball sets.
+const motion = "motion-reduce:transition-none!";
 const glide = (duration: number): CSSProperties => ({
 	transition: `transform ${duration}ms ${ease}, opacity 300ms ease`,
 });
@@ -405,6 +406,7 @@ function Say({
 }) {
 	return (
 		<p
+			aria-hidden={!on}
 			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
 			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` }}
 		>

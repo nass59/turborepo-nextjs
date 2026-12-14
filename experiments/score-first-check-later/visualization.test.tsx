@@ -45,6 +45,13 @@ describe("anatomy football pitch", () => {
 		expect(offside.behind.find((row) => row.real === "the real state")?.value).toBe("1");
 	});
 
+	it("hides the speech bubbles of other Steps from screen readers", () => {
+		const html = draw(stepAt("shot"));
+
+		expect(html).toMatch(/<p aria-hidden="false"[^>]*>Here goes!<\/p>/);
+		expect(html).toMatch(/<p aria-hidden="true"[^>]*>Another one!<\/p>/);
+	});
+
 	it("reads the board's score in the readout", () => {
 		expect(draw(stepAt("rolled-back"))).toContain("board says 1");
 	});

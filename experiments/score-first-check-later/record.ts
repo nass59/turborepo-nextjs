@@ -2,7 +2,7 @@ import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { parseTrace, type Trace, type TraceEvent } from "@workspace/trace";
+import { parseTrace, resolveSteps, type Trace, type TraceEvent } from "@workspace/trace";
 import { testedOn } from "@workspace/trace/check";
 import { chromium, type Page } from "playwright";
 import { type BoardState, shotEvents } from "./board.ts";
@@ -23,7 +23,8 @@ async function waitForServer(server: ChildProcess) {
 			throw new Error("next start exited");
 		}
 
-		const ok = await fetch(url).then(
+		// Bounded, so a process that holds the port but never answers can't stall the loop.
+		const ok = await fetch(url, { signal: AbortSignal.timeout(1000) }).then(
 			() => true,
 			() => false,
 		);
@@ -120,14 +121,19 @@ try {
 	const page = await browser.newPage();
 	await match(page); // warm-up: the first shots pay one-off startup costs
 	const events = await match(page);
-	// Fails loudly on an event the Steps can't read, before anything is written.
+	// Fails loudly on an event or a Step the Trace can't serve, before anything is written.
 	const trace: Trace = parseTrace(
 		{ testedOn: testedOn(import.meta.dirname), events },
 		experiment.vocabulary,
 	);
+	resolveSteps(experiment.steps, trace, experiment.vocabulary);
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, trace.events.map((e) => `${e.type} ${e.t}ms`).join(", "));
 } finally {
-	await browser.close();
-	server.kill();
+	// The server stops even if closing the browser fails.
+	try {
+		await browser.close();
+	} finally {
+		server.kill();
+	}
 }
