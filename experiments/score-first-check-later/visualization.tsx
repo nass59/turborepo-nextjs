@@ -310,7 +310,7 @@ export default function Pitch(props: VisualizationProps) {
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
-			<style href="anatomy-iso" precedence="default">
+			<style href="anatomy-iso-pitch" precedence="default">
 				{k.ISO_CSS + TINT_CSS}
 			</style>
 			<div className="iso-plate w-full">
