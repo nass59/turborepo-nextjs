@@ -1,6 +1,7 @@
 ---
 name: experiment-draft
 description: Draft one confirmed Source issue (`ready-for-agent`, title "New Source: …") as a commit ready for a pull request, either a new Experiment or the one change to an existing Experiment that the triage named, with every machine check passing. Use from the daily Experiment draft workflow, or when asked to draft the next Source.
+disable-model-invocation: true
 ---
 
 # Experiment draft

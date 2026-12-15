@@ -1,6 +1,7 @@
 ---
 name: source-triage
 description: Propose a triage label for each open `needs-triage` Source issue (new Experiment, new Source on an existing Experiment, ready-for-human, wontfix or needs-info) as a comment the maintainer confirms. Use when asked to triage Sources, or from the daily Source triage workflow.
+disable-model-invocation: true
 ---
 
 # Source triage
