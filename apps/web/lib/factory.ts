@@ -97,7 +97,7 @@ export const STOPS: Stop[] = [
 		does: "Builds the Experiment from the brief, records its Trace and opens a pull request.",
 		tools: ["GitHub Actions", "Claude Code", "AI Gateway"],
 		brain: "Claude Opus 5.5",
-		skills: ["experiment-draft", "experiment-analogy", "anatomy", "experiment-writing"],
+		skills: ["experiment-draft", "experiment-analogy", "experiment-visualization", "experiment-writing"],
 		rules: ["CLAUDE.md", "code-standards.md", "CONTEXT.md", "ADR 0014–0017", "your past reviews"],
 		may: "Commit, with a read-only token: a second job pushes the draft/ branch and opens the pull request. Never merge.",
 	},

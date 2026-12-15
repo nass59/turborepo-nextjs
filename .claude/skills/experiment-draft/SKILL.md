@@ -37,9 +37,9 @@ git switch -c draft/<n>-<slug>
 
 ## 4. Draft
 
-**Existing Experiment:** make only the change the brief names, following the skill for what it touches (`experiment-writing` for words, `anatomy` for the scene). Leave versions and Tested On alone.
+**Existing Experiment:** make only the change the brief names, following the skill for what it touches (`experiment-writing` for words, `experiment-visualization` for the scene). Leave versions and Tested On alone.
 
-**New Experiment:** follow `CLAUDE.md`, "Experiment skills", in order: `experiment-analogy`, then `anatomy`, then `experiment-writing`.
+**New Experiment:** follow `CLAUDE.md`, "Experiment skills", in order: `experiment-analogy`, then `experiment-visualization`, then `experiment-writing`.
 
 - Build it around what's new and fun: the intro says what the latest version now lets you do, and the Steps lead to the moment the triage named. Prefer a Live Experiment, so the visitor makes it happen themselves.
 - If the Source gives no such moment, stop (step 6) rather than draft a dutiful tour of the change.
