@@ -1,0 +1,5 @@
+{
+	"extends": "@workspace/typescript-config/nextjs.json",
+	"include": ["next-env.d.ts", "**/*.ts", ".next/types/**/*.ts"],
+	"exclude": ["node_modules"]
+}

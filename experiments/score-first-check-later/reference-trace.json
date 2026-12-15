@@ -1,0 +1,57 @@
+{
+	"testedOn": {
+		"next": "16.5.1"
+	},
+	"events": [
+		{
+			"type": "shot",
+			"t": 0,
+			"data": {
+				"offside": false
+			}
+		},
+		{
+			"type": "goal-shown",
+			"t": 2,
+			"data": {
+				"score": "1",
+				"pending": true,
+				"call": ""
+			}
+		},
+		{
+			"type": "goal-confirmed",
+			"t": 606.6,
+			"data": {
+				"score": "1",
+				"pending": false,
+				"call": "Goal!"
+			}
+		},
+		{
+			"type": "offside-shot",
+			"t": 607.5,
+			"data": {
+				"offside": true
+			}
+		},
+		{
+			"type": "offside-shown",
+			"t": 607.9,
+			"data": {
+				"score": "2",
+				"pending": true,
+				"call": "Goal!"
+			}
+		},
+		{
+			"type": "rolled-back",
+			"t": 1218,
+			"data": {
+				"score": "1",
+				"pending": false,
+				"call": "Offside: no goal"
+			}
+		}
+	]
+}

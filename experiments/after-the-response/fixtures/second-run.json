@@ -1,0 +1,34 @@
+{
+	"testedOn": {
+		"next": "16.5.1"
+	},
+	"events": [
+		{
+			"type": "order-sent",
+			"t": 0,
+			"data": {
+				"url": "POST /api/order"
+			}
+		},
+		{
+			"type": "response-received",
+			"t": 15,
+			"data": {
+				"status": 200,
+				"body": {
+					"order": "confirmed"
+				}
+			}
+		},
+		{
+			"type": "visit-counted",
+			"t": 316,
+			"data": {}
+		},
+		{
+			"type": "email-sent",
+			"t": 615,
+			"data": {}
+		}
+	]
+}
