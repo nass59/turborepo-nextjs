@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review one pull request for bugs, security issues and broken code standards, post the findings as one comment and give a verdict that blocks the merge on a bug or security issue. Run by the Code review workflow on every pull request.
+description: "Review one pull request for bugs, security issues and broken code standards, post the findings as one comment and give a verdict that blocks the merge on a bug or security issue. Run by the Code review workflow on every pull request. Only for the Code review CI workflow; for interactive reviews use `code-review` or `review`."
 disable-model-invocation: true
 ---
 
