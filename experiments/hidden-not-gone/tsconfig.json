@@ -1,0 +1,8 @@
+{
+	"extends": "@workspace/typescript-config/nextjs.json",
+	"compilerOptions": {
+		"allowImportingTsExtensions": true
+	},
+	"include": ["**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules", "demo"]
+}

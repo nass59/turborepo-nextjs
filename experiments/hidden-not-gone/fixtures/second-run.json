@@ -1,0 +1,57 @@
+{
+	"testedOn": {
+		"next": "16.5.1"
+	},
+	"events": [
+		{
+			"type": "shown",
+			"t": 0,
+			"data": {
+				"path": "/",
+				"note": "",
+				"seconds": 0,
+				"display": "block"
+			}
+		},
+		{
+			"type": "typed",
+			"t": 42.8,
+			"data": {
+				"path": "/",
+				"note": "Juliet enters from the left",
+				"seconds": 0,
+				"display": "block"
+			}
+		},
+		{
+			"type": "hidden",
+			"t": 2055.4,
+			"data": {
+				"path": "/cast",
+				"note": "Juliet enters from the left",
+				"seconds": 2,
+				"display": "none"
+			}
+		},
+		{
+			"type": "restored",
+			"t": 4103.4,
+			"data": {
+				"path": "/",
+				"note": "Juliet enters from the left",
+				"seconds": 2,
+				"display": "block"
+			}
+		},
+		{
+			"type": "ticked",
+			"t": 5119.5,
+			"data": {
+				"path": "/",
+				"note": "Juliet enters from the left",
+				"seconds": 3,
+				"display": "block"
+			}
+		}
+	]
+}
