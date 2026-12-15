@@ -9,7 +9,7 @@ Follow `docs/agents/code-standards.md` for every change: robustness, readability
 When drafting or changing an Experiment, use the repo skills in this order:
 
 1. `.claude/skills/experiment-analogy`: choose the Analogy (the scene's place and cast) before drawing or writing.
-2. `.claude/skills/anatomy`: draw the Visualization (a trimmed, pinned copy; Experiments import `@workspace/iso-kit`).
+2. `.claude/skills/experiment-visualization`: draw the Visualization (a trimmed, pinned copy; Experiments import `@workspace/iso-kit`).
 3. `.claude/skills/experiment-writing`: write or edit any words (title, intro, Steps, notices, speech bubbles, legend). `pnpm check:experiments` enforces its limits.
 
 ### UI work

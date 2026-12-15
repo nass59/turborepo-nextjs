@@ -65,5 +65,5 @@ Below the table, give the winner's mapping and its break sentence.
 ## 6. Draw and write it
 
 - Declare it in `experiment.ts` as `analogy: { place, cast, mapping }`, the mapping from step 2.
-- Draw it with the `anatomy` skill, with The Static Shell's computer store as the model: one place, its cast, speech bubbles, one colour per kind of content, and a legend of swatches.
+- Draw it with the `experiment-visualization` skill, with The Static Shell's computer store as the model: one place, its cast, speech bubbles, one colour per kind of content, and a legend of swatches.
 - Write the Step text, speech bubbles and legend with the `experiment-writing` skill.

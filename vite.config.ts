@@ -11,7 +11,7 @@ const ignorePatterns = [
 	"packages/design-system/src/lib/**",
 	"pnpm-lock.yaml",
 	"**/*.md",
-	".claude/skills/anatomy/**",
+	".claude/skills/experiment-visualization/**",
 ];
 
 export default defineConfig({

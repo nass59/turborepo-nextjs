@@ -35,7 +35,7 @@ The **Factory** is the automated loop that turns an official Source (a blog post
 | Retest | [`retest.yml`](.github/workflows/retest.yml) | daily 05:00 | Merge itself once CI passes, only if it changed nothing but versions and Reference Traces |
 | Report | [`factory-report.yml`](.github/workflows/factory-report.yml) | Mondays 08:00 | Post the week's numbers on the pinned issue |
 
-The agents follow the **Station skills** in [`.claude/skills`](.claude/skills): `source-triage`, `experiment-draft`, `pr-review`, and the writing skills a draft uses (`experiment-analogy`, `anatomy`, `experiment-writing`). `pnpm check:experiments` enforces the writing limits, so the merge Gate never has to.
+The agents follow the **Station skills** in [`.claude/skills`](.claude/skills): `source-triage`, `experiment-draft`, `pr-review`, and the writing skills a draft uses (`experiment-analogy`, `experiment-visualization`, `experiment-writing`). `pnpm check:experiments` enforces the writing limits, so the merge Gate never has to.
 
 ## Getting started
 
