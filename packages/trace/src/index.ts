@@ -42,6 +42,9 @@ export type Step = {
 
 export type Source = { title: string; url: string };
 
+/** The release that first shipped the feature, and its ISO date; a post's date alone when no release did. */
+export type Shipped = { release?: string; date: string };
+
 /** The everyday place and cast a Visualization stages its concept in. Each place is used once. */
 export type Analogy = {
 	place: string;
@@ -57,6 +60,8 @@ export type Experiment = {
 	intro: string;
 	/** ISO date, used to order Experiments newest first. */
 	published: string;
+	/** When the feature first reached the public (CONTEXT.md: Shipped), taken from the Sources. */
+	shipped: Shipped;
 	tags: string[];
 	sources: Source[];
 	vocabulary: Vocabulary;

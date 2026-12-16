@@ -34,6 +34,7 @@ const experiment: Experiment = {
 	intro:
 		"A language model writes its answer one small piece at a time. Streaming shows each piece as soon as it arrives. Step through one real story, or press Run live to ask for your own.",
 	published: "2026-12-09",
+	shipped: { release: "AI Gateway", date: "2025-08-21" },
 	tags: ["ai", "vercel", "nextjs"],
 	sources: [
 		{ title: "Streaming (AI SDK)", url: "https://ai-sdk.dev/docs/foundations/streaming" },

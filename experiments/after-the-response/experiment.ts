@@ -26,6 +26,7 @@ const experiment: Experiment = {
 	intro:
 		"With `after()`, a Next.js route answers first and does its slower chores afterwards. Step through one real order: the confirmation arrives long before the email goes out.",
 	published: "2026-12-14",
+	shipped: { release: "Next.js 15.1", date: "2024-12-10" },
 	tags: ["nextjs"],
 	sources: [
 		{ title: "after", url: afterDocs },

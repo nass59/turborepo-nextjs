@@ -28,6 +28,7 @@ const experiment: Experiment = {
 	intro:
 		"Next.js 16.5 lets a `route.go` file answer requests beside your TypeScript routes. Step through a real run that asks `route.ts` and `route.go` for the same report and compares their CPU time.",
 	published: "2026-12-12",
+	shipped: { release: "Next.js 16.5", date: "2026-12-02" },
 	tags: ["nextjs"],
 	sources: [
 		{

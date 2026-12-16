@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Inline } from "@/components/inline";
 import { TagFilter } from "@/components/tag-filter";
-import { type ExperimentLink, filterByTags, listTags } from "@/lib/navigation";
+import { type ExperimentLink, filterByTags, listTags, shippedLabel } from "@/lib/navigation";
 import { useVisitor } from "@/lib/visitor";
 
 type Props = { experiments: ExperimentLink[] };
@@ -66,15 +66,20 @@ function Card({ experiment: e, reached }: { experiment: ExperimentLink; reached?
 				<span className="flex-1 text-muted-foreground text-sm">
 					<Inline text={e.summary} />
 				</span>
-				<span className="font-mono text-muted-foreground text-xs">
-					{reached ? (
-						<>
-							<span className="sr-only">Progress: Step </span>
-							{Math.min(reached, e.steps.length)}/{e.steps.length} Steps
-						</>
-					) : (
-						`${e.steps.length} Steps`
-					)}
+				<span className="flex flex-wrap justify-between gap-2 font-mono text-muted-foreground text-xs">
+					<span>
+						Shipped <time dateTime={e.shipped.date}>{shippedLabel(e.shipped)}</time>
+					</span>
+					<span>
+						{reached ? (
+							<>
+								<span className="sr-only">Progress: Step </span>
+								{Math.min(reached, e.steps.length)}/{e.steps.length} Steps
+							</>
+						) : (
+							`${e.steps.length} Steps`
+						)}
+					</span>
 				</span>
 			</span>
 		</Link>

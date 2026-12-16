@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type Experiment, parseTrace, resolveSteps, type Step } from "./index.ts";
+import { type Experiment, parseTrace, resolveSteps, type Shipped, type Step } from "./index.ts";
 import { writingProblems } from "./writing.ts";
 
 const FRAMEWORKS = ["next", "turbo", "ai"];
@@ -108,6 +108,22 @@ async function sourceStatus(url: string) {
 	return res.status;
 }
 
+/** Shipped must be a real ISO date, so "New" (shipped in the last three months) can be worked out. */
+export function shippedProblems(shipped: Shipped | undefined): string[] {
+	const date = shipped?.date ?? "";
+	const time = Date.parse(date);
+	const valid =
+		/^\d{4}-\d{2}-\d{2}$/.test(date) &&
+		!Number.isNaN(time) &&
+		new Date(time).toISOString().startsWith(date);
+
+	return valid
+		? []
+		: [
+				"Shipped needs the date the feature first reached the public, as YYYY-MM-DD, from its Sources",
+			];
+}
+
 /** Every problem that should block an Experiment from merging. Empty means it passes. */
 export async function checkExperiment(dir: string): Promise<string[]> {
 	const problems: string[] = [];
@@ -127,6 +143,8 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 			problems.push(`${file} is missing: run \`node scripts/thumbnails.ts <slug>\` in apps/web`);
 		}
 	}
+
+	problems.push(...shippedProblems(experiment.shipped));
 
 	for (const id of duplicateStepIds(experiment.steps)) {
 		problems.push(`Steps: more than one Step has the id "${id}"`);

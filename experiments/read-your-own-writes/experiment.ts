@@ -50,6 +50,7 @@ const experiment: Experiment = {
 	intro:
 		"New in Next.js 16, `updateTag` shows visitors their own change the moment it's saved, where `revalidateTag` shows the old copy first. Step through two club sign-ups, or press Run live to sign up yourself.",
 	published: "2026-12-16",
+	shipped: { release: "Next.js 16", date: "2025-10-21" },
 	tags: ["nextjs"],
 	sources: [
 		{ title: "updateTag", url: "https://nextjs.org/docs/app/api-reference/functions/updateTag" },
