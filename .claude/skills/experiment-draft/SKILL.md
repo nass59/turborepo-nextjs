@@ -42,7 +42,7 @@ git switch -c draft/<n>-<slug>
 
 **New Experiment:** follow `CLAUDE.md`, "Experiment skills", in order: `experiment-analogy`, then `experiment-visualization`, then `experiment-writing`.
 
-- Build it around what's new and fun: the intro says what the latest version now lets you do, and the Steps lead to the moment the triage named. Prefer a Live Experiment, so the visitor makes it happen themselves.
+- Build it around the fun moment: the intro says what the feature lets you do, and the Steps lead to the moment the triage named. Prefer a Live Experiment, so the visitor makes it happen themselves.
 - If the Source gives no such moment, stop (step 6) rather than draft a dutiful tour of the change.
 
 - Copy the layout of the closest sibling in `experiments/`: `the-0-2-s-build` for a Recorded Experiment, `token-by-token` for a Live one that calls a model, `the-static-shell` for a Live one with a Demo page. The web app picks the new package up by itself (ADR 0015).
