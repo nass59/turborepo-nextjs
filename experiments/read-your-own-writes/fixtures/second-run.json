@@ -1,0 +1,71 @@
+{
+	"testedOn": {
+		"next": "16.5.2"
+	},
+	"events": [
+		{
+			"type": "board-read",
+			"t": 11.2,
+			"data": {
+				"ms": 11.1,
+				"chess": ["Ada", "Linus", "Omar F."],
+				"drama": ["Grace", "Alan", "Omar F."]
+			}
+		},
+		{
+			"type": "chess-sent",
+			"t": 11.3,
+			"data": {
+				"name": "Kofi J."
+			}
+		},
+		{
+			"type": "chess-answered",
+			"t": 17.3,
+			"data": {
+				"ms": 6,
+				"rendered": false
+			}
+		},
+		{
+			"type": "stale-read",
+			"t": 28.2,
+			"data": {
+				"ms": 10.9,
+				"chess": ["Ada", "Linus", "Omar F."]
+			}
+		},
+		{
+			"type": "refreshed",
+			"t": 533,
+			"data": {
+				"ms": 10.7,
+				"chess": ["Ada", "Linus", "Omar F.", "Kofi J."],
+				"looks": 8
+			}
+		},
+		{
+			"type": "drama-sent",
+			"t": 533,
+			"data": {
+				"name": "Kofi J."
+			}
+		},
+		{
+			"type": "drama-answered",
+			"t": 1044.2,
+			"data": {
+				"ms": 511.1,
+				"rendered": true
+			}
+		},
+		{
+			"type": "fresh-read",
+			"t": 1054.2,
+			"data": {
+				"ms": 10,
+				"drama": ["Grace", "Alan", "Omar F.", "Kofi J."]
+			}
+		}
+	]
+}
