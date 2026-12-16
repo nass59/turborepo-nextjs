@@ -38,7 +38,7 @@ Read `CONTEXT.md` and every `experiments/*/experiment.ts` (title, summary, tags,
 
 ## 4. Decide each issue
 
-The site exists so a visitor has fun discovering what the latest version of a framework lets them do. A Source earns an Experiment when it unlocks something new to play with, not when it only documents a change.
+The site exists so a visitor keeps up with what's new and explores what came before, by playing with it. A Source earns an Experiment when it unlocks something to play with, not when it only documents a change. A feature that shipped long ago qualifies like a new one: the site marks what is New, triage doesn't.
 
 Read the Source page itself, not only the issue title. Then pick the first row that fits:
 
@@ -47,7 +47,7 @@ Read the Source page itself, not only the issue title. Then pick the first row t
 | `wontfix` | Marketing, pricing, billing, partnerships, events, case studies or business value; a feature with nothing a Demo can show happening at runtime; or outside the Tags (nextjs, turborepo, vercel, ai). |
 | `needs-info` | The page doesn't load, or is too thin to say what changed. |
 | `ready-for-agent`, existing Experiment | It changes or deepens what an existing Experiment shows: name the Experiment and the Step or Source to add or change. |
-| `ready-for-agent`, new Experiment | It lets a developer do something new with the latest version, and a visitor can see it happen: a Demo they Run or watch, a Trace that times it (events in order, with durations), and one moment worth showing a colleague. It has official docs to link from each Step, and no Experiment covers it. A real change with no such moment is `wontfix`. |
+| `ready-for-agent`, new Experiment | It lets a developer do something a visitor can see happen: a Demo they Run or watch, a Trace that times it (events in order, with durations), and one moment worth showing a colleague. It has official docs to link from each Step, and no Experiment covers it. A real change with no such moment is `wontfix`. |
 | `ready-for-human` | Worth doing, but it needs a human: a paid service or account to set up, credentials, a design call, or a security release that needs a Retest. |
 
 A `ready-for-agent` proposal names exactly one change an agent can make without asking: no "consider" or "if". Leave version bumps and Tested On to the Retest.
@@ -66,7 +66,7 @@ The comment, at most 120 words:
 <!-- source-triage -->
 **Proposed: `wontfix`**: one sentence saying why.
 
-- For a new Experiment: what's new that a visitor can now do, the fun moment, the behaviour the Trace would show, Live or Recorded, and 2 or 3 docs links.
+- For a new Experiment: what a visitor can do with it, the fun moment, the behaviour the Trace would show, Live or Recorded, and 2 or 3 docs links.
 - For an existing Experiment: its name, and what to add or change.
 - Related: #n (only if any)
 

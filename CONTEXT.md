@@ -1,6 +1,6 @@
 # Turborepo Next.js
 
-A learning site for working developers: each Experiment runs the real code of one Next.js, Turborepo, Vercel or AI feature and draws what happens, step by step. The Experiments are the product; the Factory that writes and retests them is the site's secondary story.
+A site where working developers keep up with what's new and explore what came before: each Experiment turns one Next.js, Turborepo, Vercel or AI feature, found in its Sources, into real code that runs and draws what happens, step by step, so a visitor learns how it works, what it is for, how to use it and when. The Experiments are the product; the Factory, which reads the releases and writes and retests the Experiments, is what keeps the site current.
 
 ## Language
 
@@ -20,6 +20,22 @@ _Avoid_: Static experiment, offline experiment
 One numbered stage of an Experiment, anchored to a kind of event in the Trace, viewed on its own.
 _Avoid_: Slide, page, section
 
+**Shipped**:
+When and in which version an Experiment's feature first reached the public, taken from its Sources, such as "Next.js 16.5, November 2026"; for a Source that is not a release, the date it was posted. It is not when the Experiment went on the site.
+_Avoid_: Released, published, since
+
+**New**:
+An Experiment whose feature Shipped in the last three months; every other Experiment stays on the site to explore, retested like the rest.
+_Avoid_: Latest, recent, fresh
+
+**Finished**:
+An Experiment whose last Step a visitor has reached, in this browser; there is no account, so it is not carried to another device.
+_Avoid_: Completed, done, read
+
+**Caught up**:
+A visitor who has Finished every New Experiment; the homepage says so, and says how many New Experiments are left until then.
+_Avoid_: Up to date, complete, streak
+
 **Prediction**:
 An optional question on the Step before an Experiment's surprising event, asking the visitor what will happen; the next Step reveals the answer, and skipping it never blocks moving on. An Experiment has at most one.
 _Avoid_: Quiz, question, test
@@ -35,6 +51,10 @@ _Avoid_: Reference, citation, link
 **Demo**:
 The real code an Experiment is about, whose execution produces a Trace.
 _Avoid_: Example, sandbox, playground
+
+**Probe**:
+A line in a Demo that exists only to record the Trace; the page dims it, so what is left is the code a visitor would copy into their own app.
+_Avoid_: Instrumentation, logging, tracking code
 
 **Stand-in**:
 A deliberate wait in a Demo that plays an outside service, such as an email provider; its duration is chosen, not measured, and the page marks it as such. Every other timing in a Trace is measured.
