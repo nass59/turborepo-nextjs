@@ -1,70 +1,70 @@
 {
 	"testedOn": {
-		"next": "16.5.1"
+		"next": "16.5.2"
 	},
 	"events": [
 		{
 			"type": "board-read",
-			"t": 7.4,
+			"t": 10.7,
 			"data": {
-				"ms": 7.3,
-				"chess": ["Ada", "Linus", "Yuki L."],
-				"drama": ["Grace", "Alan", "Yuki L."]
+				"ms": 10.6,
+				"chess": ["Ada", "Linus", "Ines A."],
+				"drama": ["Grace", "Alan", "Ines A."]
 			}
 		},
 		{
 			"type": "chess-sent",
-			"t": 7.4,
+			"t": 10.7,
 			"data": {
-				"name": "Ravi P."
+				"name": "Yuki N."
 			}
 		},
 		{
 			"type": "chess-answered",
-			"t": 10.7,
+			"t": 15.6,
 			"data": {
-				"ms": 3.3,
+				"ms": 4.9,
 				"rendered": false
 			}
 		},
 		{
 			"type": "stale-read",
-			"t": 32.3,
+			"t": 26.1,
 			"data": {
-				"ms": 21.6,
-				"chess": ["Ada", "Linus", "Yuki L."]
+				"ms": 10.4,
+				"chess": ["Ada", "Linus", "Ines A."]
 			}
 		},
 		{
 			"type": "refreshed",
-			"t": 552.4,
+			"t": 585.3,
 			"data": {
-				"ms": 7.4,
-				"chess": ["Ada", "Linus", "Yuki L.", "Ravi P."],
+				"ms": 9.5,
+				"chess": ["Ada", "Linus", "Ines A.", "Yuki N."],
 				"looks": 9
 			}
 		},
 		{
 			"type": "drama-sent",
-			"t": 552.4,
+			"t": 585.3,
 			"data": {
-				"name": "Ravi P."
+				"name": "Yuki N."
 			}
 		},
 		{
 			"type": "drama-answered",
-			"t": 1057.1,
+			"t": 1092.2,
 			"data": {
-				"ms": 504.6,
+				"ms": 506.8,
 				"rendered": true
 			}
 		},
 		{
 			"type": "fresh-read",
-			"t": 1064.3,
+			"t": 1099.7,
 			"data": {
-				"ms": 7.2,
-				"drama": ["Grace", "Alan", "Yuki L.", "Ravi P."]
+				"ms": 7.6,
+				"drama": ["Grace", "Alan", "Ines A.", "Yuki N."]
 			}
 		}
 	]
