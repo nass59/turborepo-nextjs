@@ -20,10 +20,10 @@ permissions:
   contents: read
   pull-requests: write
   statuses: write
-  id-token: write
 
+# GH_TOKEN is set only on the steps that call gh, not on the whole job: the review step gets
+# the token only through the action's github_token input, which it needs for gh pr comment.
 env:
-  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   STATUS: Code review
 
 jobs:
@@ -35,6 +35,7 @@ jobs:
       - name: Which pull request?
         id: pr
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ github.event.pull_request.number }}
           ACTION: ${{ github.event.action }}
           LABEL: ${{ github.event.label.name }}
@@ -52,6 +53,13 @@ jobs:
           case "${ASSOCIATION:-DISPATCH}" in OWNER|MEMBER|COLLABORATOR|DISPATCH) trusted=true ;; esac
           [[ "$author" == "app/github-actions" ]] && trusted=true
           labels=$(gh pr view "$n" --repo "$GITHUB_REPOSITORY" --json labels --jq '[.labels[].name] | join(",")')
+          # The label approves the code the maintainer looked at, not later pushes: new commits from
+          # an untrusted author take it off, so each one waits for a fresh look.
+          if [[ "$trusted" == "false" && ( "$ACTION" == "synchronize" || "$ACTION" == "reopened" ) && ",$labels," == *",safe-to-review,"* ]]; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$n/labels/safe-to-review" > /dev/null
+            labels=",${labels},"; labels=${labels//,safe-to-review,/,}
+            echo "New commits from an untrusted author: safe-to-review removed."
+          fi
           run=review
           if [[ "$ACTION" == "labeled" && "$LABEL" != "safe-to-review" ]]; then
             run=none
@@ -72,6 +80,7 @@ jobs:
       - name: Set the status
         if: steps.pr.outputs.run != 'none'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ steps.pr.outputs.sha }}
           RUN: ${{ steps.pr.outputs.run }}
         run: |
@@ -109,15 +118,20 @@ jobs:
           prompt: >-
             Follow .claude/skills/pr-review/SKILL.md for pull request #${{ steps.pr.outputs.number }}.
             The repository owner is ${{ github.repository_owner }}.
+          # A pull request's text can try to steer the reviewer, so it reads only the workspace
+          # (main and pr/): a bare Read would allow any path, including /proc/*/environ, which holds
+          # the API key. The deny rules also cover Grep and Glob, and an allow rule can't undo them.
           claude_args: >-
             --model claude-opus-5-5
             --max-turns 80
-            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+            --allowedTools "Read(./**),Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+            --disallowedTools "Read(//proc/**),Read(//sys/**),Read(//etc/**),Read(//tmp/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.*/**)"
 
       # The skill ends with one summary comment whose second line is the verdict.
       - name: Verdict
         if: steps.pr.outputs.run == 'review'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ steps.pr.outputs.number }}
           SHA: ${{ steps.pr.outputs.sha }}
           START: ${{ steps.pr.outputs.start }}
@@ -141,6 +155,7 @@ jobs:
       - name: Mark a failed review
         if: failure() && steps.pr.outputs.run == 'review'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ steps.pr.outputs.sha }}
         run: |
           state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq "[.statuses[] | select(.context == env.STATUS)][0].state")

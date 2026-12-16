@@ -1,6 +1,6 @@
 ---
-name: anatomy
-description: Build crafted, highly detailed, interactive isometric SVG figures that explain a technical idea as a real physical object (a test rig, a dial gauge, a cabinet of drawers, a plotter, a lock), with many small precise solid parts, four-tone shading, correct painter's order, a framed card with title, hint and live readout, and calm eased motion. Use this whenever someone wants an isometric illustration, an explanatory diagram or figure for docs, a blog post, a landing page or an article, a "Linear-style" or "premium" technical drawing, an interactive explainer, or an SVG that shows how a system, algorithm or component works, even if they never say "isometric". In this repo, use it to draw an Experiment's Visualization (ADR 0017), after `experiment-analogy` has chosen the scene.
+name: experiment-visualization
+description: "Draw an Experiment's Visualization in the anatomy house style (ADR 0017): a trimmed, pinned copy of the `anatomy` skill whose scenes import `@workspace/iso-kit`. Use after `experiment-analogy` has chosen the scene, when drafting or changing an Experiment's `visualization.tsx`. Not for figures outside Experiments (use `anatomy`)."
 license: MIT
 compatibility: Written for Claude Code; also runs in OpenCode and Codex. Needs Node.js 20.10+, and Chrome or Chromium for the checks.
 metadata:
