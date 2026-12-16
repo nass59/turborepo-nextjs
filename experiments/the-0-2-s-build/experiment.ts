@@ -49,6 +49,7 @@ const experiment: Experiment = {
 	intro:
 		"Turborepo remembers the result of every task it runs. Run the same build twice and it replays the result instead of building again, even on another machine. Step through three real runs of `turbo run build`.",
 	published: "2026-12-09",
+	shipped: { release: "Turborepo 1.0", date: "2021-12-09" },
 	tags: ["turborepo"],
 	sources: [
 		{

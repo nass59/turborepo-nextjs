@@ -44,6 +44,7 @@ const experiment: Experiment = {
 	intro:
 		"With `cacheComponents`, Next.js hides the page you leave instead of throwing it away, so what you typed is still there when you come back. Step through one real round trip.",
 	published: "2026-12-15",
+	shipped: { release: "Next.js 16", date: "2025-10-21" },
 	tags: ["nextjs"],
 	sources: [
 		{

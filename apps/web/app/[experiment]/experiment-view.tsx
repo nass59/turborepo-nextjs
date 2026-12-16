@@ -1,6 +1,13 @@
 "use client";
 
-import type { ResolvedStep, Source, Trace, VisualizationProps, Vocabulary } from "@workspace/trace";
+import type {
+	ResolvedStep,
+	Shipped,
+	Source,
+	Trace,
+	VisualizationProps,
+	Vocabulary,
+} from "@workspace/trace";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { Button, buttonVariants } from "@workspace/design-system/components/ui/button";
@@ -22,6 +29,7 @@ import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
 import { Inline } from "@/components/inline";
 import { siteConfig } from "@/config/site";
+import { shippedLabel } from "@/lib/navigation";
 import { reachStep, toggleBookmark, updateVisitor, useVisitor } from "@/lib/visitor";
 import { type LiveRun, useLiveRun } from "./use-live-run";
 import { useStepKeys } from "./use-step-keys";
@@ -40,6 +48,7 @@ type Props = {
 	codePath: string;
 	testedOn: Record<string, string>;
 	tags: string[];
+	shipped: Shipped;
 	sources: Source[];
 	/** A Live Experiment offers "Run live"; its Run endpoint is /api/run/<slug>. */
 	live: boolean;
@@ -56,7 +65,8 @@ const runLabel = {
 };
 
 export function ExperimentView(props: Props) {
-	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, sources, live } = props;
+	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, shipped, sources, live } =
+		props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
 	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary, props.runStart);
@@ -232,6 +242,9 @@ export function ExperimentView(props: Props) {
 									{tag}
 								</li>
 							))}
+							<li className="rounded-full bg-secondary px-3 py-1 font-mono text-muted-foreground text-xs">
+								Shipped <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
+							</li>
 							{Object.entries(testedOn).map(([name, version]) => (
 								<li
 									className="rounded-full bg-secondary px-3 py-1 font-mono text-muted-foreground text-xs"

@@ -1,3 +1,4 @@
+import type { Shipped } from "@workspace/trace";
 import type { StaticImageData } from "next/image";
 
 /** What the sidebar and search need to know about an Experiment: plain data, safe to send to the client. */
@@ -5,6 +6,7 @@ export type ExperimentLink = {
 	slug: string;
 	title: string;
 	published: string;
+	shipped: Shipped;
 	tags: string[];
 	steps: string[];
 	/** One plain line on what the Experiment shows; may hold `code` spans. */
@@ -12,6 +14,17 @@ export type ExperimentLink = {
 	/** True when a visitor can Run its Demo. */
 	live: boolean;
 	thumbnail?: Thumbnail;
+};
+
+/** "Next.js 16 · October 2025": the release that shipped the feature and its month. */
+export const shippedLabel = ({ release, date }: Shipped) => {
+	const month = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+		month: "long",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+
+	return release ? `${release} · ${month}` : month;
 };
 
 /** An Experiment's scene at Step 1, in each colour scheme. */

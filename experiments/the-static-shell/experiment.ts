@@ -41,6 +41,7 @@ const experiment: Experiment = {
 	intro:
 		"Next.js sends the parts of a page that never change right away, and streams the fresh parts in when they're ready. Step through one real request, or press Run live to send your own.",
 	published: "2026-12-05",
+	shipped: { release: "Next.js 16", date: "2025-10-21" },
 	tags: ["nextjs"],
 	sources: [
 		{

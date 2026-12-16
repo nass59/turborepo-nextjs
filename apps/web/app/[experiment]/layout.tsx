@@ -35,6 +35,7 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 			code={lines}
 			codePath={experiment.code}
 			slug={slug}
+			shipped={experiment.shipped}
 			sources={experiment.sources}
 			steps={steps}
 			testedOn={testedOn}

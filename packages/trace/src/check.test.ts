@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { duplicateStepIds, placeTakenBy, testedOnProblems } from "./check.ts";
+import { duplicateStepIds, placeTakenBy, shippedProblems, testedOnProblems } from "./check.ts";
 
 const others = [
 	{ slug: "the-static-shell", place: "computer store" },
@@ -53,5 +53,23 @@ describe("testedOnProblems", () => {
 
 	it("passes a Trace recorded with the installed versions", () => {
 		expect(testedOnProblems({ ai: "7.1.5" }, { ai: "7.1.5" })).toEqual([]);
+	});
+});
+
+describe("shippedProblems", () => {
+	it("fails an Experiment without Shipped, or with a date that is not a real day", () => {
+		for (const shipped of [
+			undefined,
+			{ date: "" },
+			{ date: "October 2025" },
+			{ date: "2025-02-30" },
+		]) {
+			expect(shippedProblems(shipped)).toHaveLength(1);
+		}
+	});
+
+	it("passes a real ISO date, with or without a release", () => {
+		expect(shippedProblems({ release: "Next.js 16", date: "2025-10-21" })).toEqual([]);
+		expect(shippedProblems({ date: "2026-12-02" })).toEqual([]);
 	});
 });
