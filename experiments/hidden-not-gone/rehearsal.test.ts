@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vite-plus/test";
 import { type Look, type Looks, rehearsalEvents } from "./rehearsal.ts";
 
+function displayOf(path: string, note: string | null): string | null {
+	if (note === null) {
+		return null;
+	}
+
+	return path === "/" ? "block" : "none";
+}
+
 const look = (t: number, path: string, note: string | null, seconds: number | null): Look => ({
 	t,
 	path,
 	note,
 	seconds,
-	display: note === null ? null : path === "/" ? "block" : "none",
+	display: displayOf(path, note),
 });
 const looks: Looks = {
 	shown: look(1000, "/", "", 0),
