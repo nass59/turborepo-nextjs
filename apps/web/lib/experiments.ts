@@ -7,7 +7,7 @@ import {
 } from "@workspace/trace";
 import type { ComponentType } from "react";
 import { registry } from "@/generated/experiments";
-import type { ExperimentLink } from "@/lib/navigation";
+import type { ExperimentLink, Thumbnail } from "@/lib/navigation";
 
 export type RegistryEntry = {
 	slug: string;
@@ -16,6 +16,8 @@ export type RegistryEntry = {
 	code: string;
 	testedOn: Record<string, string>;
 	Visualization: ComponentType<VisualizationProps>;
+	/** The scene at Step 1, shot by scripts/thumbnails.ts: the homepage card and the Open Graph image. */
+	thumbnail?: Thumbnail;
 	/** Only on a Live Experiment: how to Run its Demo, and the Demo page the Run requests, if it has one. */
 	live?: { run: RunDemo; Demo?: ComponentType };
 };
@@ -51,7 +53,7 @@ export function getExperiment(slug: string) {
 
 /** Every Experiment as a link, newest first. */
 export function listExperimentLinks(): ExperimentLink[] {
-	return listExperiments().map(({ slug, experiment, live }) => ({
+	return listExperiments().map(({ slug, experiment, live, thumbnail }) => ({
 		slug,
 		title: experiment.title,
 		published: experiment.published,
@@ -59,5 +61,6 @@ export function listExperimentLinks(): ExperimentLink[] {
 		steps: experiment.steps.map((step) => step.title),
 		summary: experiment.summary,
 		live: Boolean(live),
+		thumbnail,
 	}));
 }

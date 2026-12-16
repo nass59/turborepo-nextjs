@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { baseMetadata } from "@/config/metadata";
 import { getExperiment, listExperiments } from "@/lib/experiments";
 
 export function generateStaticParams() {
@@ -25,8 +26,35 @@ export async function generateMetadata({
 	params,
 }: PageProps<"/[experiment]/[step]">): Promise<Metadata> {
 	const { entry, current } = await find(params);
+	const { title, summary } = entry.experiment;
+	// Nested metadata replaces openGraph, twitter and alternates whole: without its own URL, a
+	// Step would name the homepage as its canonical page and as og:url, and shares would show it.
+	const url = `/${entry.slug}/${(await params).step}`;
+	const thumbnail = entry.thumbnail && {
+		url: entry.thumbnail.light.src,
+		width: 1200,
+		height: 630,
+		alt: title,
+	};
 
-	return { title: `${current.title} · ${entry.experiment.title}`, description: current.text };
+	return {
+		title: `${current.title} · ${title}`,
+		description: current.text,
+		alternates: { canonical: url },
+		openGraph: {
+			...baseMetadata.openGraph,
+			url,
+			title,
+			description: summary,
+			images: thumbnail ? [thumbnail] : baseMetadata.openGraph?.images,
+		},
+		twitter: {
+			...baseMetadata.twitter,
+			title,
+			description: summary,
+			images: thumbnail ? [thumbnail] : baseMetadata.twitter?.images,
+		},
+	};
 }
 
 /** Rejects unknown Steps. Inside Suspense, so the shared App Shell never depends on the URL. */
