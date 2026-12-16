@@ -141,18 +141,17 @@ export async function* run(url: URL, headers: HeadersInit = {}): AsyncGenerator<
 
 	yield { type: "drama-sent", t: since(), data: { name } };
 	const drama = await demo.submit(actionOf(first.body, "drama"), name);
+	const after = await demo.look();
+	const freshSheet = sheetOf(after.body, "drama");
 
-	if (!drama.body.includes(name)) {
-		throw new LiveUnavailable("the drama sign-up's answer didn't show the new name");
+	// The answer's payload holds the whole board, chess sheet included, so only the drama sheet itself
+	// shows that `updateTag` refreshed it. With several instances, the read can also land elsewhere.
+	if (!freshSheet.includes(name)) {
+		throw new LiveUnavailable("the drama sheet didn't show the new name right after its sign-up");
 	}
 
 	yield { type: "drama-answered", t: since(), data: { ms: drama.ms, rendered: true } };
-	const after = await demo.look();
-	yield {
-		type: "fresh-read",
-		t: since(),
-		data: { ms: after.ms, drama: sheetOf(after.body, "drama") },
-	};
+	yield { type: "fresh-read", t: since(), data: { ms: after.ms, drama: freshSheet } };
 }
 
 /** Looks at the board until the chess sheet shows `name`: the background refresh has landed. */

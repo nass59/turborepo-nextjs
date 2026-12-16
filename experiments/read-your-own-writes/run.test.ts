@@ -8,7 +8,7 @@ type Club = "chess" | "drama";
  * The network is mocked with a small stand-in for the Demo page: the chess sheet stays stale for
  * `staleLooks` looks after a sign-up, the drama sheet changes at once and the answer shows it.
  */
-function serveDemo({ staleLooks = 2, staleHasName = false } = {}) {
+function serveDemo({ staleLooks = 2, staleHasName = false, dramaStays = false } = {}) {
 	const sheets: Record<Club, string[]> = { chess: ["Ada"], drama: ["Grace"] };
 	const pending: string[] = [];
 	let looksLeft = 0;
@@ -43,7 +43,9 @@ function serveDemo({ staleLooks = 2, staleHasName = false } = {}) {
 			return new Response('0:{"a":"$@1"}');
 		}
 
-		sheets.drama.push(name);
+		if (!dramaStays) {
+			sheets.drama.push(name);
+		}
 
 		return new Response(page());
 	});
@@ -107,6 +109,14 @@ describe("run", () => {
 		await vi.runAllTimersAsync();
 
 		await settled;
+	});
+
+	it("plays a Replay when the drama sheet doesn't change, though the answer holds the name", async () => {
+		serveDemo({ dramaStays: true });
+
+		const events = collect();
+
+		await expect(events).rejects.toThrow("the drama sheet didn't show the new name");
 	});
 
 	it("fails loudly when the Demo's markup no longer holds the sheets", async () => {
