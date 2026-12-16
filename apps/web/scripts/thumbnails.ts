@@ -1,0 +1,69 @@
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium, type Page } from "playwright";
+import sharp from "sharp";
+import { startServer } from "../tests/server.ts";
+
+// Shoots each Experiment's scene at Step 1 into experiments/<slug>/thumbnail.png and
+// thumbnail-dark.png: the homepage card in each theme, and the Open Graph image (#254). Needs `pnpm build` first. Pass slugs to shoot only those.
+// Reduced motion keeps the scene still, so the shot is the Step's resting frame.
+const only = process.argv.slice(2);
+const root = join(import.meta.dirname, "../../../experiments");
+const slugs = readdirSync(root, { withFileTypes: true })
+	.filter((d) => d.isDirectory() && existsSync(join(root, d.name, "experiment.ts")))
+	.map((d) => d.name)
+	.filter((slug) => !only.length || only.includes(slug));
+const { origin, stop } = await startServer(3214);
+const browser = await chromium.launch();
+
+/** Shoots one scene at Step 1 in one colour scheme into experiments/<slug>/<file>. */
+async function shoot(page: Page, slug: string, file: string) {
+	await page.goto(`${origin}/${slug}/1`);
+	// Padded, because speech bubbles can sit just outside the drawing's box; everything but the
+	// drawing is hidden, so the padding shows no legend or caption.
+	const scene = page.locator("[data-scene] svg").first().locator("..");
+	await scene.evaluate((el) => el.setAttribute("data-shot", ""));
+	await page.addStyleTag({
+		content: "body * { visibility: hidden } [data-shot], [data-shot] * { visibility: visible }",
+	});
+	const box = await scene.boundingBox();
+
+	if (!box) {
+		throw new Error(`${slug}: no scene at Step 1`);
+	}
+
+	const pad = 32;
+	const shot = await page.screenshot({
+		clip: {
+			x: box.x - pad,
+			y: box.y - pad,
+			width: box.width + 2 * pad,
+			height: box.height + 2 * pad,
+		},
+	});
+	const { data } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
+	// 1200x630 is the Open Graph size; `contain` pads the scene with its own corner colour.
+	await sharp(shot)
+		.resize(1200, 630, { fit: "contain", background: { r: data[0], g: data[1], b: data[2] } })
+		.png()
+		.toFile(join(root, slug, file));
+}
+
+try {
+	const options = {
+		viewport: { width: 1600, height: 1000 },
+		deviceScaleFactor: 2,
+		reducedMotion: "reduce",
+	} as const;
+	const light = await browser.newPage({ ...options, colorScheme: "light" });
+	const dark = await browser.newPage({ ...options, colorScheme: "dark" });
+
+	for (const slug of slugs) {
+		await shoot(light, slug, "thumbnail.png");
+		await shoot(dark, slug, "thumbnail-dark.png");
+		console.log(`✓ ${slug}`);
+	}
+} finally {
+	await browser.close();
+	stop();
+}

@@ -87,6 +87,7 @@ jobs:
               gate site boundaries pnpm boundaries &&
               gate site typecheck pnpm typecheck &&
               gate site build pnpm build &&
+              gate site thumbnails pnpm --filter web exec node scripts/thumbnails.ts ${{ steps.bump.outputs.changed }} &&
               gate site test pnpm test &&
               gate site sherif pnpm check-dependencies || true
           fi
@@ -115,8 +116,9 @@ jobs:
         if: steps.gates.outputs.failed == 'false'
         run: |
           set -euo pipefail
-          # Merge without a human only if the bump touched nothing but versions and Reference Traces.
-          others=$(git diff --name-only | grep -vE '(^|/)package\.json$|^pnpm-lock\.yaml$|^experiments/[^/]+/reference-trace\.json$' || true)
+          # Merge without a human only if the bump touched nothing but versions, Reference Traces and
+          # the thumbnails shot from them.
+          others=$(git diff --name-only | grep -vE '(^|/)package\.json$|^pnpm-lock\.yaml$|^experiments/[^/]+/(reference-trace\.json|thumbnail(-dark)?\.png)$' || true)
           if [ -n "$others" ]; then
             echo "Unexpected changes, not merging:"; echo "$others"
             title="Retest: the bump changed more than versions and Reference Traces"

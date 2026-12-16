@@ -121,6 +121,13 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 
 	problems.push(...testedOnProblems(trace.testedOn, testedOn(dir)));
 
+	// The homepage card and the Open Graph image (#254).
+	for (const file of ["thumbnail.png", "thumbnail-dark.png"]) {
+		if (!existsSync(join(dir, file))) {
+			problems.push(`${file} is missing: run \`node scripts/thumbnails.ts <slug>\` in apps/web`);
+		}
+	}
+
 	for (const id of duplicateStepIds(experiment.steps)) {
 		problems.push(`Steps: more than one Step has the id "${id}"`);
 	}

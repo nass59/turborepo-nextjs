@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { baseMetadata } from "@/config/metadata";
 import { getExperiment, listExperiments } from "@/lib/experiments";
 
 export function generateStaticParams() {
@@ -26,7 +27,22 @@ export async function generateMetadata({
 }: PageProps<"/[experiment]/[step]">): Promise<Metadata> {
 	const { entry, current } = await find(params);
 
-	return { title: `${current.title} · ${entry.experiment.title}`, description: current.text };
+	const { title, summary } = entry.experiment;
+	const metadata: Metadata = { title: `${current.title} · ${title}`, description: current.text };
+
+	if (!entry.thumbnail) {
+		return metadata;
+	}
+
+	// A shared link shows the Experiment's scene. Nested metadata replaces openGraph and twitter
+	// whole, so the site's own fields are spread back in.
+	const images = [{ url: entry.thumbnail.light.src, width: 1200, height: 630, alt: title }];
+
+	return {
+		...metadata,
+		openGraph: { ...baseMetadata.openGraph, title, description: summary, images },
+		twitter: { ...baseMetadata.twitter, title, description: summary, images },
+	};
 }
 
 /** Rejects unknown Steps. Inside Suspense, so the shared App Shell never depends on the URL. */

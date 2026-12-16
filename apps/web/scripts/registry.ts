@@ -18,6 +18,16 @@ for (const [i, slug] of slugs.entries()) {
 	const { experiment, trace, code, testedOn } = await loadExperiment(join(root, slug));
 	const dir = `../../../experiments/${slug}`;
 	imports.push(`import Visualization${i} from "${dir}/visualization";`);
+	// Optional here, so a draft without its thumbnail still runs; `check` requires it.
+	const thumbnail = ["thumbnail.png", "thumbnail-dark.png"].every((f) =>
+		existsSync(join(root, slug, f)),
+	);
+
+	if (thumbnail) {
+		imports.push(`import thumbnail${i} from "${dir}/thumbnail.png";`);
+		imports.push(`import thumbnailDark${i} from "${dir}/thumbnail-dark.png";`);
+	}
+
 	// A Live Experiment exports `run` from run.ts. If its Demo is a page, app/page.tsx, the site
 	// serves it at /demos/<slug> for the Run to request; a Demo that calls a model has no page.
 	let live = "";
@@ -34,7 +44,7 @@ for (const [i, slug] of slugs.entries()) {
 	}
 
 	entries.push(
-		`{ slug: ${JSON.stringify(slug)}, ...${JSON.stringify({ experiment, trace, code, testedOn })}, Visualization: Visualization${i}${live} }`,
+		`{ slug: ${JSON.stringify(slug)}, ...${JSON.stringify({ experiment, trace, code, testedOn })}, Visualization: Visualization${i}${thumbnail ? `, thumbnail: { light: thumbnail${i}, dark: thumbnailDark${i} }` : ""}${live} }`,
 	);
 }
 

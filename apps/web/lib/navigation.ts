@@ -1,3 +1,5 @@
+import type { StaticImageData } from "next/image";
+
 /** What the sidebar and search need to know about an Experiment: plain data, safe to send to the client. */
 export type ExperimentLink = {
 	slug: string;
@@ -9,7 +11,11 @@ export type ExperimentLink = {
 	summary: string;
 	/** True when a visitor can Run its Demo. */
 	live: boolean;
+	thumbnail?: Thumbnail;
 };
+
+/** An Experiment's scene at Step 1, in each colour scheme. */
+export type Thumbnail = { light: StaticImageData; dark: StaticImageData };
 
 /** Every Tag in use, sorted. O(n log n) in Experiments; fine for thousands, the sidebar's real limit. */
 export const listTags = (experiments: ExperimentLink[]) =>
