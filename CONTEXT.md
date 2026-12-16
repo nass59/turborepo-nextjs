@@ -1,6 +1,6 @@
 # Turborepo Next.js
 
-A learning site where each topic from Next.js, Turborepo, Vercel and AI is explored step by step and demonstrated live on the site itself.
+A learning site for working developers: each Experiment runs the real code of one Next.js, Turborepo, Vercel or AI feature and draws what happens, step by step. The Experiments are the product; the Factory that writes and retests them is the site's secondary story.
 
 ## Language
 
@@ -20,6 +20,14 @@ _Avoid_: Static experiment, offline experiment
 One numbered stage of an Experiment, anchored to a kind of event in the Trace, viewed on its own.
 _Avoid_: Slide, page, section
 
+**Prediction**:
+An optional question on the Step before an Experiment's surprising event, asking the visitor what will happen; the next Step reveals the answer, and skipping it never blocks moving on. An Experiment has at most one.
+_Avoid_: Quiz, question, test
+
+**Takeaway**:
+Two lines under an Experiment's last Step: when to use what it shows, and what to reach for instead when not; it belongs to no event in the Trace.
+_Avoid_: Summary, conclusion, trade-offs
+
 **Source**:
 An official reference an Experiment is based on, such as a docs page, a blog post or a post on X.
 _Avoid_: Reference, citation, link
@@ -27,6 +35,10 @@ _Avoid_: Reference, citation, link
 **Demo**:
 The real code an Experiment is about, whose execution produces a Trace.
 _Avoid_: Example, sandbox, playground
+
+**Stand-in**:
+A deliberate wait in a Demo that plays an outside service, such as an email provider; its duration is chosen, not measured, and the page marks it as such. Every other timing in a Trace is measured.
+_Avoid_: Mock, fake delay, simulation
 
 **Run**:
 One execution of a Demo, started by a visitor, that produces a Trace.
@@ -59,6 +71,14 @@ _Avoid_: Upgrade, bump, regression test
 **Tag**:
 A label naming a technology an Experiment covers, such as nextjs, turborepo, vercel or ai; an Experiment has several.
 _Avoid_: Track, category, topic
+
+**Level**:
+How much a visitor needs to know before an Experiment, not how hard its topic is: Fundamentals, Intermediate or Advanced; an Experiment has exactly one.
+_Avoid_: Difficulty, complexity, rank
+
+**Prerequisite**:
+What a visitor should already know before an Experiment, shown as "Before you start"; it may point to another Experiment.
+_Avoid_: Requirement, dependency, prior knowledge
 
 **Tested On**:
 The exact framework versions an Experiment's Reference Trace was recorded with, stored in the Trace by `record`.
