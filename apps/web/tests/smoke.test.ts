@@ -68,6 +68,16 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 		},
 	);
 
+	it("a shared Step names its own page and shows the Experiment's scene", async () => {
+		const path = `/${slug}/${experiment.steps.length}`;
+		const html = await (await fetch(`${origin}${path}`)).text();
+		const meta = (pattern: RegExp) => html.match(pattern)?.[1];
+
+		expect(meta(/<link rel="canonical" href="([^"]+)"/)).toMatch(new RegExp(`${path}$`));
+		expect(meta(/<meta property="og:url" content="([^"]+)"/)).toMatch(new RegExp(`${path}$`));
+		expect(meta(/<meta property="og:image" content="([^"]+)"/)).toContain("thumbnail");
+	});
+
 	// Without AI credentials (CI, a fresh clone) an AI Demo answers with a labelled Replay: that passes too.
 	it.runIf(live)("Run live reaches the Visualization and stays on the next Step", async () => {
 		const { page, errors } = await open(`${slug}-run`);

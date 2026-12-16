@@ -26,22 +26,34 @@ export async function generateMetadata({
 	params,
 }: PageProps<"/[experiment]/[step]">): Promise<Metadata> {
 	const { entry, current } = await find(params);
-
 	const { title, summary } = entry.experiment;
-	const metadata: Metadata = { title: `${current.title} · ${title}`, description: current.text };
-
-	if (!entry.thumbnail) {
-		return metadata;
-	}
-
-	// A shared link shows the Experiment's scene. Nested metadata replaces openGraph and twitter
-	// whole, so the site's own fields are spread back in.
-	const images = [{ url: entry.thumbnail.light.src, width: 1200, height: 630, alt: title }];
+	// Nested metadata replaces openGraph, twitter and alternates whole: without its own URL, a
+	// Step would name the homepage as its canonical page and as og:url, and shares would show it.
+	const url = `/${entry.slug}/${(await params).step}`;
+	const thumbnail = entry.thumbnail && {
+		url: entry.thumbnail.light.src,
+		width: 1200,
+		height: 630,
+		alt: title,
+	};
 
 	return {
-		...metadata,
-		openGraph: { ...baseMetadata.openGraph, title, description: summary, images },
-		twitter: { ...baseMetadata.twitter, title, description: summary, images },
+		title: `${current.title} · ${title}`,
+		description: current.text,
+		alternates: { canonical: url },
+		openGraph: {
+			...baseMetadata.openGraph,
+			url,
+			title,
+			description: summary,
+			images: thumbnail ? [thumbnail] : baseMetadata.openGraph?.images,
+		},
+		twitter: {
+			...baseMetadata.twitter,
+			title,
+			description: summary,
+			images: thumbnail ? [thumbnail] : baseMetadata.twitter?.images,
+		},
 	};
 }
 
