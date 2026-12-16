@@ -21,6 +21,20 @@ type Props = { experiments: ExperimentLink[] };
 
 export function Sidebar({ experiments }: Props) {
 	return (
+		<Suspense fallback={<SidebarNav experiments={experiments} />}>
+			<SidebarOffHome experiments={experiments} />
+		</Suspense>
+	);
+}
+
+// The homepage already lists every Experiment as a card. The segment is read inside Suspense, like
+// CurrentList below, so each route still prerenders with or without the sidebar.
+function SidebarOffHome(props: Props) {
+	return useSelectedLayoutSegment() === "(home)" ? null : <SidebarNav {...props} />;
+}
+
+function SidebarNav({ experiments }: Props) {
+	return (
 		<nav
 			aria-label="Experiments"
 			className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 flex-col gap-5 overflow-y-auto border-r px-4 py-6 2xl:flex"
