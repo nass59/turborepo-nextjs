@@ -6,7 +6,8 @@ import { loadExperiment } from "@workspace/trace/check";
 // an Experiment needs no edit to the web app (ADR 0015).
 const root = join(import.meta.dirname, "../../../experiments");
 const slugs = readdirSync(root, { withFileTypes: true })
-	.filter((d) => d.isDirectory())
+	// A folder without experiment.ts is a leftover from another branch (its untracked node_modules).
+	.filter((d) => d.isDirectory() && existsSync(join(root, d.name, "experiment.ts")))
 	.map((d) => d.name)
 	.sort();
 
