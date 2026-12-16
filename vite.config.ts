@@ -12,6 +12,9 @@ const ignorePatterns = [
 	"pnpm-lock.yaml",
 	"**/*.md",
 	".claude/skills/experiment-visualization/**",
+	// Installed third-party skills (skills-lock.json): kept byte for byte as published.
+	".agents/skills/**",
+	".claude/skills/design-taste-frontend/**",
 ];
 
 export default defineConfig({
