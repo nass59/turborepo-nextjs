@@ -20,6 +20,7 @@ export function TopBar() {
 				<Image alt="" height={24} priority src="/logo.svg" width={27} />
 				<span className="sr-only sm:not-sr-only">{siteConfig.name}</span>
 			</Link>
+			<span className="hidden text-muted-foreground text-sm lg:inline">{siteConfig.tagline}</span>
 			<div className="ml-auto flex items-center gap-1">
 				<Search experiments={listExperimentLinks()} />
 				<ThemeToggle />

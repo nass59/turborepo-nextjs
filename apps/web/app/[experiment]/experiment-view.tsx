@@ -20,6 +20,7 @@ import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
+import { Inline } from "@/components/inline";
 import { siteConfig } from "@/config/site";
 import { reachStep, toggleBookmark, updateVisitor, useVisitor } from "@/lib/visitor";
 import { type LiveRun, useLiveRun } from "./use-live-run";
@@ -45,18 +46,6 @@ type Props = {
 	Visualization: ComponentType<VisualizationProps>;
 	children: ReactNode;
 };
-
-/** Renders `code` spans written between backticks in Step text. */
-const Inline = ({ text }: { text: string }) =>
-	text.split(/`([^`]+)`/).map((part, i) =>
-		i % 2 ? (
-			<code className="rounded bg-muted px-1 font-mono text-[0.9em]" key={part + i}>
-				{part}
-			</code>
-		) : (
-			part
-		),
-	);
 
 const runLabel = {
 	idle: "Run live",

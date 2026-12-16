@@ -7,13 +7,13 @@ import {
 	DrawerTitle,
 	DrawerTrigger,
 } from "@ui-sdk/react/drawer";
-import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
 import { buttonVariants } from "@workspace/design-system/components/ui/button";
 import { cn } from "@workspace/design-system/lib/utils";
 import { BookmarkIcon, MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, useState } from "react";
+import { TagFilter } from "@/components/tag-filter";
 import { type ExperimentLink, filterByTags, listTags } from "@/lib/navigation";
 import { useVisitor } from "@/lib/visitor";
 
@@ -68,23 +68,7 @@ function Experiments({ experiments }: Props) {
 
 	return (
 		<>
-			<ToggleGroup
-				aria-label="Filter by Tag"
-				className="flex flex-wrap gap-1.5"
-				multiple
-				onValueChange={setTags}
-				value={tags}
-			>
-				{listTags(experiments).map((tag) => (
-					<Toggle
-						className="rounded-full border bg-background px-2.5 py-0.5 font-semibold text-muted-foreground text-xs transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-pressed:border-foreground data-pressed:bg-foreground data-pressed:text-background"
-						key={tag}
-						value={tag}
-					>
-						{tag}
-					</Toggle>
-				))}
-			</ToggleGroup>
+			<TagFilter onChange={setTags} tags={listTags(experiments)} value={tags} />
 			<Suspense fallback={<List current={null} experiments={shown} />}>
 				<CurrentList experiments={shown} />
 			</Suspense>
