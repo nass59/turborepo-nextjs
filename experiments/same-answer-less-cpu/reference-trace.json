@@ -1,6 +1,6 @@
 {
 	"testedOn": {
-		"next": "16.5.2"
+		"next": "16.5.1"
 	},
 	"events": [
 		{
@@ -12,29 +12,29 @@
 		},
 		{
 			"type": "go-compiled",
-			"t": 49455,
+			"t": 3978,
 			"data": {
 				"name": "go-routes-8352aae218ae3377617933231b26cddc",
 				"bytes": 8640979,
-				"buildMs": 49455
+				"buildMs": 3978
 			}
 		},
 		{
 			"type": "server-ready",
-			"t": 49805,
+			"t": 4438,
 			"data": {
 				"port": 3212,
-				"process": "next-server (v16.5.2)"
+				"process": "next-server (v16.5.1)"
 			}
 		},
 		{
 			"type": "ts-answered",
-			"t": 49841,
+			"t": 4478,
 			"data": {
 				"path": "/api/ts/report",
-				"ms": 35,
+				"ms": 40,
 				"bytes": 254,
-				"process": "next-server (v16.5.2)",
+				"process": "next-server (v16.5.1)",
 				"orders": 100000,
 				"top": [
 					{
@@ -67,10 +67,10 @@
 		},
 		{
 			"type": "go-answered",
-			"t": 49861,
+			"t": 4503,
 			"data": {
 				"path": "/api/go/report",
-				"ms": 18,
+				"ms": 22,
 				"bytes": 255,
 				"process": "go-routes-8352aae218ae3377617933231b26cddc",
 				"orders": 100000,
@@ -105,7 +105,7 @@
 		},
 		{
 			"type": "same-answer",
-			"t": 49862,
+			"t": 4505,
 			"data": {
 				"orders": 100000,
 				"top": 5
@@ -113,31 +113,31 @@
 		},
 		{
 			"type": "ts-batch-finished",
-			"t": 51948,
+			"t": 7030,
 			"data": {
 				"requests": 200,
-				"ms": 1867,
-				"nodeCpuMs": 1860,
+				"ms": 2247,
+				"nodeCpuMs": 2230,
 				"goCpuMs": 0
 			}
 		},
 		{
 			"type": "go-batch-finished",
-			"t": 53005,
+			"t": 8468,
 			"data": {
 				"requests": 200,
-				"ms": 952,
-				"nodeCpuMs": 110,
-				"goCpuMs": 890
+				"ms": 1315,
+				"nodeCpuMs": 180,
+				"goCpuMs": 1180
 			}
 		},
 		{
 			"type": "cpu-compared",
-			"t": 53005,
+			"t": 8468,
 			"data": {
-				"tsCpuMs": 1860,
-				"goCpuMs": 1000,
-				"saved": 46
+				"tsCpuMs": 2230,
+				"goCpuMs": 1360,
+				"saved": 39
 			}
 		}
 	]
