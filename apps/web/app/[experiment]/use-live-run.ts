@@ -6,6 +6,7 @@ import {
 	type Trace,
 	type Vocabulary,
 } from "@workspace/trace";
+import { track } from "@vercel/analytics";
 import { useState } from "react";
 import type { ReplaySignal } from "@/lib/run-handler";
 
@@ -68,12 +69,14 @@ export function useLiveRun(slug: string, steps: Step[], vocabulary: Vocabulary, 
 
 		try {
 			const result = await startRun(slug, steps, vocabulary, runStart);
+			track("run-pressed", { slug, outcome: "replay" in result ? "replay" : "live" });
 			setRun(
 				"replay" in result
 					? { status: "replay", reason: result.replay }
 					: { status: "done", shown: true, ...result },
 			);
 		} catch (error) {
+			track("run-pressed", { slug, outcome: "failed" });
 			setRun({ status: "failed", error: error instanceof Error ? error.message : String(error) });
 		}
 	};

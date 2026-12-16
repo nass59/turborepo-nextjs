@@ -16,6 +16,7 @@ import {
 	Play,
 	RotateCcw,
 } from "lucide-react";
+import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
@@ -79,7 +80,11 @@ export function ExperimentView(props: Props) {
 
 	useEffect(() => {
 		updateVisitor((visitor) => reachStep(visitor, slug, n));
-	}, [slug, n]);
+
+		if (n === steps.length) {
+			track("last-step-reached", { slug });
+		}
+	}, [slug, n, steps.length]);
 
 	const bookmarked = useVisitor().bookmarks.includes(slug);
 
