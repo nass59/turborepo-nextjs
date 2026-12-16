@@ -67,3 +67,19 @@ export function summaryEvents(
 
 	return [...tasks, end];
 }
+
+/**
+ * One `not-scheduled` event per task in `all` that is missing from `scheduled`: what `--affected`
+ * left out of a run because the branch changed nothing it builds from. O(n) in tasks.
+ */
+export function notScheduled(
+	all: string[],
+	scheduled: string[],
+	at: { run: number; t: number },
+): TraceEvent[] {
+	const ran = new Set(scheduled);
+
+	return all
+		.filter((task) => !ran.has(task))
+		.map((task) => ({ type: "not-scheduled", t: at.t, data: { task, run: at.run } }));
+}

@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -7,12 +7,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Trace, TraceEvent } from "@workspace/trace";
 import { testedOn } from "@workspace/trace/check";
-import { parseSummary, summaryEvents } from "./summary.ts";
+import { notScheduled, parseSummary, summaryEvents } from "./summary.ts";
 
-// Runs `turbo run build` on the Demo three times and turns each Run Summary into Trace events:
+// Runs `turbo run build` on the Demo four times and turns each Run Summary into Trace events:
 // 1. a cold build on "your laptop", 2. the same build again (local cache), 3. a fresh copy with no
-// local cache, as a CI machine would have (remote cache). The remote cache is a small server below
-// that speaks Turborepo's Remote Cache API, the same API Vercel Remote Cache serves.
+// local cache, as a CI machine would have (remote cache), 4. on that CI copy, a branch that changes
+// only `web`, built with `--affected`. The remote cache is a small server below that speaks
+// Turborepo's Remote Cache API, the same API Vercel Remote Cache serves.
 // Usage: node record.ts [output file], defaults to reference-trace.json.
 const out = process.argv[2] ?? "reference-trace.json";
 const turbo = createRequire(import.meta.url).resolve("turbo/bin/turbo");
@@ -77,20 +78,64 @@ function checkout() {
 	return dir;
 }
 
+// The file the branch in run 4 changes, and what it changes in it.
+const CHANGED = "apps/web/src/page.js";
+
+/**
+ * Turns `dir` into a git repository on `main`, then commits a change to `web` alone on a branch:
+ * what `--affected` compares against. TURBO_SCM_BASE in `build` names `main` as the base.
+ */
+function branch(dir: string) {
+	const git = (...args: string[]) =>
+		execFileSync(
+			"git",
+			[
+				"-c",
+				"user.name=Demo",
+				"-c",
+				"user.email=demo@example.com",
+				"-c",
+				"commit.gpgsign=false",
+				...args,
+			],
+			{ cwd: dir, stdio: "ignore" },
+		);
+	git("init", "--initial-branch=main");
+	git("add", "--all");
+	git("commit", "--message=Demo");
+	git("switch", "--create=new-button");
+	const file = join(dir, CHANGED);
+	const before = readFileSync(file, "utf8");
+	const after = before.replace("Buy now", "Add to cart");
+
+	if (after === before) {
+		throw new Error(`${CHANGED} no longer has the "Buy now" label the branch changes`);
+	}
+
+	writeFileSync(file, after);
+	git("commit", "--all", "--message=New button label");
+}
+
 /** Runs `turbo run build` once in `dir` and returns its Trace events, timed from `t0`. */
 async function build(
 	dir: string,
-	run: { n: number; machine: string; t0: number },
+	run: { n: number; machine: string; t0: number; affected?: boolean },
 	api: string,
 ): Promise<TraceEvent[]> {
 	const now = () => Date.now() - run.t0;
+	const flags = run.affected ? ["--affected"] : [];
 	const start = now();
 	const started = {
 		type: "run-started",
 		t: start,
-		data: { run: run.n, machine: run.machine, command: "turbo run build" },
+		data: {
+			run: run.n,
+			machine: run.machine,
+			command: ["turbo run build", ...flags].join(" "),
+			...(run.affected ? { changed: CHANGED } : {}),
+		},
 	};
-	const child = spawn(process.execPath, [turbo, "run", "build", "--summarize"], {
+	const child = spawn(process.execPath, [turbo, "run", "build", ...flags, "--summarize"], {
 		cwd: dir,
 		stdio: "inherit",
 		env: {
@@ -99,6 +144,9 @@ async function build(
 			TURBO_TEAM: "demo",
 			TURBO_TOKEN: "demo",
 			TURBO_TELEMETRY_DISABLED: "1",
+			// Compare the branch with `main`, even where a CI provider would pick another base.
+			TURBO_SCM_BASE: "main",
+			TURBO_SCM_HEAD: "HEAD",
 		},
 	});
 	const code = await new Promise((resolve, reject) => {
@@ -120,6 +168,8 @@ async function build(
 	return [started, ...summaryEvents(summary, { ...run, end, ms: end - start }, logOf)];
 }
 
+const TASK_TYPES = ["cache-miss", "cache-hit-local", "cache-hit-remote"];
+
 const uploads: TraceEvent[] = [];
 // Uploads only happen during the builds, after t0 is set below.
 const server = remoteCache((hash, bytes) =>
@@ -134,10 +184,20 @@ const ci = checkout();
 const t0 = Date.now();
 
 try {
+	const cold = await build(laptop, { n: 1, machine: "laptop", t0 }, api);
+	const warm = await build(laptop, { n: 2, machine: "laptop", t0 }, api);
+	const fresh = await build(ci, { n: 3, machine: "ci", t0 }, api);
+	branch(ci);
+	const affected = await build(ci, { n: 4, machine: "ci", t0, affected: true }, api);
+	const taskIds = (run: TraceEvent[]) =>
+		run.filter((e) => TASK_TYPES.includes(e.type)).map((e) => String(e.data.task));
 	const events = [
-		...(await build(laptop, { n: 1, machine: "laptop", t0 }, api)),
-		...(await build(laptop, { n: 2, machine: "laptop", t0 }, api)),
-		...(await build(ci, { n: 3, machine: "ci", t0 }, api)),
+		...cold,
+		...warm,
+		...fresh,
+		...affected,
+		// Every task of the cold build that run 4 never scheduled, when run 4 ends.
+		...notScheduled(taskIds(cold), taskIds(affected), { run: 4, t: affected.at(-1)?.t ?? 0 }),
 		...uploads,
 	];
 	// O(n log n) in events; n is about 20 per recording. Uploads land between a run's task events.

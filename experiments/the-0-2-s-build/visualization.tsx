@@ -6,7 +6,7 @@ import { SceneWithPanel } from "@workspace/design-system/components/behind-the-s
 import { Key, Say } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
-import { type Line, ms, stepAt, story } from "./story";
+import { type Line, ms, type Spot, stepAt, story } from "./story";
 
 // World units: x along the workshop, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -23,7 +23,7 @@ const SHELF = {
 	ci: { x: 132, y: -64, w: 40, d: 12, r: 0.8 },
 };
 const REMOTE = { x: -28, y: -64, w: 44, d: 16, r: 1 };
-const BOX = { w: 12, d: 8, h: 7 };
+const BOX = { w: 10, d: 8, h: 7, gap: 2 };
 // The wall clock: a dial on the back wall whose hand sweeps for each run's real time.
 const CLOCK = { x: -66, z: 32, r: 12 };
 const CLOCK_TURN_MS = 3000;
@@ -164,6 +164,25 @@ function robot({ x, y }: { x: number; y: number }) {
 	].join("");
 }
 
+/** A spot a task never ran in: a chalk outline on the bench top, with the task's name inside. */
+const gap = (x: number, y: number, z: number, name: string) =>
+	L(
+		k.planOutline(
+			{ x: x + 0.6, y: y + 0.6, w: BOX.w - 1.2, d: BOX.d - 1.2, r: 0.6 },
+			z + 0.1,
+			P,
+			3,
+		),
+		{
+			tone: "mid",
+		},
+	) +
+	k.faceTextSvg(k.topMatrix([x + BOX.w / 2, y + BOX.d / 2 + 1], z + 0.1, P), name, {
+		size: 2.4,
+		tone: "mid",
+		anchor: "middle",
+	});
+
 /** One cache archive, a box named after its task hash. */
 const archive = (x: number, y: number, z: number) => {
 	const plan = { x, y, w: BOX.w, d: BOX.d, r: 0.6 };
@@ -176,13 +195,13 @@ const archive = (x: number, y: number, z: number) => {
 	);
 };
 
-// Two slots per surface, one per task (ui, web).
+// Three slots per surface, one per task (ui, docs, web).
 const slots = (plan: k.Plan, from: number, z: number) =>
-	[0, 1].map((i) => {
-		const x = plan.x + from + i * (BOX.w + 3);
+	[0, 1, 2].map((i) => {
+		const x = plan.x + from + i * (BOX.w + BOX.gap);
 		const y = plan.y + (plan.d - BOX.d) / 2;
 
-		return { art: archive(x, y, z), x, y, z };
+		return { art: archive(x, y, z), x, y, z, gap: (name: string) => gap(x, y, z, name) };
 	});
 type Slot = ReturnType<typeof slots>[number];
 type Task = { name: string; hash: string };
@@ -201,10 +220,10 @@ const boxLabel = ({ x, y, z }: Slot, { name, hash }: Task) => {
 const screenText = (stored: Task[]) => {
 	const line = (row: number, text: string, tone: k.Tone) =>
 		k.faceTextSvg(
-			k.sideMatrix([SCREEN.x + 2, SCREEN.y + SCREEN.d], 18 - row * 3.6, P, "left"),
+			k.sideMatrix([SCREEN.x + 2, SCREEN.y + SCREEN.d], 19.2 - row * 2.2, P, "left"),
 			text,
 			{
-				size: 2.6,
+				size: 2,
 				tone,
 			},
 		);
@@ -224,8 +243,8 @@ const ART = {
 	back: shelf(SHELF.laptop) + shelf(SHELF.ci) + cabinet(),
 	benches: bench(LAPTOP.bench, "YOUR LAPTOP") + bench(CI.bench, "CI RUNNER"),
 	robots: robot(LAPTOP.robot) + robot(CI.robot),
-	laptopShelf: slots(SHELF.laptop, 6, TOP_Z),
-	remote: slots(REMOTE, 6, TOP_Z),
+	laptopShelf: slots(SHELF.laptop, 3, TOP_Z),
+	remote: slots(REMOTE, 5, TOP_Z),
 	laptopBench: slots(LAPTOP.bench, 24, TOP_Z),
 	ciBench: slots(CI.bench, 24, TOP_Z),
 };
@@ -313,41 +332,51 @@ const fade = (on: boolean, delay = 0): CSSProperties => ({
 	transition: `opacity 300ms ease ${on ? delay : 0}ms, transform 300ms cubic-bezier(0.23, 1, 0.32, 1) ${on ? delay : 0}ms`,
 });
 
-/** Boxes in their slots: the first `count` are shown, each tinted by where it came from. */
+/** What a slot shows: a spot from the story, or a planned box before the first run builds anything. */
+type Shown = { kind: Spot["kind"] | "planned"; hash?: string };
+
+/** Boxes in their slots, one spot per task: each tinted by where it came from, or a gap if it never ran. */
 function Boxes({
 	at,
-	kinds,
+	spots,
 	tasks,
 	delay = 0,
 	slide,
 }: {
 	at: Slot[];
-	kinds: string[];
+	spots: (Shown | undefined)[];
 	tasks: Task[];
 	delay?: number;
 	slide?: readonly (readonly [number, number])[];
 }) {
 	return at.map((slot, i) => {
 		const task = tasks[i];
-		const kind = kinds[i] ?? "built";
+		const spot = spots[i];
+		const kind = spot?.kind ?? "built";
 		const from = slide?.[i];
 		// A cache hit: the box isn't built, it slides over from where it was stored.
 		const sliding = from && (kind === "local" || kind === "remote");
+		// A box keeps its task's name, and shows the hash it was saved under in this run.
+		const label = task ? { name: task.name, hash: spot?.hash || task.hash } : undefined;
+		const art =
+			kind === "skipped"
+				? slot.gap(task?.name ?? "")
+				: slot.art + (label ? boxLabel(slot, label) : "");
 
 		return (
 			<g
 				className={`${motion} ws-${kind}`}
 				key={slot.art}
 				style={{
-					...fade(i < kinds.length, delay + i * 120),
+					...fade(spot !== undefined, delay + i * 120),
 					// A planned box: its label exists before anything is built.
 					...(kind === "planned" ? { opacity: 0.45 } : {}),
 				}}
 			>
 				<g
 					className="motion-reduce:animate-none"
-					dangerouslySetInnerHTML={html(slot.art + (task ? boxLabel(slot, task) : ""))}
-					key={kind}
+					dangerouslySetInnerHTML={html(art)}
+					key={`${kind}-${label?.hash}`}
 					style={
 						sliding
 							? // Safe: CSSProperties has no index signature for the custom properties --dx and --dy.
@@ -421,10 +450,12 @@ export default function Workshop(props: VisualizationProps) {
 		stored,
 		laptopBench,
 		ciBench,
+		leftOut,
 		lines,
 		cold,
 		warm,
 		ci,
+		affected,
 		readout,
 		behind,
 	} = story(props);
@@ -441,7 +472,7 @@ export default function Workshop(props: VisualizationProps) {
 						Fig 1
 					</span>
 					<span className="iso-plate-corner" data-corner="title">
-						Three runs of turbo run build
+						Four runs of turbo run build
 					</span>
 					<span className="iso-plate-corner" data-corner="hint">
 						← → step the runs
@@ -453,7 +484,7 @@ export default function Workshop(props: VisualizationProps) {
 				<SceneWithPanel rows={behind} stage={stage}>
 					<div className="relative">
 						<svg
-							aria-label={`A workshop. On the laptop, a robot builds ${tasks.length} tasks (${hashes}) in ${ms(cold)} and shelves each output as a box named after its hash, uploading a copy to the remote cache. The second run takes the boxes off the shelf in ${ms(warm)}. A CI runner with an empty shelf fetches them from the remote cache in ${ms(ci)}. Now: ${readout}.`}
+							aria-label={`A workshop. On the laptop, a robot builds ${tasks.length} tasks (${hashes}) in ${ms(cold)} and shelves each output as a box named after its hash, uploading a copy to the remote cache. The second run takes the boxes off the shelf in ${ms(warm)}. A CI runner with an empty shelf fetches them from the remote cache in ${ms(ci)}. On a branch that changes web, the runner builds with --affected in ${ms(affected)}: web rebuilds, ui comes off its shelf, and ${leftOut.join(", ")} never runs. Now: ${readout}.`}
 							className="iso-svg"
 							role="img"
 							viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
@@ -465,11 +496,15 @@ export default function Workshop(props: VisualizationProps) {
 								run={run}
 							/>
 							<g className="ws-remote" dangerouslySetInnerHTML={html(screenText(stored))} />
-							<Boxes at={ART.laptopShelf} kinds={Array(laptopShelf).fill("local")} tasks={tasks} />
+							<Boxes
+								at={ART.laptopShelf}
+								spots={laptopShelf.map((on) => (on ? { kind: "local" } : undefined))}
+								tasks={tasks}
+							/>
 							<Boxes
 								at={ART.remote}
 								delay={200}
-								kinds={Array(remoteShelf).fill("remote")}
+								spots={remoteShelf.map((on) => (on ? { kind: "remote" } : undefined))}
 								tasks={tasks}
 							/>
 							<g dangerouslySetInnerHTML={html(ART.robots + ART.benches + PRESS.ci)} />
@@ -489,21 +524,15 @@ export default function Workshop(props: VisualizationProps) {
 							/>
 							<Boxes
 								at={ART.laptopBench}
-								kinds={
+								spots={
 									stage === stepAt("fingerprint")
-										? tasks.map(() => "planned")
-										: laptopBench.map((b) => b.kind)
+										? tasks.map(() => ({ kind: "planned" }))
+										: laptopBench
 								}
 								slide={SLIDE.laptop}
 								tasks={tasks}
 							/>
-							<Boxes
-								at={ART.ciBench}
-								delay={200}
-								kinds={ciBench.map((b) => b.kind)}
-								slide={SLIDE.ci}
-								tasks={tasks}
-							/>
+							<Boxes at={ART.ciBench} delay={200} spots={ciBench} slide={SLIDE.ci} tasks={tasks} />
 							<g className="ws-remote">
 								<path
 									className={`iso-line ws-flow ${motion}`}
@@ -542,6 +571,9 @@ export default function Workshop(props: VisualizationProps) {
 						<Say at={SAYS.ci} on={stage === stepAt("remote-hit")}>
 							My shelf is empty, but the shared store has the boxes.
 						</Say>
+						<Say at={SAYS.ci} on={stage === stepAt("affected")}>
+							Only web changed. No docs job today!
+						</Say>
 					</div>
 				</SceneWithPanel>
 			</div>
@@ -556,7 +588,10 @@ export default function Workshop(props: VisualizationProps) {
 						Remote cache hit: fetched by a fresh CI runner, in {ms(ci)}
 					</Key>
 				</span>
-				<span className="iso-caption">Each box is one task's output, labelled with its hash.</span>
+				<span className="iso-caption">
+					Each box is one task's output, labelled with its hash. An empty outline marks a task{" "}
+					<code>--affected</code> never scheduled.
+				</span>
 			</figcaption>
 		</figure>
 	);
@@ -565,7 +600,8 @@ export default function Workshop(props: VisualizationProps) {
 const LINE_CLASS: Record<Line["kind"], string> = {
 	command: "text-foreground",
 	miss: "text-[var(--ws-built-line)]",
-	hit: "text-[var(--ws-local)]",
+	local: "text-[var(--ws-local)]",
+	remote: "text-[var(--ws-remote)]",
 	log: "text-muted-foreground",
 	total: "text-foreground",
 	turbo: "font-bold text-foreground",
@@ -595,9 +631,7 @@ function Terminal({
 					</li>
 				))}
 			</ol>
-			<pre
-				className={`overflow-x-auto px-3 py-2 leading-5 ${run === 3 ? "[--ws-local:var(--ws-remote)]" : ""}`}
-			>
+			<pre className="overflow-x-auto px-3 py-2 leading-5">
 				{lines.map((line, i) => (
 					<div className={LINE_CLASS[line.kind]} key={`${i}-${line.text}`}>
 						{line.text}
