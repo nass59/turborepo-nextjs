@@ -5,6 +5,10 @@ export type ExperimentLink = {
 	published: string;
 	tags: string[];
 	steps: string[];
+	/** One plain line on what the Experiment shows; may hold `code` spans. */
+	summary: string;
+	/** True when a visitor can Run its Demo. */
+	live: boolean;
 };
 
 /** Every Tag in use, sorted. O(n log n) in Experiments; fine for thousands, the sidebar's real limit. */

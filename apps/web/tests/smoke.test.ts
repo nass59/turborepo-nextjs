@@ -159,10 +159,15 @@ describe("Navigation", () => {
 		},
 	);
 
-	it.runIf(newest)("/ shows the newest Experiment at Step 1", async () => {
+	it.runIf(newest)("/ explains the site and opens an Experiment from its card", async () => {
 		const { page, errors } = await open("home");
 		expect(await goto(page, "/")).toBe(200);
-		expect(page.url()).toBe(`${origin}/${newest?.slug}/1`);
+		expect(page.url()).toBe(`${origin}/`);
+		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("link");
+		expect(await cards.count()).toBe(experiments.length);
+
+		await cards.filter({ hasText: newest?.experiment.title }).first().click();
+		await page.waitForURL(`${origin}/${newest?.slug}/1`);
 		expect(await page.locator("#step-title").textContent()).toBe(
 			newest?.experiment.steps[0]?.title,
 		);

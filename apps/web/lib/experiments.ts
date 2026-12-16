@@ -51,11 +51,13 @@ export function getExperiment(slug: string) {
 
 /** Every Experiment as a link, newest first. */
 export function listExperimentLinks(): ExperimentLink[] {
-	return listExperiments().map(({ slug, experiment }) => ({
+	return listExperiments().map(({ slug, experiment, live }) => ({
 		slug,
 		title: experiment.title,
 		published: experiment.published,
 		tags: experiment.tags,
 		steps: experiment.steps.map((step) => step.title),
+		summary: experiment.summary,
+		live: Boolean(live),
 	}));
 }
