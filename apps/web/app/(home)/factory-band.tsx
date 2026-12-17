@@ -56,9 +56,11 @@ export function FactoryBand() {
 				</p>
 			</div>
 
-			<div className="relative mx-auto mt-14 w-full max-w-[110rem] px-4 md:px-6">
+			<div className="relative mt-14 w-full px-2 md:px-4">
 				<FactoryWindow
 					experiments={experiments.length}
+					legend={false}
+					overview
 					library={readLibrary(
 						join(process.cwd(), "../.."),
 						`${siteConfig.links.github}/blob/main`,

@@ -212,7 +212,18 @@ ${BUSY}{opacity:1;filter:drop-shadow(0 0 2px #30a46c)}
  * and Ship sends it down a belt into Vercel's truck. Then Retest takes an Experiment off the shelf, round its belt
  * back to CI, merged with no stamp and shipped again. Lessons from both Gates flow back under the floor.
  */
-export function FactoryScene({ experiments, library }: { experiments: number; library: Prop[] }) {
+/** `legend` shows the key under the floor; `overview` starts on the whole floor instead of the crate. */
+export function FactoryScene({
+	experiments,
+	library,
+	legend = true,
+	overview: startOverview = false,
+}: {
+	experiments: number;
+	library: Prop[];
+	legend?: boolean;
+	overview?: boolean;
+}) {
 	// The drawing is ~1 MB of SVG strings: build it once per page, not on every leg of the tour.
 	const ART = useMemo(() => {
 		const books = (id: PropId) => library.find((prop) => prop.id === id)?.items.length ?? 0;
@@ -223,7 +234,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 	const narrow = useMedia(NARROW);
 	const mounted = useMounted();
 	const figure = useRef<HTMLElement>(null);
-	const [overview, setOverview] = useState(false);
+	const [overview, setOverview] = useState(startOverview);
 	const [leg, setLeg] = useState(0);
 	// A click or Enter pins a Station until "Resume the tour"; a hover only previews it.
 	const [held, setHeld] = useState<Pick | null>(null);
@@ -478,7 +489,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 					</div>
 				</div>
 			</div>
-			<Legend />
+			{legend && <Legend />}
 		</figure>
 	);
 }

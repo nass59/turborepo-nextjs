@@ -51,7 +51,7 @@ export function FactoryWindow(props: ComponentProps<typeof Scene>) {
 					Walk the floor
 				</Link>
 			</div>
-			<div className="min-h-[28rem] bg-canvas p-3 md:p-4">
+			<div className="min-h-[32rem] bg-canvas p-2 md:p-3">
 				{near && <FactoryScene {...props} />}
 			</div>
 		</div>
