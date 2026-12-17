@@ -47,6 +47,7 @@ git switch -c draft/<n>-<slug>
 
 - Copy the layout of the closest sibling in `experiments/`: `the-0-2-s-build` for a Recorded Experiment, `token-by-token` for a Live one that calls a model, `the-static-shell` for a Live one with a Demo page. The web app picks the new package up by itself (ADR 0015).
 - Fill in `shipped` (CONTEXT.md: Shipped): the release that first made the feature public and its date, read from the Source's release notes or post, never from memory. For a Source that is no release, the post's date alone. It is not `published`, the day the Experiment goes on the site.
+- A Demo line there only to record the Trace, like a `console.log` the record script reads, gets the comment `// only for this page`, so a visitor knows to leave it out of their app.
 - The Demo is real code that does what the Source describes. Produce the Reference Trace by running it: `pnpm --filter @experiments/<slug> record`. Never write or edit a Trace by hand.
 - If `record` needs credentials or a service that isn't available here, stop (step 6).
 - Once the site builds, shoot the scene at Step 1 for the homepage card and the shared link: `pnpm --filter web exec node scripts/thumbnails.ts <slug>`. Look at both PNGs; `check` fails without them.
