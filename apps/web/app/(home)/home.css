@@ -1,0 +1,34 @@
+/* The hero enters once on load, its parts staggered by --i. */
+.home-enter {
+	animation: home-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes home-enter {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+		filter: blur(6px);
+	}
+}
+
+/* Buttons press on click. */
+.home-press {
+	transition:
+		transform 160ms ease-out,
+		background-color 150ms ease-out;
+}
+
+.home-press:active {
+	transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.home-enter {
+		animation: none;
+	}
+
+	.home-press {
+		transition: none;
+	}
+}

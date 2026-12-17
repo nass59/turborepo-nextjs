@@ -169,20 +169,30 @@ describe("Navigation", () => {
 		},
 	);
 
-	it.runIf(newest)("/ explains the site and opens an Experiment from its card", async () => {
-		const { page, errors } = await open("home");
-		expect(await goto(page, "/")).toBe(200);
-		expect(page.url()).toBe(`${origin}/`);
-		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("link");
-		expect(await cards.count()).toBe(experiments.length);
+	it.runIf(newest)(
+		"/ shows New, links each stack, and loads the Factory only near it",
+		async () => {
+			const { page, errors } = await open("home");
+			expect(await goto(page, "/")).toBe(200);
+			expect(page.url()).toBe(`${origin}/`);
+			const cards = page.getByRole("region", { name: "New" }).getByRole("link");
+			expect(await cards.count()).toBeGreaterThanOrEqual(Math.min(3, experiments.length));
 
-		await cards.filter({ hasText: newest?.experiment.title }).first().click();
-		await page.waitForURL(`${origin}/${newest?.slug}/1`);
-		expect(await page.locator("#step-title").textContent()).toBe(
-			newest?.experiment.steps[0]?.title,
-		);
-		expect(errors).toEqual([]);
-	});
+			const stacks = page.getByRole("region", { name: "Explore by stack" }).getByRole("link");
+			const tags = new Set(experiments.flatMap((e) => e.experiment.tags));
+			expect(await stacks.count()).toBe(tags.size);
+			expect(await stacks.first().getAttribute("href")).toMatch(/^\/experiments\?tag=/);
+
+			const factory = page.getByRole("group", { name: /A factory floor/ });
+			expect(await factory.count()).toBe(0);
+			await page.getByRole("heading", { name: /We read the releases/ }).scrollIntoViewIfNeeded();
+			await factory.waitFor();
+
+			await cards.first().click();
+			await page.waitForURL(/\/[a-z0-9-]+\/1$/);
+			expect(errors).toEqual([]);
+		},
+	);
 
 	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by title", async () => {
 		const { page, errors } = await open("experiments");
