@@ -52,10 +52,6 @@ _Avoid_: Reference, citation, link
 The real code an Experiment is about, whose execution produces a Trace.
 _Avoid_: Example, sandbox, playground
 
-**Probe**:
-A line in a Demo that exists only to record the Trace; a comment on it says so, so a visitor knows to leave it out of their own app.
-_Avoid_: Instrumentation, logging, tracking code
-
 **Stand-in**:
 A deliberate wait in a Demo that plays an outside service, such as an email provider; its duration is chosen, not measured, and the page marks it as such. Every other timing in a Trace is measured.
 _Avoid_: Mock, fake delay, simulation
