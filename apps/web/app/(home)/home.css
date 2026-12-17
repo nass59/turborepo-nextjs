@@ -32,3 +32,109 @@
 		transition: none;
 	}
 }
+
+/* A linked card or stop lifts 2px. */
+.home-lift,
+.home-card {
+	transition:
+		transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+		background-color 150ms ease-out;
+}
+
+@media (hover: hover) {
+	.home-lift:hover {
+		transform: translateY(-2px);
+		background-color: color-mix(in oklab, currentColor 6%, transparent);
+	}
+
+	.home-card:hover {
+		transform: translateY(-2px);
+	}
+}
+
+/* The crate runs down the line once in view, and again while the line is hovered. */
+.home-belt {
+	container-type: inline-size;
+}
+
+.home-crate {
+	opacity: 0;
+}
+
+[data-play] .home-crate {
+	animation: home-crate 3.6s cubic-bezier(0.65, 0, 0.35, 1) 1;
+}
+
+.home-line:hover .home-crate {
+	animation-iteration-count: infinite;
+}
+
+@keyframes home-crate {
+	0% {
+		opacity: 0;
+		transform: translateX(0);
+	}
+
+	8%,
+	92% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+		transform: translateX(100cqw);
+	}
+}
+
+/* A pulse runs along each card's line; again while the card is hovered. */
+.home-flow {
+	container-type: inline-size;
+}
+
+.home-flow > span {
+	opacity: 0;
+}
+
+[data-play] .home-flow > span {
+	animation: home-pulse 3s ease-in-out 1;
+}
+
+.home-card:hover .home-flow > span {
+	animation-iteration-count: infinite;
+}
+
+@keyframes home-pulse {
+	0% {
+		opacity: 0;
+		transform: translateX(0);
+	}
+
+	15%,
+	85% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+		transform: translateX(calc(100cqw - 7px));
+	}
+}
+
+/* Each version ticks in, one after another. */
+[data-play] .home-tick {
+	animation: home-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation-delay: calc(var(--i, 0) * 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.home-lift,
+	.home-card {
+		transition: none;
+	}
+
+	[data-play] .home-crate,
+	[data-play] .home-flow > span,
+	[data-play] .home-tick {
+		animation: none;
+	}
+}

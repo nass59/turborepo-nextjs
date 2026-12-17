@@ -1,15 +1,21 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { join } from "node:path";
 import { Card } from "@/components/experiment-cards";
-import { siteConfig } from "@/config/site";
 import { getExperiment, listExperimentLinks } from "@/lib/experiments";
-import { readLibrary } from "@/lib/factory-library";
 import { listTags, pickNew, shippedLabel } from "@/lib/navigation";
-import { FactoryWindow } from "./factory-window";
+import { type Brand, Logo } from "./brand-logo";
+import { FactoryBand } from "./factory-band";
 import { LiveWindow } from "./live-window";
 import "./home.css";
+
+/** The real logo for each Tag; a Tag without one shows its name alone. */
+const TAG_BRAND: Record<string, Brand | undefined> = {
+	ai: "vercel-ai-sdk",
+	nextjs: "nextjs",
+	turborepo: "turborepo",
+	vercel: "vercel",
+};
 
 const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -47,19 +53,11 @@ export default async function Page() {
 					when.
 				</p>
 				<div className="home-enter flex flex-wrap justify-center gap-3" style={stagger(2)}>
-					{newest && (
-						<Link
-							className="home-press rounded-full bg-foreground px-5 py-2.5 font-medium text-background no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
-							href={`/${newest.slug}/1`}
-						>
-							Start with {newest.experiment.title}
-						</Link>
-					)}
 					<Link
-						className="home-press rounded-full border bg-card px-5 py-2.5 font-medium no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className="home-press rounded-full bg-foreground px-6 py-3 font-medium text-background no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						href="/experiments"
 					>
-						See all {experiments.length} Experiments
+						See all Experiments
 					</Link>
 				</div>
 				{newest && (
@@ -118,12 +116,19 @@ export default async function Page() {
 							return (
 								<li key={tag}>
 									<Link
-										className="flex h-full flex-col gap-1 rounded-2xl border bg-card p-5 no-underline outline-none transition-colors duration-150 ease-out hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
+										className="home-card flex h-full flex-col gap-6 rounded-2xl border bg-card p-5 no-underline outline-none hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
 										href={`/experiments?tag=${encodeURIComponent(tag)}`}
 									>
-										<span className="font-mono font-semibold">{tag}</span>
-										<span className="text-muted-foreground text-sm">
-											{count} {count === 1 ? "Experiment" : "Experiments"}
+										{TAG_BRAND[tag] && (
+											<span className="self-start">
+												<Logo brand={TAG_BRAND[tag]} size={tag === "ai" ? 14 : 28} />
+											</span>
+										)}
+										<span className="flex flex-col gap-1">
+											<span className="font-mono font-semibold">{tag}</span>
+											<span className="text-muted-foreground text-sm">
+												{count} {count === 1 ? "Experiment" : "Experiments"}
+											</span>
 										</span>
 									</Link>
 								</li>
@@ -131,20 +136,8 @@ export default async function Page() {
 						})}
 					</ul>
 				</section>
-
-				<section aria-labelledby="factory-title" className="flex flex-col gap-4">
-					<h2 className="font-semibold text-xl" id="factory-title">
-						We read the releases so you don't have to
-					</h2>
-					<FactoryWindow
-						experiments={experiments.length}
-						library={readLibrary(
-							join(process.cwd(), "../.."),
-							`${siteConfig.links.github}/blob/main`,
-						)}
-					/>
-				</section>
 			</div>
+			<FactoryBand />
 		</div>
 	);
 }

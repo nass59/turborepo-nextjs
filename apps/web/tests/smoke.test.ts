@@ -185,7 +185,7 @@ describe("Navigation", () => {
 
 			const factory = page.getByRole("group", { name: /A factory floor/ });
 			expect(await factory.count()).toBe(0);
-			await page.getByRole("heading", { name: /We read the releases/ }).scrollIntoViewIfNeeded();
+			await page.getByRole("heading", { name: /this site builds itself/ }).scrollIntoViewIfNeeded();
 			await factory.waitFor();
 
 			await cards.first().click();
