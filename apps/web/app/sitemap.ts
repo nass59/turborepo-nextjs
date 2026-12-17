@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { listExperimentLinks } from "@/lib/experiments";
 
-/** `/`, `/factory` and every Step of every Experiment. O(Experiments × Steps); a few hundred URLs. */
+/** `/`, `/experiments`, `/factory` and every Step of every Experiment. O(Experiments × Steps); a few hundred URLs. */
 export default function sitemap(): MetadataRoute.Sitemap {
 	const steps = listExperimentLinks().flatMap((e) =>
 		e.steps.map((_, i) => ({
@@ -11,5 +11,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		})),
 	);
 
-	return [{ url: siteConfig.url }, { url: `${siteConfig.url}/factory` }, ...steps];
+	return [
+		{ url: siteConfig.url },
+		{ url: `${siteConfig.url}/experiments` },
+		{ url: `${siteConfig.url}/factory` },
+		...steps,
+	];
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { listExperimentLinks } from "@/lib/experiments";
-import { filterByTags, listTags } from "@/lib/navigation";
+import { filterByTags, listTags, sortExperiments } from "@/lib/navigation";
 
 const links = listExperimentLinks();
 
@@ -28,5 +28,18 @@ describe("Navigation", () => {
 	it("offers each Tag in use as a filter, once", () => {
 		const tags = listTags(links);
 		expect(tags).toEqual([...new Set(links.flatMap((e) => e.tags))].sort());
+	});
+
+	it("sorts by Shipped, newest first and ties by title, or by title", () => {
+		const experiments = [
+			{ title: "B", shipped: { date: "2025-10-21" } },
+			{ title: "C", shipped: { date: "2026-12-02" } },
+			{ title: "A", shipped: { date: "2025-10-21" } },
+		];
+		const titles = (by: "shipped" | "title") =>
+			sortExperiments(experiments, by).map((e) => e.title);
+		expect(titles("shipped")).toEqual(["C", "A", "B"]);
+		expect(titles("title")).toEqual(["A", "B", "C"]);
+		expect(experiments.map((e) => e.title)).toEqual(["B", "C", "A"]);
 	});
 });

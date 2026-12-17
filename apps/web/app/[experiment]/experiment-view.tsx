@@ -242,9 +242,6 @@ export function ExperimentView(props: Props) {
 									{tag}
 								</li>
 							))}
-							<li className="rounded-full bg-secondary px-3 py-1 font-mono text-muted-foreground text-xs">
-								Shipped <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
-							</li>
 							{Object.entries(testedOn).map(([name, version]) => (
 								<li
 									className="rounded-full bg-secondary px-3 py-1 font-mono text-muted-foreground text-xs"
@@ -256,6 +253,9 @@ export function ExperimentView(props: Props) {
 						</ul>
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							<Inline text={intro} />
+						</p>
+						<p className="font-mono text-ring text-xs dark:text-primary/75">
+							Shipped in <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
 						</p>
 					</header>
 
