@@ -78,7 +78,9 @@ jobs:
             echo "::endgroup::"
           }
           for slug in ${{ steps.bump.outputs.changed }}; do
+            # JSON.stringify spreads every array over several lines; the repo's formatter keeps short ones on one.
             gate "$slug" record pnpm --filter "@experiments/$slug" record &&
+              gate "$slug" format pnpm exec vp fmt "experiments/$slug/reference-trace.json" &&
               gate "$slug" check pnpm --filter "@experiments/$slug" check &&
               gate "$slug" test pnpm --filter "@experiments/$slug" test || true
           done
