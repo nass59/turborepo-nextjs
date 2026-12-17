@@ -8,12 +8,12 @@ export default function NotesPage() {
 	const [seconds, setSeconds] = useState(0);
 
 	useEffect(() => {
-		performance.mark("timer-started");
+		performance.mark("timer-started"); // probe
 		const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
 
 		return () => {
 			clearInterval(timer);
-			performance.mark("timer-stopped");
+			performance.mark("timer-stopped"); // probe
 		};
 	}, []);
 

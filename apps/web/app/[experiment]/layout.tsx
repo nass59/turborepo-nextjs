@@ -28,11 +28,12 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 	}
 
 	const { slug, experiment, trace, steps, code, testedOn, Visualization, live } = entry;
-	const lines = await highlight(code, experiment.code);
+	const { lines, probes } = await highlight(code, experiment.code);
 
 	return (
 		<ExperimentView
 			code={lines}
+			probes={probes}
 			codePath={experiment.code}
 			slug={slug}
 			shipped={experiment.shipped}
