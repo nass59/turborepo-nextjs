@@ -1,21 +1,71 @@
 "use client";
 
+import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { track } from "@vercel/analytics";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { Inline } from "@/components/inline";
 import { TagFilter } from "@/components/tag-filter";
-import { type ExperimentLink, filterByTags, listTags, shippedLabel } from "@/lib/navigation";
+import {
+	type ExperimentLink,
+	filterByTags,
+	listTags,
+	type SortBy,
+	shippedLabel,
+	sortExperiments,
+} from "@/lib/navigation";
 import { useVisitor } from "@/lib/visitor";
 
 type Props = { experiments: ExperimentLink[] };
+type View = { tags: string[]; sort: SortBy };
 
-/** Every Experiment as a card, filterable by Tag, with the visitor's progress. */
+/**
+ * Every Experiment as a card, filterable by Tag and sortable, with the visitor's progress. The view
+ * lives in the URL (`?tag=nextjs&sort=title`), so a link can open it filtered.
+ */
 export function ExperimentCards({ experiments }: Props) {
-	const [tags, setTags] = useState<string[]>([]);
+	// The URL is read inside Suspense, so the page still prerenders: the shell shows the default view.
+	return (
+		<Suspense fallback={<Cards experiments={experiments} onChange={() => {}} view={DEFAULT} />}>
+			<CardsFromUrl experiments={experiments} />
+		</Suspense>
+	);
+}
+
+const DEFAULT: View = { tags: [], sort: "shipped" };
+
+function CardsFromUrl({ experiments }: Props) {
+	const pathname = usePathname();
+	const params = useSearchParams();
+	const known = listTags(experiments);
+	const view: View = {
+		tags: params.getAll("tag").filter((t) => known.includes(t)),
+		sort: params.get("sort") === "title" ? "title" : "shipped",
+	};
+	// Next.js keeps useSearchParams in step with replaceState, without a server round trip.
+	const onChange = ({ tags, sort }: View) => {
+		const next = new URLSearchParams(tags.map((t) => ["tag", t]));
+
+		if (sort !== DEFAULT.sort) {
+			next.set("sort", sort);
+		}
+
+		const query = next.toString();
+		window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
+	};
+
+	return <Cards experiments={experiments} onChange={onChange} view={view} />;
+}
+
+function Cards({
+	experiments,
+	view,
+	onChange,
+}: Props & { view: View; onChange: (view: View) => void }) {
 	const { progress } = useVisitor();
-	const shown = filterByTags(experiments, tags);
+	const shown = sortExperiments(filterByTags(experiments, view.tags), view.sort);
 
 	return (
 		<section aria-labelledby="experiments-title" className="flex flex-col gap-4">
@@ -23,7 +73,26 @@ export function ExperimentCards({ experiments }: Props) {
 				<h2 className="font-semibold text-xl" id="experiments-title">
 					{experiments.length} Experiments
 				</h2>
-				<TagFilter onChange={setTags} tags={listTags(experiments)} value={tags} />
+				<div className="flex flex-wrap items-center gap-3">
+					<TagFilter
+						onChange={(tags) => onChange({ ...view, tags })}
+						tags={listTags(experiments)}
+						value={view.tags}
+					/>
+					<SegmentedControl
+						aria-label="Sort"
+						className="flex rounded-full border p-0.5"
+						onValueChange={(sort) => sort && onChange({ ...view, sort })}
+						value={view.sort}
+					>
+						<SegmentedControlItem className={SORT_ITEM} value="shipped">
+							Newest
+						</SegmentedControlItem>
+						<SegmentedControlItem className={SORT_ITEM} value="title">
+							A–Z
+						</SegmentedControlItem>
+					</SegmentedControl>
+				</div>
 			</div>
 			{shown.length === 0 && (
 				<p className="text-muted-foreground text-sm">No Experiment has these Tags yet.</p>
@@ -38,6 +107,9 @@ export function ExperimentCards({ experiments }: Props) {
 		</section>
 	);
 }
+
+const SORT_ITEM =
+	"rounded-full px-2.5 py-0.5 font-semibold text-muted-foreground text-xs outline-none transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-foreground data-checked:text-background";
 
 function Card({ experiment: e, reached }: { experiment: ExperimentLink; reached?: number }) {
 	return (

@@ -40,3 +40,16 @@ export const listTags = (experiments: ExperimentLink[]) =>
  */
 export const filterByTags = <T extends { tags: string[] }>(experiments: T[], tags: string[]) =>
 	tags.length === 0 ? experiments : experiments.filter((e) => e.tags.some((t) => tags.includes(t)));
+
+export type SortBy = "shipped" | "title";
+
+/** A sorted copy: newest Shipped date first (ties by title), or by title A to Z. */
+export const sortExperiments = <T extends { title: string; shipped: Shipped }>(
+	experiments: T[],
+	by: SortBy,
+) =>
+	[...experiments].sort((a, b) =>
+		by === "shipped"
+			? b.shipped.date.localeCompare(a.shipped.date) || a.title.localeCompare(b.title)
+			: a.title.localeCompare(b.title),
+	);

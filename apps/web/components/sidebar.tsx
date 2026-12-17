@@ -27,10 +27,12 @@ export function Sidebar({ experiments }: Props) {
 	);
 }
 
-// The homepage already lists every Experiment as a card. The segment is read inside Suspense, like
-// CurrentList below, so each route still prerenders with or without the sidebar.
+// `/` and `/experiments` already list every Experiment as a card. The segment is read inside
+// Suspense, like CurrentList below, so each route still prerenders with or without the sidebar.
+const LISTS_CARDS = ["(home)", "experiments"];
+
 function SidebarOffHome(props: Props) {
-	return useSelectedLayoutSegment() === "(home)" ? null : <SidebarNav {...props} />;
+	return LISTS_CARDS.includes(useSelectedLayoutSegment() ?? "") ? null : <SidebarNav {...props} />;
 }
 
 function SidebarNav({ experiments }: Props) {
@@ -86,15 +88,20 @@ function Experiments({ experiments }: Props) {
 			<Suspense fallback={<List current={null} experiments={shown} />}>
 				<CurrentList experiments={shown} />
 			</Suspense>
-			<Link
-				className="mt-auto rounded-xl px-3 py-2 text-muted-foreground text-sm outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-				href="/factory"
-			>
-				How this site builds itself →
-			</Link>
+			<div className="mt-auto flex flex-col">
+				<Link className={FOOT_LINK} href="/experiments">
+					All Experiments, as cards →
+				</Link>
+				<Link className={FOOT_LINK} href="/factory">
+					How this site builds itself →
+				</Link>
+			</div>
 		</>
 	);
 }
+
+const FOOT_LINK =
+	"rounded-xl px-3 py-2 text-muted-foreground text-sm outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 // The current Experiment comes from the URL, so it is read inside Suspense and the shell stays shared.
 function CurrentList({ experiments }: Props) {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listExperimentLinks } from "@/lib/experiments";
-import { ExperimentCards } from "./experiment-cards";
+import { ExperimentCards } from "@/components/experiment-cards";
 
 /** `/`: what the site is, then every Experiment as a card. */
 export default function Page() {

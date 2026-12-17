@@ -184,6 +184,25 @@ describe("Navigation", () => {
 		expect(errors).toEqual([]);
 	});
 
+	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by title", async () => {
+		const { page, errors } = await open("experiments");
+		const tag = newest?.experiment.tags[0] ?? "";
+		const tagged = experiments.filter((e) => e.experiment.tags.includes(tag));
+		expect(await goto(page, `/experiments?tag=${tag}`)).toBe(200);
+		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
+		await page.getByRole("button", { name: tag, pressed: true }).waitFor();
+		expect(await cards.count()).toBe(tagged.length);
+
+		await page.getByRole("radio", { name: "A–Z" }).click();
+		await page.waitForURL(`${origin}/experiments?tag=${tag}&sort=title`);
+		const sorted = tagged.map((e) => e.experiment.title).sort((a, b) => a.localeCompare(b));
+		// The URL changes before React re-renders the list, so wait for the order, don't read it once.
+		await expect
+			.poll(async () => (await cards.locator(".text-lg").allTextContents()).map((t) => t.trim()))
+			.toEqual(sorted);
+		expect(errors).toEqual([]);
+	});
+
 	it.runIf(newest)("lists every Experiment once in the sidebar", async () => {
 		const { page, errors } = await open("sidebar");
 		await page.setViewportSize({ width: 1600, height: 900 });
