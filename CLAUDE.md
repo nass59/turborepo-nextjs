@@ -27,3 +27,7 @@ Default vocabulary: needs-triage, needs-info, ready-for-agent, ready-for-human, 
 ### Domain docs
 
 Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Pull requests and learnings
+
+Every pull request description has, besides what changed and the checks: a Mermaid diagram of the flow it touches, a design decisions table (chosen, rejected and why), and a `## Learnings` section about the change only. Local tooling or environment trouble goes to `docs/agents/agent-learnings.md` instead, with no secrets or personal data. A weekly scheduled task turns both into a "Weekly learnings" issue.
