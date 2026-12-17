@@ -10,7 +10,6 @@ import type {
 } from "@workspace/trace";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle } from "@ui-sdk/react/toggle";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { Button, buttonVariants } from "@workspace/design-system/components/ui/button";
 import { Kbd } from "@workspace/design-system/components/ui/kbd";
 import { cn } from "@workspace/design-system/lib/utils";
@@ -46,8 +45,6 @@ type Props = {
 	runStart?: string;
 	/** Highlighted lines of the Demo code: each token with its light and dark colors. */
 	code: { text: string; style?: Record<string, string> }[][];
-	/** Demo lines, from 1, that only record the Trace: dimmed, so the rest is the code to copy. */
-	probes: number[];
 	codePath: string;
 	testedOn: Record<string, string>;
 	tags: string[];
@@ -68,20 +65,8 @@ const runLabel = {
 };
 
 export function ExperimentView(props: Props) {
-	const {
-		slug,
-		title,
-		intro,
-		vocabulary,
-		code,
-		probes,
-		codePath,
-		testedOn,
-		tags,
-		shipped,
-		sources,
-		live,
-	} = props;
+	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, shipped, sources, live } =
+		props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
 	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary, props.runStart);
@@ -119,7 +104,6 @@ export function ExperimentView(props: Props) {
 	}
 
 	const highlighted = new Set(step.lines);
-	const probeLines = new Set(probes);
 	const next = steps[n];
 
 	return (
@@ -321,12 +305,7 @@ export function ExperimentView(props: Props) {
 									<pre className="w-max min-w-full py-3 font-mono text-xs leading-6">
 										{code.map((line, i) => {
 											const on = highlighted.has(i + 1);
-											const probe = probeLines.has(i + 1);
-											const dim = probe
-												? "opacity-40"
-												: highlighted.size > 0 && !on
-													? "opacity-60"
-													: "";
+											const dim = highlighted.size > 0 && !on;
 
 											return (
 												<div
@@ -340,11 +319,8 @@ export function ExperimentView(props: Props) {
 													>
 														{i + 1}
 													</span>
-													{probeLines.size > 0 && (
-														<span className="w-12 shrink-0">{probe && <ProbeTag />}</span>
-													)}
 													<code
-														className={`rounded-none bg-transparent p-0 transition-opacity duration-200 ease-out [font-size:inherit] ${dim}`}
+														className={`rounded-none bg-transparent p-0 transition-opacity duration-200 ease-out [font-size:inherit] ${dim ? "opacity-60" : ""}`}
 													>
 														{line.length === 0
 															? " "
@@ -542,19 +518,5 @@ function StepLink({
 		<Link className={className} href={href}>
 			{children}
 		</Link>
-	);
-}
-
-/** Says why a dimmed line is there: the Demo runs it, but an app of your own leaves it out. */
-function ProbeTag() {
-	return (
-		<Tooltip delay={300}>
-			<TooltipTrigger className="rounded-full border px-1.5 font-sans text-[0.625rem] text-muted-foreground leading-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-				probe
-			</TooltipTrigger>
-			<TooltipContent className="z-50 max-w-60 rounded-md bg-foreground px-2.5 py-1.5 font-sans text-background text-xs leading-snug">
-				A Probe: this line only records what happens for this page. Leave it out of your app.
-			</TooltipContent>
-		</Tooltip>
 	);
 }

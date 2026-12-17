@@ -48,7 +48,7 @@ async function goto(page: Page, path: string) {
 	return res?.status();
 }
 
-describe.each(listExperiments())("$slug", ({ slug, experiment, live, code }) => {
+describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 	it.each(experiment.steps.map((step, i) => ({ n: i + 1, title: step.title })))(
 		"Step $n renders without console errors",
 		async ({ n, title }) => {
@@ -76,14 +76,6 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live, code }) => 
 		expect(meta(/<link rel="canonical" href="([^"]+)"/)).toMatch(new RegExp(`${path}$`));
 		expect(meta(/<meta property="og:url" content="([^"]+)"/)).toMatch(new RegExp(`${path}$`));
 		expect(meta(/<meta property="og:image" content="([^"]+)"/)).toContain("thumbnail");
-	});
-
-	it("dims each Probe in the code panel and hides its marker", async () => {
-		const html = await (await fetch(`${origin}/${slug}/1`)).text();
-		const marked = code.split("\n").filter((line) => line.endsWith("// probe")).length;
-
-		expect(html.match(/>probe<\/button>/g)?.length ?? 0).toBe(marked);
-		expect(html).not.toContain("// probe");
 	});
 
 	// Without AI credentials (CI, a fresh clone) an AI Demo answers with a labelled Replay: that passes too.

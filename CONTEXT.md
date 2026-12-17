@@ -53,7 +53,7 @@ The real code an Experiment is about, whose execution produces a Trace.
 _Avoid_: Example, sandbox, playground
 
 **Probe**:
-A line in a Demo that exists only to record the Trace; the page dims it, so what is left is the code a visitor would copy into their own app.
+A line in a Demo that exists only to record the Trace; a comment on it says so, so a visitor knows to leave it out of their own app.
 _Avoid_: Instrumentation, logging, tracking code
 
 **Stand-in**:
