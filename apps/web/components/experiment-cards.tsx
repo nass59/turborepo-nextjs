@@ -2,6 +2,7 @@
 
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { track } from "@vercel/analytics";
+import { CheckIcon } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -13,7 +14,6 @@ import {
 	filterByTags,
 	listTags,
 	type SortBy,
-	shippedLabel,
 	sortExperiments,
 } from "@/lib/navigation";
 import { useVisitor } from "@/lib/visitor";
@@ -138,21 +138,12 @@ function Card({ experiment: e, reached }: { experiment: ExperimentLink; reached?
 				<span className="flex-1 text-muted-foreground text-sm">
 					<Inline text={e.summary} />
 				</span>
-				<span className="flex flex-wrap justify-between gap-2 font-mono text-muted-foreground text-xs">
-					<span>
-						Shipped <time dateTime={e.shipped.date}>{shippedLabel(e.shipped)}</time>
+				{reached !== undefined && reached >= e.steps.length && (
+					<span className="flex items-center gap-1 self-start rounded-full bg-secondary px-2 py-0.5 font-semibold text-xs">
+						<CheckIcon aria-hidden className="size-3.5" />
+						Finished
 					</span>
-					<span>
-						{reached ? (
-							<>
-								<span className="sr-only">Progress: Step </span>
-								{Math.min(reached, e.steps.length)}/{e.steps.length} Steps
-							</>
-						) : (
-							`${e.steps.length} Steps`
-						)}
-					</span>
-				</span>
+				)}
 			</span>
 		</Link>
 	);
