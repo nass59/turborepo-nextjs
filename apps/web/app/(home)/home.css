@@ -1,6 +1,7 @@
 /* The hero enters once on load, its parts staggered by --i. */
 .home-enter {
-	animation: home-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	/* backwards, not both: a finished enter leaves no filter behind, so the card keeps no GPU layer that drops tiles on scroll. */
+	animation: home-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 	animation-delay: calc(var(--i, 0) * 90ms);
 }
 
@@ -122,7 +123,7 @@
 
 /* Each version ticks in, one after another. */
 [data-play] .home-tick {
-	animation: home-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: home-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 	animation-delay: calc(var(--i, 0) * 120ms);
 }
 
