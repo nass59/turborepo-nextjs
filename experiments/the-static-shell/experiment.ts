@@ -43,6 +43,8 @@ const experiment: Experiment = {
 	published: "2026-12-05",
 	shipped: { release: "Next.js 16", date: "2025-10-21" },
 	tags: ["nextjs"],
+	level: "Intermediate",
+	prerequisite: { text: "Know Suspense, and static versus dynamic rendering." },
 	sources: [
 		{
 			title: "Caching (Cache Components)",

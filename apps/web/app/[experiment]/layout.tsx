@@ -29,6 +29,8 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 
 	const { slug, experiment, trace, steps, code, testedOn, Visualization, live } = entry;
 	const lines = await highlight(code, experiment.code);
+	const { level, prerequisite } = experiment;
+	const playFirst = prerequisite?.experiment && getExperiment(prerequisite.experiment);
 
 	return (
 		<ExperimentView
@@ -40,6 +42,15 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 			steps={steps}
 			testedOn={testedOn}
 			intro={experiment.intro}
+			level={level}
+			prerequisite={
+				prerequisite && {
+					text: prerequisite.text,
+					playFirst: playFirst
+						? { slug: playFirst.slug, title: playFirst.experiment.title }
+						: undefined,
+				}
+			}
 			live={Boolean(live)}
 			runStart={experiment.runStart}
 			tags={experiment.tags}

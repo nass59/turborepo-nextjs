@@ -2,7 +2,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type Experiment, parseTrace, resolveSteps, type Shipped, type Step } from "./index.ts";
+import {
+	type Experiment,
+	parseTrace,
+	type Prerequisite,
+	resolveSteps,
+	type Shipped,
+	type Step,
+} from "./index.ts";
 import { writingProblems } from "./writing.ts";
 
 const FRAMEWORKS = ["next", "turbo", "ai"];
@@ -124,6 +131,18 @@ export function shippedProblems(shipped: Shipped | undefined): string[] {
 			];
 }
 
+/** A Prerequisite may point to another Experiment: it must name one that exists, by slug. */
+export function prerequisiteProblems(
+	prerequisite: Prerequisite | undefined,
+	slugs: string[],
+): string[] {
+	const slug = prerequisite?.experiment;
+
+	return slug === undefined || slugs.includes(slug)
+		? []
+		: [`Prerequisite: no Experiment has the slug "${slug}"`];
+}
+
 /** Every problem that should block an Experiment from merging. Empty means it passes. */
 export async function checkExperiment(dir: string): Promise<string[]> {
 	const problems: string[] = [];
@@ -157,13 +176,21 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 
 	problems.push(...writingProblems(experiment));
 
-	const takenBy = placeTakenBy(experiment.analogy.place, await otherPlaces(dir));
+	const others = await otherPlaces(dir);
+	const takenBy = placeTakenBy(experiment.analogy.place, others);
 
 	if (takenBy) {
 		problems.push(
 			`Analogy: "${experiment.analogy.place}" is the place of both ${basename(dir)} and ${takenBy}, pick another`,
 		);
 	}
+
+	problems.push(
+		...prerequisiteProblems(
+			experiment.prerequisite,
+			others.map((o) => o.slug),
+		),
+	);
 
 	const lineCount = code.split("\n").length;
 	experiment.steps.forEach((step, n) => {

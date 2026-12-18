@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { listExperimentLinks } from "@/lib/experiments";
-import { filterByTags, listTags, pickNew, sortExperiments } from "@/lib/navigation";
+import { filterByLevels, filterByTags, listTags, pickNew, sortExperiments } from "@/lib/navigation";
 
 const links = listExperimentLinks();
 
@@ -23,6 +23,19 @@ describe("Navigation", () => {
 		]);
 		expect(filterByTags(experiments, ["turborepo"]).map((e) => e.slug)).toEqual(["b"]);
 		expect(filterByTags(experiments, [])).toEqual(experiments);
+	});
+
+	it("keeps the Experiments at the chosen Levels, all of them with none chosen", () => {
+		const experiments = [
+			{ slug: "a", level: "Fundamentals" as const },
+			{ slug: "b", level: "Advanced" as const },
+			{ slug: "c", level: "Intermediate" as const },
+		];
+		expect(filterByLevels(experiments, ["Advanced", "Fundamentals"]).map((e) => e.slug)).toEqual([
+			"a",
+			"b",
+		]);
+		expect(filterByLevels(experiments, [])).toEqual(experiments);
 	});
 
 	it("offers each Tag in use as a filter, once", () => {

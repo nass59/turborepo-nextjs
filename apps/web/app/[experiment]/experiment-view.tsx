@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+	Level,
 	ResolvedStep,
 	Shipped,
 	Source,
@@ -48,6 +49,9 @@ type Props = {
 	codePath: string;
 	testedOn: Record<string, string>;
 	tags: string[];
+	level: Level;
+	/** "Before you start", with the Experiment to play first, if it names one. */
+	prerequisite?: { text: string; playFirst?: { slug: string; title: string } };
 	shipped: Shipped;
 	sources: Source[];
 	/** A Live Experiment offers "Run live"; its Run endpoint is /api/run/<slug>. */
@@ -67,6 +71,7 @@ const runLabel = {
 export function ExperimentView(props: Props) {
 	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, shipped, sources, live } =
 		props;
+	const { level, prerequisite } = props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
 	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary, props.runStart);
@@ -266,6 +271,31 @@ export function ExperimentView(props: Props) {
 						</ul>
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							<Inline text={intro} />
+						</p>
+						<p className="text-sm leading-relaxed">
+							<span className="font-semibold">{level}</span>
+							{prerequisite && (
+								<>
+									{" "}
+									<span aria-hidden>·</span> Before you start:{" "}
+									<span className="text-muted-foreground">
+										<Inline text={prerequisite.text} />
+										{prerequisite.playFirst && (
+											<>
+												{" "}
+												Play{" "}
+												<Link
+													className="text-foreground"
+													href={`/${prerequisite.playFirst.slug}/1`}
+												>
+													{prerequisite.playFirst.title}
+												</Link>{" "}
+												first.
+											</>
+										)}
+									</span>
+								</>
+							)}
 						</p>
 						<p className="font-mono text-ring text-xs dark:text-primary/75">
 							Shipped in <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>

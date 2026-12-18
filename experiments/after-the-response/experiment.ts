@@ -28,6 +28,8 @@ const experiment: Experiment = {
 	published: "2026-12-14",
 	shipped: { release: "Next.js 15.1", date: "2024-12-10" },
 	tags: ["nextjs"],
+	level: "Fundamentals",
+	prerequisite: { text: "Know what a Route Handler is." },
 	sources: [
 		{ title: "after", url: afterDocs },
 		{ title: "Route Handlers", url: docs.routeHandlers.url },

@@ -22,8 +22,8 @@ export default function Page() {
 			<header className="flex max-w-2xl flex-col gap-3">
 				<h1 className="text-balance font-bold text-3xl tracking-tight md:text-4xl">Experiments</h1>
 				<p className="text-pretty text-lg text-muted-foreground">
-					Each one runs the real code of one feature and draws what happens. Filter by Tag, or sort
-					by when the feature shipped.
+					Each one runs the real code of one feature and draws what happens. Filter by Tag or by
+					Level, or sort by when the feature shipped.
 				</p>
 			</header>
 			<ExperimentCards experiments={listExperimentLinks()} />

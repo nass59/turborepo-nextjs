@@ -1,4 +1,4 @@
-import type { Shipped } from "@workspace/trace";
+import type { Level, Shipped } from "@workspace/trace";
 import type { StaticImageData } from "next/image";
 
 /** What the sidebar and search need to know about an Experiment: plain data, safe to send to the client. */
@@ -8,6 +8,7 @@ export type ExperimentLink = {
 	published: string;
 	shipped: Shipped;
 	tags: string[];
+	level: Level;
 	steps: string[];
 	/** One plain line on what the Experiment shows; may hold `code` spans. */
 	summary: string;
@@ -40,6 +41,10 @@ export const listTags = (experiments: ExperimentLink[]) =>
  */
 export const filterByTags = <T extends { tags: string[] }>(experiments: T[], tags: string[]) =>
 	tags.length === 0 ? experiments : experiments.filter((e) => e.tags.some((t) => tags.includes(t)));
+
+/** The Experiments at one of the chosen Levels, in their given order. No Levels keeps them all. O(n). */
+export const filterByLevels = <T extends { level: Level }>(experiments: T[], levels: Level[]) =>
+	levels.length === 0 ? experiments : experiments.filter((e) => levels.includes(e.level));
 
 export type SortBy = "shipped" | "title";
 

@@ -13,7 +13,7 @@ import { BookmarkIcon, MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, useState } from "react";
-import { TagFilter } from "@/components/tag-filter";
+import { FilterPills } from "@/components/filter-pills";
 import { type ExperimentLink, filterByTags, listTags } from "@/lib/navigation";
 import { useVisitor } from "@/lib/visitor";
 
@@ -84,7 +84,7 @@ function Experiments({ experiments }: Props) {
 
 	return (
 		<>
-			<TagFilter onChange={setTags} tags={listTags(experiments)} value={tags} />
+			<FilterPills label="Tag" onChange={setTags} options={listTags(experiments)} value={tags} />
 			<Suspense fallback={<List current={null} experiments={shown} />}>
 				<CurrentList experiments={shown} />
 			</Suspense>

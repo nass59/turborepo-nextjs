@@ -285,6 +285,23 @@ describe("Navigation", () => {
 		expect(errors).toEqual([]);
 	});
 
+	it("/experiments filters by Level, and an Experiment page says what to know first", async () => {
+		const { page, errors } = await open("levels");
+		const advanced = experiments.filter((e) => e.experiment.level === "Advanced");
+		expect(await goto(page, "/experiments?level=Advanced")).toBe(200);
+		await page.getByRole("button", { name: "Advanced", pressed: true }).waitFor();
+		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
+		await expect.poll(() => cards.count()).toBe(advanced.length);
+
+		const linked = experiments.find((e) => e.experiment.prerequisite?.experiment);
+		const first = experiments.find((e) => e.slug === linked?.experiment.prerequisite?.experiment);
+		await goto(page, `/${linked?.slug}/1`);
+		const before = page.locator("p", { hasText: "Before you start:" });
+		await before.getByRole("link", { name: first?.experiment.title }).click();
+		await page.waitForURL(`${origin}/${first?.slug}/1`);
+		expect(errors).toEqual([]);
+	});
+
 	it.runIf(newest)("lists every Experiment once in the sidebar", async () => {
 		const { page, errors } = await open("sidebar");
 		await page.setViewportSize({ width: 1600, height: 900 });

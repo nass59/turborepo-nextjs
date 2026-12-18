@@ -36,6 +36,8 @@ const experiment: Experiment = {
 	published: "2026-12-09",
 	shipped: { release: "AI Gateway", date: "2025-08-21" },
 	tags: ["ai", "vercel", "nextjs"],
+	level: "Fundamentals",
+	prerequisite: { text: "Know that a language model writes text from a prompt." },
 	sources: [
 		{ title: "Streaming (AI SDK)", url: "https://ai-sdk.dev/docs/foundations/streaming" },
 		{

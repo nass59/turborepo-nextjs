@@ -1,5 +1,6 @@
 "use client";
 
+import { type Level, LEVELS } from "@workspace/trace";
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { track } from "@vercel/analytics";
 import { CheckIcon } from "lucide-react";
@@ -8,9 +9,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { Inline } from "@/components/inline";
-import { TagFilter } from "@/components/tag-filter";
+import { FilterPills } from "@/components/filter-pills";
 import {
 	type ExperimentLink,
+	filterByLevels,
 	filterByTags,
 	listTags,
 	type SortBy,
@@ -19,11 +21,11 @@ import {
 import { isFinished, useVisitor } from "@/lib/visitor";
 
 type Props = { experiments: ExperimentLink[] };
-type View = { tags: string[]; sort: SortBy };
+type View = { tags: string[]; levels: Level[]; sort: SortBy };
 
 /**
- * Every Experiment as a card, filterable by Tag and sortable, with the visitor's progress. The view
- * lives in the URL (`?tag=nextjs&sort=title`), so a link can open it filtered.
+ * Every Experiment as a card, filterable by Tag and Level and sortable, with the visitor's progress.
+ * The view lives in the URL (`?tag=nextjs&level=Advanced&sort=title`), so a link can open it filtered.
  */
 export function ExperimentCards({ experiments }: Props) {
 	// The URL is read inside Suspense, so the page still prerenders: the shell shows the default view.
@@ -34,7 +36,7 @@ export function ExperimentCards({ experiments }: Props) {
 	);
 }
 
-const DEFAULT: View = { tags: [], sort: "shipped" };
+const DEFAULT: View = { tags: [], levels: [], sort: "shipped" };
 
 function CardsFromUrl({ experiments }: Props) {
 	const pathname = usePathname();
@@ -42,11 +44,16 @@ function CardsFromUrl({ experiments }: Props) {
 	const known = listTags(experiments);
 	const view: View = {
 		tags: params.getAll("tag").filter((t) => known.includes(t)),
+		// Only the known Levels pass the filter, so each one left is a Level.
+		levels: params.getAll("level").filter((l) => LEVELS.includes(l as Level)) as Level[],
 		sort: params.get("sort") === "title" ? "title" : "shipped",
 	};
 	// Next.js keeps useSearchParams in step with replaceState, without a server round trip.
-	const onChange = ({ tags, sort }: View) => {
-		const next = new URLSearchParams(tags.map((t) => ["tag", t]));
+	const onChange = ({ tags, levels, sort }: View) => {
+		const next = new URLSearchParams([
+			...tags.map((t) => ["tag", t]),
+			...levels.map((l) => ["level", l]),
+		]);
 
 		if (sort !== DEFAULT.sort) {
 			next.set("sort", sort);
@@ -64,7 +71,10 @@ function Cards({
 	view,
 	onChange,
 }: Props & { view: View; onChange: (view: View) => void }) {
-	const shown = sortExperiments(filterByTags(experiments, view.tags), view.sort);
+	const shown = sortExperiments(
+		filterByLevels(filterByTags(experiments, view.tags), view.levels),
+		view.sort,
+	);
 
 	return (
 		<section aria-labelledby="experiments-title" className="flex flex-col gap-4">
@@ -73,10 +83,17 @@ function Cards({
 					{experiments.length} Experiments
 				</h2>
 				<div className="flex flex-wrap items-center gap-3">
-					<TagFilter
+					<FilterPills
+						label="Tag"
 						onChange={(tags) => onChange({ ...view, tags })}
-						tags={listTags(experiments)}
+						options={listTags(experiments)}
 						value={view.tags}
+					/>
+					<FilterPills
+						label="Level"
+						onChange={(levels) => onChange({ ...view, levels })}
+						options={LEVELS}
+						value={view.levels}
 					/>
 					<SegmentedControl
 						aria-label="Sort"
@@ -94,7 +111,7 @@ function Cards({
 				</div>
 			</div>
 			{shown.length === 0 && (
-				<p className="text-muted-foreground text-sm">No Experiment has these Tags yet.</p>
+				<p className="text-muted-foreground text-sm">No Experiment matches these filters yet.</p>
 			)}
 			<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{shown.map((e) => (
@@ -129,6 +146,8 @@ export function Card({ experiment: e, badge }: { experiment: ExperimentLink; bad
 			)}
 			<span className="flex flex-1 flex-col gap-3 p-5">
 				<span className="flex flex-wrap items-center gap-1.5 font-mono text-muted-foreground text-xs">
+					<span className="font-semibold text-foreground">{e.level}</span>
+					<span aria-hidden>·</span>
 					{e.tags.join(" · ")}
 					{e.live && (
 						<span className="rounded-full border border-foreground px-2 font-semibold text-foreground">

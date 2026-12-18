@@ -46,6 +46,8 @@ const experiment: Experiment = {
 	published: "2026-12-15",
 	shipped: { release: "Next.js 16", date: "2025-10-21" },
 	tags: ["nextjs"],
+	level: "Advanced",
+	prerequisite: { text: "Know Effects and Suspense.", experiment: "the-static-shell" },
 	sources: [
 		{
 			title: "cacheComponents",
