@@ -6,7 +6,7 @@ import experiment from "./experiment";
 export const stepAt = (id: string) => stepIndex(experiment.steps, id);
 
 export const FLY = 900; // a backdrop's trip up or down the fly tower, which the Trace doesn't time
-const ms = (t: number) => `${Math.round(t)} ms`;
+export const ms = (t: number) => `${Math.round(t)} ms`;
 
 const text = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
 const count = (e: TraceEvent | undefined) => Number(e?.data.seconds ?? 0);
