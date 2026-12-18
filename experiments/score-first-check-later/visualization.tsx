@@ -4,9 +4,11 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { KICK, ms, stepAt, story } from "./story";
+import Swimlane from "./swimlane";
 
 // World units: x along the pitch, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -288,12 +290,29 @@ const glide = (duration: number): CSSProperties => ({
 	transition: `transform ${duration}ms ${ease}, opacity 300ms ease`,
 });
 
+// The tints serve both views, so the wrapper renders them once.
+const tints = (
+	<style href="anatomy-iso-pitch" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/** Two views of the same Step and Trace, one at a time: the Analogy (the match) and the Technical view (the page against the Server Action). */
+export default function Visualization(props: VisualizationProps) {
+	return (
+		<div className="iso w-full">
+			{tints}
+			<ViewSwitch analogy={<Pitch {...props} />} technical={<Swimlane {...props} />} />
+		</div>
+	);
+}
+
 /**
  * A football pitch. The striker scores and the scoreboard puts the goal up at once (the optimistic
  * state) while the referee watches the replay (the Server Action). A good goal stays up; an offside
  * one comes down, and the board shows the official score again (the real state).
  */
-export default function Pitch(props: VisualizationProps) {
+function Pitch(props: VisualizationProps) {
 	const {
 		stage,
 		score,
@@ -311,9 +330,6 @@ export default function Pitch(props: VisualizationProps) {
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
-			<style href="anatomy-iso-pitch" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">
