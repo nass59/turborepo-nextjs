@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	type Experiment,
@@ -143,6 +143,57 @@ export function prerequisiteProblems(
 		: [`Prerequisite: no Experiment has the slug "${slug}"`];
 }
 
+// A wait with a literal duration anywhere in the call: `wait(600)`, `setTimeout(() => done(), 600)`,
+// Go's `time.Sleep(600 * time.Millisecond)`, `wait(1_000)`, `wait(1e3)`. `wait(ms)` has no number, so a helper passes.
+// ponytail: one line at a time, so a call wrapped over lines passes; scan whole calls if Demos wrap them.
+const WAIT = /\b(setTimeout|wait|sleep)\(.*\b\d[\d_]*(?:e\d+)?\b/i;
+
+const STAND_IN = /\/\/.*stands in for /;
+
+/**
+ * The lines of one Demo file that wait a fixed time without saying what they stand in for (CONTEXT.md:
+ * Stand-in). The `// stands in for` comment ends the line, or sits in the comment block right above it
+ * (only comments or blank lines in between). O(lines²) at worst; Demo files are a few dozen lines.
+ */
+export function unmarkedWaits(text: string): number[] {
+	const lines = text.split("\n");
+
+	return lines.flatMap((line, i) => {
+		if (!WAIT.test(line) || STAND_IN.test(line)) {
+			return [];
+		}
+
+		let j = i - 1;
+
+		while (j >= 0 && (lines[j]?.trim() === "" || lines[j]?.trim().startsWith("//"))) {
+			if (STAND_IN.test(lines[j] as string)) {
+				return [];
+			}
+
+			j--;
+		}
+
+		return [i + 1];
+	});
+}
+
+const SKIP = new Set(["node_modules", ".next", "dist", ".turbo"]);
+
+/** Every code file of the Demo: the folder (or file) the shown Demo code lives in. */
+function demoFiles(dir: string, code: string): string[] {
+	const walk = (path: string): string[] => {
+		if (statSync(path).isDirectory()) {
+			return readdirSync(path)
+				.filter((name) => !SKIP.has(name))
+				.flatMap((name) => walk(join(path, name)));
+		}
+
+		return /\.(m?[jt]sx?|go)$/.test(path) ? [path] : [];
+	};
+
+	return walk(join(dir, normalize(code).split("/")[0] as string));
+}
+
 /** Every problem that should block an Experiment from merging. Empty means it passes. */
 export async function checkExperiment(dir: string): Promise<string[]> {
 	const problems: string[] = [];
@@ -183,6 +234,14 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 		problems.push(
 			`Analogy: "${experiment.analogy.place}" is the place of both ${basename(dir)} and ${takenBy}, pick another`,
 		);
+	}
+
+	for (const file of demoFiles(dir, experiment.code)) {
+		for (const line of unmarkedWaits(readFileSync(file, "utf8"))) {
+			problems.push(
+				`${file.slice(dir.length + 1)}:${line} waits a fixed time: add \`// stands in for <the service>\``,
+			);
+		}
 	}
 
 	problems.push(

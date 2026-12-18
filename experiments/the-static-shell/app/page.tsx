@@ -20,7 +20,7 @@ async function Product() {
 
 async function Stock() {
 	await connection();
-	await new Promise((resolve) => setTimeout(resolve, 600));
+	await new Promise((resolve) => setTimeout(resolve, 600)); // stands in for a slow database
 	const count = Math.floor(Math.random() * 20);
 
 	return <p id="hole">{count} left in stock</p>;

@@ -328,7 +328,8 @@ export function ExperimentView(props: Props) {
 									{codePath}
 								</p>
 								<div className="relative max-h-80 overflow-auto" ref={codeBox}>
-									<pre className="w-max min-w-full py-3 font-mono text-xs leading-6">
+									{/* On a phone, long lines wrap instead of scrolling sideways. */}
+									<pre className="w-max min-w-full py-3 font-mono text-xs leading-6 max-sm:w-full">
 										{code.map((line, i) => {
 											const on = highlighted.has(i + 1);
 											const dim = highlighted.size > 0 && !on;
@@ -346,7 +347,7 @@ export function ExperimentView(props: Props) {
 														{i + 1}
 													</span>
 													<code
-														className={`rounded-none bg-transparent p-0 transition-opacity duration-200 ease-out [font-size:inherit] ${dim ? "opacity-60" : ""}`}
+														className={`rounded-none bg-transparent p-0 transition-opacity duration-200 ease-out [font-size:inherit] max-sm:whitespace-pre-wrap max-sm:[overflow-wrap:anywhere] ${dim ? "opacity-60" : ""}`}
 													>
 														{line.length === 0
 															? " "
@@ -439,6 +440,11 @@ export function ExperimentView(props: Props) {
 										</div>
 									))}
 								</dl>
+								<p className="text-muted-foreground text-xs">
+									Timings are measured on a real run. A fixed wait that plays a slow service, like a
+									database, is chosen: the Demo's source marks it{" "}
+									<code className="font-mono">// stands in for</code>.
+								</p>
 							</section>
 						</TabsPanel>
 					</Tabs>
