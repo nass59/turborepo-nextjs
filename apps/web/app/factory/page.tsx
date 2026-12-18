@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { listExperiments } from "@/lib/experiments";
 import { roomNo, STOPS, when } from "@/lib/factory";
-import { readLibrary } from "@/lib/factory-library";
-import { join } from "node:path";
 import { FactoryScene } from "./scene";
 
 export const metadata: Metadata = {
@@ -39,13 +37,7 @@ export default function Page() {
 				</p>
 			</header>
 			<div className="rounded-[2rem] border bg-canvas p-3 md:p-4">
-				<FactoryScene
-					experiments={listExperiments().length}
-					library={readLibrary(
-						join(process.cwd(), "../.."),
-						`${siteConfig.links.github}/blob/main`,
-					)}
-				/>
+				<FactoryScene experiments={listExperiments().length} />
 			</div>
 			<section aria-labelledby="stations" className="max-w-2xl space-y-3">
 				<h2 className="font-semibold text-xl" id="stations">

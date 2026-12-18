@@ -1,11 +1,8 @@
 import { ArrowRight, Check, Stamp } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { join } from "node:path";
-import { siteConfig } from "@/config/site";
 import { listExperiments } from "@/lib/experiments";
 import { STOPS, type StopId, when } from "@/lib/factory";
-import { readLibrary } from "@/lib/factory-library";
 import { type Brand, Logo } from "./brand-logo";
 import { FactoryWindow } from "./factory-window";
 import { PlayInView } from "./play-in-view";
@@ -66,15 +63,7 @@ export function FactoryBand() {
 			</div>
 
 			<div className="relative mt-14 w-full px-2 md:px-4">
-				<FactoryWindow
-					experiments={experiments.length}
-					legend={false}
-					overview
-					library={readLibrary(
-						join(process.cwd(), "../.."),
-						`${siteConfig.links.github}/blob/main`,
-					)}
-				/>
+				<FactoryWindow experiments={experiments.length} legend={false} overview />
 			</div>
 
 			<div className="dark relative mx-auto mt-24 flex max-w-6xl flex-col gap-10 px-4 text-foreground md:px-6">
