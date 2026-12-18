@@ -30,7 +30,8 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 	const { slug, experiment, trace, steps, code, testedOn, Visualization, live } = entry;
 	const lines = await highlight(code, experiment.code);
 	const { level, prerequisite } = experiment;
-	const playFirst = prerequisite?.experiment && getExperiment(prerequisite.experiment);
+	// Only the title, from the registry: a broken Trace there must not break this page.
+	const playFirst = listExperiments().find((e) => e.slug === prerequisite?.experiment);
 
 	return (
 		<ExperimentView
