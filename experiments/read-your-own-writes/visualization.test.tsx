@@ -5,7 +5,7 @@ import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { stepAt, story } from "./story.ts";
-import Corridor from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
 
@@ -20,7 +20,8 @@ function at(input: unknown, n: number) {
 	return { trace, step, vocabulary };
 }
 
-const draw = (input: unknown, n: number) => renderToStaticMarkup(<Corridor {...at(input, n)} />);
+const draw = (input: unknown, n: number) =>
+	renderToStaticMarkup(<Visualization {...at(input, n)} />);
 // Read from each recording, never typed: a Retest re-records them with new names and timings.
 // Safe: every recording holds each event type, as the Trace contract test checks.
 const data = (input: typeof referenceTrace, type: string) =>
@@ -35,6 +36,14 @@ const sheet = (svg: string, club: string) => {
 };
 
 describe("anatomy school noticeboard", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(referenceTrace, -1);
+
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).not.toContain("ms since the sign-up");
+	});
+
 	it.each([
 		["the Reference Trace", referenceTrace],
 		["the second recording", secondRun],

@@ -4,9 +4,11 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { ms, stepAt, story, WALK } from "./story";
+import Swimlane from "./swimlane";
 
 // World units: x along the corridor, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -359,12 +361,29 @@ function Walk({
 	);
 }
 
+// The tints serve both views, so the wrapper renders them once.
+const tints = (
+	<style href="anatomy-iso-ryow" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/** Two views of the same Step and Trace, one at a time: the Analogy (the school corridor) and the Technical view (the two sign-ups on one clock). */
+export default function Visualization(props: VisualizationProps) {
+	return (
+		<div className="iso w-full">
+			{tints}
+			<ViewSwitch analogy={<Corridor {...props} />} technical={<Swimlane {...props} />} />
+		</div>
+	);
+}
+
 /**
  * A school corridor. The student signs up for chess; the secretary writes "old" on its sheet and leaves
  * it up, so the student's next look misses their name until a new copy goes up. Then the student signs
  * up for drama; the secretary takes its sheet down and copies a new one before answering.
  */
-export default function Corridor(props: VisualizationProps) {
+function Corridor(props: VisualizationProps) {
 	const {
 		stage,
 		name,
@@ -384,9 +403,6 @@ export default function Corridor(props: VisualizationProps) {
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
-			<style href="anatomy-iso-ryow" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">
