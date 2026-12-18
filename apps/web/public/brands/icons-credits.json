@@ -1,0 +1,98 @@
+[
+	{
+		"file": "claude.svg",
+		"icon": "logos:claude-icon",
+		"name": "Claude",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://claude.ai/"
+	},
+	{
+		"file": "github-actions.svg",
+		"icon": "logos:github-actions",
+		"name": "GitHub Actions",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://github.com/features/actions"
+	},
+	{
+		"file": "github.svg",
+		"icon": "logos:github-icon",
+		"name": "GitHub",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://github.com/"
+	},
+	{
+		"file": "nextjs.svg",
+		"icon": "logos:nextjs-icon",
+		"name": "Next.js",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://vercel.com/solutions/nextjs"
+	},
+	{
+		"file": "react.svg",
+		"icon": "logos:react",
+		"name": "React",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://facebook.github.io/react/"
+	},
+	{
+		"file": "turborepo.svg",
+		"icon": "logos:turborepo-icon",
+		"name": "Turborepo",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://turborepo.org/"
+	},
+	{
+		"file": "vercel-ai-sdk.svg",
+		"icon": "logos:vercel-ai-sdk",
+		"name": "Vercel Ai Sdk",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://ai-sdk.dev"
+	},
+	{
+		"file": "vercel.svg",
+		"icon": "logos:vercel-icon",
+		"name": "Vercel",
+		"kind": "colour",
+		"source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+		"author": "Gil Barbara",
+		"licence": "CC0-1.0",
+		"url": "https://github.com/gilbarbara/logos",
+		"trademark": true,
+		"markUrl": "https://vercel.com/"
+	}
+]

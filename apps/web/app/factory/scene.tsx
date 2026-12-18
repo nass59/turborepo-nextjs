@@ -11,8 +11,16 @@ import {
 	useSyncExternalStore,
 } from "react";
 import { siteConfig } from "@/config/site";
-import { type Stop, STOPS, type StopId, type Tool, when } from "@/lib/factory";
-import type { Prop, PropId } from "@/lib/factory-library";
+import {
+	LIBRARY,
+	type Prop,
+	type PropId,
+	type Stop,
+	STOPS,
+	type StopId,
+	type Tool,
+	when,
+} from "@/lib/factory";
 import {
 	ARMS,
 	art,
@@ -212,18 +220,27 @@ ${BUSY}{opacity:1;filter:drop-shadow(0 0 2px #30a46c)}
  * and Ship sends it down a belt into Vercel's truck. Then Retest takes an Experiment off the shelf, round its belt
  * back to CI, merged with no stamp and shipped again. Lessons from both Gates flow back under the floor.
  */
-export function FactoryScene({ experiments, library }: { experiments: number; library: Prop[] }) {
+/** `legend` shows the key under the floor; `overview` starts on the whole floor instead of the crate. */
+export function FactoryScene({
+	experiments,
+	legend = true,
+	overview: startOverview = false,
+}: {
+	experiments: number;
+	legend?: boolean;
+	overview?: boolean;
+}) {
 	// The drawing is ~1 MB of SVG strings: build it once per page, not on every leg of the tour.
 	const ART = useMemo(() => {
-		const books = (id: PropId) => library.find((prop) => prop.id === id)?.items.length ?? 0;
+		const books = (id: PropId) => LIBRARY.find((prop) => prop.id === id)?.books ?? 0;
 
 		return art(experiments, books("skills"), books("rules"));
-	}, [experiments, library]);
+	}, [experiments]);
 	const reduced = useMedia(REDUCED);
 	const narrow = useMedia(NARROW);
 	const mounted = useMounted();
 	const figure = useRef<HTMLElement>(null);
-	const [overview, setOverview] = useState(false);
+	const [overview, setOverview] = useState(startOverview);
 	const [leg, setLeg] = useState(0);
 	// A click or Enter pins a Station until "Resume the tour"; a hover only previews it.
 	const [held, setHeld] = useState<Pick | null>(null);
@@ -265,7 +282,8 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 	// biome-ignore lint/correctness/useExhaustiveDependencies: hold only calls state setters
 	useEffect(() => {
 		const go = () => {
-			const id = decodeURIComponent(location.hash.slice(1));
+			// ponytail: no decodeURIComponent, room ids are plain ASCII and a bad escape would throw.
+			const id = location.hash.slice(1);
 
 			if (isPick(id)) {
 				hold(id);
@@ -306,7 +324,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 
 	const shown = hover ?? held ?? stopOf(here);
 	const s = STOPS.find((stop) => stop.id === shown);
-	const prop = library.find((item) => item.id === shown);
+	const prop = LIBRARY.find((item) => item.id === shown);
 	const onSite = `${experiments} Experiment${experiments === 1 ? "" : "s"} on the site`;
 	const readout = readoutOf(shown, { s, prop, now, onSite });
 	const gates = gatesOpen(leg);
@@ -410,16 +428,9 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 										still={still}
 										you={ART.you.merge}
 									/>
-									<Pickers hold={hold} hover={setHover} library={library} />
+									<Pickers hold={hold} hover={setHover} />
 								</svg>
-								<Labels
-									atGate={atGate}
-									autoMerge={autoMerge}
-									library={library}
-									now={now}
-									shown={shown}
-									spot={spot}
-								/>
+								<Labels atGate={atGate} autoMerge={autoMerge} now={now} shown={shown} spot={spot} />
 								<TourNotes
 									autoMerge={autoMerge}
 									move={move}
@@ -478,7 +489,7 @@ export function FactoryScene({ experiments, library }: { experiments: number; li
 					</div>
 				</div>
 			</div>
-			<Legend />
+			{legend && <Legend />}
 		</figure>
 	);
 }
@@ -550,18 +561,10 @@ function Crates({
 }
 
 /** The invisible, focusable targets over every object, clock and Station. */
-function Pickers({
-	library,
-	hold,
-	hover,
-}: {
-	library: Prop[];
-	hold: (id: Pick) => void;
-	hover: (id: Pick | null) => void;
-}) {
+function Pickers({ hold, hover }: { hold: (id: Pick) => void; hover: (id: Pick | null) => void }) {
 	return (
 		<>
-			{library.map((item) => (
+			{LIBRARY.map((item) => (
 				<Picker
 					hold={hold}
 					hover={hover}
@@ -598,14 +601,12 @@ function Labels({
 	atGate,
 	autoMerge,
 	shown,
-	library,
 	now,
 }: {
 	spot: Leg["at"];
 	atGate: boolean;
 	autoMerge: boolean;
 	shown: Pick | null;
-	library: Prop[];
 	now: Date | null;
 }) {
 	return (
@@ -620,11 +621,10 @@ function Labels({
 				),
 			)}
 			{/* The library's labels show only while one is picked: the wall already names them. */}
-			{library.map((item) =>
+			{LIBRARY.map((item) =>
 				item.id === shown ? (
 					<Tag at={TAG_AT[item.id]} below={item.id === "context"} key={item.id}>
 						<span className="font-semibold">{item.name}</span>
-						<span>{item.items.length}</span>
 					</Tag>
 				) : null,
 			)}
@@ -696,7 +696,7 @@ function Legend() {
 	);
 }
 
-/** The plate's readout: the shown Station's schedule, an object's count, the clock's time or main's shelf. */
+/** The plate's readout: the shown Station's schedule, an object's name, the clock's time or main's shelf. */
 function readoutOf(
 	shown: Pick | null,
 	{ s, prop, now, onSite }: { s?: Stop; prop?: Prop; now: Date | null; onSite: string },
@@ -706,7 +706,7 @@ function readoutOf(
 	}
 
 	if (prop) {
-		return `${prop.name} · ${prop.items.length} in the repo`;
+		return `${prop.name} · the library`;
 	}
 
 	if (shown === "clock") {
@@ -1117,29 +1117,14 @@ function ResumeButton({ onResume }: { onResume: (() => void) | null }) {
 	) : null;
 }
 
-/** An object of the library in full: every skill, rule or decision it holds, linked. */
+/** An object of the library: what it is and what it's for. */
 function PropCard({ prop, onResume }: { prop: Prop; onResume: (() => void) | null }) {
 	return (
 		<aside aria-live={live(onResume)} className="space-y-3 rounded-2xl border bg-card p-4 text-sm">
 			<header className="space-y-1">
-				<p className="flex items-baseline justify-between gap-2">
-					<span className="font-semibold">{prop.name}</span>
-					<span className="font-mono text-muted-foreground text-xs">
-						{prop.items.length} in the repo
-					</span>
-				</p>
+				<p className="font-semibold">{prop.name}</p>
 				<p className="text-muted-foreground">{prop.does}</p>
 			</header>
-			<ul className="max-h-72 space-y-1.5 overflow-y-auto text-xs">
-				{prop.items.map((item) => (
-					<li key={item.label}>
-						<a className="font-medium hover:underline" href={item.href}>
-							{item.label}
-						</a>
-						{item.detail && <span className="text-muted-foreground"> · {item.detail}</span>}
-					</li>
-				))}
-			</ul>
 			<ResumeButton onResume={onResume} />
 		</aside>
 	);

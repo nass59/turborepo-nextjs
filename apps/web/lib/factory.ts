@@ -196,3 +196,29 @@ export function roomNo(id: StopId): string | null {
 
 	return i < 0 ? null : String(i + 1).padStart(2, "0");
 }
+
+/** An object of the Factory's library on the floor: what agents read before they act. */
+export type PropId = "skills" | "rules" | "context";
+export type Prop = { id: PropId; name: string; does: string; books: number };
+
+// ponytail: fixed book counts, a picture of the shelves, not a census of the repo.
+export const LIBRARY: Prop[] = [
+	{
+		id: "skills",
+		name: "Skills",
+		does: "Step-by-step instructions an agent loads for one kind of work. One binder per skill.",
+		books: 6,
+	},
+	{
+		id: "rules",
+		name: "Rules",
+		does: "How code is written here, by people and agents alike: CLAUDE.md and the code standards.",
+		books: 8,
+	},
+	{
+		id: "context",
+		name: "Context",
+		does: "The shared words in CONTEXT.md and the architecture decisions that still hold.",
+		books: 0,
+	},
+];

@@ -1,6 +1,6 @@
 import * as k from "@workspace/iso-kit";
 import { roomNo, STOPS, type StopId, when } from "@/lib/factory";
-import type { PropId } from "@/lib/factory-library";
+import type { PropId } from "@/lib/factory";
 
 // The Factory floor, drawn once at module load. World units: x along the line, y toward the viewer, z up.
 // Two rows of rooms face each other across an aisle. The far row is the line, one room per Station, along

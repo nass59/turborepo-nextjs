@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { listExperimentLinks } from "@/lib/experiments";
-import { filterByTags, listTags, sortExperiments } from "@/lib/navigation";
+import { filterByTags, listTags, pickNew, sortExperiments } from "@/lib/navigation";
 
 const links = listExperimentLinks();
 
@@ -41,5 +41,27 @@ describe("Navigation", () => {
 		expect(titles("shipped")).toEqual(["C", "A", "B"]);
 		expect(titles("title")).toEqual(["A", "B", "C"]);
 		expect(experiments.map((e) => e.title)).toEqual(["B", "C", "A"]);
+	});
+
+	it("picks the New Experiments, filled up to 3 with the most recently Shipped", () => {
+		const at = (title: string, date: string) => ({ title, shipped: { date } });
+		const experiments = [
+			at("Old", "2024-01-01"),
+			at("A", "2026-12-02"),
+			at("B", "2025-10-21"),
+			at("C", "2026-10-01"),
+		];
+		const picked = (today: string, min?: number) =>
+			pickNew(experiments, new Date(today), min).map(
+				(p) => `${p.experiment.title}${p.isNew ? "*" : ""}`,
+			);
+		expect(picked("2026-12-17")).toEqual(["A*", "C*", "B"]);
+		expect(picked("2026-12-17", 1)).toEqual(["A*", "C*"]);
+		// Three months back from 2027-01-01 is 2026-10-01: that day still counts.
+		expect(picked("2027-01-01T00:00:00Z")).toEqual(["A*", "C*", "B"]);
+		expect(picked("2027-01-02T00:00:00Z")).toEqual(["A*", "C", "B"]);
+		// From 2027-12-31 the cutoff is 2027-09-30, not October 1: the end of a month clamps.
+		const sep30 = [at("S", "2027-09-30")];
+		expect(pickNew(sep30, new Date("2027-12-31T00:00:00Z"), 0)[0]?.isNew).toBe(true);
 	});
 });

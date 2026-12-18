@@ -6,7 +6,7 @@ import { CheckIcon } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { Inline } from "@/components/inline";
 import { TagFilter } from "@/components/tag-filter";
 import {
@@ -64,7 +64,6 @@ function Cards({
 	view,
 	onChange,
 }: Props & { view: View; onChange: (view: View) => void }) {
-	const { progress } = useVisitor();
 	const shown = sortExperiments(filterByTags(experiments, view.tags), view.sort);
 
 	return (
@@ -100,7 +99,7 @@ function Cards({
 			<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{shown.map((e) => (
 					<li key={e.slug}>
-						<Card experiment={e} reached={progress[e.slug]} />
+						<Card experiment={e} />
 					</li>
 				))}
 			</ul>
@@ -111,7 +110,10 @@ function Cards({
 const SORT_ITEM =
 	"rounded-full px-2.5 py-0.5 font-semibold text-muted-foreground text-xs outline-none transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-foreground data-checked:text-background";
 
-function Card({ experiment: e, reached }: { experiment: ExperimentLink; reached?: number }) {
+/** One Experiment as a card; `badge` sits after its Tags, like the New label on the homepage. */
+export function Card({ experiment: e, badge }: { experiment: ExperimentLink; badge?: ReactNode }) {
+	const reached = useVisitor().progress[e.slug];
+
 	return (
 		<Link
 			className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card no-underline outline-none transition-colors duration-150 ease-out hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
@@ -133,6 +135,7 @@ function Card({ experiment: e, reached }: { experiment: ExperimentLink; reached?
 							Live
 						</span>
 					)}
+					{badge}
 				</span>
 				<span className="font-semibold text-lg leading-snug">{e.title}</span>
 				<span className="flex-1 text-muted-foreground text-sm">

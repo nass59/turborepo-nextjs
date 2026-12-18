@@ -53,3 +53,28 @@ export const sortExperiments = <T extends { title: string; shipped: Shipped }>(
 			? b.shipped.date.localeCompare(a.shipped.date) || a.title.localeCompare(b.title)
 			: a.title.localeCompare(b.title),
 	);
+
+/**
+ * The homepage's New section: every Experiment whose feature Shipped in the three months before
+ * `today`, newest first, with `isNew`. Under `min`, the most recently Shipped others fill it up.
+ */
+export const pickNew = <T extends { title: string; shipped: Shipped }>(
+	experiments: T[],
+	today: Date,
+	min = 3,
+) => {
+	// Same day three months back, clamped to that month's last day: May 31 gives Feb 28, not Mar 3.
+	const y = today.getUTCFullYear();
+	const m = today.getUTCMonth() - 3;
+	const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+	const cutoff = new Date(Date.UTC(y, m, Math.min(today.getUTCDate(), last)))
+		.toISOString()
+		.slice(0, 10);
+	const all = sortExperiments(experiments, "shipped").map((e) => ({
+		experiment: e,
+		isNew: e.shipped.date >= cutoff,
+	}));
+	const fresh = all.filter((e) => e.isNew);
+
+	return fresh.length >= min ? fresh : all.slice(0, min);
+};
