@@ -34,7 +34,7 @@ export type Step = {
 	anchor: string;
 	/** 1-based lines of the Demo code to highlight. */
 	lines: number[];
-	/** Event types whose timings the "So far" panel shows. */
+	/** Unused since the "So far" panel left the page (#258); kept until a follow-up removes it. */
 	soFar: string[];
 	/** Documentation sections that explain this Step's idea, linked as "Read more". */
 	docs?: Source[];

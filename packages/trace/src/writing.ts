@@ -156,6 +156,7 @@ export function predictionProblems(steps: Experiment["steps"]): string[] {
 			...(choices.length < 2 || choices.length > 3
 				? [`${where}: has ${choices.length} choices, give 2 or 3`]
 				: []),
+			...(new Set(choices).size === choices.length ? [] : [`${where}: choices must differ`]),
 			...(choices.includes(answer) ? [] : [`${where}: the answer must be one of the choices`]),
 			...longSentences(where, question),
 			...(why?.trim()

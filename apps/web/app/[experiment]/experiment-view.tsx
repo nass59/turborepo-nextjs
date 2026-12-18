@@ -495,7 +495,7 @@ function Takeaway({ takeaway }: { takeaway: TakeawayLines }) {
 	);
 }
 
-type Guess = { value?: string; set: (choice: string) => void };
+type Guess = { value?: string; set: (choice?: string) => void };
 
 /**
  * The current Step's number, title, text and key point: in the side panel, or above the scene on a phone.
@@ -566,7 +566,7 @@ function Ask({ prediction, guess }: { prediction: Prediction; guess: Guess }) {
 							"group h-auto justify-between whitespace-normal py-2 text-left data-pressed:border-foreground data-pressed:bg-primary data-pressed:text-primary-foreground data-pressed:hover:bg-primary dark:data-pressed:bg-primary dark:data-pressed:hover:bg-primary",
 						)}
 						key={choice}
-						onPressedChange={() => guess.set(choice)}
+						onPressedChange={(pressed) => guess.set(pressed ? choice : undefined)}
 						pressed={guess.value === choice}
 					>
 						{choice}

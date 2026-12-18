@@ -179,4 +179,10 @@ describe("predictionProblems", () => {
 			"Step 2 prediction: say why the answer is right",
 		]);
 	});
+
+	it("fails duplicate choices", () => {
+		expect(
+			predictionProblems([step({ predict: { ...predict, choices: ["Now", "Now"] } }), step({})]),
+		).toEqual(["Step 1 prediction: choices must differ"]);
+	});
 });
