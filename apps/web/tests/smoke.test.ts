@@ -333,6 +333,9 @@ describe("Navigation", () => {
 		await goto(page, `/${linked?.slug}/1`);
 		await page.getByRole("tab", { name: "About" }).click();
 		const before = page.getByRole("tabpanel", { name: "About" });
+		expect(await before.getByRole("link", { name: "Retest history" }).getAttribute("href")).toBe(
+			`https://github.com/nass59/turborepo-nextjs/commits/main/experiments/${linked?.slug}/reference-trace.json`,
+		);
 		await before.getByRole("link", { name: first?.experiment.title }).click();
 		await page.waitForURL(`${origin}/${first?.slug}/1`);
 		expect(errors).toEqual([]);
