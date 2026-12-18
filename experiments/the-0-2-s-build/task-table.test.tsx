@@ -38,13 +38,15 @@ describe("task table", () => {
 
 	it("adds a column per run as the Steps go on", () => {
 		const columns = (html: string) => (html.match(/scope="col"/g) ?? []).length - 1;
+
 		expect(columns(draw(referenceTrace, 1))).toBe(1);
 		expect(columns(draw(referenceTrace))).toBe(4);
 	});
 
 	it("shows the changed task's new hash, and the skipped task as not run", () => {
 		const html = draw(referenceTrace);
-		const changed = referenceTrace.events.findLast((e) => e.type === "cache-miss");
+		const changed = referenceTrace.events.filter((e) => e.type === "cache-miss").at(-1);
+
 		expect(html).toContain(String(changed?.data.hash).slice(0, 6));
 		expect(html).toContain("skipped");
 	});

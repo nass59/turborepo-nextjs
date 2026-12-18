@@ -27,6 +27,7 @@ const event = (type: string) => referenceTrace.events.find((e) => e.type === typ
 describe("anatomy workshop", () => {
 	it("draws the Analogy first, with a switch to the Technical view", () => {
 		const html = draw(experiment.steps.length - 1);
+
 		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
 		expect(html).toContain(">Technical<");
 		expect(html).not.toContain('scope="row"');
@@ -150,6 +151,7 @@ describe("anatomy workshop", () => {
 
 		for (const e of left) {
 			const i = s.tasks.findIndex((t) => t.task === e.data.task);
+
 			expect(s.ciBench[i]?.kind).toBe("skipped");
 			// turbo prints a task as @demo/docs:build, with ":" for "#".
 			expect(html).not.toContain(`${String(e.data.task).replace("#", ":")}: cache`);
