@@ -72,6 +72,10 @@ _Avoid_: Animation, diagram, illustration
 The everyday place and cast a Visualization stages its concept in, where each part of the concept has a real-world counterpart, such as the computer store for The Static Shell or the workshop for The 0.2 s build.
 _Avoid_: Metaphor, story, theme
 
+**Technical view**:
+An optional second drawing of a Visualization: the real mechanism in plain 2D, such as the request swimlane of The Static Shell, shown instead of the Analogy by a switch.
+_Avoid_: Diagram mode, raw view
+
 **Reference Trace**:
 The Trace recorded when an Experiment is written, shown by default and stored with the Experiment.
 _Avoid_: Fixture, sample, snapshot
