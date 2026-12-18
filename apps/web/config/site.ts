@@ -1,6 +1,6 @@
 export const siteConfig = {
 	name: "Turborepo Next.js",
-	description: "Experiments that show Next.js, Turborepo, Vercel and AI at work, step by step.",
+	description: "Experiments that show Next.js, Turborepo, React and AI at work, step by step.",
 	tagline: "Next.js, Turborepo, React and AI at work",
 	url: "https://turborepo-nextjs.vercel.app",
 	ogImage: "https://turborepo-nextjs.vercel.app/og.jpg",
