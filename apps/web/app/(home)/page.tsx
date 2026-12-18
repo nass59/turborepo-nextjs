@@ -42,7 +42,7 @@ export default async function Page() {
 					className="home-enter max-w-[22ch] text-balance font-semibold text-4xl leading-[1.05] tracking-[-0.03em] md:text-6xl"
 					style={stagger(0)}
 				>
-					What's new in Next.js, Turborepo, Vercel and AI, as demos you can run
+					What's new in Next.js, Turborepo, React and AI, as demos you can run
 				</h1>
 				<p
 					className="home-enter max-w-2xl text-pretty text-lg text-muted-foreground"
