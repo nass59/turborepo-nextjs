@@ -2,6 +2,7 @@
 
 import type {
 	Level,
+	Prediction,
 	ResolvedStep,
 	Shipped,
 	Source,
@@ -20,15 +21,17 @@ import {
 	ArrowRight,
 	ArrowUpRight,
 	Bookmark,
+	Check,
 	Lightbulb,
 	MessagesSquare,
 	Play,
 	RotateCcw,
+	X,
 } from "lucide-react";
 import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
-import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
+import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 import { Inline } from "@/components/inline";
 import { siteConfig } from "@/config/site";
 import { shippedLabel } from "@/lib/navigation";
@@ -84,6 +87,8 @@ export function ExperimentView(props: Props) {
 	const { trace, steps } = showingRun ? run : props;
 	const step = steps[n - 1] ?? steps[0];
 	const href = (to: number) => `/${slug}/${to}`;
+	// CONTEXT.md: Prediction. Kept while the visitor stays on this Experiment, never stored.
+	const [guess, setGuess] = useState<string>();
 
 	useStepKeys(n, steps.length, (to) => router.push(href(to)));
 
@@ -129,7 +134,9 @@ export function ExperimentView(props: Props) {
 				<StepText
 					className="lg:hidden"
 					id="step-title-top"
+					guess={{ value: guess, set: setGuess }}
 					n={n}
+					reveal={steps[n - 2]?.predict}
 					step={step}
 					total={steps.length}
 				/>
@@ -279,25 +286,6 @@ export function ExperimentView(props: Props) {
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							<Inline text={intro} />
 						</p>
-						{prerequisite && (
-							<p className="text-muted-foreground text-xs leading-relaxed">
-								<span className="font-semibold text-foreground">Before you start:</span>{" "}
-								<Inline text={prerequisite.text} />
-								{prerequisite.playFirst && (
-									<>
-										{" "}
-										Play{" "}
-										<Link className="text-foreground" href={`/${prerequisite.playFirst.slug}/1`}>
-											{prerequisite.playFirst.title}
-										</Link>{" "}
-										first.
-									</>
-								)}
-							</p>
-						)}
-						<p className="font-mono text-ring text-xs dark:text-primary/75">
-							Shipped in <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
-						</p>
 					</header>
 
 					<Tabs defaultValue="step">
@@ -314,7 +302,9 @@ export function ExperimentView(props: Props) {
 							<StepText
 								className="max-lg:hidden"
 								id="step-title"
+								guess={{ value: guess, set: setGuess }}
 								n={n}
+								reveal={steps[n - 2]?.predict}
 								step={step}
 								total={steps.length}
 							/>
@@ -368,49 +358,44 @@ export function ExperimentView(props: Props) {
 								</div>
 							</section>
 
-							<section aria-labelledby="so-far-title" className="rounded-2xl border bg-card p-5">
-								<h2
-									className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-widest"
-									id="so-far-title"
-								>
-									So far
-								</h2>
-								<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
-									{step.values.map((value) => (
-										<div className="contents" key={value.type}>
-											<dt>{value.label}</dt>
-											<dd className="text-right font-medium font-mono tabular-nums">
-												{value.t} ms
-											</dd>
-										</div>
-									))}
-								</dl>
-							</section>
-							{step.docs?.length ? (
-								<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-									<span className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
-										Docs
-									</span>
-									{step.docs.map((doc) => (
-										<a
-											className="group inline-flex items-center gap-0.5 font-medium underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-foreground"
-											href={doc.url}
-											key={doc.url}
-											rel="noreferrer"
-											target="_blank"
-										>
-											{doc.title}
-											<ArrowUpRight
-												aria-hidden
-												className="size-3.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-											/>
-										</a>
-									))}
-								</p>
-							) : null}
+							{step.predict && (
+								<Ask guess={{ value: guess, set: setGuess }} prediction={step.predict} />
+							)}
+							{step.docs?.length ? <Docs docs={step.docs} /> : null}
 						</TabsPanel>
 
 						<TabsPanel className="space-y-5 pt-5 text-sm outline-none" value="about">
+							{prerequisite && (
+								<section className="space-y-2">
+									<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+										Before you start
+									</h2>
+									<p className="leading-relaxed">
+										<Inline text={prerequisite.text} />
+										{prerequisite.playFirst && (
+											<>
+												{" "}
+												Play{" "}
+												<Link
+													className="font-medium underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
+													href={`/${prerequisite.playFirst.slug}/1`}
+												>
+													{prerequisite.playFirst.title}
+												</Link>{" "}
+												first.
+											</>
+										)}
+									</p>
+								</section>
+							)}
+							<section className="space-y-2">
+								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+									Shipped
+								</h2>
+								<p>
+									<time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
+								</p>
+							</section>
 							<section className="space-y-2">
 								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
 									Sources
@@ -510,19 +495,28 @@ function Takeaway({ takeaway }: { takeaway: TakeawayLines }) {
 	);
 }
 
-/** The current Step's number, title, text and key point: in the side panel, or above the scene on a phone. */
+type Guess = { value?: string; set: (choice?: string) => void };
+
+/**
+ * The current Step's number, title, text and key point: in the side panel, or above the scene on a phone.
+ * A Prediction asked on the previous Step is answered under the title.
+ */
 function StepText({
 	step,
 	n,
 	total,
 	id,
 	className,
+	reveal,
+	guess,
 }: {
 	step: ResolvedStep;
 	n: number;
 	total: number;
 	id: string;
 	className: string;
+	reveal?: Prediction;
+	guess: Guess;
 }) {
 	return (
 		<section aria-labelledby={id} className={`space-y-3 ${className}`}>
@@ -532,6 +526,7 @@ function StepText({
 			<h2 className="font-bold text-2xl tracking-[-0.02em]" id={id}>
 				{step.title}
 			</h2>
+			{reveal && <Answer guess={guess.value} prediction={reveal} />}
 			<p className="leading-relaxed">
 				<Inline text={step.text} />
 			</p>
@@ -547,6 +542,79 @@ function StepText({
 					</p>
 				</div>
 			)}
+		</section>
+	);
+}
+
+/** CONTEXT.md: Prediction. Optional: Next and the arrow keys work whether or not the visitor picks. */
+function Ask({ prediction, guess }: { prediction: Prediction; guess: Guess }) {
+	const id = "prediction-title";
+
+	return (
+		<section aria-labelledby={id} className="space-y-3 rounded-2xl border p-4 text-sm">
+			<h3 className="font-semibold" id={id}>
+				Your guess <span className="font-normal text-muted-foreground">(optional)</span>
+			</h3>
+			<p>
+				<Inline text={prediction.question} />
+			</p>
+			<div className="flex flex-col gap-2">
+				{prediction.choices.map((choice) => (
+					<Toggle
+						className={cn(
+							buttonVariants({ variant: "outline" }),
+							"group h-auto justify-between whitespace-normal py-2 text-left data-pressed:border-foreground data-pressed:bg-primary data-pressed:text-primary-foreground data-pressed:hover:bg-primary dark:data-pressed:bg-primary dark:data-pressed:hover:bg-primary",
+						)}
+						key={choice}
+						onPressedChange={(pressed) => guess.set(pressed ? choice : undefined)}
+						pressed={guess.value === choice}
+					>
+						{choice}
+						<Check aria-hidden className="invisible shrink-0 group-data-pressed:visible" />
+					</Toggle>
+				))}
+			</div>
+			<p aria-live="polite" className="text-muted-foreground text-xs">
+				{guess.value
+					? "The next Step tells you the answer."
+					: "Pick one, or go on without guessing."}
+			</p>
+		</section>
+	);
+}
+
+/**
+ * The previous Step's Prediction, answered: a verdict if the visitor guessed, the answer, and why.
+ * The Step's own text then goes deeper.
+ */
+function Answer({ prediction, guess }: { prediction: Prediction; guess?: string }) {
+	const right = guess === prediction.answer;
+	let verdict = "The answer";
+
+	if (right) {
+		verdict = "You called it";
+	} else if (guess) {
+		verdict = "Not quite";
+	}
+
+	return (
+		<section
+			aria-label="Prediction answered"
+			className={cn(
+				"space-y-2 rounded-2xl border p-4 text-sm",
+				right && "border-primary bg-primary/10 dark:bg-primary/5",
+			)}
+		>
+			<p className="flex items-center gap-2 font-semibold">
+				{right && <Check aria-hidden className="size-4" />}
+				{guess && !right && <X aria-hidden className="size-4 text-muted-foreground" />}
+				{verdict}
+			</p>
+			<p className="font-medium text-base leading-snug">{prediction.answer}</p>
+			{guess && !right && <p className="text-muted-foreground text-xs">You guessed “{guess}”.</p>}
+			<p className="leading-relaxed">
+				<Inline text={prediction.why} />
+			</p>
 		</section>
 	);
 }
@@ -635,5 +703,49 @@ function StepLink({
 		<Link className={className} href={href}>
 			{children}
 		</Link>
+	);
+}
+
+/** A Step's "Read more" links: a numbered index, each title with the site it leads to. */
+function Docs({ docs }: { docs: Source[] }) {
+	const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+
+	return (
+		<section aria-labelledby="docs-title" className="space-y-1">
+			<h2
+				className="font-semibold text-muted-foreground text-xs uppercase tracking-widest"
+				id="docs-title"
+			>
+				Docs
+			</h2>
+			<ol className="divide-y border-y">
+				{docs.map((doc, i) => (
+					<li key={doc.url}>
+						<a
+							className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-2 py-2.5 no-underline"
+							href={doc.url}
+							rel="noreferrer"
+							target="_blank"
+						>
+							<span className="font-mono text-muted-foreground text-xs tabular-nums">
+								{String(i + 1).padStart(2, "0")}
+							</span>
+							<span>
+								<span className="block font-medium text-sm underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-primary">
+									{doc.title}
+								</span>
+								<span className="font-mono text-[0.6875rem] text-muted-foreground">
+									{host(doc.url)}
+								</span>
+							</span>
+							<ArrowUpRight
+								aria-hidden
+								className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+							/>
+						</a>
+					</li>
+				))}
+			</ol>
+		</section>
 	);
 }

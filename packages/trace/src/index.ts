@@ -34,11 +34,16 @@ export type Step = {
 	anchor: string;
 	/** 1-based lines of the Demo code to highlight. */
 	lines: number[];
-	/** Event types whose timings the "So far" panel shows. */
+	/** Unused since the "So far" panel left the page (#258); kept until a follow-up removes it. */
 	soFar: string[];
 	/** Documentation sections that explain this Step's idea, linked as "Read more". */
 	docs?: Source[];
+	/** CONTEXT.md: Prediction. Asked on this Step, answered on the next. At most one per Experiment. */
+	predict?: Prediction;
 };
+
+/** A question with 2 or 3 choices; `answer` is one of them, word for word; `why` explains it in a sentence. */
+export type Prediction = { question: string; choices: string[]; answer: string; why: string };
 
 export type Source = { title: string; url: string };
 

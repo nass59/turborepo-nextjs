@@ -283,6 +283,24 @@ describe("Navigation", () => {
 		expect(errors).toEqual([]);
 	});
 
+	const predicting = experiments.find((e) => e.experiment.steps.some((step) => step.predict));
+
+	it.runIf(predicting)("asks the Prediction, then answers it on the next Step", async () => {
+		const { page, errors } = await open("prediction");
+		const n = predicting?.experiment.steps.findIndex((step) => step.predict) ?? 0;
+		const predict = predicting?.experiment.steps[n]?.predict;
+		const wrong = predict?.choices.find((choice) => choice !== predict.answer) ?? "";
+		await goto(page, `/${predicting?.slug}/${n + 1}`);
+		await page.getByRole("button", { name: wrong }).click();
+		await page.getByRole("link", { name: /^Next: / }).click();
+		// The Step text is in the DOM twice (above the scene on a phone, in the side panel): check the one shown.
+		const answer = page.getByRole("region", { name: "Prediction answered" });
+		await answer.getByText("Not quite").waitFor();
+		await answer.getByText(predict?.answer ?? "", { exact: true }).waitFor();
+		await answer.getByText(`You guessed “${wrong}”.`).waitFor();
+		expect(errors).toEqual([]);
+	});
+
 	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by title", async () => {
 		const { page, errors } = await open("experiments");
 		const tag = newest?.experiment.tags[0] ?? "";
@@ -313,7 +331,8 @@ describe("Navigation", () => {
 		const linked = experiments.find((e) => e.experiment.prerequisite?.experiment);
 		const first = experiments.find((e) => e.slug === linked?.experiment.prerequisite?.experiment);
 		await goto(page, `/${linked?.slug}/1`);
-		const before = page.locator("p", { hasText: "Before you start:" });
+		await page.getByRole("tab", { name: "About" }).click();
+		const before = page.getByRole("tabpanel", { name: "About" });
 		await before.getByRole("link", { name: first?.experiment.title }).click();
 		await page.waitForURL(`${origin}/${first?.slug}/1`);
 		expect(errors).toEqual([]);
