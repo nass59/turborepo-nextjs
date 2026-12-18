@@ -1,9 +1,10 @@
 "use client";
 
 import type { VisualizationProps } from "@workspace/trace";
-import { type CSSProperties, type ReactNode, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { ms, stepAt, story, TURN_MS, WALK } from "./story";
@@ -380,6 +381,7 @@ function Walk({
 	);
 }
 
+// The tints serve both views, so the wrapper renders them once.
 const tints = (
 	<style href="anatomy-iso" precedence="default">
 		{k.ISO_CSS + TINT_CSS}
@@ -388,31 +390,13 @@ const tints = (
 
 /**
  * Two views of the same Step and Trace, one at a time (#260): the Analogy (the store) and the Technical
- * view (a swimlane of the real request). The Analogy draws first, so the page prerenders it.
+ * view (a swimlane of the real request).
  */
-// ponytail: the switch lives here while one Experiment has a Technical view; move it to the design
-// system when a second one does.
 export default function Visualization(props: VisualizationProps) {
-	const [view, setView] = useState<"analogy" | "technical">("analogy");
-	const tab = (id: typeof view, label: string) => (
-		<button
-			aria-pressed={view === id}
-			className="rounded-full px-3 py-1 font-medium text-xs transition-colors aria-pressed:bg-foreground aria-pressed:text-background"
-			onClick={() => setView(id)}
-			type="button"
-		>
-			{label}
-		</button>
-	);
-
 	return (
-		<div className="iso flex w-full flex-col items-center gap-4">
+		<div className="iso w-full">
 			{tints}
-			<div aria-label="View" className="flex gap-1 rounded-full border p-1" role="group">
-				{tab("analogy", "Analogy")}
-				{tab("technical", "Technical")}
-			</div>
-			{view === "analogy" ? <Store {...props} /> : <Swimlane {...props} />}
+			<ViewSwitch analogy={<Store {...props} />} technical={<Swimlane {...props} />} />
 		</div>
 	);
 }
@@ -445,9 +429,6 @@ function Store(props: VisualizationProps) {
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
-			<style href="anatomy-iso" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">
