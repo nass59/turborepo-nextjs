@@ -34,6 +34,7 @@ describe("Activity tree", () => {
 		const hidden = event(r, "hidden");
 		// The third Step anchors on the hidden event.
 		const html = draw(r, 2);
+
 		expect(html).toContain("mode=&quot;<b>hidden</b>");
 		expect(html).toContain(String(hidden?.data.note));
 		expect(html).toContain("cleaned up: paused");
@@ -41,6 +42,7 @@ describe("Activity tree", () => {
 
 	it("goes back to visible with the timer running, and logs every event so far", () => {
 		const html = draw(referenceTrace);
+
 		expect(html).toContain("mode=&quot;<b>visible</b>");
 		expect(html).toContain("running");
 		expect((html.match(/<li /g) ?? []).length).toBe(referenceTrace.events.length);
