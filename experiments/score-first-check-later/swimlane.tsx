@@ -71,7 +71,10 @@ export default function Swimlane({ trace, step }: VisualizationProps) {
 			{/* Each check: the shot goes down at once, the answer comes back up when the action returns. */}
 			{checks.map(({ from, to }, i) => {
 				const answer = String(to?.data.call ?? "");
-				const rejected = to?.data.score !== shown.find((e) => e.t >= (from?.t ?? 0))?.data.score;
+				// The guess this shot put up: the first score shown after it, by position like `seen`.
+				const after = from ? trace.events.indexOf(from) : -1;
+				const guessed = shown.find((e) => trace.events.indexOf(e) > after);
+				const rejected = to?.data.score !== guessed?.data.score;
 
 				return (
 					<g key={from?.type ?? i}>

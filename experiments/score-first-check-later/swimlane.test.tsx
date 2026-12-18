@@ -32,13 +32,15 @@ const recordings: [string, Recording][] = [
 describe("page against the Server Action", () => {
 	it.each(recordings)("draws each answer at its time in %s", (_, r) => {
 		const svg = draw(r);
-		expect(svg).toContain(ms(t(r, "goal-confirmed")));
-		expect(svg).toContain(ms(t(r, "rolled-back")));
+		// The drawn answer labels, not the aria-label or the playhead, which hold the same times.
+		expect(svg).toMatch(new RegExp(`fill-muted-foreground"[^>]*>${ms(t(r, "goal-confirmed"))}</`));
+		expect(svg).toMatch(new RegExp(`fill-muted-foreground"[^>]*>${ms(t(r, "rolled-back"))}</`));
 	});
 
 	it("marks the rolled-back call, not the confirmed one", () => {
 		const svg = draw(referenceTrace);
 		const call = (type: string) => String(event(referenceTrace, type)?.data.call);
+
 		expect(svg).toMatch(new RegExp(`fill-destructive"[^>]*>${call("rolled-back")}<`));
 		expect(svg).toMatch(new RegExp(`fill-foreground"[^>]*>${call("goal-confirmed")}<`));
 	});

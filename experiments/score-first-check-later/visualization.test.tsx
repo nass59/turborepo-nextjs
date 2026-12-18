@@ -24,6 +24,7 @@ const draw = (n: number) => renderToStaticMarkup(<Visualization {...at(n)} />);
 describe("anatomy football pitch", () => {
 	it("draws the Analogy first, with a switch to the Technical view", () => {
 		const html = draw(-1);
+
 		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
 		expect(html).toContain(">Technical<");
 		expect(html).not.toContain("useOptimistic");
