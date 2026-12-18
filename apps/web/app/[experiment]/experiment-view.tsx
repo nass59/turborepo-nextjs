@@ -107,12 +107,22 @@ export function ExperimentView(props: Props) {
 	const next = steps[n];
 
 	return (
-		<div className="flex flex-1 flex-col lg:h-[calc(100dvh-3.5rem)] lg:flex-none lg:flex-row lg:overflow-hidden">
+		<div className="flex flex-1 flex-col max-lg:pb-20 lg:h-[calc(100dvh-3.5rem)] lg:flex-none lg:flex-row lg:overflow-hidden">
 			<div className="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-6">
 				<p className="text-muted-foreground text-sm">
 					Experiments <span aria-hidden>/</span> {tags[0]} <span aria-hidden>/</span>{" "}
-					<span className="font-medium text-foreground">{title}</span>
+					<span className="font-medium text-foreground max-lg:mt-1 max-lg:block max-lg:font-bold max-lg:text-2xl max-lg:tracking-[-0.02em]">
+						{title}
+					</span>
 				</p>
+				{/* On a phone the side panel sits below the scene: the Step's text comes up here instead. */}
+				<StepText
+					className="lg:hidden"
+					id="step-title-top"
+					n={n}
+					step={step}
+					total={steps.length}
+				/>
 				<section
 					aria-label="Visualization"
 					className="flex min-h-[30rem] flex-1 flex-col overflow-hidden rounded-[2rem] border bg-card shadow-sm"
@@ -134,7 +144,10 @@ export function ExperimentView(props: Props) {
 						</p>
 						{/* A Recorded Experiment offers no Run: it says which versions its Reference Trace was recorded on. */}
 						{!live && (
-							<p className="rounded-full bg-secondary px-3 py-1 font-mono text-xs" data-recorded>
+							<p
+								className="rounded-full bg-secondary px-3 py-1 font-mono text-xs max-sm:hidden"
+								data-recorded
+							>
 								recorded on{" "}
 								{Object.entries(testedOn)
 									.map(([name, version]) => `${name}@${version}`)
@@ -270,29 +283,13 @@ export function ExperimentView(props: Props) {
 						</TabsList>
 
 						<TabsPanel className="space-y-5 pt-5 outline-none" value="step">
-							<section aria-labelledby="step-title" className="space-y-3">
-								<p className="font-mono font-medium text-muted-foreground text-xs uppercase tracking-widest">
-									Step {n} / {steps.length}
-								</p>
-								<h2 className="font-bold text-2xl tracking-[-0.02em]" id="step-title">
-									{step.title}
-								</h2>
-								<p className="leading-relaxed">
-									<Inline text={step.text} />
-								</p>
-								{step.notice && (
-									<div className="flex gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm dark:border-primary/20 dark:bg-primary/5">
-										<Lightbulb
-											aria-hidden
-											className="mt-0.5 size-4 shrink-0 text-[#636100] dark:text-primary"
-										/>
-										<p>
-											<strong className="block font-semibold">Key point</strong>
-											<Inline text={step.notice} />
-										</p>
-									</div>
-								)}
-							</section>
+							<StepText
+								className="max-lg:hidden"
+								id="step-title"
+								n={n}
+								step={step}
+								total={steps.length}
+							/>
 
 							<section
 								aria-label={`Code: ${codePath}`}
@@ -418,7 +415,7 @@ export function ExperimentView(props: Props) {
 					</Tabs>
 				</div>
 
-				<div className="sticky bottom-0 z-20 flex gap-2 border-t bg-background/90 p-4 backdrop-blur-md">
+				<div className="sticky bottom-0 z-20 flex gap-2 border-t bg-background/90 p-4 backdrop-blur-md max-lg:fixed max-lg:inset-x-0">
 					<StepLink disabled={n === 1} href={href(n - 1)}>
 						<ArrowLeft aria-hidden data-icon="inline-start" />
 						Back
@@ -431,6 +428,47 @@ export function ExperimentView(props: Props) {
 			</aside>
 			{props.children}
 		</div>
+	);
+}
+
+/** The current Step's number, title, text and key point: in the side panel, or above the scene on a phone. */
+function StepText({
+	step,
+	n,
+	total,
+	id,
+	className,
+}: {
+	step: ResolvedStep;
+	n: number;
+	total: number;
+	id: string;
+	className: string;
+}) {
+	return (
+		<section aria-labelledby={id} className={`space-y-3 ${className}`}>
+			<p className="font-mono font-medium text-muted-foreground text-xs uppercase tracking-widest">
+				Step {n} / {total}
+			</p>
+			<h2 className="font-bold text-2xl tracking-[-0.02em]" id={id}>
+				{step.title}
+			</h2>
+			<p className="leading-relaxed">
+				<Inline text={step.text} />
+			</p>
+			{step.notice && (
+				<div className="flex gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm dark:border-primary/20 dark:bg-primary/5">
+					<Lightbulb
+						aria-hidden
+						className="mt-0.5 size-4 shrink-0 text-[#636100] dark:text-primary"
+					/>
+					<p>
+						<strong className="block font-semibold">Key point</strong>
+						<Inline text={step.notice} />
+					</p>
+				</div>
+			)}
+		</section>
 	);
 }
 
