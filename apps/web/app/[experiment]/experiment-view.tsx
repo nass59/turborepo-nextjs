@@ -432,10 +432,6 @@ export function ExperimentView(props: Props) {
 								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
 									Tested on
 								</h2>
-								<p className="text-muted-foreground text-xs">
-									Timings are measured on a real run, except waits marked{" "}
-									<code className="font-mono">// stands in for</code> in the code.
-								</p>
 								<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
 									{Object.entries(testedOn).map(([name, version]) => (
 										<div className="contents" key={name}>
@@ -444,6 +440,10 @@ export function ExperimentView(props: Props) {
 										</div>
 									))}
 								</dl>
+								<p className="text-muted-foreground text-xs">
+									Timings are measured on a real run, except waits marked{" "}
+									<code className="font-mono">// stands in for</code> in the code.
+								</p>
 							</section>
 						</TabsPanel>
 					</Tabs>
