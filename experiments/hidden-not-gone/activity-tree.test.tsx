@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
-import { ms } from "./story.ts";
+import { ms, stepAt } from "./story.ts";
 import View from "./activity-tree.tsx";
 
 const { steps, vocabulary } = experiment;
@@ -32,8 +32,7 @@ const recordings: [string, Recording][] = [
 describe("Activity tree", () => {
 	it.each(recordings)("keeps the note while the page is hidden in %s", (_, r) => {
 		const hidden = event(r, "hidden");
-		// The third Step anchors on the hidden event.
-		const html = draw(r, 2);
+		const html = draw(r, stepAt("hidden"));
 
 		expect(html).toContain("mode=&quot;<b>hidden</b>");
 		expect(html).toContain(String(hidden?.data.note));

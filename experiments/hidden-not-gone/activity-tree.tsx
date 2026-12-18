@@ -49,7 +49,7 @@ export default function ActivityTree({ trace, step }: VisualizationProps) {
 				</section>
 			</div>
 
-			{/* What the record script read off the page at each event so far. */}
+			{/* What the record script read off the page at each event so far: O(n) in events, n is 5 per Trace. */}
 			<ol aria-label="What the page showed" className="space-y-1">
 				{seen.map((e) => (
 					<li className="grid grid-cols-[5rem_4rem_8.5rem_1fr] gap-2" key={`${e.type}-${e.t}`}>
