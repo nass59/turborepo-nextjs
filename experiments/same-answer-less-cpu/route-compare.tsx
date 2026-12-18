@@ -61,13 +61,13 @@ export default function RouteCompare({ trace, step }: VisualizationProps) {
 					<div className="flex flex-wrap items-center gap-2">
 						<span className="font-semibold text-foreground">{name}</span>
 						<span className="text-muted-foreground">request →</span>
-						{path.map((step, i) => (
-							<span className="flex items-center gap-2" key={step}>
+						{path.map((hop, i) => (
+							<span className="flex items-center gap-2" key={hop}>
 								{i > 0 && <span className="text-muted-foreground">forwards to</span>}
 								<span
-									className={`rounded-md border px-2 py-0.5 ${step.startsWith("Go") ? "border-(--kt-go) text-(--kt-go)" : "border-(--kt-ts) text-(--kt-ts)"}`}
+									className={`rounded-md border px-2 py-0.5 ${hop.startsWith("Go") ? "border-(--kt-go) text-(--kt-go)" : "border-(--kt-ts) text-(--kt-ts)"}`}
 								>
-									{step}
+									{hop}
 								</span>
 							</span>
 						))}

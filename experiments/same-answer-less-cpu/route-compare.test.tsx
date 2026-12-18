@@ -38,12 +38,17 @@ describe("route comparison", () => {
 		expect(html).toContain(`${event(r, "cpu-compared")?.data.saved}% less CPU`);
 	});
 
-	it("fades the CPU bars until their batch has run", () => {
-		const html = draw(referenceTrace, 2);
+	it.each(recordings)("fades the route.ts CPU bars until their batch has run in %s", (_, r) => {
+		// The route.ts section's CPU block: faded until its batch, then shown.
+		const cpu = (html: string) => {
+			const section = html.slice(html.indexOf('aria-label="route.ts"'));
 
-		expect(html).toMatch(/opacity-25"><p[^>]*>CPU on/);
-		expect(t(referenceTrace, "ts-batch-finished")).toBeGreaterThan(
-			t(referenceTrace, "ts-answered"),
-		);
+			return /<div class="space-y-1 ([^"]*)"><p[^>]*>CPU on/.exec(section)?.[1];
+		};
+
+		const stepOf = (type: string) => steps.findIndex((s) => s.anchor === type);
+
+		expect(cpu(draw(r, stepOf("ts-answered")))).toContain("opacity-25");
+		expect(cpu(draw(r, stepOf("ts-batch-finished")))).toContain("opacity-100");
 	});
 });
