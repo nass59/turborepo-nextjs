@@ -331,7 +331,8 @@ describe("Navigation", () => {
 		const linked = experiments.find((e) => e.experiment.prerequisite?.experiment);
 		const first = experiments.find((e) => e.slug === linked?.experiment.prerequisite?.experiment);
 		await goto(page, `/${linked?.slug}/1`);
-		const before = page.locator("p", { hasText: "Before you start:" });
+		await page.getByRole("tab", { name: "About" }).click();
+		const before = page.getByRole("tabpanel", { name: "About" });
 		await before.getByRole("link", { name: first?.experiment.title }).click();
 		await page.waitForURL(`${origin}/${first?.slug}/1`);
 		expect(errors).toEqual([]);

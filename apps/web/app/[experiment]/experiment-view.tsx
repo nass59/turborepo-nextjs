@@ -286,25 +286,6 @@ export function ExperimentView(props: Props) {
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							<Inline text={intro} />
 						</p>
-						{prerequisite && (
-							<p className="text-muted-foreground text-xs leading-relaxed">
-								<span className="font-semibold text-foreground">Before you start:</span>{" "}
-								<Inline text={prerequisite.text} />
-								{prerequisite.playFirst && (
-									<>
-										{" "}
-										Play{" "}
-										<Link className="text-foreground" href={`/${prerequisite.playFirst.slug}/1`}>
-											{prerequisite.playFirst.title}
-										</Link>{" "}
-										first.
-									</>
-								)}
-							</p>
-						)}
-						<p className="font-mono text-ring text-xs dark:text-primary/75">
-							Shipped in <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
-						</p>
 					</header>
 
 					<Tabs defaultValue="step">
@@ -384,6 +365,37 @@ export function ExperimentView(props: Props) {
 						</TabsPanel>
 
 						<TabsPanel className="space-y-5 pt-5 text-sm outline-none" value="about">
+							{prerequisite && (
+								<section className="space-y-2">
+									<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+										Before you start
+									</h2>
+									<p className="leading-relaxed">
+										<Inline text={prerequisite.text} />
+										{prerequisite.playFirst && (
+											<>
+												{" "}
+												Play{" "}
+												<Link
+													className="font-medium underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
+													href={`/${prerequisite.playFirst.slug}/1`}
+												>
+													{prerequisite.playFirst.title}
+												</Link>{" "}
+												first.
+											</>
+										)}
+									</p>
+								</section>
+							)}
+							<section className="space-y-2">
+								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+									Shipped
+								</h2>
+								<p>
+									<time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
+								</p>
+							</section>
 							<section className="space-y-2">
 								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
 									Sources
