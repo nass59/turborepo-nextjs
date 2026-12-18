@@ -32,18 +32,21 @@ const recordings: [string, Recording][] = [
 describe("streaming swimlane", () => {
 	it.each(recordings)("times the first chunk and the last from %s", (_, r) => {
 		const svg = draw(r);
-		expect(svg).toContain(ms(t(r, "first-chunk")));
-		expect(svg).toContain(ms(t(r, "text-end")));
+		// The drawn labels, not the aria-label, which holds the same times.
+		expect(svg).toContain(`>${ms(t(r, "first-chunk"))}</text>`);
+		expect(svg).toContain(`chunks · ${ms(t(r, "text-end"))}</text>`);
 	});
 
 	it("shows nothing streamed before the first chunk, then the whole answer", () => {
 		const first = String(event(referenceTrace, "first-chunk")?.data.text);
+
 		expect(draw(referenceTrace, 0)).toContain(`<span class="opacity-0">${first}</span>`);
 		expect(draw(referenceTrace)).toContain(`<span class="">${first}</span>`);
 	});
 
 	it("reports usage only on the last Step", () => {
 		const usage = /class="[^"]*(opacity-\d+)"[^>]*><text[^>]*>usage:/;
+
 		expect(usage.exec(draw(referenceTrace, 0))?.[1]).toBe("opacity-0");
 		expect(usage.exec(draw(referenceTrace))?.[1]).toBe("opacity-100");
 	});
