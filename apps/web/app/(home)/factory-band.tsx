@@ -4,21 +4,30 @@ import type { ReactNode } from "react";
 import { join } from "node:path";
 import { siteConfig } from "@/config/site";
 import { listExperiments } from "@/lib/experiments";
+import { STOPS, type StopId, when } from "@/lib/factory";
 import { readLibrary } from "@/lib/factory-library";
 import { type Brand, Logo } from "./brand-logo";
 import { FactoryWindow } from "./factory-window";
 import { PlayInView } from "./play-in-view";
 
-/** The line a Source travels, as on the Factory floor. `you` marks a Gate. */
-const LINE: { id: string; name: string; when: string; by: Brand | "you" }[] = [
-	{ id: "intake", name: "Intake", when: "06:00 UTC", by: "github" },
-	{ id: "triage", name: "Triage", when: "06:30 UTC", by: "claude" },
-	{ id: "confirm", name: "Gate", when: "a human", by: "you" },
-	{ id: "draft", name: "Draft", when: "07:00 UTC", by: "claude" },
-	{ id: "ci", name: "CI", when: "every PR", by: "github-actions" },
-	{ id: "merge", name: "Gate", when: "a human", by: "you" },
-	{ id: "ship", name: "Ship", when: "every merge", by: "vercel" },
-];
+/** Who runs each Stop of the line a Source travels; `you` marks a Gate. Retest and Report are off the line. */
+const BY: Partial<Record<StopId, Brand | "you">> = {
+	intake: "github",
+	triage: "claude",
+	confirm: "you",
+	draft: "claude",
+	ci: "github-actions",
+	merge: "you",
+	ship: "vercel",
+};
+
+const LINE = STOPS.flatMap((stop) => {
+	const by = BY[stop.id];
+
+	return by
+		? [{ id: stop.id, name: stop.kind === "gate" ? "Gate" : stop.name, when: when(stop), by }]
+		: [];
+});
 
 /**
  * The Factory, shown off: a full-width band with the floor itself, the line a Source travels and
@@ -80,8 +89,8 @@ export function FactoryBand() {
 						<span className="home-crate absolute -top-1.5 left-0 size-3 rounded-[3px] bg-primary shadow-[0_0_16px_var(--color-primary)]" />
 					</div>
 					<ol className="relative grid gap-3 lg:grid-cols-7 lg:gap-2">
-						{LINE.map((stop, i) => (
-							<li key={`${stop.id}-${i}`}>
+						{LINE.map((stop) => (
+							<li key={stop.id}>
 								<Link
 									className="home-lift flex items-center gap-4 rounded-2xl p-2 text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-primary lg:flex-col lg:text-center"
 									href={`/factory#${stop.id}`}

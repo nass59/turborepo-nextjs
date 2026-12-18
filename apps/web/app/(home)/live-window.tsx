@@ -22,10 +22,19 @@ export function LiveWindow({ slug, title, trace, steps, vocabulary, Visualizatio
 	const [paused, setPaused] = useState(false);
 	const [hovered, setHovered] = useState(false);
 
+	// Pause under reduced motion, including when it is turned on while the page is open.
 	useEffect(() => {
-		if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setPaused(true);
-		}
+		const query = matchMedia("(prefers-reduced-motion: reduce)");
+		const sync = () => {
+			if (query.matches) {
+				setPaused(true);
+			}
+		};
+
+		sync();
+		query.addEventListener("change", sync);
+
+		return () => query.removeEventListener("change", sync);
 	}, []);
 
 	useEffect(() => {

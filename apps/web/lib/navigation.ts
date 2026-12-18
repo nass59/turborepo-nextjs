@@ -63,9 +63,13 @@ export const pickNew = <T extends { title: string; shipped: Shipped }>(
 	today: Date,
 	min = 3,
 ) => {
-	const since = new Date(today);
-	since.setUTCMonth(since.getUTCMonth() - 3);
-	const cutoff = since.toISOString().slice(0, 10);
+	// Same day three months back, clamped to that month's last day: May 31 gives Feb 28, not Mar 3.
+	const y = today.getUTCFullYear();
+	const m = today.getUTCMonth() - 3;
+	const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+	const cutoff = new Date(Date.UTC(y, m, Math.min(today.getUTCDate(), last)))
+		.toISOString()
+		.slice(0, 10);
 	const all = sortExperiments(experiments, "shipped").map((e) => ({
 		experiment: e,
 		isNew: e.shipped.date >= cutoff,

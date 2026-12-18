@@ -276,7 +276,8 @@ export function FactoryScene({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: hold only calls state setters
 	useEffect(() => {
 		const go = () => {
-			const id = decodeURIComponent(location.hash.slice(1));
+			// ponytail: no decodeURIComponent, room ids are plain ASCII and a bad escape would throw.
+			const id = location.hash.slice(1);
 
 			if (isPick(id)) {
 				hold(id);

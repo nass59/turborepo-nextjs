@@ -60,5 +60,8 @@ describe("Navigation", () => {
 		// Three months back from 2027-01-01 is 2026-10-01: that day still counts.
 		expect(picked("2027-01-01T00:00:00Z")).toEqual(["A*", "C*", "B"]);
 		expect(picked("2027-01-02T00:00:00Z")).toEqual(["A*", "C", "B"]);
+		// From 2027-12-31 the cutoff is 2027-09-30, not October 1: the end of a month clamps.
+		const sep30 = [at("S", "2027-09-30")];
+		expect(pickNew(sep30, new Date("2027-12-31T00:00:00Z"), 0)[0]?.isNew).toBe(true);
 	});
 });
