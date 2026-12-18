@@ -17,6 +17,8 @@ export function StackTally({ experiments }: { experiments: Countable[] }) {
 	return (
 		<span
 			aria-hidden={!(loaded && played)}
+			// Lets a test wait until stored progress has been read, before checking what it shows.
+			data-loaded={loaded || undefined}
 			className={`font-mono text-muted-foreground text-xs ${loaded && played ? "" : "invisible"}`}
 		>
 			{done} of {experiments.length} Finished

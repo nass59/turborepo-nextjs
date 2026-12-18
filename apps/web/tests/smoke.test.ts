@@ -207,6 +207,8 @@ describe("Navigation", () => {
 			// A new visitor sees no tally: "0 of 7" would mean nothing to them.
 			const fresh = await open("home-new-visitor");
 			expect(await goto(fresh.page, "/")).toBe(200);
+			// The server markup hides it too: wait until the browser has read stored progress.
+			await fresh.page.locator("[data-loaded]").first().waitFor({ state: "attached" });
 			expect(await tally(fresh.page).isVisible()).toBe(false);
 
 			const { page, errors } = await open("home-tallies");
