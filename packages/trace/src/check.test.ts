@@ -97,13 +97,25 @@ describe("prerequisiteProblems", () => {
 });
 
 describe("unmarkedWaits", () => {
-	it("passes a wait marked on its line, or by the nearest comment above", () => {
+	it("passes a wait marked on its line, or by the comment block right above", () => {
 		expect(unmarkedWaits("await wait(600); // stands in for an email service")).toEqual([]);
 		expect(
 			unmarkedWaits(
-				"// The pause stands in for a real compiler.\nconst a = 1;\nawait new Promise((r) => setTimeout(r, 1000));",
+				"// The pause stands in for a real compiler.\n// It is fixed.\n\nawait new Promise((r) => setTimeout(r, 1000));",
 			),
 		).toEqual([]);
+	});
+
+	it("fails an arrow callback, a Go sleep, and a wait far below a marked one", () => {
+		const code = [
+			"await wait(600); // stands in for an email service",
+			"setTimeout(() => resolve(true), 600);",
+			"time.Sleep(600 * time.Millisecond)",
+			"// stands in for a database",
+			"const a = 1;",
+			"await wait(300);",
+		].join("\n");
+		expect(unmarkedWaits(code)).toEqual([2, 3, 6]);
 	});
 
 	it("fails a fixed wait with no Stand-in comment, but not a helper or an interval", () => {

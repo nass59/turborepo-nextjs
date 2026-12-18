@@ -8,7 +8,6 @@ import {
 	type Prerequisite,
 	resolveSteps,
 	type Shipped,
-	standIn,
 	type Step,
 } from "./index.ts";
 import { writingProblems } from "./writing.ts";
@@ -144,29 +143,36 @@ export function prerequisiteProblems(
 		: [`Prerequisite: no Experiment has the slug "${slug}"`];
 }
 
-// A wait with a literal duration: `wait(600)`, `setTimeout(resolve, 600)`, `sleep(600)`.
-const WAIT = /\b(setTimeout|wait|sleep)\([^)]*?\b\d+\s*\)/i;
+// A wait with a literal duration anywhere in the call: `wait(600)`, `setTimeout(() => done(), 600)`,
+// Go's `time.Sleep(600 * time.Millisecond)`. `wait(ms)` has no number, so a helper passes.
+const WAIT = /\b(setTimeout|wait|sleep)\(.*\b\d+\b/i;
+
+const STAND_IN = /\/\/.*stands in for /;
 
 /**
  * The lines of one Demo file that wait a fixed time without saying what they stand in for (CONTEXT.md:
- * Stand-in). The `stands in for` comment sits on the line, or is the nearest comment above it. O(lines²)
- * at worst, from the walk up to the comment; Demo files are a few dozen lines.
+ * Stand-in). The `// stands in for` comment ends the line, or sits in the comment block right above it
+ * (only comments or blank lines in between). O(lines²) at worst; Demo files are a few dozen lines.
  */
 export function unmarkedWaits(text: string): number[] {
 	const lines = text.split("\n");
 
 	return lines.flatMap((line, i) => {
-		if (!WAIT.test(line) || standIn(line)) {
+		if (!WAIT.test(line) || STAND_IN.test(line)) {
 			return [];
 		}
 
-		const above = lines
-			.slice(0, i)
-			.reverse()
-			.find((l) => l.trim().startsWith("//"))
-			?.includes("stands in for");
+		let j = i - 1;
 
-		return above ? [] : [i + 1];
+		while (j >= 0 && (lines[j]?.trim() === "" || lines[j]?.trim().startsWith("//"))) {
+			if (STAND_IN.test(lines[j] as string)) {
+				return [];
+			}
+
+			j--;
+		}
+
+		return [i + 1];
 	});
 }
 
@@ -174,14 +180,15 @@ const SKIP = new Set(["node_modules", ".next", "dist", ".turbo"]);
 
 /** Every code file of the Demo: the folder (or file) the shown Demo code lives in. */
 function demoFiles(dir: string, code: string): string[] {
-	const walk = (path: string): string[] =>
-		statSync(path).isDirectory()
-			? readdirSync(path)
-					.filter((name) => !SKIP.has(name))
-					.flatMap((name) => walk(join(path, name)))
-			: /\.(m?[jt]sx?|go)$/.test(path)
-				? [path]
-				: [];
+	const walk = (path: string): string[] => {
+		if (statSync(path).isDirectory()) {
+			return readdirSync(path)
+				.filter((name) => !SKIP.has(name))
+				.flatMap((name) => walk(join(path, name)));
+		}
+
+		return /\.(m?[jt]sx?|go)$/.test(path) ? [path] : [];
+	};
 
 	return walk(join(dir, code.split("/")[0] as string));
 }

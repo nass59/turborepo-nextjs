@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseTrace, resolveSteps, type Step, standIn, stepIndex } from "./index.ts";
+import { parseTrace, resolveSteps, type Step, stepIndex } from "./index.ts";
 
 const vocabulary = { "run-started": "Run started", "task-done": "Task done", end: "Run ended" };
 
@@ -73,25 +73,5 @@ describe("stepIndex", () => {
 
 	it("fails loudly on an id no Step has", () => {
 		expect(() => stepIndex([{ id: "shell" }], "hloe")).toThrow('no Step has the id "hloe"');
-	});
-});
-
-describe("standIn", () => {
-	it("reads the chosen wait and the service it plays from the comment", () => {
-		expect(standIn("\t\tawait wait(600); // stands in for an email service")).toEqual({
-			ms: 600,
-			service: "an email service",
-		});
-		expect(
-			standIn("await new Promise((r) => setTimeout(r, 500)); // stands in for a database query."),
-		).toEqual({
-			ms: 500,
-			service: "a database query",
-		});
-	});
-
-	it("leaves lines without the comment alone", () => {
-		expect(standIn("await wait(600);")).toBeUndefined();
-		expect(standIn('const label = "stands in for nothing";')).toBeUndefined();
 	});
 });
