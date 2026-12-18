@@ -4,9 +4,11 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { ms, stepAt, story, WALK } from "./story";
+import Swimlane from "./swimlane";
 
 // World units: x along the hall, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -340,12 +342,29 @@ const glide = (duration: number, easing = ease): CSSProperties => ({
 	transition: `transform ${duration}ms ${easing}, opacity 300ms ease`,
 });
 
+// The tints serve both views, so the wrapper renders them once.
+const tints = (
+	<style href="anatomy-iso-check-in" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/** Two views of the same Step and Trace, one at a time: the Analogy (the check-in desk) and the Technical view (a swimlane of the order). */
+export default function Visualization(props: VisualizationProps) {
+	return (
+		<div className="iso w-full">
+			{tints}
+			<ViewSwitch analogy={<CheckIn {...props} />} technical={<Swimlane {...props} />} />
+		</div>
+	);
+}
+
 /**
  * An airport check-in desk. The traveller puts a bag on the scale (the order) and leaves with a boarding
  * pass (the response). Only then does the agent click the counter (the visit counted) while the bag
  * rides the belt through the hatch to the plane (the email sent).
  */
-export default function CheckIn(props: VisualizationProps) {
+function CheckIn(props: VisualizationProps) {
 	const {
 		stage,
 		answered,
@@ -363,9 +382,6 @@ export default function CheckIn(props: VisualizationProps) {
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
-			<style href="anatomy-iso-check-in" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { stepAt, story } from "./story.ts";
-import CheckIn from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
 
@@ -19,11 +19,18 @@ function at(input: unknown, n: number) {
 	return { trace, step, vocabulary };
 }
 
-const draw = (n: number) => renderToStaticMarkup(<CheckIn {...at(referenceTrace, n)} />);
+const draw = (n: number) => renderToStaticMarkup(<Visualization {...at(referenceTrace, n)} />);
 // Read from the Reference Trace, never typed: a Retest re-records it with new timings.
 const t = (type: string) => referenceTrace.events.find((e) => e.type === type)?.t ?? Number.NaN;
 
 describe("anatomy check-in desk", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(-1);
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).not.toContain("the visitor has the answer");
+	});
+
 	it("hands over the boarding pass with the response, before the counter clicks", () => {
 		const response = story(at(referenceTrace, stepAt("response")));
 
