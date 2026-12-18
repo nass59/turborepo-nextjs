@@ -5,7 +5,7 @@ import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { stepAt, story } from "./story.ts";
-import Theatre from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
 
@@ -20,10 +20,18 @@ function at(id: string, recording: unknown = referenceTrace) {
 	return { trace, step, vocabulary };
 }
 
-const draw = (id: string) => renderToStaticMarkup(<Theatre {...at(id)} />);
+const draw = (id: string) => renderToStaticMarkup(<Visualization {...at(id)} />);
 const hidden = referenceTrace.events.find((e) => e.type === "hidden")?.data;
 
 describe("anatomy theatre", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(experiment.steps.at(-1)?.id ?? "");
+
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).not.toContain("useEffect timer");
+	});
+
 	it("chalks the note on the backdrop only once it's typed", () => {
 		expect(story(at("shown")).note).toBe("");
 		expect(story(at("typed")).note).toBe(hidden?.note);

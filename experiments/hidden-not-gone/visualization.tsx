@@ -4,9 +4,11 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key, Say } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { FLY, stepAt, story } from "./story";
+import ActivityTree from "./activity-tree";
 
 // World units: x across the stage, y toward the audience, z up. Built once at module load.
 const W = 600;
@@ -430,19 +432,33 @@ const fly = (up: boolean): CSSProperties => ({
 	transform: up ? FLOWN : "none",
 });
 
+// The tints serve both views, so the wrapper renders them once.
+const tints = (
+	<style href="anatomy-iso-theatre" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/** Two views of the same Step and Trace, one at a time: the Analogy (the theatre) and the Technical view (the two routes and the hidden Activity). */
+export default function Visualization(props: VisualizationProps) {
+	return (
+		<div className="iso w-full">
+			{tints}
+			<ViewSwitch analogy={<Theatre {...props} />} technical={<ActivityTree {...props} />} />
+		</div>
+	);
+}
+
 /**
  * A theatre. The notes backdrop (the page) hangs on stage under its spotlight (its Effect) with a
  * chalk note and a clock (its state). A scene change flies it up out of sight (<Activity> hidden)
  * and its spotlight goes off; it comes back down with the note and the clock reading on it.
  */
-export default function Theatre(props: VisualizationProps) {
+function Theatre(props: VisualizationProps) {
 	const { stage, away, note, seconds, behind, keptKey, effectKey, scene, readout } = story(props);
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-6">
-			<style href="anatomy-iso-theatre" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">
