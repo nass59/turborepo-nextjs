@@ -4,9 +4,11 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key, Say } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { type Heard, ms, stepAt, story } from "./story";
+import Swimlane from "./swimlane";
 
 // World units: x across the clearing, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -316,19 +318,33 @@ const TINT_CSS = `
 // Important, so it beats the inline `transition` each moving part sets.
 const motion = "motion-reduce:transition-none!";
 
+// The tints serve both views, so the wrapper renders them once.
+const tints = (
+	<style href="anatomy-iso-campfire" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/** Two views of the same Step and Trace, one at a time: the Analogy (the campfire) and the Technical view (a swimlane of the streamed answer). */
+export default function Visualization(props: VisualizationProps) {
+	return (
+		<div className="iso w-full">
+			{tints}
+			<ViewSwitch analogy={<Campfire {...props} />} technical={<Swimlane {...props} />} />
+		</div>
+	);
+}
+
 /**
  * A campfire at night. A listener asks for a story; the ranger asks the AI Gateway tent, which is full
  * of stories, and tells the story as it comes out, a word or a few at a time. When it ends, the ranger
  * tallies the tokens.
  */
-export default function Campfire(props: VisualizationProps) {
+function Campfire(props: VisualizationProps) {
 	const s = story(props);
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-4">
-			<style href="anatomy-iso-campfire" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">

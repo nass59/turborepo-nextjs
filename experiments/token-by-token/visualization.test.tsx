@@ -6,7 +6,7 @@ import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { MODEL } from "./demo.ts";
 import { story } from "./story.ts";
-import Campfire from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
 
@@ -21,10 +21,17 @@ function at(recording: unknown, n: number) {
 	return { trace, step, vocabulary };
 }
 
-const draw = (n: number) => renderToStaticMarkup(<Campfire {...at(referenceTrace, n)} />);
+const draw = (n: number) => renderToStaticMarkup(<Visualization {...at(referenceTrace, n)} />);
 const firstChunk = referenceTrace.events.find((e) => e.type === "first-chunk");
 
 describe("campfire", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(experiment.steps.length - 1);
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).not.toContain("waiting for the first token");
+	});
+
 	it("hears nothing before the first chunk arrives", () => {
 		expect(story(at(referenceTrace, 0)).heard.filter((h) => h.shown)).toEqual([]);
 	});
