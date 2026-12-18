@@ -5,7 +5,7 @@ import experiment from "./experiment.ts";
 import slowRun from "./fixtures/slow-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { stepAt, story } from "./story.ts";
-import Store from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
 function at(input: unknown, n = -1) {
@@ -19,7 +19,7 @@ function at(input: unknown, n = -1) {
 	return { trace, step, vocabulary };
 }
 
-const draw = (input: unknown, n = -1) => renderToStaticMarkup(<Store {...at(input, n)} />);
+const draw = (input: unknown, n = -1) => renderToStaticMarkup(<Visualization {...at(input, n)} />);
 
 const needle = (svg: string) => Number(/rotate\(([\d.]+)deg\)/.exec(svg)?.[1]);
 const turnTime = (svg: string) => Number(/transform (\d+)ms[^"]*rotate\(/.exec(svg)?.[1]);
@@ -28,6 +28,15 @@ const turnTime = (svg: string) => Number(/transform (\d+)ms[^"]*rotate\(/.exec(s
 const recordedHole = referenceTrace.events.find((e) => e.type === "hole-received");
 
 describe("anatomy computer store", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(referenceTrace);
+		expect(html).toContain('aria-pressed="true"');
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).toContain("A computer store.");
+		expect(html).not.toContain("one connection");
+	});
+
 	it("turns the counter timer further, and slower, for a slower Run", () => {
 		const reference = draw(referenceTrace);
 		const slow = draw(slowRun);

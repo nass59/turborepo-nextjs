@@ -23,3 +23,15 @@ Four prototypes of The Static Shell were compared behind an unlisted `?viz=` swi
 - **Cost:** a Visualization adds no runtime dependency, renders on the server and can be checked from its code plus a screenshot.
 - **Drafting:** an agent drafting a new Experiment writes a new scene and its `story.ts`, not new tooling.
 - **Exceptions:** a shader layer or 3D needs its own ADR that justifies the extra cost.
+
+## Amendment (2026-12-18): a Technical view beside the Analogy
+
+Three ways to tie the Analogy to the real mechanism were compared on The Static Shell behind an unlisted `?viz=` switch (#260):
+
+- **Technical-first Step text** under today's scene: rejected. It puts the mapping back in words, which the Behind the scene panel already does.
+- **Both views side by side**, where pointing at a part lights its counterpart: rejected. The figure's column is too narrow: the views stack, and with the legend the reader scrolls inside the figure.
+- **A toggle between the Analogy and a Technical view**: chosen.
+
+So a Visualization may add a **Technical view**: a plain 2D drawing of the real mechanism (for The Static Shell, a swimlane of the request), drawn from the same Step and Trace. An Analogy / Technical switch above the figure shows one at a time, with the Analogy first, so the prerendered page draws the scene.
+
+This doesn't bring back the rejected swimlane as the main drawing: the scene stays the house style, and the Technical view is the second look for readers who want the real thing.

@@ -1,12 +1,13 @@
 "use client";
 
 import type { VisualizationProps } from "@workspace/trace";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key } from "@workspace/design-system/components/scene-text";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { ms, stepAt, story, TURN_MS, WALK } from "./story";
+import Swimlane from "./swimlane";
 
 // World units: x along the shop, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -379,11 +380,48 @@ function Walk({
 	);
 }
 
+const tints = (
+	<style href="anatomy-iso" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/**
+ * Two views of the same Step and Trace, one at a time (#260): the Analogy (the store) and the Technical
+ * view (a swimlane of the real request). The Analogy draws first, so the page prerenders it.
+ */
+// ponytail: the switch lives here while one Experiment has a Technical view; move it to the design
+// system when a second one does.
+export default function Visualization(props: VisualizationProps) {
+	const [view, setView] = useState<"analogy" | "technical">("analogy");
+	const tab = (id: typeof view, label: string) => (
+		<button
+			aria-pressed={view === id}
+			className="rounded-full px-3 py-1 font-medium text-xs transition-colors aria-pressed:bg-foreground aria-pressed:text-background"
+			onClick={() => setView(id)}
+			type="button"
+		>
+			{label}
+		</button>
+	);
+
+	return (
+		<div className="iso flex w-full flex-col items-center gap-4">
+			{tints}
+			<div aria-label="View" className="flex gap-1 rounded-full border p-1" role="group">
+				{tab("analogy", "Analogy")}
+				{tab("technical", "Technical")}
+			</div>
+			{view === "analogy" ? <Store {...props} /> : <Swimlane {...props} />}
+		</div>
+	);
+}
+
 /**
  * A computer store. The visitor asks for the keyboard; the one on show, with its price, is there from the start (the shell).
  * The clerk says to wait (the fallback), walks to the stockroom and comes back with the count, to the same counter (the hole).
  */
-export default function Store(props: VisualizationProps) {
+function Store(props: VisualizationProps) {
 	const {
 		stage,
 		shellIn,
