@@ -32,6 +32,7 @@ const recordings: [string, Recording][] = [
 describe("route comparison", () => {
 	it.each(recordings)("shows each route's answer time and CPU from %s", (_, r) => {
 		const html = draw(r);
+
 		expect(html).toContain(`answered in ${ms(Number(event(r, "ts-answered")?.data.ms))}`);
 		expect(html).toContain(`answered in ${ms(Number(event(r, "go-answered")?.data.ms))}`);
 		expect(html).toContain(`${event(r, "cpu-compared")?.data.saved}% less CPU`);
@@ -39,6 +40,7 @@ describe("route comparison", () => {
 
 	it("fades the CPU bars until their batch has run", () => {
 		const html = draw(referenceTrace, 2);
+
 		expect(html).toMatch(/opacity-25"><p[^>]*>CPU on/);
 		expect(t(referenceTrace, "ts-batch-finished")).toBeGreaterThan(
 			t(referenceTrace, "ts-answered"),

@@ -43,6 +43,7 @@ const event = (type: string) => referenceTrace.events.find((e) => e.type === typ
 describe("anatomy kitchen", () => {
 	it("draws the Analogy first, with a switch to the Technical view", () => {
 		const html = draw(steps.length - 1);
+
 		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
 		expect(html).toContain(">Technical<");
 		expect(html).not.toContain("CPU on");
