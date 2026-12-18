@@ -16,7 +16,7 @@ import {
 	type SortBy,
 	sortExperiments,
 } from "@/lib/navigation";
-import { useVisitor } from "@/lib/visitor";
+import { isFinished, useVisitor } from "@/lib/visitor";
 
 type Props = { experiments: ExperimentLink[] };
 type View = { tags: string[]; sort: SortBy };
@@ -112,7 +112,7 @@ const SORT_ITEM =
 
 /** One Experiment as a card; `badge` sits after its Tags, like the New label on the homepage. */
 export function Card({ experiment: e, badge }: { experiment: ExperimentLink; badge?: ReactNode }) {
-	const reached = useVisitor().progress[e.slug];
+	const finished = isFinished(useVisitor(), e);
 
 	return (
 		<Link
@@ -141,7 +141,7 @@ export function Card({ experiment: e, badge }: { experiment: ExperimentLink; bad
 				<span className="flex-1 text-muted-foreground text-sm">
 					<Inline text={e.summary} />
 				</span>
-				{reached !== undefined && reached >= e.steps.length && (
+				{finished && (
 					<span className="flex items-center gap-1 self-start rounded-full bg-secondary px-2 py-0.5 font-semibold text-xs">
 						<CheckIcon aria-hidden className="size-3.5" />
 						Finished

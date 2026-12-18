@@ -38,6 +38,10 @@ export const reachStep = (visitor: Visitor, slug: string, n: number): Visitor =>
 		? visitor
 		: { ...visitor, progress: { ...visitor.progress, [slug]: n } };
 
+/** Finished: the visitor reached the Experiment's last Step. */
+export const isFinished = (visitor: Visitor, e: { slug: string; steps: unknown[] }) =>
+	(visitor.progress[e.slug] ?? 0) >= e.steps.length;
+
 export const toggleBookmark = (visitor: Visitor, slug: string): Visitor => ({
 	...visitor,
 	bookmarks: visitor.bookmarks.includes(slug)
@@ -100,3 +104,11 @@ export function updateVisitor(change: (visitor: Visitor) => Visitor) {
 
 /** The stored Visitor. Empty on the server and during hydration, so the markup always matches. */
 export const useVisitor = () => useSyncExternalStore(subscribe, snapshot, () => empty);
+
+/** False on the server and during hydration, true once the stored Visitor can be read. */
+export const useLoaded = () =>
+	useSyncExternalStore(
+		() => () => {},
+		() => true,
+		() => false,
+	);

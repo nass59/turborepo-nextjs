@@ -11,6 +11,7 @@ import {
 	useSyncExternalStore,
 } from "react";
 import { siteConfig } from "@/config/site";
+import { useLoaded } from "@/lib/visitor";
 import {
 	LIBRARY,
 	type Prop,
@@ -126,13 +127,6 @@ const useMedia = (media: string) =>
 		() => matchMedia(media).matches,
 		() => false,
 	);
-// False on the server and in the first render, so the static page shows the whole floor.
-const useMounted = () =>
-	useSyncExternalStore(
-		() => () => {},
-		() => true,
-		() => false,
-	);
 
 // Where an HTML element sits over the scene, as a share of the figure.
 const pin = ([x, y, z]: k.Point3): CSSProperties => {
@@ -238,7 +232,8 @@ export function FactoryScene({
 	}, [experiments]);
 	const reduced = useMedia(REDUCED);
 	const narrow = useMedia(NARROW);
-	const mounted = useMounted();
+	// False on the server and in the first render, so the static page shows the whole floor.
+	const mounted = useLoaded();
 	const figure = useRef<HTMLElement>(null);
 	const [overview, setOverview] = useState(startOverview);
 	const [leg, setLeg] = useState(0);

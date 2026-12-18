@@ -2,6 +2,7 @@ import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from "vite-plus/test";
 import { captionProblems } from "@workspace/trace/writing";
 import { listExperiments } from "@/lib/experiments";
+import { KEY } from "@/lib/visitor";
 import { startServer } from "./server";
 
 // ADR 0016: one generic browser check, built from the registry. Adding an Experiment needs no edit here.
@@ -191,6 +192,43 @@ describe("Navigation", () => {
 			await cards.first().click();
 			await page.waitForURL(/\/[a-z0-9-]+\/1$/);
 			expect(errors).toEqual([]);
+		},
+	);
+
+	it.runIf(newest)(
+		"/ tallies each stack's Finished Experiments once the visitor has started one",
+		async () => {
+			const tally = (page: Page) =>
+				page
+					.getByRole("region", { name: "Explore by stack" })
+					.getByText(/\d+ of \d+ Finished/)
+					.first();
+
+			// A new visitor sees no tally: "0 of 7" would mean nothing to them.
+			const fresh = await open("home-new-visitor");
+			expect(await goto(fresh.page, "/")).toBe(200);
+			// The server markup hides it too: wait until the browser has read stored progress.
+			await fresh.page.locator("[data-loaded]").first().waitFor({ state: "attached" });
+			expect(await tally(fresh.page).isVisible()).toBe(false);
+
+			const { page, errors } = await open("home-tallies");
+			const progress = Object.fromEntries(
+				experiments.map((e) => [e.slug, e.experiment.steps.length]),
+			);
+			await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+				KEY,
+				JSON.stringify({ progress, bookmarks: [] }),
+			] as const);
+			expect(await goto(page, "/")).toBe(200);
+			await tally(page).waitFor();
+
+			const tiles = page.getByRole("region", { name: "Explore by stack" }).getByRole("link");
+
+			for (const tile of await tiles.all()) {
+				expect(await tile.textContent()).toMatch(/(\d+) of \1 Finished/);
+			}
+
+			expect([...fresh.errors, ...errors]).toEqual([]);
 		},
 	);
 

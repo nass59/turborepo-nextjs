@@ -5,6 +5,7 @@ import { Card } from "@/components/experiment-cards";
 import { getExperiment, listExperimentLinks } from "@/lib/experiments";
 import { listTags, pickNew, shippedLabel } from "@/lib/navigation";
 import { type Brand, Logo } from "./brand-logo";
+import { StackTally } from "./stack-tally";
 import { FactoryBand } from "./factory-band";
 import { LiveWindow } from "./live-window";
 import "./home.css";
@@ -112,8 +113,11 @@ export default async function Page() {
 					</h2>
 					<ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
 						{listTags(experiments).map((tag) => {
-							// ponytail: O(tags × experiments), a handful each; count once in a Map if the registry grows large.
-							const count = experiments.filter((e) => e.tags.includes(tag)).length;
+							// ponytail: O(tags × experiments), a handful each; group once in a Map if the registry grows large.
+							const tagged = experiments
+								.filter((e) => e.tags.includes(tag))
+								.map((e) => ({ slug: e.slug, steps: e.steps }));
+							const count = tagged.length;
 
 							return (
 								<li key={tag}>
@@ -131,6 +135,7 @@ export default async function Page() {
 											<span className="text-muted-foreground text-sm">
 												{count} {count === 1 ? "Experiment" : "Experiments"}
 											</span>
+											<StackTally experiments={tagged} />
 										</span>
 									</Link>
 								</li>
