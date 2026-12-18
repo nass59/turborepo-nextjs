@@ -22,7 +22,7 @@ export function signUp(club: Club, value: FormDataEntryValue | null) {
 
 /** Reads one club's names the slow way, like a query to a real database. */
 export async function readRegister(club: Club) {
-	await new Promise((resolve) => setTimeout(resolve, 500));
+	await new Promise((resolve) => setTimeout(resolve, 500)); // stands in for a database query
 
 	return [...register[club]];
 }

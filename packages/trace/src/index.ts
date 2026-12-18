@@ -105,6 +105,22 @@ export type ResolvedStep = Step & {
 	values: SoFarValue[];
 };
 
+/** CONTEXT.md: Stand-in. A Demo line's chosen wait, read from its `// stands in for …` comment. */
+export type StandIn = { ms?: number; service: string };
+
+/** The Stand-in a line of Demo code marks, if any: `await wait(600); // stands in for an email service`. */
+export function standIn(line: string): StandIn | undefined {
+	const comment = line.match(/\/\/.*?stands in for (.+?)\.?\s*$/);
+
+	if (!comment) {
+		return undefined;
+	}
+
+	const ms = line.slice(0, comment.index).match(/(\d+)\s*\)/);
+
+	return { ms: ms ? Number(ms[1]) : undefined, service: comment[1] as string };
+}
+
 /**
  * The position of the Step with this id, from 0. Throws on an id no Step has, so a typo in a
  * Visualization fails its tests instead of silently never matching. O(n) in Steps.

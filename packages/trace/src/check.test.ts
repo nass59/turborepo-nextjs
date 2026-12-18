@@ -5,6 +5,7 @@ import {
 	prerequisiteProblems,
 	shippedProblems,
 	testedOnProblems,
+	unmarkedWaits,
 } from "./check.ts";
 
 const others = [
@@ -92,5 +93,26 @@ describe("prerequisiteProblems", () => {
 		expect(prerequisiteProblems({ text: "x", experiment: "the-statc-shell" }, slugs)).toEqual([
 			'Prerequisite: no Experiment has the slug "the-statc-shell"',
 		]);
+	});
+});
+
+describe("unmarkedWaits", () => {
+	it("passes a wait marked on its line, or by the nearest comment above", () => {
+		expect(unmarkedWaits("await wait(600); // stands in for an email service")).toEqual([]);
+		expect(
+			unmarkedWaits(
+				"// The pause stands in for a real compiler.\nconst a = 1;\nawait new Promise((r) => setTimeout(r, 1000));",
+			),
+		).toEqual([]);
+	});
+
+	it("fails a fixed wait with no Stand-in comment, but not a helper or an interval", () => {
+		const code = [
+			"const wait = (ms) => new Promise((r) => setTimeout(r, ms));",
+			"// The referee watches the replay.",
+			"await new Promise((r) => setTimeout(r, 600));",
+			"setInterval(tick, 1000);",
+		].join("\n");
+		expect(unmarkedWaits(code)).toEqual([3]);
 	});
 });
