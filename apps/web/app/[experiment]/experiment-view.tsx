@@ -441,8 +441,9 @@ export function ExperimentView(props: Props) {
 									))}
 								</dl>
 								<p className="text-muted-foreground text-xs">
-									Timings are measured on a real run, except waits marked{" "}
-									<code className="font-mono">// stands in for</code> in the code.
+									Timings are measured on a real run. A fixed wait that plays a slow service, like a
+									database, is chosen: the Demo's source marks it{" "}
+									<code className="font-mono">// stands in for</code>.
 								</p>
 							</section>
 						</TabsPanel>

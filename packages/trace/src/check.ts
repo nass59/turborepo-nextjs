@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	type Experiment,
@@ -144,8 +144,9 @@ export function prerequisiteProblems(
 }
 
 // A wait with a literal duration anywhere in the call: `wait(600)`, `setTimeout(() => done(), 600)`,
-// Go's `time.Sleep(600 * time.Millisecond)`. `wait(ms)` has no number, so a helper passes.
-const WAIT = /\b(setTimeout|wait|sleep)\(.*\b\d+\b/i;
+// Go's `time.Sleep(600 * time.Millisecond)`, `wait(1_000)`, `wait(1e3)`. `wait(ms)` has no number, so a helper passes.
+// ponytail: one line at a time, so a call wrapped over lines passes; scan whole calls if Demos wrap them.
+const WAIT = /\b(setTimeout|wait|sleep)\(.*\b\d[\d_]*(?:e\d+)?\b/i;
 
 const STAND_IN = /\/\/.*stands in for /;
 
@@ -190,7 +191,7 @@ function demoFiles(dir: string, code: string): string[] {
 		return /\.(m?[jt]sx?|go)$/.test(path) ? [path] : [];
 	};
 
-	return walk(join(dir, code.split("/")[0] as string));
+	return walk(join(dir, normalize(code).split("/")[0] as string));
 }
 
 /** Every problem that should block an Experiment from merging. Empty means it passes. */

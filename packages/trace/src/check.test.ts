@@ -111,11 +111,12 @@ describe("unmarkedWaits", () => {
 			"await wait(600); // stands in for an email service",
 			"setTimeout(() => resolve(true), 600);",
 			"time.Sleep(600 * time.Millisecond)",
+			"await wait(1_000);",
 			"// stands in for a database",
 			"const a = 1;",
 			"await wait(300);",
 		].join("\n");
-		expect(unmarkedWaits(code)).toEqual([2, 3, 6]);
+		expect(unmarkedWaits(code)).toEqual([2, 3, 4, 7]);
 	});
 
 	it("fails a fixed wait with no Stand-in comment, but not a helper or an interval", () => {
