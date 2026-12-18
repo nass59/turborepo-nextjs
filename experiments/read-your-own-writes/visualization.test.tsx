@@ -38,6 +38,7 @@ const sheet = (svg: string, club: string) => {
 describe("anatomy school noticeboard", () => {
 	it("draws the Analogy first, with a switch to the Technical view", () => {
 		const html = draw(referenceTrace, -1);
+
 		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
 		expect(html).toContain(">Technical<");
 		expect(html).not.toContain("ms since the sign-up");

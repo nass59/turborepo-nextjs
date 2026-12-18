@@ -32,6 +32,7 @@ const recordings: [string, Recording][] = [
 describe("two sign-ups on one clock", () => {
 	it.each(recordings)("times each answer from its own sign-up in %s", (_, r) => {
 		const svg = draw(r);
+
 		expect(svg).toContain(`answered · ${ms(t(r, "chess-answered") - t(r, "chess-sent"))}`);
 		expect(svg).toContain(`answered · ${ms(t(r, "drama-answered") - t(r, "drama-sent"))}`);
 		expect(svg).toContain(`new copy · ${ms(t(r, "refreshed") - t(r, "chess-sent"))}`);
