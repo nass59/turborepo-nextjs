@@ -5,6 +5,7 @@ import type {
 	ResolvedStep,
 	Shipped,
 	Source,
+	Takeaway as TakeawayLines,
 	Trace,
 	VisualizationProps,
 	Vocabulary,
@@ -54,6 +55,10 @@ type Props = {
 	prerequisite?: { text: string; playFirst?: { slug: string; title: string } };
 	shipped: Shipped;
 	sources: Source[];
+	/** Shown under the last Step: when to use what it shows, and what to use instead. */
+	takeaway: TakeawayLines;
+	/** Offered in place of Next on the last Step. */
+	nextExperiment?: { slug: string; title: string };
 	/** A Live Experiment offers "Run live"; its Run endpoint is /api/run/<slug>. */
 	live: boolean;
 	Visualization: ComponentType<VisualizationProps>;
@@ -71,7 +76,7 @@ const runLabel = {
 export function ExperimentView(props: Props) {
 	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, shipped, sources, live } =
 		props;
-	const { level, prerequisite } = props;
+	const { level, prerequisite, takeaway, nextExperiment } = props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
 	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary, props.runStart);
@@ -313,6 +318,7 @@ export function ExperimentView(props: Props) {
 								step={step}
 								total={steps.length}
 							/>
+							{!next && <Takeaway takeaway={takeaway} />}
 
 							<section
 								aria-label={`Code: ${codePath}`}
@@ -443,14 +449,58 @@ export function ExperimentView(props: Props) {
 						<ArrowLeft aria-hidden data-icon="inline-start" />
 						Back
 					</StepLink>
-					<StepLink disabled={!next} primary href={href(n + 1)}>
-						<span className="truncate">{next ? `Next: ${next.title}` : "Last Step"}</span>
-						<ArrowRight aria-hidden data-icon="inline-end" />
-					</StepLink>
+					{next || !nextExperiment ? (
+						<StepLink disabled={!next} primary href={href(n + 1)}>
+							<span className="truncate">{next ? `Next: ${next.title}` : "Last Step"}</span>
+							<ArrowRight aria-hidden data-icon="inline-end" />
+						</StepLink>
+					) : (
+						<StepLink disabled={false} primary href={`/${nextExperiment.slug}/1`}>
+							<span className="truncate">Next Experiment: {nextExperiment.title}</span>
+							<ArrowRight aria-hidden data-icon="inline-end" />
+						</StepLink>
+					)}
 				</div>
 			</aside>
 			{props.children}
 		</div>
+	);
+}
+
+/** CONTEXT.md: Takeaway. Under the last Step, each line with the Source that backs it. */
+function Takeaway({ takeaway }: { takeaway: TakeawayLines }) {
+	const lines = [
+		{ label: "Use it when", line: takeaway.useWhen },
+		{ label: "Not when", line: takeaway.notWhen },
+	];
+
+	return (
+		<section aria-labelledby="takeaway-title" className="space-y-3 rounded-2xl border p-4 text-sm">
+			<h3
+				className="font-mono font-medium text-muted-foreground text-xs uppercase tracking-widest"
+				id="takeaway-title"
+			>
+				Takeaway
+			</h3>
+			<dl className="space-y-3">
+				{lines.map(({ label, line }) => (
+					<div key={label}>
+						<dt className="font-semibold">{label}</dt>
+						<dd className="leading-relaxed">
+							<Inline text={line.text} />{" "}
+							<a
+								className="whitespace-nowrap text-muted-foreground underline underline-offset-4 hover:text-foreground"
+								href={line.source.url}
+								rel="noreferrer"
+								target="_blank"
+							>
+								{line.source.title}
+							</a>
+						</dd>
+					</div>
+				))}
+			</dl>
+		</section>
 	);
 }
 

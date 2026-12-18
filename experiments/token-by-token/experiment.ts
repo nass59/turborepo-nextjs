@@ -123,6 +123,22 @@ const experiment: Experiment = {
 			docs: [docs.usage, docs.pricing, docs.budgets],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Stream with `streamText` when a person reads the answer as it's written, like in a chat.",
+			source: {
+				title: "streamText",
+				url: "https://ai-sdk.dev/docs/ai-sdk-core/generating-text#streamtext",
+			},
+		},
+		notWhen: {
+			text: "When your code needs the whole answer before using it, like a background job or an agent, use `generateText` instead.",
+			source: {
+				title: "generateText",
+				url: "https://ai-sdk.dev/docs/ai-sdk-core/generating-text#generatetext",
+			},
+		},
+	},
 };
 
 export default experiment;

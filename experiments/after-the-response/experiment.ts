@@ -96,6 +96,19 @@ const experiment: Experiment = {
 			docs: [docs.durability, docs.duration],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Use `after()` for work the visitor doesn't need to wait for, like logging and analytics.",
+			source: { title: "after", url: "https://nextjs.org/docs/app/api-reference/functions/after" },
+		},
+		notWhen: {
+			text: "When the work must complete, like sending an email or taking a payment, use a background job: `after()` is best-effort and never retried.",
+			source: {
+				title: "after: Durability",
+				url: "https://nextjs.org/docs/app/api-reference/functions/after#durability",
+			},
+		},
+	},
 };
 
 export default experiment;

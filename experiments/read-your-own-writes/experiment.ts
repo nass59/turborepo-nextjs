@@ -160,6 +160,22 @@ const experiment: Experiment = {
 			docs: [docs.differences, docs.whenToUse],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Use `updateTag` in a Server Action when the person who made a change must see it on their next look.",
+			source: {
+				title: "When to use updateTag",
+				url: "https://nextjs.org/docs/app/api-reference/functions/updateTag#when-to-use-updatetag",
+			},
+		},
+		notWhen: {
+			text: "When a short delay is fine, or the change comes from a Route Handler, use `revalidateTag`. It serves the old copy while it fetches the new one.",
+			source: {
+				title: "Differences from revalidateTag",
+				url: "https://nextjs.org/docs/app/api-reference/functions/updateTag#differences-from-revalidatetag",
+			},
+		},
+	},
 };
 
 export default experiment;

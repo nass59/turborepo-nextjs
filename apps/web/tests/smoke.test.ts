@@ -266,6 +266,23 @@ describe("Navigation", () => {
 		expect(errors).toEqual([]);
 	});
 
+	it.runIf(newest)("ends the last Step with the Takeaway and a Next Experiment", async () => {
+		const { page, errors } = await open("takeaway");
+		const last = newest?.experiment.steps.length;
+		await goto(page, `/${newest?.slug}/${last}`);
+		const takeaway = page.getByRole("region", { name: "Takeaway" });
+		await takeaway.getByText("Use it when").waitFor();
+		await takeaway
+			.getByRole("link", { name: newest?.experiment.takeaway.notWhen.source.title })
+			.first()
+			.waitFor();
+
+		await page.getByRole("link", { name: /^Next Experiment:/ }).click();
+		await page.waitForURL(/\/1$/);
+		expect(page.url()).not.toContain(`/${newest?.slug}/`);
+		expect(errors).toEqual([]);
+	});
+
 	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by title", async () => {
 		const { page, errors } = await open("experiments");
 		const tag = newest?.experiment.tags[0] ?? "";

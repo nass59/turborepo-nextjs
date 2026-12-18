@@ -201,15 +201,19 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 		}
 	});
 	await Promise.all(
-		[...experiment.sources, ...experiment.steps.flatMap((s) => s.docs ?? [])].map(
-			async ({ url }) => {
-				const status = await sourceStatus(url).catch((error: Error) => error.message);
+		[
+			...experiment.sources,
+			...experiment.steps.flatMap((s) => s.docs ?? []),
+			...(experiment.takeaway
+				? [experiment.takeaway.useWhen.source, experiment.takeaway.notWhen.source]
+				: []),
+		].map(async ({ url }) => {
+			const status = await sourceStatus(url).catch((error: Error) => error.message);
 
-				if (status !== 200) {
-					problems.push(`Source ${url} returned ${status}`);
-				}
-			},
-		),
+			if (status !== 200) {
+				problems.push(`Source ${url} returned ${status}`);
+			}
+		}),
 	);
 	console.log(
 		`Tested On: ${Object.entries(trace.testedOn ?? {})

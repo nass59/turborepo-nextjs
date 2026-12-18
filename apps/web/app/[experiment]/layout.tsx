@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getExperiment, listExperiments } from "@/lib/experiments";
 import { highlight } from "@/lib/highlight";
+import { nextExperiment } from "@/lib/navigation";
 import { ExperimentView } from "./experiment-view";
 
 export function generateStaticParams() {
@@ -31,7 +32,12 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 	const lines = await highlight(code, experiment.code);
 	const { level, prerequisite } = experiment;
 	// Only the title, from the registry: a broken Trace there must not break this page.
-	const playFirst = listExperiments().find((e) => e.slug === prerequisite?.experiment);
+	const all = listExperiments();
+	const playFirst = all.find((e) => e.slug === prerequisite?.experiment);
+	const next = nextExperiment(
+		slug,
+		all.map((e) => ({ slug: e.slug, ...e.experiment })),
+	);
 
 	return (
 		<ExperimentView
@@ -44,6 +50,8 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 			testedOn={testedOn}
 			intro={experiment.intro}
 			level={level}
+			takeaway={experiment.takeaway}
+			nextExperiment={next && { slug: next.slug, title: next.title }}
 			prerequisite={
 				prerequisite && {
 					text: prerequisite.text,

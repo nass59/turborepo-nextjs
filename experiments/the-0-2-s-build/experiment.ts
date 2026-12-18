@@ -177,6 +177,22 @@ const experiment: Experiment = {
 			docs: [docs.affected],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Cache a task when its outputs depend only on its inputs: Turborepo assumes every task is deterministic.",
+			source: {
+				title: "Caching",
+				url: "https://turborepo.com/docs/crafting-your-repository/caching",
+			},
+		},
+		notWhen: {
+			text: 'When caching costs more than running, like a fast script or one with its own cache, set `"cache": false` on that task.',
+			source: {
+				title: "Caching",
+				url: "https://turborepo.com/docs/crafting-your-repository/caching",
+			},
+		},
+	},
 };
 
 export default experiment;

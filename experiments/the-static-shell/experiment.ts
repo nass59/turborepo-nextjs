@@ -125,6 +125,22 @@ const experiment: Experiment = {
 			docs: [docs.webVitals, docs.ppr],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Use it when most of a page is the same for everyone and a small part needs fresh or per-visitor data.",
+			source: {
+				title: "Caching (Cache Components)",
+				url: "https://nextjs.org/docs/app/getting-started/caching",
+			},
+		},
+		notWhen: {
+			text: "When there's nothing meaningful to show until the data arrives, use `loading.js` for one page-level fallback instead.",
+			source: {
+				title: "Page-level streaming with loading.js",
+				url: "https://nextjs.org/docs/app/guides/streaming",
+			},
+		},
+	},
 };
 
 export default experiment;

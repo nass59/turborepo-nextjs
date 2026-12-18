@@ -137,6 +137,22 @@ const experiment: Experiment = {
 			docs: [docs.post, docs.deployment],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Write a route in Go when it does CPU-heavy work, like a data pipeline, and you pay for CPU time.",
+			source: {
+				title: "Native Languages in Next.js",
+				url: "https://nextjs.org/blog/native-languages-in-nextjs",
+			},
+		},
+		notWhen: {
+			text: "When the route must be static, keep `route.ts`: Go routes always run dynamically, without ISR or `generateStaticParams`.",
+			source: {
+				title: "Native Languages in Next.js",
+				url: "https://nextjs.org/blog/native-languages-in-nextjs",
+			},
+		},
+	},
 };
 
 export default experiment;
