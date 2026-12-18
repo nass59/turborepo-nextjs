@@ -5,7 +5,7 @@ import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { stepAt, story } from "./story.ts";
-import Workshop from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary, runStart } = experiment;
 
@@ -21,10 +21,17 @@ function at(recording: unknown, n: number) {
 }
 
 const draw = (n: number, recording: unknown = referenceTrace) =>
-	renderToStaticMarkup(<Workshop {...at(recording, n)} />);
+	renderToStaticMarkup(<Visualization {...at(recording, n)} />);
 const event = (type: string) => referenceTrace.events.find((e) => e.type === type);
 
 describe("anatomy workshop", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(experiment.steps.length - 1);
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).not.toContain('scope="row"');
+	});
+
 	it("prints the real turbo output of the cold run", () => {
 		const miss = event("cache-miss");
 
@@ -135,7 +142,7 @@ describe("anatomy workshop", () => {
 
 		const props = at(referenceTrace, stepAt("affected"));
 		const s = story(props);
-		const html = renderToStaticMarkup(<Workshop {...props} />);
+		const html = renderToStaticMarkup(<Visualization {...props} />);
 
 		expect(html).toContain("$ turbo run build --affected");
 		expect(html).toContain(`Tasks:    ${finished?.data.attempted} successful`);
