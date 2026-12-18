@@ -140,7 +140,10 @@ export function FactoryBand() {
 								<li
 									className="home-tick flex items-center gap-2"
 									key={version}
-									style={{ "--i": i } as React.CSSProperties}
+									style={
+										// as: CSSProperties has no custom properties; --i is a plain number the CSS reads.
+										{ "--i": i } as React.CSSProperties
+									}
 								>
 									<span className="grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
 										<Check aria-hidden className="size-3.5" />

@@ -17,6 +17,7 @@ const TAG_BRAND: Record<string, Brand | undefined> = {
 	vercel: "vercel",
 };
 
+// as: CSSProperties has no custom properties; --i is a plain number the CSS reads.
 const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
 /**
@@ -62,7 +63,7 @@ export default async function Page() {
 				</div>
 				{newest && (
 					<div
-						className="home-enter mt-6 w-full max-w-6xl text-left [mask-image:linear-gradient(to_bottom,black_82%,transparent)]"
+						className="home-enter mt-6 w-full max-w-6xl text-left [mask-image:linear-gradient(to_bottom,black_82%,transparent)] focus-within:[mask-image:none]"
 						style={stagger(3)}
 					>
 						<LiveWindow
@@ -111,6 +112,7 @@ export default async function Page() {
 					</h2>
 					<ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
 						{listTags(experiments).map((tag) => {
+							// ponytail: O(tags × experiments), a handful each; count once in a Map if the registry grows large.
 							const count = experiments.filter((e) => e.tags.includes(tag)).length;
 
 							return (
