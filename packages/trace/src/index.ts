@@ -53,6 +53,13 @@ export type Analogy = {
 	mapping: Record<string, string>;
 };
 
+/** CONTEXT.md: Level. What a visitor needs to know first, not how hard the topic is; easiest first. */
+export const LEVELS = ["Fundamentals", "Intermediate", "Advanced"] as const;
+export type Level = (typeof LEVELS)[number];
+
+/** CONTEXT.md: Prerequisite, shown as "Before you start". `experiment` is the slug of one to play first. */
+export type Prerequisite = { text: string; experiment?: string };
+
 export type Experiment = {
 	title: string;
 	summary: string;
@@ -63,6 +70,8 @@ export type Experiment = {
 	/** When the feature first reached the public (CONTEXT.md: Shipped), taken from the Sources. */
 	shipped: Shipped;
 	tags: string[];
+	level: Level;
+	prerequisite?: Prerequisite;
 	sources: Source[];
 	vocabulary: Vocabulary;
 	/** Path of the Demo file shown in the code panel, relative to the Experiment package. */

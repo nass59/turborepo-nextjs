@@ -30,6 +30,8 @@ const experiment: Experiment = {
 	published: "2026-12-12",
 	shipped: { release: "Next.js 16.5", date: "2026-12-02" },
 	tags: ["nextjs"],
+	level: "Advanced",
+	prerequisite: { text: "Know what a runtime is and what CPU time measures." },
 	sources: [
 		{
 			title: "Native Languages in Next.js",

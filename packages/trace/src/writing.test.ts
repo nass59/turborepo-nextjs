@@ -19,6 +19,7 @@ const experiment = (steps: Step[], intro = "One short intro."): Experiment => ({
 	published: "2026-12-09",
 	shipped: { release: "Next.js 16", date: "2025-10-21" },
 	tags: [],
+	level: "Fundamentals",
 	sources: [],
 	vocabulary: {},
 	code: "page.tsx",

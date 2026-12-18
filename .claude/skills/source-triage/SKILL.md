@@ -66,7 +66,7 @@ The comment, at most 120 words:
 <!-- source-triage -->
 **Proposed: `wontfix`**: one sentence saying why.
 
-- For a new Experiment: what a visitor can do with it, the fun moment, the behaviour the Trace would show, Live or Recorded, and 2 or 3 docs links.
+- For a new Experiment: what a visitor can do with it, the fun moment, the behaviour the Trace would show, Live or Recorded, its Level and Before you start (CONTEXT.md: Level, Prerequisite), and 2 or 3 docs links.
 - For an existing Experiment: its name, and what to add or change.
 - Related: #n (only if any)
 

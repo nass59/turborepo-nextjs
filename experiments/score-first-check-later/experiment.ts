@@ -44,6 +44,8 @@ const experiment: Experiment = {
 	published: "2026-12-14",
 	shipped: { release: "React 19", date: "2024-12-05" },
 	tags: ["nextjs"],
+	level: "Intermediate",
+	prerequisite: { text: "Know Server Actions and React state." },
 	sources: [
 		{ title: "useOptimistic", url: `${react}/useOptimistic` },
 		{ title: "Mutating data", url: next },

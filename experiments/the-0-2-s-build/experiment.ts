@@ -55,6 +55,8 @@ const experiment: Experiment = {
 	published: "2026-12-09",
 	shipped: { release: "Turborepo 1.0", date: "2021-12-09" },
 	tags: ["turborepo"],
+	level: "Fundamentals",
+	prerequisite: { text: "Know what a monorepo build does." },
 	sources: [
 		{
 			title: "Caching",

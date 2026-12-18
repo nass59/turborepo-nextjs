@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+	Level,
 	ResolvedStep,
 	Shipped,
 	Source,
@@ -48,6 +49,9 @@ type Props = {
 	codePath: string;
 	testedOn: Record<string, string>;
 	tags: string[];
+	level: Level;
+	/** "Before you start", with the Experiment to play first, if it names one. */
+	prerequisite?: { text: string; playFirst?: { slug: string; title: string } };
 	shipped: Shipped;
 	sources: Source[];
 	/** A Live Experiment offers "Run live"; its Run endpoint is /api/run/<slug>. */
@@ -67,6 +71,7 @@ const runLabel = {
 export function ExperimentView(props: Props) {
 	const { slug, title, intro, vocabulary, code, codePath, testedOn, tags, shipped, sources, live } =
 		props;
+	const { level, prerequisite } = props;
 	const router = useRouter();
 	const n = Number(useSelectedLayoutSegment() ?? 1);
 	const { run, start, toggleShown } = useLiveRun(slug, props.steps, vocabulary, props.runStart);
@@ -250,6 +255,8 @@ export function ExperimentView(props: Props) {
 							</div>
 						</div>
 						<ul aria-label="Tags" className="flex flex-wrap gap-2">
+							{/* Outlined, not filled: the Level says who it's for, it isn't a Tag to filter by. */}
+							<li className="rounded-full border px-3 py-1 font-semibold text-xs">{level}</li>
 							{tags.map((tag) => (
 								<li className="rounded-full bg-secondary px-3 py-1 font-semibold text-xs" key={tag}>
 									{tag}
@@ -267,6 +274,22 @@ export function ExperimentView(props: Props) {
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							<Inline text={intro} />
 						</p>
+						{prerequisite && (
+							<p className="text-muted-foreground text-xs leading-relaxed">
+								<span className="font-semibold text-foreground">Before you start:</span>{" "}
+								<Inline text={prerequisite.text} />
+								{prerequisite.playFirst && (
+									<>
+										{" "}
+										Play{" "}
+										<Link className="text-foreground" href={`/${prerequisite.playFirst.slug}/1`}>
+											{prerequisite.playFirst.title}
+										</Link>{" "}
+										first.
+									</>
+								)}
+							</p>
+						)}
 						<p className="font-mono text-ring text-xs dark:text-primary/75">
 							Shipped in <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
 						</p>

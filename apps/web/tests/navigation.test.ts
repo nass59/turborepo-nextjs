@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { listExperimentLinks } from "@/lib/experiments";
-import { filterByTags, listTags, pickNew, sortExperiments } from "@/lib/navigation";
+import { listExperimentLinks, listExperiments } from "@/lib/experiments";
+import { filterByLevels, filterByTags, listTags, pickNew, sortExperiments } from "@/lib/navigation";
 
 const links = listExperimentLinks();
 
@@ -23,6 +23,29 @@ describe("Navigation", () => {
 		]);
 		expect(filterByTags(experiments, ["turborepo"]).map((e) => e.slug)).toEqual(["b"]);
 		expect(filterByTags(experiments, [])).toEqual(experiments);
+	});
+
+	// The per-package check can be skipped by the cache, so check every link against the registry here.
+	it("links every Prerequisite to an Experiment that exists", () => {
+		const slugs = new Set(listExperiments().map((e) => e.slug));
+
+		for (const { slug, experiment } of listExperiments()) {
+			const first = experiment.prerequisite?.experiment;
+			expect(first === undefined || (first !== slug && slugs.has(first)), slug).toBe(true);
+		}
+	});
+
+	it("keeps the Experiments at the chosen Levels, all of them with none chosen", () => {
+		const experiments = [
+			{ slug: "a", level: "Fundamentals" as const },
+			{ slug: "b", level: "Advanced" as const },
+			{ slug: "c", level: "Intermediate" as const },
+		];
+		expect(filterByLevels(experiments, ["Advanced", "Fundamentals"]).map((e) => e.slug)).toEqual([
+			"a",
+			"b",
+		]);
+		expect(filterByLevels(experiments, [])).toEqual(experiments);
 	});
 
 	it("offers each Tag in use as a filter, once", () => {

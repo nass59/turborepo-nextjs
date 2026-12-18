@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import { duplicateStepIds, placeTakenBy, shippedProblems, testedOnProblems } from "./check.ts";
+import {
+	duplicateStepIds,
+	placeTakenBy,
+	prerequisiteProblems,
+	shippedProblems,
+	testedOnProblems,
+} from "./check.ts";
 
 const others = [
 	{ slug: "the-static-shell", place: "computer store" },
@@ -71,5 +77,20 @@ describe("shippedProblems", () => {
 	it("passes a real ISO date, with or without a release", () => {
 		expect(shippedProblems({ release: "Next.js 16", date: "2025-10-21" })).toEqual([]);
 		expect(shippedProblems({ date: "2026-12-02" })).toEqual([]);
+	});
+});
+
+describe("prerequisiteProblems", () => {
+	it("passes with no Prerequisite, or one that names no Experiment", () => {
+		expect(prerequisiteProblems(undefined, [])).toEqual([]);
+		expect(prerequisiteProblems({ text: "Know Suspense." }, [])).toEqual([]);
+	});
+
+	it("passes a link to an Experiment that exists and fails a typo", () => {
+		const slugs = ["the-static-shell"];
+		expect(prerequisiteProblems({ text: "x", experiment: "the-static-shell" }, slugs)).toEqual([]);
+		expect(prerequisiteProblems({ text: "x", experiment: "the-statc-shell" }, slugs)).toEqual([
+			'Prerequisite: no Experiment has the slug "the-statc-shell"',
+		]);
 	});
 });

@@ -52,6 +52,8 @@ const experiment: Experiment = {
 	published: "2026-12-16",
 	shipped: { release: "Next.js 16", date: "2025-10-21" },
 	tags: ["nextjs"],
+	level: "Intermediate",
+	prerequisite: { text: "Know caching with `use cache`.", experiment: "the-static-shell" },
 	sources: [
 		{ title: "updateTag", url: "https://nextjs.org/docs/app/api-reference/functions/updateTag" },
 		{
