@@ -115,6 +115,9 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # Draft starts this run with GITHUB_TOKEN, so its actor is the github-actions bot, which the
+          # action refuses by default. Only this repo's own workflows can act as that bot.
+          allowed_bots: github-actions
           prompt: >-
             Follow .claude/skills/pr-review/SKILL.md for pull request #${{ steps.pr.outputs.number }}.
             The repository owner is ${{ github.repository_owner }}.
