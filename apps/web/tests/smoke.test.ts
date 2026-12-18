@@ -294,8 +294,10 @@ describe("Navigation", () => {
 		await page.getByRole("button", { name: wrong }).click();
 		await page.getByRole("link", { name: /^Next: / }).click();
 		// The Step text is in the DOM twice (above the scene on a phone, in the side panel): check the one shown.
-		const answer = page.getByText("The answer:").locator("..").filter({ visible: true });
-		await answer.getByText(`${predict?.answer}. You guessed “${wrong}”.`).waitFor();
+		const answer = page.getByRole("region", { name: "Prediction answered" });
+		await answer.getByText("Not quite").waitFor();
+		await answer.getByText(predict?.answer ?? "", { exact: true }).waitFor();
+		await answer.getByText(`You guessed “${wrong}”.`).waitFor();
 		expect(errors).toEqual([]);
 	});
 

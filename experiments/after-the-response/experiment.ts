@@ -60,13 +60,15 @@ const experiment: Experiment = {
 			title: "One order, please",
 			text: "The Demo is a Next.js route that takes an order, like a check-in desk takes a traveller. Before it answers, it hands two chores to `after()`: send a confirmation email, and count the visit.",
 			predict: {
-				question: "The email chore takes about 600 ms. When does the visitor get their confirmation?",
+				question:
+					"The email chore takes about 600 ms. When does the visitor get their confirmation?",
 				choices: [
 					"Right away, before the chores run",
 					"After about 600 ms, once the email is sent",
 					"After about 900 ms, once both chores are done",
 				],
 				answer: "Right away, before the chores run",
+				why: "`after()` holds its chores until the response is finished, so the visitor never waits for them.",
 			},
 			anchor: "order-sent",
 			lines: [8, 9, 14, 19],
@@ -76,7 +78,7 @@ const experiment: Experiment = {
 		{
 			id: "response",
 			title: "Boarding pass in hand",
-			text: "The route returns `Response.json`, and the browser gets its answer at once: the order is confirmed. `after()` keeps both chores until the response is finished. Like a traveller with a boarding pass, the visitor moves on and never waits for them.",
+			text: "The route returns `Response.json`, and the browser gets its answer after 5 ms: the order is confirmed. Like a traveller with a boarding pass, the visitor moves on. Neither chore has started yet: the server runs them next, out of the visitor's sight.",
 			notice: "The visitor's wait ends with the response, not with the last chore.",
 			anchor: "response-received",
 			lines: [19],

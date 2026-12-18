@@ -138,7 +138,7 @@ export function takeawayProblems(takeaway: Experiment["takeaway"] | undefined): 
 
 /**
  * CONTEXT.md: Prediction. At most one, never on the last Step (the next Step reveals the answer),
- * 2 or 3 choices, and an answer that is one of them. O(Steps).
+ * 2 or 3 choices, an answer that is one of them, and why. O(Steps).
  */
 export function predictionProblems(steps: Experiment["steps"]): string[] {
 	const asked = steps.flatMap((step, n) => (step.predict ? [{ predict: step.predict, n }] : []));
@@ -149,7 +149,7 @@ export function predictionProblems(steps: Experiment["steps"]): string[] {
 
 	return asked.flatMap(({ predict, n }) => {
 		const where = `Step ${n + 1} prediction`;
-		const { question, choices, answer } = predict;
+		const { question, choices, answer, why } = predict;
 
 		return [
 			...(n === steps.length - 1 ? [`${where}: the last Step can't ask, no Step reveals it`] : []),
@@ -158,6 +158,9 @@ export function predictionProblems(steps: Experiment["steps"]): string[] {
 				: []),
 			...(choices.includes(answer) ? [] : [`${where}: the answer must be one of the choices`]),
 			...longSentences(where, question),
+			...(why?.trim()
+				? longSentences(`${where} why`, why)
+				: [`${where}: say why the answer is right`]),
 		];
 	});
 }

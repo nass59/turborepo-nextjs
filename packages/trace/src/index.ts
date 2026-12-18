@@ -42,8 +42,8 @@ export type Step = {
 	predict?: Prediction;
 };
 
-/** A question with 2 or 3 choices; `answer` is one of them, word for word. */
-export type Prediction = { question: string; choices: string[]; answer: string };
+/** A question with 2 or 3 choices; `answer` is one of them, word for word; `why` explains it in a sentence. */
+export type Prediction = { question: string; choices: string[]; answer: string; why: string };
 
 export type Source = { title: string; url: string };
 

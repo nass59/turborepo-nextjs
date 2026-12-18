@@ -152,7 +152,12 @@ describe("takeawayProblems", () => {
 });
 
 describe("predictionProblems", () => {
-	const predict = { question: "When does it arrive?", choices: ["Now", "Later"], answer: "Now" };
+	const predict = {
+		question: "When does it arrive?",
+		choices: ["Now", "Later"],
+		answer: "Now",
+		why: "It never waits.",
+	};
 
 	it("passes one Prediction before the last Step", () => {
 		expect(predictionProblems([step({ predict }), step({})])).toEqual([]);
@@ -165,12 +170,13 @@ describe("predictionProblems", () => {
 		expect(
 			predictionProblems([
 				step({}),
-				step({ predict: { ...predict, choices: ["Now"], answer: "Soon" } }),
+				step({ predict: { ...predict, choices: ["Now"], answer: "Soon", why: "" } }),
 			]),
 		).toEqual([
 			"Step 2 prediction: the last Step can't ask, no Step reveals it",
 			"Step 2 prediction: has 1 choices, give 2 or 3",
 			"Step 2 prediction: the answer must be one of the choices",
+			"Step 2 prediction: say why the answer is right",
 		]);
 	});
 });
