@@ -255,6 +255,8 @@ export function ExperimentView(props: Props) {
 							</div>
 						</div>
 						<ul aria-label="Tags" className="flex flex-wrap gap-2">
+							{/* Outlined, not filled: the Level says who it's for, it isn't a Tag to filter by. */}
+							<li className="rounded-full border px-3 py-1 font-semibold text-xs">{level}</li>
 							{tags.map((tag) => (
 								<li className="rounded-full bg-secondary px-3 py-1 font-semibold text-xs" key={tag}>
 									{tag}
@@ -272,31 +274,24 @@ export function ExperimentView(props: Props) {
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							<Inline text={intro} />
 						</p>
-						<p className="text-sm leading-relaxed">
-							<span className="font-semibold">{level}</span>
-							{prerequisite && (
-								<>
-									{" "}
-									<span aria-hidden>·</span> Before you start:{" "}
-									<span className="text-muted-foreground">
-										<Inline text={prerequisite.text} />
-										{prerequisite.playFirst && (
-											<>
-												{" "}
-												Play{" "}
-												<Link
-													className="text-foreground"
-													href={`/${prerequisite.playFirst.slug}/1`}
-												>
-													{prerequisite.playFirst.title}
-												</Link>{" "}
-												first.
-											</>
-										)}
-									</span>
-								</>
-							)}
-						</p>
+						{prerequisite && (
+							<p className="text-muted-foreground text-xs leading-relaxed">
+								Before you start: <Inline text={prerequisite.text} />
+								{prerequisite.playFirst && (
+									<>
+										{" "}
+										Play{" "}
+										<Link
+											className="font-semibold text-foreground"
+											href={`/${prerequisite.playFirst.slug}/1`}
+										>
+											{prerequisite.playFirst.title}
+										</Link>{" "}
+										first.
+									</>
+								)}
+							</p>
+						)}
 						<p className="font-mono text-ring text-xs dark:text-primary/75">
 							Shipped in <time dateTime={shipped.date}>{shippedLabel(shipped)}</time>
 						</p>
