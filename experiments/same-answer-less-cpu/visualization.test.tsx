@@ -5,7 +5,7 @@ import experiment from "./experiment.ts";
 import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { dollars, ms, story } from "./story.ts";
-import Kitchen from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
 const drawWith = (input: unknown) => {
@@ -19,7 +19,9 @@ const drawWith = (input: unknown) => {
 			throw new Error(`no Step ${n}`);
 		}
 
-		return renderToStaticMarkup(<Kitchen step={step} trace={trace} vocabulary={vocabulary} />);
+		return renderToStaticMarkup(
+			<Visualization step={step} trace={trace} vocabulary={vocabulary} />,
+		);
 	};
 };
 
@@ -39,6 +41,13 @@ const storyAt = (n: number) => {
 const event = (type: string) => referenceTrace.events.find((e) => e.type === type);
 
 describe("anatomy kitchen", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(steps.length - 1);
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).not.toContain("CPU on");
+	});
+
 	it("shows the Experiment's title on the kitchen floor", () => {
 		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
 	});

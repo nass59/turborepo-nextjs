@@ -4,9 +4,11 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key, Say } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { dollars, ms, type Product, stepAt, story } from "./story";
+import RouteCompare from "./route-compare";
 
 // World units: x along the kitchen, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -402,12 +404,29 @@ function Meter({
 	);
 }
 
+// The tints serve both views, so the wrapper renders them once.
+const tints = (
+	<style href="anatomy-iso-kitchen" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/** Two views of the same Step and Trace, one at a time: the Analogy (the kitchen) and the Technical view (each route's path and CPU time). */
+export default function Visualization(props: VisualizationProps) {
+	return (
+		<div className="iso w-full">
+			{tints}
+			<ViewSwitch analogy={<Kitchen {...props} />} technical={<RouteCompare {...props} />} />
+		</div>
+	);
+}
+
 /**
  * A restaurant kitchen. The head cook (Node.js) takes every ticket at the pass and cooks route.ts at
  * the main stove; the grill cook (the Go executable) cooks route.go at a station set up before opening.
  * Both plates carry the same report, and each station's gas meter shows the CPU time it burned.
  */
-export default function Kitchen(props: VisualizationProps) {
+function Kitchen(props: VisualizationProps) {
 	const {
 		stage,
 		stoveOn,
@@ -433,9 +452,6 @@ export default function Kitchen(props: VisualizationProps) {
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-4">
-			<style href="anatomy-iso-kitchen" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">
