@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { stepAt, story } from "./story.ts";
-import Pitch from "./visualization.tsx";
+import Visualization from "./visualization.tsx";
 
 const { steps, vocabulary } = experiment;
 
@@ -19,9 +19,17 @@ function at(n: number) {
 	return { trace, step, vocabulary };
 }
 
-const draw = (n: number) => renderToStaticMarkup(<Pitch {...at(n)} />);
+const draw = (n: number) => renderToStaticMarkup(<Visualization {...at(n)} />);
 
 describe("anatomy football pitch", () => {
+	it("draws the Analogy first, with a switch to the Technical view", () => {
+		const html = draw(-1);
+
+		expect(html).toMatch(/aria-pressed="true"[^>]*>Analogy/);
+		expect(html).toContain(">Technical<");
+		expect(html).not.toContain("useOptimistic");
+	});
+
 	it("puts the goal up as a guess before the referee calls it", () => {
 		expect(story(at(stepAt("shot")))).toMatchObject({ score: "0", inNet: true });
 		expect(story(at(stepAt("shown")))).toMatchObject({ score: "1", guess: true });
