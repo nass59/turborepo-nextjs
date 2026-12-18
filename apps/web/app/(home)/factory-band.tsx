@@ -132,7 +132,7 @@ export function FactoryBand() {
 						</div>
 					</Feature>
 					<Feature
-						text="At 05:00 UTC, Retest moves the frameworks within their ranges and runs every Experiment again. The Experiments pass today on:"
+						text="At 05:00 UTC, Retest moves the frameworks within their ranges and runs every Experiment again. Today they pass on the versions above."
 						title="Retested every morning"
 					>
 						<ul className="grid gap-2 font-mono text-sm">
