@@ -38,7 +38,12 @@ export type Step = {
 	soFar: string[];
 	/** Documentation sections that explain this Step's idea, linked as "Read more". */
 	docs?: Source[];
+	/** CONTEXT.md: Prediction. Asked on this Step, answered on the next. At most one per Experiment. */
+	predict?: Prediction;
 };
+
+/** A question with 2 or 3 choices; `answer` is one of them, word for word. */
+export type Prediction = { question: string; choices: string[]; answer: string };
 
 export type Source = { title: string; url: string };
 

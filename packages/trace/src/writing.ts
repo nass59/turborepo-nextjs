@@ -105,6 +105,7 @@ export function writingProblems(experiment: Experiment): string[] {
 		}
 	});
 
+	problems.push(...predictionProblems(experiment.steps));
 	problems.push(...takeawayProblems(experiment.takeaway));
 
 	return problems;
@@ -131,6 +132,32 @@ export function takeawayProblems(takeaway: Experiment["takeaway"] | undefined): 
 				? [`${where}: has ${count} words, keep it to ${LIMITS.takeawayWords}`]
 				: []),
 			...longSentences(where, line.text),
+		];
+	});
+}
+
+/**
+ * CONTEXT.md: Prediction. At most one, never on the last Step (the next Step reveals the answer),
+ * 2 or 3 choices, and an answer that is one of them. O(Steps).
+ */
+export function predictionProblems(steps: Experiment["steps"]): string[] {
+	const asked = steps.flatMap((step, n) => (step.predict ? [{ predict: step.predict, n }] : []));
+
+	if (asked.length > 1) {
+		return [`Prediction: ${asked.length} Steps ask one, keep it to 1 per Experiment`];
+	}
+
+	return asked.flatMap(({ predict, n }) => {
+		const where = `Step ${n + 1} prediction`;
+		const { question, choices, answer } = predict;
+
+		return [
+			...(n === steps.length - 1 ? [`${where}: the last Step can't ask, no Step reveals it`] : []),
+			...(choices.length < 2 || choices.length > 3
+				? [`${where}: has ${choices.length} choices, give 2 or 3`]
+				: []),
+			...(choices.includes(answer) ? [] : [`${where}: the answer must be one of the choices`]),
+			...longSentences(where, question),
 		];
 	});
 }

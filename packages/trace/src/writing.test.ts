@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { Experiment, Step } from "./index.ts";
 import {
 	captionProblems,
+	predictionProblems,
 	sentences,
 	takeawayProblems,
 	terms,
@@ -147,5 +148,29 @@ describe("takeawayProblems", () => {
 		expect(
 			takeawayProblems({ useWhen: { text: "Use it.", source }, notWhen: { text: long, source } }),
 		).toEqual(["Takeaway notWhen: has 35 words, keep it to 30"]);
+	});
+});
+
+describe("predictionProblems", () => {
+	const predict = { question: "When does it arrive?", choices: ["Now", "Later"], answer: "Now" };
+
+	it("passes one Prediction before the last Step", () => {
+		expect(predictionProblems([step({ predict }), step({})])).toEqual([]);
+	});
+
+	it("fails a second one, one on the last Step, a bad choice count and a stray answer", () => {
+		expect(predictionProblems([step({ predict }), step({ predict })])).toEqual([
+			"Prediction: 2 Steps ask one, keep it to 1 per Experiment",
+		]);
+		expect(
+			predictionProblems([
+				step({}),
+				step({ predict: { ...predict, choices: ["Now"], answer: "Soon" } }),
+			]),
+		).toEqual([
+			"Step 2 prediction: the last Step can't ask, no Step reveals it",
+			"Step 2 prediction: has 1 choices, give 2 or 3",
+			"Step 2 prediction: the answer must be one of the choices",
+		]);
 	});
 });

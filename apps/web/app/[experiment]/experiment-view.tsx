@@ -2,6 +2,7 @@
 
 import type {
 	Level,
+	Prediction,
 	ResolvedStep,
 	Shipped,
 	Source,
@@ -28,7 +29,7 @@ import {
 import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
-import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
+import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 import { Inline } from "@/components/inline";
 import { siteConfig } from "@/config/site";
 import { shippedLabel } from "@/lib/navigation";
@@ -84,6 +85,8 @@ export function ExperimentView(props: Props) {
 	const { trace, steps } = showingRun ? run : props;
 	const step = steps[n - 1] ?? steps[0];
 	const href = (to: number) => `/${slug}/${to}`;
+	// CONTEXT.md: Prediction. Kept while the visitor stays on this Experiment, never stored.
+	const [guess, setGuess] = useState<string>();
 
 	useStepKeys(n, steps.length, (to) => router.push(href(to)));
 
@@ -129,7 +132,9 @@ export function ExperimentView(props: Props) {
 				<StepText
 					className="lg:hidden"
 					id="step-title-top"
+					guess={{ value: guess, set: setGuess }}
 					n={n}
+					reveal={steps[n - 2]?.predict}
 					step={step}
 					total={steps.length}
 				/>
@@ -314,7 +319,9 @@ export function ExperimentView(props: Props) {
 							<StepText
 								className="max-lg:hidden"
 								id="step-title"
+								guess={{ value: guess, set: setGuess }}
 								n={n}
+								reveal={steps[n - 2]?.predict}
 								step={step}
 								total={steps.length}
 							/>
@@ -510,19 +517,28 @@ function Takeaway({ takeaway }: { takeaway: TakeawayLines }) {
 	);
 }
 
-/** The current Step's number, title, text and key point: in the side panel, or above the scene on a phone. */
+type Guess = { value?: string; set: (choice: string) => void };
+
+/**
+ * The current Step's number, title, text and key point: in the side panel, or above the scene on a phone.
+ * A Prediction asked on the previous Step is answered first; one asked on this Step comes last.
+ */
 function StepText({
 	step,
 	n,
 	total,
 	id,
 	className,
+	reveal,
+	guess,
 }: {
 	step: ResolvedStep;
 	n: number;
 	total: number;
 	id: string;
 	className: string;
+	reveal?: Prediction;
+	guess: Guess;
 }) {
 	return (
 		<section aria-labelledby={id} className={`space-y-3 ${className}`}>
@@ -532,6 +548,7 @@ function StepText({
 			<h2 className="font-bold text-2xl tracking-[-0.02em]" id={id}>
 				{step.title}
 			</h2>
+			{reveal && <Answer guess={guess.value} prediction={reveal} />}
 			<p className="leading-relaxed">
 				<Inline text={step.text} />
 			</p>
@@ -547,7 +564,59 @@ function StepText({
 					</p>
 				</div>
 			)}
+			{step.predict && <Ask guess={guess} id={`${id}-predict`} prediction={step.predict} />}
 		</section>
+	);
+}
+
+/** CONTEXT.md: Prediction. Optional: Next and the arrow keys work whether or not the visitor picks. */
+function Ask({ prediction, guess, id }: { prediction: Prediction; guess: Guess; id: string }) {
+	return (
+		<section aria-labelledby={id} className="space-y-3 rounded-2xl border p-4 text-sm">
+			<h3 className="font-semibold" id={id}>
+				Your guess <span className="font-normal text-muted-foreground">(optional)</span>
+			</h3>
+			<p>
+				<Inline text={prediction.question} />
+			</p>
+			<div className="flex flex-col gap-2">
+				{prediction.choices.map((choice) => (
+					<Toggle
+						className={cn(
+							buttonVariants({ variant: "outline" }),
+							"h-auto justify-start whitespace-normal py-2 text-left data-pressed:border-primary data-pressed:bg-primary/15 data-pressed:font-semibold",
+						)}
+						key={choice}
+						onPressedChange={() => guess.set(choice)}
+						pressed={guess.value === choice}
+					>
+						{choice}
+					</Toggle>
+				))}
+			</div>
+			<p aria-live="polite" className="text-muted-foreground text-xs">
+				{guess.value
+					? "The next Step tells you the answer."
+					: "Pick one, or go on without guessing."}
+			</p>
+		</section>
+	);
+}
+
+/** The previous Step's Prediction, answered: what the visitor guessed, if they did. */
+function Answer({ prediction, guess }: { prediction: Prediction; guess?: string }) {
+	let verdict = "";
+
+	if (guess === prediction.answer) {
+		verdict = "You guessed it.";
+	} else if (guess) {
+		verdict = `You guessed “${guess}”.`;
+	}
+
+	return (
+		<p className="rounded-2xl border p-4 text-sm">
+			<strong className="font-semibold">The answer:</strong> {prediction.answer}. {verdict}
+		</p>
 	);
 }
 
