@@ -5,6 +5,7 @@ import { Card } from "@/components/experiment-cards";
 import { getExperiment, listExperimentLinks } from "@/lib/experiments";
 import { listTags, pickNew, shippedLabel } from "@/lib/navigation";
 import { type Brand, Logo } from "./brand-logo";
+import { CaughtUpPill, StackTally } from "./caught-up";
 import { FactoryBand } from "./factory-band";
 import { LiveWindow } from "./live-window";
 import "./home.css";
@@ -31,6 +32,9 @@ export default async function Page() {
 	const experiments = listExperimentLinks();
 	const picks = pickNew(experiments, new Date());
 	const newest = picks[0] && getExperiment(picks[0].experiment.slug);
+	const fresh = picks
+		.filter((p) => p.isNew)
+		.map(({ experiment: e }) => ({ slug: e.slug, steps: e.steps }));
 
 	return (
 		<div className="flex w-full flex-col">
@@ -39,6 +43,7 @@ export default async function Page() {
 					aria-hidden
 					className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 h-[60rem] bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--color-primary)_22%,transparent),transparent_60%)]"
 				/>
+				{fresh.length > 0 && <CaughtUpPill fresh={fresh} />}
 				<h1
 					className="home-enter max-w-[22ch] text-balance font-semibold text-4xl leading-[1.05] tracking-[-0.03em] md:text-6xl"
 					style={stagger(0)}
@@ -112,8 +117,11 @@ export default async function Page() {
 					</h2>
 					<ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
 						{listTags(experiments).map((tag) => {
-							// ponytail: O(tags × experiments), a handful each; count once in a Map if the registry grows large.
-							const count = experiments.filter((e) => e.tags.includes(tag)).length;
+							// ponytail: O(tags × experiments), a handful each; group once in a Map if the registry grows large.
+							const tagged = experiments
+								.filter((e) => e.tags.includes(tag))
+								.map((e) => ({ slug: e.slug, steps: e.steps }));
+							const count = tagged.length;
 
 							return (
 								<li key={tag}>
@@ -131,6 +139,7 @@ export default async function Page() {
 											<span className="text-muted-foreground text-sm">
 												{count} {count === 1 ? "Experiment" : "Experiments"}
 											</span>
+											<StackTally experiments={tagged} />
 										</span>
 									</Link>
 								</li>

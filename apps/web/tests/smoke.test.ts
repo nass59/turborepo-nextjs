@@ -2,6 +2,7 @@ import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from "vite-plus/test";
 import { captionProblems } from "@workspace/trace/writing";
 import { listExperiments } from "@/lib/experiments";
+import { KEY } from "@/lib/visitor";
 import { startServer } from "./server";
 
 // ADR 0016: one generic browser check, built from the registry. Adding an Experiment needs no edit here.
@@ -190,6 +191,36 @@ describe("Navigation", () => {
 
 			await cards.first().click();
 			await page.waitForURL(/\/[a-z0-9-]+\/1$/);
+			expect(errors).toEqual([]);
+		},
+	);
+
+	it.runIf(newest)(
+		"/ says caught up once every Experiment is Finished in this browser",
+		async () => {
+			const { page, errors } = await open("home-caught-up");
+			const progress = Object.fromEntries(
+				experiments.map((e) => [e.slug, e.experiment.steps.length]),
+			);
+			await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+				KEY,
+				JSON.stringify({ progress, bookmarks: [] }),
+			] as const);
+			expect(await goto(page, "/")).toBe(200);
+
+			// The pill shows only while some Experiment is New.
+			const pill = page.getByRole("link", { name: /New to try|You're caught up/ });
+
+			if ((await pill.count()) > 0) {
+				expect(await pill.textContent()).toContain("You're caught up");
+			}
+
+			const tiles = page.getByRole("region", { name: "Explore by stack" }).getByRole("link");
+
+			for (const tile of await tiles.all()) {
+				expect(await tile.textContent()).toMatch(/(\d+) of \1 Finished/);
+			}
+
 			expect(errors).toEqual([]);
 		},
 	);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseVisitor, reachStep, toggleBookmark } from "@/lib/visitor";
+import { isFinished, parseVisitor, reachStep, toggleBookmark } from "@/lib/visitor";
 
 const none = { progress: {}, bookmarks: [] };
 
@@ -20,6 +20,13 @@ describe("Visitor", () => {
 	it("reads back what it stored", () => {
 		const visitor = toggleBookmark(reachStep(none, "a", 4), "b");
 		expect(parseVisitor(JSON.stringify(visitor))).toEqual(visitor);
+	});
+
+	it("counts an Experiment Finished once its last Step is reached", () => {
+		const e = { slug: "a", steps: ["one", "two", "three"] };
+		expect(isFinished(none, e)).toBe(false);
+		expect(isFinished(reachStep(none, "a", 2), e)).toBe(false);
+		expect(isFinished(reachStep(none, "a", 3), e)).toBe(true);
 	});
 
 	it("starts empty on missing or broken data", () => {
