@@ -232,6 +232,40 @@ describe("Navigation", () => {
 		},
 	);
 
+	it.runIf(newest)("on a phone, the title and the Step's text open with the scene", async () => {
+		const e = experiments.find((x) => x.experiment.steps.length > 1) ?? newest;
+		const { page, errors } = await open("phone-step");
+		await page.setViewportSize({ width: 390, height: 664 });
+		expect(await goto(page, `/${e?.slug}/1`)).toBe(200);
+
+		// The first screen: title, Step title, the scene's top, and Back/Next.
+		const onFirstScreen = async (locator: ReturnType<Page["locator"]>) => {
+			const box = await locator.boundingBox();
+
+			return box !== null && box.y >= 0 && box.y < 664;
+		};
+
+		const top = page.locator("#step-title-top");
+		expect(await top.textContent()).toBe(e?.experiment.steps[0]?.title);
+		expect(
+			await onFirstScreen(
+				page
+					.locator("p", { hasText: /^Experiments/ })
+					.getByText(e?.experiment.title ?? "", { exact: true }),
+			),
+		).toBe(true);
+		expect(await onFirstScreen(top)).toBe(true);
+		expect(await onFirstScreen(page.locator('section[aria-label="Visualization"]'))).toBe(true);
+
+		// Next swaps the text in place: the page stays at the top, with the scene below the text.
+		await page.getByRole("link", { name: /^Next:/ }).click();
+		await page.waitForURL(/\/2$/);
+		await expect.poll(() => top.textContent()).toBe(e?.experiment.steps[1]?.title);
+		expect(await page.evaluate(() => scrollY)).toBe(0);
+		expect(await onFirstScreen(top)).toBe(true);
+		expect(errors).toEqual([]);
+	});
+
 	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by title", async () => {
 		const { page, errors } = await open("experiments");
 		const tag = newest?.experiment.tags[0] ?? "";
