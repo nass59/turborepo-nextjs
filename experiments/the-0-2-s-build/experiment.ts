@@ -36,6 +36,10 @@ const docs = {
 		title: "A single, shared cache",
 		url: "https://turborepo.com/docs/core-concepts/remote-caching#a-single-shared-cache",
 	},
+	affected: {
+		title: "--affected",
+		url: "https://turborepo.com/docs/reference/run#--affected",
+	},
 	selfHosting: {
 		title: "Self-hosting a Remote Cache",
 		url: "https://turborepo.com/docs/core-concepts/remote-caching#self-hosting",
@@ -45,9 +49,9 @@ const docs = {
 const experiment: Experiment = {
 	title: "The 0.2 s build",
 	summary:
-		"How Turborepo skips work it has already done: a cold build, a local cache hit, and a remote cache hit on a machine that never built the code.",
+		"How Turborepo skips work it has already done: a cold build, a local cache hit, a remote cache hit on a machine that never built the code, and a branch build that skips what the change didn't touch.",
 	intro:
-		"Turborepo remembers the result of every task it runs. Run the same build twice and it replays the result instead of building again, even on another machine. Step through three real runs of `turbo run build`.",
+		"Turborepo remembers the result of every task it runs. Run the same build twice and it replays the result instead of building again, even on another machine. Step through four real runs of `turbo run build`.",
 	published: "2026-12-09",
 	shipped: { release: "Turborepo 1.0", date: "2021-12-09" },
 	tags: ["turborepo"],
@@ -61,6 +65,10 @@ const experiment: Experiment = {
 			title: "turbo run --summarize",
 			url: "https://turborepo.com/docs/reference/run#--summarize",
 		},
+		{
+			title: "turbo run --affected",
+			url: "https://turborepo.com/docs/reference/run#--affected",
+		},
 	],
 	vocabulary: {
 		"run-started": "turbo run build started",
@@ -70,9 +78,10 @@ const experiment: Experiment = {
 		"cache-hit-local": "Local cache hit",
 		"full-turbo": "FULL TURBO",
 		"cache-hit-remote": "Remote cache hit",
+		"not-scheduled": "Not scheduled",
 	},
 	code: "demo/turbo.json",
-	// Three runs in one Trace: "So far" times count from the start of each run.
+	// Four runs in one Trace: "So far" times count from the start of each run.
 	runStart: "run-started",
 	analogy: {
 		place: "workshop",
@@ -87,13 +96,15 @@ const experiment: Experiment = {
 			"FULL TURBO": "a job where every box came off a shelf",
 			"how long a run took": "the wall clock above the bench",
 			"a build script running": "the press pumping",
+			"--affected": "the robot only taking the jobs a change touched",
+			"a task --affected never schedules": "an empty spot on the bench",
 		},
 	},
 	steps: [
 		{
 			id: "fingerprint",
 			title: "A fingerprint per task",
-			text: "The Demo is a small monorepo: a web app that uses a UI package, and both have a build task. Before running anything, `turbo run build` hashes each task's inputs into a short fingerprint, the task hash. The inputs are the files matched by `inputs`, the package's `package.json` and the task's settings.",
+			text: "The Demo is a small monorepo: two apps that use a UI package, and each has a build task. Before running anything, `turbo run build` hashes each task's inputs into a short fingerprint, the task hash. The inputs are the files matched by `inputs`, the package's `package.json` and the task's settings.",
 			notice:
 				"The same inputs always give the same hash. That hash is the key for everything that follows.",
 			anchor: "run-started",
@@ -104,7 +115,7 @@ const experiment: Experiment = {
 		{
 			id: "cold",
 			title: "A cold build",
-			text: 'This is the first run, so no cache holds anything under these hashes. Turborepo reports a cache miss and runs each build script for real. `dependsOn: ["^build"]` makes `ui` build first, because `web` depends on it.',
+			text: 'This is the first run, so no cache holds anything under these hashes. Turborepo reports a cache miss and runs each build script for real. `dependsOn: ["^build"]` makes `ui` build first, because both apps depend on it.',
 			anchor: "cache-miss",
 			lines: [5],
 			soFar: ["run-started", "cache-miss"],
@@ -151,6 +162,17 @@ const experiment: Experiment = {
 			lines: [6, 7],
 			soFar: ["full-turbo", "cache-hit-remote"],
 			docs: [docs.sharedCache, docs.caching],
+		},
+		{
+			id: "affected",
+			title: "Only what the change touched",
+			text: "Next, a teammate changes the button label in `web` on a branch. The CI runner builds it with `--affected`. Turborepo compares the branch with `main` and keeps the packages that changed, plus the packages that depend on them. `web` gets a new hash and rebuilds. `ui` is a cache hit, because `web` needs it. The docs app is never scheduled.",
+			notice:
+				"A task in an untouched package doesn't even become a cache hit: it never runs at all.",
+			anchor: "not-scheduled",
+			lines: [],
+			soFar: ["not-scheduled"],
+			docs: [docs.affected],
 		},
 	],
 };

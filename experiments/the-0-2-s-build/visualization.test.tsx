@@ -107,8 +107,8 @@ describe("anatomy workshop", () => {
 
 		const s = story(props);
 
-		expect(s.laptopBench.length).toBe(finished.length);
-		expect(s.laptopShelf).toBe(finished.length);
+		expect(s.laptopBench.filter(Boolean)).toHaveLength(finished.length);
+		expect(s.laptopShelf.filter(Boolean)).toHaveLength(finished.length);
 		expect(finished.length).toBeLessThan(s.tasks.length);
 	});
 
@@ -117,8 +117,8 @@ describe("anatomy workshop", () => {
 
 		const row = s.behind.find((r) => r.real === "the Remote Cache");
 
-		expect(row?.value).toBe(`${s.remoteShelf} archives`);
-		expect(s.remoteShelf).toBe(s.stored.length);
+		expect(row?.value).toBe(`${s.stored.length} archives`);
+		expect(s.remoteShelf.filter(Boolean)).toHaveLength(s.stored.length);
 	});
 
 	it("draws the second recording's own times", () => {
@@ -127,5 +127,43 @@ describe("anatomy workshop", () => {
 		const html = draw(4, secondRun);
 
 		expect(html).toContain(`${turbo?.data.ms}ms &gt;&gt;&gt; FULL TURBO`);
+	});
+
+	it("runs --affected on the CI runner and leaves out the tasks it never scheduled", () => {
+		const left = referenceTrace.events.filter((e) => e.type === "not-scheduled");
+		const finished = referenceTrace.events.filter((e) => e.type === "run-finished").at(-1);
+
+		const props = at(referenceTrace, stepAt("affected"));
+		const s = story(props);
+		const html = renderToStaticMarkup(<Workshop {...props} />);
+
+		expect(html).toContain("$ turbo run build --affected");
+		expect(html).toContain(`Tasks:    ${finished?.data.attempted} successful`);
+		expect(left.length).toBeGreaterThan(0);
+
+		for (const e of left) {
+			const i = s.tasks.findIndex((t) => t.task === e.data.task);
+			expect(s.ciBench[i]?.kind).toBe("skipped");
+			// turbo prints a task as @demo/docs:build, with ":" for "#".
+			expect(html).not.toContain(`${String(e.data.task).replace("#", ":")}: cache`);
+		}
+	});
+
+	it("labels a rebuilt box with the new hash its changed inputs gave", () => {
+		const props = at(referenceTrace, stepAt("affected"));
+		const run4 = props.trace.events.map((e) => e.type).lastIndexOf("run-started");
+		const rebuilt = props.trace.events.find((e, i) => i > run4 && e.type === "cache-miss");
+
+		const s = story(props);
+		const i = s.tasks.findIndex((t) => t.task === rebuilt?.data.task);
+
+		expect(s.ciBench[i]).toEqual({ kind: "built", hash: rebuilt?.data.hash });
+		expect(s.ciBench[i]?.hash).not.toBe(s.tasks[i]?.hash);
+	});
+
+	it("keeps no spot marked skipped before the --affected run", () => {
+		const s = story(at(referenceTrace, stepAt("remote-hit")));
+
+		expect(s.ciBench.some((spot) => spot?.kind === "skipped")).toBe(false);
 	});
 });

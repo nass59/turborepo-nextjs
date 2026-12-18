@@ -11,14 +11,23 @@ const CACHE = ["cache-miss", ...HITS];
 const END = ["run-finished", "full-turbo"];
 const str = (e: TraceEvent | undefined, key: string) => String(e?.data[key] ?? "");
 const num = (e: TraceEvent | undefined, key: string) => Number(e?.data[key] ?? 0);
+/** A task's package name, as the scene labels it: "@demo/ui#build" is "ui". */
+const nameOf = (e: TraceEvent) => str(e, "task").replace(/^@demo\/(.*)#build$/, "$1");
 
 /** One line of turbo's terminal output, as `turbo run build` prints it. */
-export type Line = { text: string; kind: "command" | "miss" | "hit" | "log" | "total" | "turbo" };
+export type Line = {
+	text: string;
+	kind: "command" | "miss" | "local" | "remote" | "log" | "total" | "turbo";
+};
+
+/** What fills one task's spot on a bench: its box (built here or from a cache), or a gap it never ran in. */
+export type Spot = { kind: "built" | "local" | "remote" | "skipped"; hash: string };
 
 /**
  * The workshop story at one Step, read from the Trace: every drawing of the workshop tells this.
- * Three runs of `turbo run build`: a cold build on the laptop, the same build again (local cache),
- * then a CI runner that never built it (remote cache). Each task's archive is a box named after its hash.
+ * Four runs of `turbo run build`: a cold build on the laptop, the same build again (local cache),
+ * a CI runner that never built it (remote cache), then that runner on a branch with `--affected`.
+ * Each task's archive is a box named after its hash.
  */
 export function story({ trace, step, vocabulary }: VisualizationProps) {
 	const { events } = trace;
@@ -26,32 +35,62 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	// O(n) in events to build, then O(1) per lookup; n is about 20 per Trace.
 	const indexOf = new Map(events.map((e, i) => [e, i]));
 	const reached = (e: TraceEvent) => (indexOf.get(e) ?? Infinity) <= step.at;
-	const runs = [1, 2, 3].map((n) => runOf(events, n, step.at));
+	const runs = [1, 2, 3, 4].map((n) => runOf(events, n, step.at));
 	const current = [...runs].reverse().find((r) => r.start !== -1 && r.start <= step.at) ?? runs[0];
-	// Every task once, with its hash: turbo knows them all before it runs anything.
-	const tasks = (runs[0]?.tasks ?? []).map((e) => ({
-		task: str(e, "task"),
-		name: str(e, "task").replace(/^@demo\/(.*)#build$/, "$1"),
-		hash: str(e, "hash"),
-	}));
-	const uploaded = new Set(
-		events.filter((e) => e.type === "artifact-uploaded" && reached(e)).map((e) => str(e, "hash")),
+	// Every task of the cold build once, with its hash: turbo knows them all before it runs anything.
+	// The tasks `--affected` leaves out go last, so their empty spot sits at the bench's open end
+	// where no box hides it; then start order, ties by name, so each task keeps its spot in any recording.
+	const leftOut = new Set(
+		events.filter((e) => e.type === "not-scheduled").map((e) => str(e, "task")),
 	);
+	const last = (e: TraceEvent) => (leftOut.has(str(e, "task")) ? 1 : 0);
+	// O(t log t) in the cold build's tasks, about 6.
+	const tasks = [...(runs[0]?.tasks ?? [])]
+		.sort((a, b) => last(a) - last(b) || a.t - b.t || str(a, "task").localeCompare(str(b, "task")))
+		.map((e) => ({
+			task: str(e, "task"),
+			name: nameOf(e),
+			hash: str(e, "hash"),
+		}));
+	const uploads = events.filter((e) => e.type === "artifact-uploaded" && reached(e));
+	const uploaded = new Set(uploads.map((e) => str(e, "hash")));
 	// A task's output is ready once its build finished, or at once on a cache hit.
 	const ready = (e: TraceEvent) =>
 		reached(e) && (e.type !== "cache-miss" || e.t + num(e, "ms") <= now);
-	// What sits on each machine's bench: the outputs ready in that machine's latest run.
-	const benchOf = (run?: Run) =>
-		(run && run.start !== -1 && run.start <= step.at ? run.tasks : [])
-			.filter(ready)
-			.map((e) => ({ hash: str(e, "hash"), kind: KIND[e.type] ?? "built" }));
+	// The tasks `--affected` left out of each run, once the run says so.
+	const skipped = events.filter((e) => e.type === "not-scheduled" && reached(e));
+	const skippedIn = new Set(skipped.map((s) => `${num(s, "run")} ${str(s, "task")}`));
+	// What sits on each machine's bench, one spot per task: the outputs ready in that machine's latest run.
+	const benchOf = (run?: Run): (Spot | undefined)[] => {
+		const started = run && run.start !== -1 && run.start <= step.at;
+		const byTask = started ? firstBy(run.tasks, (t) => str(t, "task")) : new Map();
+
+		return tasks.map(({ task }) => {
+			const e = byTask.get(task);
+
+			if (e) {
+				return ready(e) ? { hash: str(e, "hash"), kind: KIND[e.type] ?? "built" } : undefined;
+			}
+
+			const left = started && skippedIn.has(`${run.n} ${task}`);
+
+			return left ? { hash: "", kind: "skipped" } : undefined;
+		});
+	};
+
 	const startedAt = current ? (events[current.start]?.t ?? 0) : 0;
 	const cold = runs[0]?.ms ?? 0;
 	const warm = runs[1]?.ms ?? 0;
 	const ci = runs[2]?.ms ?? 0;
+	const affected = runs[3]?.ms ?? 0;
 	// What the Run Summary says the cached run saved: each hit's original task time.
 	const saved = (runs[1]?.tasks ?? []).reduce((sum, e) => sum + num(e, "saved"), 0);
 	const firstHash = tasks[0]?.hash.slice(0, 8) ?? "";
+	const coldByTask = firstBy(runs[0]?.tasks ?? [], (t) => str(t, "task"));
+	const cacheByHash = firstBy(
+		events.filter((e) => CACHE.includes(e.type)),
+		(e) => str(e, "hash"),
+	);
 
 	return {
 		// Step order, so the drawing can tell each Step's moment.
@@ -63,25 +102,42 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		firstHash,
 		building: current?.n === 1 && !current.done,
 		// `.turbo/cache` on the laptop keeps each archive as soon as its cold build finishes.
-		laptopShelf: (runs[0]?.tasks ?? []).filter(ready).length,
-		remoteShelf: uploaded.size,
-		// What the remote cache holds so far, in task order: its screen lists them.
-		stored: tasks.filter((t) => uploaded.has(t.hash)),
+		laptopShelf: tasks.map(({ task }) => {
+			const e = coldByTask.get(task);
+
+			return e !== undefined && ready(e);
+		}),
+		// The cold build's archives in the remote cache, one spot per task.
+		remoteShelf: tasks.map((t) => uploaded.has(t.hash)),
+		// What the remote cache holds so far, in upload order: its screen lists them.
+		stored: uploads.map((u) => {
+			const task = cacheByHash.get(str(u, "hash"));
+
+			return { name: task ? nameOf(task) : "", hash: str(u, "hash") };
+		}),
 		laptopBench: benchOf(current?.machine === "ci" ? runs[1] : current),
-		ciBench: benchOf(runs[2]),
+		ciBench: benchOf(current?.machine === "ci" ? current : undefined),
+		// The tasks `--affected` left out of run 4, known from the whole Trace: the figure's description names them.
+		leftOut: tasks.filter((t) => leftOut.has(t.task)).map((t) => t.name),
 		lines: terminal(events, current, reached, now),
 		cold,
 		warm,
 		saved,
 		ci,
-		behind: behindOf(tasks.length, uploaded.size, firstHash, { cold, warm, saved, ci }),
+		affected,
+		behind: behindOf(tasks, uploaded.size, firstHash, skipped.length, {
+			cold,
+			warm,
+			saved,
+			ci,
+		}),
 		// Time since the current run started: what turbo itself would report.
 		readout: `${vocabulary[events[step.at]?.type ?? ""] ?? ""} · ${ms(now - startedAt)}`,
 	};
 }
 
 /** Where each task's box came from: built here, off the local shelf, or from the remote cache. */
-const KIND: Record<string, "built" | "local" | "remote"> = {
+const KIND: Record<string, Spot["kind"]> = {
 	"cache-miss": "built",
 	"cache-hit-local": "local",
 	"cache-hit-remote": "remote",
@@ -105,6 +161,19 @@ function runOf(events: TraceEvent[], n: number, at: number) {
 	};
 }
 
+/** Each key's first item, as `.find()` would return it, in one O(n) pass. */
+function firstBy<T>(items: T[], key: (item: T) => string): Map<string, T> {
+	const map = new Map<string, T>();
+
+	for (const item of items) {
+		if (!map.has(key(item))) {
+			map.set(key(item), item);
+		}
+	}
+
+	return map;
+}
+
 /** turbo's terminal output for the current run, up to this Step, as `turbo run build` prints it. */
 function terminal(
 	events: TraceEvent[],
@@ -112,14 +181,15 @@ function terminal(
 	reached: (e: TraceEvent) => boolean,
 	now: number,
 ): Line[] {
-	const lines: Line[] = [{ text: "$ turbo run build", kind: "command" }];
+	const command = str(current ? events[current.start] : undefined, "command") || "turbo run build";
+	const lines: Line[] = [{ text: `$ ${command}`, kind: "command" }];
 
 	for (const e of (current?.tasks ?? []).filter(reached)) {
 		const hit = HITS.includes(e.type);
 		const prefix = `${str(e, "task").replace("#", ":")}:`;
 		lines.push({
 			text: `${prefix} cache ${hit ? "hit, replaying logs" : "miss, executing"} ${str(e, "hash")}`,
-			kind: hit ? "hit" : "miss",
+			kind: hit ? (e.type === "cache-hit-remote" ? "remote" : "local") : "miss",
 		});
 
 		// The build script's own output: printed when it finishes, or replayed from the archive on a hit.
@@ -150,16 +220,17 @@ function terminal(
 
 /** The Analogy, made visible: `from` is the Step where each part first matters. */
 function behindOf(
-	tasks: number,
+	tasks: { name: string }[],
 	archives: number,
 	firstHash: string,
+	skipped: number,
 	times: { cold: number; warm: number; saved: number; ci: number },
 ): Behind[] {
 	return [
 		{
 			scene: "The robot builder",
 			real: "turbo run build",
-			value: `${tasks} tasks`,
+			value: `${tasks.length} tasks`,
 			from: stepAt("fingerprint"),
 		},
 		{
@@ -197,6 +268,12 @@ function behindOf(
 			real: "a machine with no cache",
 			value: ms(times.ci),
 			from: stepAt("remote-hit"),
+		},
+		{
+			scene: "An empty spot on the bench",
+			real: "a task never scheduled",
+			value: `${skipped} of ${tasks.length} tasks`,
+			from: stepAt("affected"),
 		},
 	];
 }

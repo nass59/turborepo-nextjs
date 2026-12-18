@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseSummary, summaryEvents } from "./summary.ts";
+import { notScheduled, parseSummary, summaryEvents } from "./summary.ts";
 
 // A trimmed Run Summary, as `turbo run build --summarize` writes it.
 const task = (taskId: string, status: "HIT" | "MISS", source?: "LOCAL" | "REMOTE") => ({
@@ -39,5 +39,17 @@ describe("summaryEvents", () => {
 
 		expect(events.map((e) => e.type)).toEqual(["cache-hit-remote", "full-turbo"]);
 		expect(events.at(-1)).toMatchObject({ t: 200, data: { run: 2, ms: 60, cached: 1 } });
+	});
+});
+
+describe("notScheduled", () => {
+	it("names each task of the full build that a run left out, at the run's end", () => {
+		const events = notScheduled(["ui", "docs", "web"], ["web", "ui"], { run: 4, t: 300 });
+
+		expect(events).toEqual([{ type: "not-scheduled", t: 300, data: { task: "docs", run: 4 } }]);
+	});
+
+	it("leaves nothing out when a run scheduled every task", () => {
+		expect(notScheduled(["ui", "web"], ["web", "ui"], { run: 2, t: 0 })).toEqual([]);
 	});
 });
