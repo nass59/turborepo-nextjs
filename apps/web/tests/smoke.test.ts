@@ -196,9 +196,20 @@ describe("Navigation", () => {
 	);
 
 	it.runIf(newest)(
-		"/ says caught up once every Experiment is Finished in this browser",
+		"/ tallies each stack's Finished Experiments once the visitor has started one",
 		async () => {
-			const { page, errors } = await open("home-caught-up");
+			const tally = (page: Page) =>
+				page
+					.getByRole("region", { name: "Explore by stack" })
+					.getByText(/\d+ of \d+ Finished/)
+					.first();
+
+			// A new visitor sees no tally: "0 of 7" would mean nothing to them.
+			const fresh = await open("home-new-visitor");
+			expect(await goto(fresh.page, "/")).toBe(200);
+			expect(await tally(fresh.page).isVisible()).toBe(false);
+
+			const { page, errors } = await open("home-tallies");
 			const progress = Object.fromEntries(
 				experiments.map((e) => [e.slug, e.experiment.steps.length]),
 			);
@@ -207,13 +218,7 @@ describe("Navigation", () => {
 				JSON.stringify({ progress, bookmarks: [] }),
 			] as const);
 			expect(await goto(page, "/")).toBe(200);
-
-			// The pill shows only while some Experiment is New.
-			const pill = page.getByRole("link", { name: /New to try|You're caught up/ });
-
-			if ((await pill.count()) > 0) {
-				expect(await pill.textContent()).toContain("You're caught up");
-			}
+			await tally(page).waitFor();
 
 			const tiles = page.getByRole("region", { name: "Explore by stack" }).getByRole("link");
 
@@ -221,7 +226,7 @@ describe("Navigation", () => {
 				expect(await tile.textContent()).toMatch(/(\d+) of \1 Finished/);
 			}
 
-			expect(errors).toEqual([]);
+			expect([...fresh.errors, ...errors]).toEqual([]);
 		},
 	);
 
