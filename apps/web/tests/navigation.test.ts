@@ -1,6 +1,14 @@
+import type { Level } from "@workspace/trace";
 import { describe, expect, it } from "vite-plus/test";
 import { listExperimentLinks, listExperiments } from "@/lib/experiments";
-import { filterByLevels, filterByTags, listTags, pickNew, sortExperiments } from "@/lib/navigation";
+import {
+	filterByLevels,
+	filterByTags,
+	listTags,
+	nextExperiment,
+	pickNew,
+	sortExperiments,
+} from "@/lib/navigation";
 
 const links = listExperimentLinks();
 
@@ -33,6 +41,26 @@ describe("Navigation", () => {
 			const first = experiment.prerequisite?.experiment;
 			expect(first === undefined || (first !== slug && slugs.has(first)), slug).toBe(true);
 		}
+	});
+
+	it("offers next the Experiment that builds on this one, else the next by Level", () => {
+		const e = (slug: string, level: Level, date: string, experiment?: string) => ({
+			slug,
+			level,
+			shipped: { date },
+			prerequisite: experiment ? { text: "", experiment } : undefined,
+		});
+		const all = [
+			e("adv", "Advanced", "2025-01-01", "mid"),
+			e("mid", "Intermediate", "2025-06-01"),
+			e("fun-new", "Fundamentals", "2025-09-01"),
+			e("fun-old", "Fundamentals", "2025-01-01"),
+		];
+		expect(nextExperiment("mid", all)?.slug).toBe("adv");
+		expect(nextExperiment("fun-old", all)?.slug).toBe("fun-new");
+		expect(nextExperiment("fun-new", all)?.slug).toBe("mid");
+		expect(nextExperiment("adv", all)?.slug).toBe("fun-old");
+		expect(nextExperiment("mid", [e("mid", "Intermediate", "2025-06-01")])).toBeUndefined();
 	});
 
 	it("keeps the Experiments at the chosen Levels, all of them with none chosen", () => {

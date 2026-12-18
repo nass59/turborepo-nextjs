@@ -8,6 +8,7 @@ export const LIMITS = {
 	titleWords: 6,
 	captionWords: 60,
 	newTerms: 3,
+	takeawayWords: 30,
 };
 
 /** Splits prose into sentences: a `.`, `!` or `?` followed by a space ends one. */
@@ -104,5 +105,32 @@ export function writingProblems(experiment: Experiment): string[] {
 		}
 	});
 
+	problems.push(...takeawayProblems(experiment.takeaway));
+
 	return problems;
+}
+
+/** A Takeaway needs both lines, each with words and a Source, and each short enough to read in one go. */
+export function takeawayProblems(takeaway: Experiment["takeaway"] | undefined): string[] {
+	if (!takeaway) {
+		return ["Takeaway is missing: add `takeaway: { useWhen, notWhen }` under the last Step"];
+	}
+
+	return (["useWhen", "notWhen"] as const).flatMap((key) => {
+		const line = takeaway[key];
+		const where = `Takeaway ${key}`;
+
+		if (!line?.text.trim() || !line.source?.url) {
+			return [`${where}: needs text and a Source`];
+		}
+
+		const count = words(line.text);
+
+		return [
+			...(count > LIMITS.takeawayWords
+				? [`${where}: has ${count} words, keep it to ${LIMITS.takeawayWords}`]
+				: []),
+			...longSentences(where, line.text),
+		];
+	});
 }

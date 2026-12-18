@@ -60,6 +60,15 @@ export type Level = (typeof LEVELS)[number];
 /** CONTEXT.md: Prerequisite, shown as "Before you start". `experiment` is the slug of one to play first. */
 export type Prerequisite = { text: string; experiment?: string };
 
+/** One Takeaway line, ending with the Source that backs it. */
+export type TakeawayLine = { text: string; source: Source };
+
+/**
+ * CONTEXT.md: Takeaway. Two lines under the last Step: when to use what it shows, and what to reach for
+ * instead when not. `notWhen` names the alternative, not only a warning. It belongs to no Trace event.
+ */
+export type Takeaway = { useWhen: TakeawayLine; notWhen: TakeawayLine };
+
 export type Experiment = {
 	title: string;
 	summary: string;
@@ -78,6 +87,7 @@ export type Experiment = {
 	code: string;
 	analogy: Analogy;
 	steps: Step[];
+	takeaway: Takeaway;
 	/**
 	 * The event type that starts a run, when one Trace holds several runs: "So far" times then count
 	 * from the start of each value's own run instead of from the start of the recording.

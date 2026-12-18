@@ -1,4 +1,4 @@
-import type { Level, Shipped } from "@workspace/trace";
+import { type Level, LEVELS, type Shipped } from "@workspace/trace";
 import type { StaticImageData } from "next/image";
 
 /** What the sidebar and search need to know about an Experiment: plain data, safe to send to the client. */
@@ -82,4 +82,32 @@ export const pickNew = <T extends { title: string; shipped: Shipped }>(
 	const fresh = all.filter((e) => e.isNew);
 
 	return fresh.length >= min ? fresh : all.slice(0, min);
+};
+
+type Course = {
+	slug: string;
+	level: Level;
+	shipped: Shipped;
+	prerequisite?: { experiment?: string };
+};
+
+/**
+ * The Experiment to offer after this one: one that builds on it (names it as its Prerequisite), else
+ * the next one by Level, then oldest Shipped first, back to the start after the last. O(n log n).
+ */
+export const nextExperiment = <T extends Course>(slug: string, experiments: T[]): T | undefined => {
+	const buildsOn = experiments.find((e) => e.prerequisite?.experiment === slug);
+
+	if (buildsOn) {
+		return buildsOn;
+	}
+
+	const course = [...experiments].sort(
+		(a, b) =>
+			LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) ||
+			a.shipped.date.localeCompare(b.shipped.date),
+	);
+	const next = course[(course.findIndex((e) => e.slug === slug) + 1) % course.length];
+
+	return next?.slug === slug ? undefined : next;
 };

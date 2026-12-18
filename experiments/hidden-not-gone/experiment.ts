@@ -142,6 +142,22 @@ const experiment: Experiment = {
 			docs: [docs.preserving],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Keep it for pages a visitor comes back to mid-task, like a multi-step form or a settings panel.",
+			source: {
+				title: "Preserving UI state",
+				url: "https://nextjs.org/docs/app/guides/preserving-ui-state",
+			},
+		},
+		notWhen: {
+			text: "When each visit should start fresh, like a new transaction, reset that state in a `useLayoutEffect` cleanup.",
+			source: {
+				title: "Preserving UI state",
+				url: "https://nextjs.org/docs/app/guides/preserving-ui-state",
+			},
+		},
+	},
 };
 
 export default experiment;

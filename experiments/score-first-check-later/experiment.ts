@@ -123,6 +123,19 @@ const experiment: Experiment = {
 			docs: [docs.errorRecovery, docs.temporary],
 		},
 	],
+	takeaway: {
+		useWhen: {
+			text: "Use `useOptimistic` when the screen should change at once while a Server Action checks the change.",
+			source: { title: "useOptimistic", url: "https://react.dev/reference/react/useOptimistic" },
+		},
+		notWhen: {
+			text: "When showing a change the server may refuse would mislead, like a payment, show a pending state with `useActionState` until it answers.",
+			source: {
+				title: "Showing a pending state",
+				url: "https://nextjs.org/docs/app/getting-started/mutating-data#showing-a-pending-state",
+			},
+		},
+	},
 };
 
 export default experiment;

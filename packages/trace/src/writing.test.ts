@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { Experiment, Step } from "./index.ts";
-import { captionProblems, sentences, terms, words, writingProblems } from "./writing.ts";
+import {
+	captionProblems,
+	sentences,
+	takeawayProblems,
+	terms,
+	words,
+	writingProblems,
+} from "./writing.ts";
 
 const step = (overrides: Partial<Step>): Step => ({
 	id: "request",
@@ -25,6 +32,16 @@ const experiment = (steps: Step[], intro = "One short intro."): Experiment => ({
 	code: "page.tsx",
 	analogy: { place: "bakery", cast: [], mapping: {} },
 	steps,
+	takeaway: {
+		useWhen: {
+			text: "Use it when it helps.",
+			source: { title: "Docs", url: "https://example.com" },
+		},
+		notWhen: {
+			text: "When not, use the other one.",
+			source: { title: "Docs", url: "https://example.com" },
+		},
+	},
 });
 
 const many = (n: number) => Array.from({ length: n }, () => "word").join(" ");
@@ -109,5 +126,26 @@ describe("captionProblems", () => {
 			`Caption: a sentence has 31 words, keep it to 25: "${many(31)}."`,
 			"Caption has 62 words, keep it to 60",
 		]);
+	});
+});
+
+describe("takeawayProblems", () => {
+	const source = { title: "Docs", url: "https://example.com" };
+
+	it("fails a missing Takeaway, or a line with no text", () => {
+		expect(takeawayProblems(undefined)).toHaveLength(1);
+		expect(
+			takeawayProblems({
+				useWhen: { text: " ", source },
+				notWhen: { text: "Use a queue.", source },
+			}),
+		).toEqual(["Takeaway useWhen: needs text and a Source"]);
+	});
+
+	it("fails a line over the word limit", () => {
+		const long = `${Array.from({ length: 20 }, () => "word").join(" ")}. ${Array.from({ length: 15 }, () => "word").join(" ")}.`;
+		expect(
+			takeawayProblems({ useWhen: { text: "Use it.", source }, notWhen: { text: long, source } }),
+		).toEqual(["Takeaway notWhen: has 35 words, keep it to 30"]);
 	});
 });
