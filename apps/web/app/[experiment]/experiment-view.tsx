@@ -20,6 +20,7 @@ import {
 	ArrowLeft,
 	ArrowRight,
 	ArrowUpRight,
+	History,
 	Bookmark,
 	Check,
 	Lightbulb,
@@ -414,9 +415,22 @@ export function ExperimentView(props: Props) {
 								</ul>
 							</section>
 							<section className="space-y-2">
-								<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
-									Tested on
-								</h2>
+								<div className="flex items-center justify-between gap-4">
+									<h2 className="font-semibold text-muted-foreground text-xs uppercase tracking-widest">
+										Tested on
+									</h2>
+									{/* Every Retest is a merged PR that rewrites the Reference Trace, so its file history is the trail. */}
+									<a
+										className={cn(
+											buttonVariants({ size: "sm", variant: "outline" }),
+											"no-underline",
+										)}
+										href={`${siteConfig.links.github}/commits/main/experiments/${slug}/reference-trace.json`}
+									>
+										<History aria-hidden data-icon="inline-start" />
+										Retest history
+									</a>
+								</div>
 								<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
 									{Object.entries(testedOn).map(([name, version]) => (
 										<div className="contents" key={name}>
