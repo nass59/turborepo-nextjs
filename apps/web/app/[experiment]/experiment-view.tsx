@@ -276,15 +276,13 @@ export function ExperimentView(props: Props) {
 						</p>
 						{prerequisite && (
 							<p className="text-muted-foreground text-xs leading-relaxed">
-								Before you start: <Inline text={prerequisite.text} />
+								<span className="font-semibold text-foreground">Before you start:</span>{" "}
+								<Inline text={prerequisite.text} />
 								{prerequisite.playFirst && (
 									<>
 										{" "}
 										Play{" "}
-										<Link
-											className="font-semibold text-foreground"
-											href={`/${prerequisite.playFirst.slug}/1`}
-										>
+										<Link className="text-foreground" href={`/${prerequisite.playFirst.slug}/1`}>
 											{prerequisite.playFirst.title}
 										</Link>{" "}
 										first.
