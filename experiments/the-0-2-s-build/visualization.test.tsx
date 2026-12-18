@@ -144,7 +144,8 @@ describe("anatomy workshop", () => {
 		for (const e of left) {
 			const i = s.tasks.findIndex((t) => t.task === e.data.task);
 			expect(s.ciBench[i]?.kind).toBe("skipped");
-			expect(html).not.toContain(`${e.data.task}: cache`);
+			// turbo prints a task as @demo/docs:build, with ":" for "#".
+			expect(html).not.toContain(`${String(e.data.task).replace("#", ":")}: cache`);
 		}
 	});
 

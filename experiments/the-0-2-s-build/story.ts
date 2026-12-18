@@ -44,6 +44,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		events.filter((e) => e.type === "not-scheduled").map((e) => str(e, "task")),
 	);
 	const last = (e: TraceEvent) => (leftOut.has(str(e, "task")) ? 1 : 0);
+	// O(t log t) in the cold build's tasks, about 6.
 	const tasks = [...(runs[0]?.tasks ?? [])]
 		.sort((a, b) => last(a) - last(b) || a.t - b.t || str(a, "task").localeCompare(str(b, "task")))
 		.map((e) => ({
@@ -58,19 +59,20 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		reached(e) && (e.type !== "cache-miss" || e.t + num(e, "ms") <= now);
 	// The tasks `--affected` left out of each run, once the run says so.
 	const skipped = events.filter((e) => e.type === "not-scheduled" && reached(e));
+	const skippedIn = new Set(skipped.map((s) => `${num(s, "run")} ${str(s, "task")}`));
 	// What sits on each machine's bench, one spot per task: the outputs ready in that machine's latest run.
 	const benchOf = (run?: Run): (Spot | undefined)[] => {
 		const started = run && run.start !== -1 && run.start <= step.at;
+		const byTask = started ? firstBy(run.tasks, (t) => str(t, "task")) : new Map();
 
 		return tasks.map(({ task }) => {
-			const e = started ? run.tasks.find((t) => str(t, "task") === task) : undefined;
+			const e = byTask.get(task);
 
 			if (e) {
 				return ready(e) ? { hash: str(e, "hash"), kind: KIND[e.type] ?? "built" } : undefined;
 			}
 
-			const left =
-				started && skipped.some((s) => str(s, "task") === task && num(s, "run") === run.n);
+			const left = started && skippedIn.has(`${run.n} ${task}`);
 
 			return left ? { hash: "", kind: "skipped" } : undefined;
 		});
@@ -84,6 +86,11 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 	// What the Run Summary says the cached run saved: each hit's original task time.
 	const saved = (runs[1]?.tasks ?? []).reduce((sum, e) => sum + num(e, "saved"), 0);
 	const firstHash = tasks[0]?.hash.slice(0, 8) ?? "";
+	const coldByTask = firstBy(runs[0]?.tasks ?? [], (t) => str(t, "task"));
+	const cacheByHash = firstBy(
+		events.filter((e) => CACHE.includes(e.type)),
+		(e) => str(e, "hash"),
+	);
 
 	return {
 		// Step order, so the drawing can tell each Step's moment.
@@ -96,7 +103,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		building: current?.n === 1 && !current.done,
 		// `.turbo/cache` on the laptop keeps each archive as soon as its cold build finishes.
 		laptopShelf: tasks.map(({ task }) => {
-			const e = runs[0]?.tasks.find((t) => str(t, "task") === task);
+			const e = coldByTask.get(task);
 
 			return e !== undefined && ready(e);
 		}),
@@ -104,7 +111,7 @@ export function story({ trace, step, vocabulary }: VisualizationProps) {
 		remoteShelf: tasks.map((t) => uploaded.has(t.hash)),
 		// What the remote cache holds so far, in upload order: its screen lists them.
 		stored: uploads.map((u) => {
-			const task = events.find((e) => CACHE.includes(e.type) && str(e, "hash") === str(u, "hash"));
+			const task = cacheByHash.get(str(u, "hash"));
 
 			return { name: task ? nameOf(task) : "", hash: str(u, "hash") };
 		}),
@@ -152,6 +159,19 @@ function runOf(events: TraceEvent[], n: number, at: number) {
 		done: endAt !== -1 && endAt <= at,
 		tasks: events.filter((e, i) => i > start && i < endAt && CACHE.includes(e.type)),
 	};
+}
+
+/** Each key's first item, as `.find()` would return it, in one O(n) pass. */
+function firstBy<T>(items: T[], key: (item: T) => string): Map<string, T> {
+	const map = new Map<string, T>();
+
+	for (const item of items) {
+		if (!map.has(key(item))) {
+			map.set(key(item), item);
+		}
+	}
+
+	return map;
 }
 
 /** turbo's terminal output for the current run, up to this Step, as `turbo run build` prints it. */
