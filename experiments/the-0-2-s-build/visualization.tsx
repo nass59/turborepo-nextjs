@@ -4,9 +4,11 @@ import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
 import { Key, Say } from "@workspace/design-system/components/scene-text";
+import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
 import { type Line, ms, type Spot, stepAt, story } from "./story";
+import TaskTable from "./task-table";
 
 // World units: x along the workshop, y toward the viewer, z up. Built once at module load.
 const W = 600;
@@ -433,12 +435,29 @@ function Clock({ run, ms: took, done }: { run: number; ms: number; done: boolean
 	);
 }
 
+// The tints serve both views, so the wrapper renders them once.
+const tints = (
+	<style href="anatomy-iso-workshop" precedence="default">
+		{k.ISO_CSS + TINT_CSS}
+	</style>
+);
+
+/** Two views of the same Step and Trace, one at a time: the Analogy (the workshop) and the Technical view (a table of every task in every run). */
+export default function Visualization(props: VisualizationProps) {
+	return (
+		<div className="iso w-full">
+			{tints}
+			<ViewSwitch analogy={<Workshop {...props} />} technical={<TaskTable {...props} />} />
+		</div>
+	);
+}
+
 /**
  * A workshop with two machines and a remote cache between them. The laptop builds each task once and
  * shelves its output as a box named after the task hash; the next run takes the box off the shelf.
  * The CI runner has an empty shelf, so it fetches the same boxes from the remote cache.
  */
-export default function Workshop(props: VisualizationProps) {
+function Workshop(props: VisualizationProps) {
 	const {
 		stage,
 		run,
@@ -463,9 +482,6 @@ export default function Workshop(props: VisualizationProps) {
 
 	return (
 		<figure className="iso flex w-full max-w-[80rem] flex-col items-center gap-4">
-			<style href="anatomy-iso-workshop" precedence="default">
-				{k.ISO_CSS + TINT_CSS}
-			</style>
 			<div className="iso-plate w-full">
 				<div aria-hidden="true" className="iso-plate-corners">
 					<span className="iso-plate-corner" data-corner="fig">
