@@ -2,6 +2,7 @@ import { parseTrace, resolveSteps } from "@workspace/trace";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import experiment from "./experiment.ts";
+import secondRun from "./fixtures/second-run.json" with { type: "json" };
 import referenceTrace from "./reference-trace.json" with { type: "json" };
 import { ms } from "./story.ts";
 import Swimlane from "./swimlane.tsx";
@@ -35,6 +36,14 @@ describe("after() swimlane", () => {
 		expect(svg).toContain(ms(t("response-received")));
 		expect(svg).toContain(ms(t("visit-counted")));
 		expect(svg).toContain(ms(t("email-sent")));
+	});
+
+	it("draws the second recording's own chore times", () => {
+		const svg = draw(secondRun);
+		const at = (type: string) => secondRun.events.find((e) => e.type === type)?.t ?? Number.NaN;
+		expect(svg).toContain(ms(at("visit-counted")));
+		expect(svg).toContain(ms(at("email-sent")));
+		expect(svg).not.toContain(ms(t("email-sent")));
 	});
 
 	it("draws a slower email further right on the same axis", () => {
