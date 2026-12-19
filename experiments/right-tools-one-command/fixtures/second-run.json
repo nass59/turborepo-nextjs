@@ -1,0 +1,117 @@
+{
+	"testedOn": {
+		"turbo": "2.11.15"
+	},
+	"events": [
+		{
+			"type": "clone-opened",
+			"t": 0,
+			"data": {
+				"host": {
+					"node": "v26.15.0",
+					"pnpm": "10.34.9"
+				},
+				"pins": [
+					{
+						"name": "node",
+						"file": ".nvmrc",
+						"request": "24"
+					},
+					{
+						"name": "pnpm",
+						"file": "package.json",
+						"request": "pnpm@10.18.0"
+					}
+				]
+			}
+		},
+		{
+			"type": "run-stopped",
+			"t": 38,
+			"data": {
+				"command": "turbo run build",
+				"ms": 34,
+				"message": "managed setup validation failed: managed tools have no matching trusted setup record; run turbo setup to repair the installation (turbo.lock is unchanged)"
+			}
+		},
+		{
+			"type": "plan-read",
+			"t": 75,
+			"data": {
+				"command": "turbo setup --plan",
+				"ms": 37,
+				"platform": "linux-x64-gnu",
+				"tools": [
+					{
+						"name": "node",
+						"version": "24.24.0",
+						"file": ".nvmrc",
+						"request": "24",
+						"url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz",
+						"sha256": "dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937",
+						"platforms": 6
+					},
+					{
+						"name": "pnpm",
+						"version": "10.18.0",
+						"file": "package.json",
+						"request": "pnpm@10.18.0",
+						"url": "https://registry.npmjs.org/pnpm/-/pnpm-10.18.0.tgz",
+						"sha256": "3967a3efe2909df305fec4b833a304dfca17c380b6bb77672f4dac4f2cdd3788",
+						"platforms": 1
+					}
+				]
+			}
+		},
+		{
+			"type": "tools-installed",
+			"t": 2135,
+			"data": {
+				"tools": ["node 24.24.0", "pnpm 10.18.0"]
+			}
+		},
+		{
+			"type": "deps-installed",
+			"t": 2491,
+			"data": {
+				"command": "pnpm install --frozen-lockfile",
+				"ms": 400,
+				"pnpm": "10.18.0",
+				"packages": 1
+			}
+		},
+		{
+			"type": "setup-ready",
+			"t": 2491,
+			"data": {
+				"command": "turbo setup",
+				"ms": 2400,
+				"storeBytes": 219489838
+			}
+		},
+		{
+			"type": "build-passed",
+			"t": 2809,
+			"data": {
+				"command": "turbo run build",
+				"ms": 283,
+				"task": "@demo/web#build",
+				"hash": "c0a8844214a2e293",
+				"taskMs": 227,
+				"tools": "d93a614ae50f79a870f36a3e9e20adb216b273bbc868ed256a8167c9b3b584ec",
+				"log": "built with node v24.24.0 and pnpm 10.18.0"
+			}
+		},
+		{
+			"type": "tools-reused",
+			"t": 3130,
+			"data": {
+				"command": "turbo setup",
+				"tools": ["node 24.24.0", "pnpm 10.18.0"],
+				"ms": 300,
+				"depsMs": 300,
+				"storeBytes": 219490587
+			}
+		}
+	]
+}

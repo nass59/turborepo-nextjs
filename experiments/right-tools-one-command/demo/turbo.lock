@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 0,
+  "tools": {
+    "node": {
+      "adapter": "node",
+      "version": "24.24.0",
+      "declarations": [
+        {
+          "file": ".nvmrc",
+          "request": "24"
+        }
+      ],
+      "options": {
+        "bundled-npm": [
+          "11.21.3"
+        ]
+      },
+      "installation": {
+        "kind": "managed",
+        "artifacts": {
+          "macos-x64": {
+            "distribution": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz",
+              "sha256": "584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272",
+              "format": "tar-gz",
+              "rootPrefix": "node-v24.24.0-darwin-x64",
+              "executables": {
+                "node": "bin/node",
+                "npm": "bin/npm",
+                "npx": "bin/npx"
+              }
+            }
+          },
+          "macos-arm64": {
+            "distribution": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz",
+              "sha256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14",
+              "format": "tar-gz",
+              "rootPrefix": "node-v24.24.0-darwin-arm64",
+              "executables": {
+                "node": "bin/node",
+                "npm": "bin/npm",
+                "npx": "bin/npx"
+              }
+            }
+          },
+          "linux-x64-gnu": {
+            "distribution": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz",
+              "sha256": "dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937",
+              "format": "tar-gz",
+              "rootPrefix": "node-v24.24.0-linux-x64",
+              "executables": {
+                "node": "bin/node",
+                "npm": "bin/npm",
+                "npx": "bin/npx"
+              }
+            }
+          },
+          "linux-arm64-gnu": {
+            "distribution": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.gz",
+              "sha256": "b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8",
+              "format": "tar-gz",
+              "rootPrefix": "node-v24.24.0-linux-arm64",
+              "executables": {
+                "node": "bin/node",
+                "npm": "bin/npm",
+                "npx": "bin/npx"
+              }
+            }
+          },
+          "windows-x64": {
+            "distribution": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
+              "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc",
+              "format": "zip",
+              "rootPrefix": "node-v24.24.0-win-x64",
+              "executables": {
+                "node": "node.exe",
+                "npm": "npm.cmd",
+                "npx": "npx.cmd"
+              }
+            }
+          },
+          "windows-arm64": {
+            "distribution": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-arm64.zip",
+              "sha256": "e182bd1026a6811c5ef22d8380dcc0bbb78006f752ee911f830f9b418e0da22f",
+              "format": "zip",
+              "rootPrefix": "node-v24.24.0-win-arm64",
+              "executables": {
+                "node": "node.exe",
+                "npm": "npm.cmd",
+                "npx": "npx.cmd"
+              }
+            }
+          }
+        }
+      }
+    },
+    "pnpm": {
+      "adapter": "pnpm",
+      "version": "10.18.0",
+      "declarations": [
+        {
+          "file": "package.json",
+          "field": "/packageManager",
+          "request": "pnpm@10.18.0"
+        }
+      ],
+      "installation": {
+        "kind": "managed",
+        "artifacts": {
+          "any": {
+            "package": {
+              "url": "https://registry.npmjs.org/pnpm/-/pnpm-10.18.0.tgz",
+              "sha256": "3967a3efe2909df305fec4b833a304dfca17c380b6bb77672f4dac4f2cdd3788",
+              "format": "tar-gz",
+              "rootPrefix": "package",
+              "executables": {
+                "pnpm": "bin/pnpm.cjs",
+                "pnpx": "bin/pnpx.cjs"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
