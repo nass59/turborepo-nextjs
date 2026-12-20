@@ -3,6 +3,9 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
+	"exports": {
+		".": "./src/report.ts"
+	},
 	"scripts": {
 		"report": "node src/report-cli.ts",
 		"test": "vp test",

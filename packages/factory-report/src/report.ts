@@ -19,10 +19,35 @@ export type Draft = {
 	body: string;
 };
 
-/** One run of the Retest workflow; `conclusion` is empty while it runs. */
-export type RetestRun = { createdAt: string; conclusion: string };
+/** One workflow run; `conclusion` is empty while it runs. */
+export type Run = { createdAt: string; conclusion: string };
 
-export type Facts = { sources: SourceIssue[]; drafts: Draft[]; retests: RetestRun[] };
+/** `ci` holds the recent runs of CI on main, `retests` those of the Retest workflow. */
+export type Facts = { sources: SourceIssue[]; drafts: Draft[]; retests: Run[]; ci: Run[] };
+
+/** What a queue shows on the floor: up to `QUEUE_CRATES` crates, then a `+more` tag. */
+export type Queue = { total: number; crates: number; more: number };
+
+/** A room's status lamp: the last finished run passed, failed, or there is none to show. */
+export type Lamp = "green" | "red" | "off";
+
+/** The factory right now, as the /factory floor draws it and the weekly report counts it. */
+export type FloorState = {
+	/** Sources opened since midnight UTC: crates arriving on Intake's belt. */
+	newToday: Queue;
+	/** Sources waiting for a triage proposal. */
+	triage: Queue;
+	/** Proposals waiting for the maintainer to confirm. */
+	toConfirm: number;
+	/** Confirmed Sources waiting for a draft. */
+	draft: Queue;
+	/** Draft pull requests waiting for the maintainer to merge. */
+	toMerge: number;
+	ci: Lamp;
+	retest: { lamp: Lamp; at: string | null };
+};
+
+export const QUEUE_CRATES = 5;
 
 export const marker = "<!-- factory-report -->";
 
@@ -43,7 +68,7 @@ export function buildReport(facts: Facts, now: Date): string {
 		return t > end - week && t <= end;
 	};
 
-	const queues = queueSizes(facts);
+	const floor = floorState(facts, now);
 	const merged = facts.drafts.filter((d) => inWeek(d.mergedAt));
 	const closedUnmerged = facts.drafts.filter((d) => d.mergedAt === null && inWeek(d.closedAt));
 	const stops = facts.sources
@@ -57,10 +82,10 @@ export function buildReport(facts: Facts, now: Date): string {
 
 	const rows: [string, string][] = [
 		["**Queues now**", ""],
-		["Sources waiting for a triage proposal", `${queues.untriaged}`],
-		["Proposals waiting for you to confirm", `${queues.proposed}`],
-		["Confirmed Sources waiting for a draft", `${queues.toDraft}`],
-		["Drafts waiting for your review", `${queues.openDrafts}`],
+		["Sources waiting for a triage proposal", `${floor.triage.total}`],
+		["Proposals waiting for you to confirm", `${floor.toConfirm}`],
+		["Confirmed Sources waiting for a draft", `${floor.draft.total}`],
+		["Drafts waiting for your review", `${floor.toMerge}`],
 		["**Last 7 days**", ""],
 		["Sources in", `${facts.sources.filter((s) => inWeek(s.createdAt)).length}`],
 		["Drafts opened", `${facts.drafts.filter((d) => inWeek(d.createdAt)).length}`],
@@ -111,16 +136,56 @@ function weekEnd(now: Date): number {
 	return end.getTime();
 }
 
-function queueSizes(facts: Facts) {
+/**
+ * What waits at each Station now, and how the last CI and Retest runs ended. The weekly report and the
+ * /factory page both read their queues here, so the two never disagree. O(n) in issues, drafts and runs.
+ */
+export function floorState(facts: Facts, now: Date): FloorState {
 	const open = facts.sources.filter((s) => s.open);
 	const has = (s: SourceIssue, label: string) => s.labels.includes(label);
+	const midnight = new Date(now).setUTCHours(0, 0, 0, 0);
+	const retest = lastFinished(facts.retests);
 
 	return {
-		untriaged: open.filter((s) => has(s, "needs-triage") && !has(s, "triage-proposed")).length,
-		proposed: open.filter((s) => has(s, "needs-triage") && has(s, "triage-proposed")).length,
-		toDraft: open.filter((s) => has(s, "ready-for-agent") && !lastIsDraftComment(s)).length,
-		openDrafts: facts.drafts.filter((d) => d.closedAt === null).length,
+		newToday: queue(facts.sources.filter((s) => Date.parse(s.createdAt) >= midnight).length),
+		triage: queue(open.filter((s) => has(s, "needs-triage") && !has(s, "triage-proposed")).length),
+		toConfirm: open.filter((s) => has(s, "needs-triage") && has(s, "triage-proposed")).length,
+		draft: queue(open.filter((s) => has(s, "ready-for-agent") && !lastIsDraftComment(s)).length),
+		toMerge: facts.drafts.filter((d) => d.closedAt === null).length,
+		ci: lampOf(lastFinished(facts.ci)),
+		retest: { lamp: lampOf(retest), at: retest?.createdAt ?? null },
 	};
+}
+
+function queue(total: number): Queue {
+	return {
+		total,
+		crates: Math.min(total, QUEUE_CRATES),
+		more: Math.max(total - QUEUE_CRATES, 0),
+	};
+}
+
+/** The newest run that passed or failed: one still running or cancelled says nothing. */
+function lastFinished(runs: Run[]): Run | undefined {
+	let last: Run | undefined;
+
+	for (const run of runs) {
+		const decided = run.conclusion === "success" || run.conclusion === "failure";
+
+		if (decided && (!last || Date.parse(run.createdAt) > Date.parse(last.createdAt))) {
+			last = run;
+		}
+	}
+
+	return last;
+}
+
+function lampOf(run: Run | undefined): Lamp {
+	if (!run) {
+		return "off";
+	}
+
+	return run.conclusion === "success" ? "green" : "red";
 }
 
 /** Kept: the triage label the maintainer set is the one the agent proposed. */

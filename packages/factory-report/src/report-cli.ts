@@ -54,11 +54,21 @@ const drafts = read(
 		"--raw-field=query=query($q: String!) { search(query: $q, type: ISSUE, first: 100) { nodes { ... on PullRequest { createdAt mergedAt closedAt body commits { totalCount } } } } }",
 	],
 );
-const retests = read(z.array(z.object({ createdAt: date, conclusion: z.string() })), [
+const runs = z.array(z.object({ createdAt: date, conclusion: z.string() }));
+const retests = read(runs, [
 	"run",
 	"list",
 	"--workflow=retest.yml",
 	"--limit=100",
+	"--json=createdAt,conclusion",
+]);
+// A few, not one: the newest may still run or be cancelled, and the lamp needs one that finished.
+const ci = read(runs, [
+	"run",
+	"list",
+	"--workflow=ci.yml",
+	"--branch=main",
+	"--limit=20",
 	"--json=createdAt,conclusion",
 ]);
 
@@ -76,6 +86,7 @@ const report = buildReport(
 			})),
 		drafts: drafts.map((d) => ({ ...d, commits: d.commits.totalCount })),
 		retests,
+		ci,
 	},
 	now,
 );

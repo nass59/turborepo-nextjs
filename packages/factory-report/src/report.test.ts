@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { buildReport, type Draft, type Facts, type SourceIssue } from "./report.ts";
+import { buildReport, type Draft, type Facts, floorState, type SourceIssue } from "./report.ts";
 
 const now = new Date("2026-12-14T08:00:00Z");
 const daysAgo = (n: number) => new Date(now.getTime() - n * 24 * 60 * 60 * 1000).toISOString();
@@ -26,7 +26,7 @@ const proposal = (label: string) => ({
 });
 const row = (report: string, name: string) =>
 	report.split("\n").find((line) => line.startsWith(`| ${name}`));
-const empty: Facts = { sources: [], drafts: [], retests: [] };
+const empty: Facts = { sources: [], drafts: [], retests: [], ci: [] };
 
 describe("factory report", () => {
 	it("counts what waits at each station now", () => {
@@ -178,5 +178,89 @@ describe("factory report", () => {
 
 		expect(row(report, "First-pass yield")).toContain("none yet");
 		expect(row(report, "Lead time")).toContain("none merged yet");
+	});
+});
+
+describe("floor state", () => {
+	const midday = new Date("2026-12-14T12:00:00Z");
+
+	it("shows empty queues and dark lamps when nothing happened", () => {
+		const floor = floorState(empty, midday);
+
+		expect(floor).toEqual({
+			newToday: { total: 0, crates: 0, more: 0 },
+			triage: { total: 0, crates: 0, more: 0 },
+			toConfirm: 0,
+			draft: { total: 0, crates: 0, more: 0 },
+			toMerge: 0,
+			ci: "off",
+			retest: { lamp: "off", at: null },
+		});
+	});
+
+	it("queues five crates at the door and tags the rest", () => {
+		const facts: Facts = { ...empty, sources: Array.from({ length: 8 }, () => source()) };
+
+		const floor = floorState(facts, midday);
+
+		expect(floor.triage).toEqual({ total: 8, crates: 5, more: 3 });
+	});
+
+	it("puts on Intake's belt only the Sources opened since midnight UTC", () => {
+		const facts: Facts = {
+			...empty,
+			sources: [
+				source({ createdAt: "2026-12-14T00:00:00Z" }),
+				source({ createdAt: "2026-12-14T06:01:00Z", open: false }),
+				source({ createdAt: "2026-12-13T23:59:59Z" }),
+			],
+		};
+
+		const floor = floorState(facts, midday);
+
+		expect(floor.newToday.total).toBe(2);
+	});
+
+	it("lights CI red when its last finished run failed", () => {
+		const facts: Facts = {
+			...empty,
+			ci: [
+				{ createdAt: "2026-12-14T11:00:00Z", conclusion: "" },
+				{ createdAt: "2026-12-14T10:00:00Z", conclusion: "cancelled" },
+				{ createdAt: "2026-12-14T09:00:00Z", conclusion: "failure" },
+				{ createdAt: "2026-12-13T09:00:00Z", conclusion: "success" },
+			],
+		};
+
+		const floor = floorState(facts, midday);
+
+		expect(floor.ci).toBe("red");
+	});
+
+	it("lights Retest from its newest finished run and keeps that run's time", () => {
+		const facts: Facts = {
+			...empty,
+			retests: [
+				{ createdAt: "2026-12-13T05:00:00Z", conclusion: "failure" },
+				{ createdAt: "2026-12-14T05:02:00Z", conclusion: "success" },
+			],
+		};
+
+		const floor = floorState(facts, midday);
+
+		expect(floor.retest).toEqual({ lamp: "green", at: "2026-12-14T05:02:00Z" });
+	});
+
+	it("counts what waits for the maintainer: proposals to confirm and drafts to merge", () => {
+		const facts: Facts = {
+			...empty,
+			sources: [source({ labels: ["needs-triage", "triage-proposed"] })],
+			drafts: [draft(), draft({ closedAt: daysAgo(1) })],
+		};
+
+		const floor = floorState(facts, midday);
+
+		expect(floor.toConfirm).toBe(1);
+		expect(floor.toMerge).toBe(1);
 	});
 });
