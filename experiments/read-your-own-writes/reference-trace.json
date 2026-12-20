@@ -1,70 +1,70 @@
 {
 	"testedOn": {
-		"next": "16.5.2"
+		"next": "16.5.3"
 	},
 	"events": [
 		{
 			"type": "board-read",
-			"t": 10.7,
+			"t": 8.2,
 			"data": {
-				"ms": 10.6,
+				"ms": 8.1,
 				"chess": ["Ada", "Linus", "Ines A."],
 				"drama": ["Grace", "Alan", "Ines A."]
 			}
 		},
 		{
 			"type": "chess-sent",
-			"t": 10.7,
+			"t": 8.2,
 			"data": {
-				"name": "Yuki N."
+				"name": "Kofi M."
 			}
 		},
 		{
 			"type": "chess-answered",
-			"t": 15.6,
+			"t": 11.9,
 			"data": {
-				"ms": 4.9,
+				"ms": 3.7,
 				"rendered": false
 			}
 		},
 		{
 			"type": "stale-read",
-			"t": 26.1,
+			"t": 18.6,
 			"data": {
-				"ms": 10.4,
+				"ms": 6.6,
 				"chess": ["Ada", "Linus", "Ines A."]
 			}
 		},
 		{
 			"type": "refreshed",
-			"t": 585.3,
+			"t": 533.9,
 			"data": {
-				"ms": 9.5,
-				"chess": ["Ada", "Linus", "Ines A.", "Yuki N."],
+				"ms": 6.4,
+				"chess": ["Ada", "Linus", "Ines A.", "Kofi M."],
 				"looks": 9
 			}
 		},
 		{
 			"type": "drama-sent",
-			"t": 585.3,
+			"t": 533.9,
 			"data": {
-				"name": "Yuki N."
+				"name": "Kofi M."
 			}
 		},
 		{
 			"type": "drama-answered",
-			"t": 1092.2,
+			"t": 1046.6,
 			"data": {
-				"ms": 506.8,
+				"ms": 504.5,
 				"rendered": true
 			}
 		},
 		{
 			"type": "fresh-read",
-			"t": 1099.7,
+			"t": 1046.6,
 			"data": {
-				"ms": 7.6,
-				"drama": ["Grace", "Alan", "Ines A.", "Yuki N."]
+				"ms": 8,
+				"drama": ["Grace", "Alan", "Ines A.", "Kofi M."]
 			}
 		}
 	]

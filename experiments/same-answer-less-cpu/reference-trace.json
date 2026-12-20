@@ -1,6 +1,6 @@
 {
 	"testedOn": {
-		"next": "16.5.2"
+		"next": "16.5.3"
 	},
 	"events": [
 		{
@@ -12,29 +12,29 @@
 		},
 		{
 			"type": "go-compiled",
-			"t": 49455,
+			"t": 37341,
 			"data": {
-				"name": "go-routes-8352aae218ae3377617933231b26cddc",
-				"bytes": 8640979,
-				"buildMs": 49455
+				"name": "go-routes-8dd7e4a73bb0b46aa7e5337c0ae48bca",
+				"bytes": 8669092,
+				"buildMs": 37341
 			}
 		},
 		{
 			"type": "server-ready",
-			"t": 49805,
+			"t": 37737,
 			"data": {
 				"port": 3212,
-				"process": "next-server (v16.5.2)"
+				"process": "next-server (v16.5.3)"
 			}
 		},
 		{
 			"type": "ts-answered",
-			"t": 49841,
+			"t": 37770,
 			"data": {
 				"path": "/api/ts/report",
-				"ms": 35,
+				"ms": 33,
 				"bytes": 254,
-				"process": "next-server (v16.5.2)",
+				"process": "next-server (v16.5.3)",
 				"orders": 100000,
 				"top": [
 					{
@@ -67,12 +67,12 @@
 		},
 		{
 			"type": "go-answered",
-			"t": 49861,
+			"t": 37792,
 			"data": {
 				"path": "/api/go/report",
-				"ms": 18,
+				"ms": 19,
 				"bytes": 255,
-				"process": "go-routes-8352aae218ae3377617933231b26cddc",
+				"process": "go-routes-8dd7e4a73bb0b46aa7e5337c0ae48bca",
 				"orders": 100000,
 				"top": [
 					{
@@ -105,7 +105,7 @@
 		},
 		{
 			"type": "same-answer",
-			"t": 49862,
+			"t": 37793,
 			"data": {
 				"orders": 100000,
 				"top": 5
@@ -113,31 +113,31 @@
 		},
 		{
 			"type": "ts-batch-finished",
-			"t": 51948,
+			"t": 40014,
 			"data": {
 				"requests": 200,
-				"ms": 1867,
-				"nodeCpuMs": 1860,
+				"ms": 1973,
+				"nodeCpuMs": 1980,
 				"goCpuMs": 0
 			}
 		},
 		{
 			"type": "go-batch-finished",
-			"t": 53005,
+			"t": 41217,
 			"data": {
 				"requests": 200,
-				"ms": 952,
-				"nodeCpuMs": 110,
-				"goCpuMs": 890
+				"ms": 1084,
+				"nodeCpuMs": 130,
+				"goCpuMs": 1030
 			}
 		},
 		{
 			"type": "cpu-compared",
-			"t": 53005,
+			"t": 41217,
 			"data": {
-				"tsCpuMs": 1860,
-				"goCpuMs": 1000,
-				"saved": 46
+				"tsCpuMs": 1980,
+				"goCpuMs": 1160,
+				"saved": 41
 			}
 		}
 	]

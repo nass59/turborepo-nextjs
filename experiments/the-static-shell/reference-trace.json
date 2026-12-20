@@ -1,6 +1,6 @@
 {
 	"testedOn": {
-		"next": "16.5.2"
+		"next": "16.5.3"
 	},
 	"events": [
 		{
@@ -21,17 +21,17 @@
 		},
 		{
 			"type": "hole-received",
-			"t": 610.1,
+			"t": 610.5,
 			"data": {
-				"bytes": 9434,
-				"stock": "11 left in stock"
+				"bytes": 9433,
+				"stock": "1 left in stock"
 			}
 		},
 		{
 			"type": "response-end",
-			"t": 610.7,
+			"t": 610.9,
 			"data": {
-				"bytes": 9448
+				"bytes": 9447
 			}
 		}
 	]
