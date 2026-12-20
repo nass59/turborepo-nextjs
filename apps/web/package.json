@@ -22,6 +22,7 @@
 		"@upstash/redis": "^1.41.1",
 		"@vercel/analytics": "^1.5.0",
 		"@workspace/design-system": "workspace:*",
+		"@workspace/factory-report": "workspace:*",
 		"@workspace/iso-kit": "workspace:*",
 		"@workspace/trace": "workspace:*",
 		"botid": "^1.5.15",
@@ -32,7 +33,8 @@
 		"react-dom": "~19.2.9",
 		"sharp": "^0.34.3",
 		"shiki": "^4.6.0",
-		"tailwindcss": "^4.1.16"
+		"tailwindcss": "^4.1.16",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@ai-sdk/gateway": "^4.0.165",
