@@ -1,7 +1,10 @@
+import { type FloorState, floorState } from "@workspace/factory-report";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { siteConfig } from "@/config/site";
 import { listExperiments } from "@/lib/experiments";
 import { roomNo, STOPS, when } from "@/lib/factory";
+import { loadFloor } from "@/lib/factory-floor";
 import { FactoryScene } from "./scene";
 
 export const metadata: Metadata = {
@@ -24,6 +27,48 @@ const ROOMS_WITHOUT_STATION = [
 	},
 ];
 
+/** The scene with what waits now, read from GitHub on the server and cached: the static shell streams it in. */
+async function LiveFloor({ experiments }: { experiments: number }) {
+	const floor = await loadFloor();
+
+	if (!floor) {
+		return (
+			<Floor experiments={experiments} floor={null} note="Live counts unavailable right now." />
+		);
+	}
+
+	// The facts are true as of their fetch, not of this render: count "today" from then.
+	const fetchedAt = new Date(floor.fetchedAt);
+
+	return (
+		<Floor
+			experiments={experiments}
+			floor={floorState(floor.facts, fetchedAt)}
+			note={`Updated ${floor.fetchedAt.slice(11, 16)} UTC`}
+		/>
+	);
+}
+
+function Floor({
+	experiments,
+	floor,
+	note = "",
+}: {
+	experiments: number;
+	floor: FloorState | null;
+	note?: string;
+}) {
+	return (
+		<div className="space-y-2">
+			{/* Always rendered, empty while loading, so the scene doesn't jump when the note arrives. */}
+			<p className="min-h-4 font-mono text-muted-foreground text-xs">{note}</p>
+			<div className="rounded-[2rem] border bg-canvas p-3 md:p-4">
+				<FactoryScene experiments={experiments} floor={floor} />
+			</div>
+		</div>
+	);
+}
+
 /** The Factory, drawn: every Station and Gate a Source passes on its way to becoming an Experiment. */
 export default function Page() {
 	return (
@@ -36,9 +81,9 @@ export default function Page() {
 					reaches the site without that.
 				</p>
 			</header>
-			<div className="rounded-[2rem] border bg-canvas p-3 md:p-4">
-				<FactoryScene experiments={listExperiments().length} />
-			</div>
+			<Suspense fallback={<Floor experiments={listExperiments().length} floor={null} />}>
+				<LiveFloor experiments={listExperiments().length} />
+			</Suspense>
 			<section aria-labelledby="stations" className="max-w-2xl space-y-3">
 				<h2 className="font-semibold text-xl" id="stations">
 					Station by Station

@@ -14,7 +14,14 @@ export async function loadFloor(): Promise<Floor | null> {
 	"use cache";
 
 	const floor = await fetchFloor(fetch, process.env.GITHUB_READ_TOKEN, new Date());
-	cacheLife(floor ? "hours" : "minutes");
+
+	if (!floor) {
+		cacheLife("minutes");
+
+		return null;
+	}
+
+	cacheLife("hours");
 
 	return floor;
 }
@@ -66,6 +73,7 @@ export async function fetchFloor(
 
 		return schema.parse(await res.json());
 	};
+
 	const page = async (path: string) => {
 		const items = await read(issues, path);
 

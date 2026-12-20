@@ -1,5 +1,6 @@
 "use client";
 
+import type { FloorState } from "@workspace/factory-report";
 import * as k from "@workspace/iso-kit";
 import {
 	type CSSProperties,
@@ -39,11 +40,13 @@ import {
 	P,
 	PICK_AT,
 	PROP_AT,
+	pin,
 	SHELF_SLOTS,
 	SHELF_Y,
 	TRIAGE_STAMP,
 	W,
 } from "./geometry";
+import { LiveNotes, nowAt, Queues, Signals } from "./live";
 import { crateAt, gatesOpen, type Leg, STOP_OF, stopOf, TOUR, waitsForStamp } from "./tour";
 
 const START = crateAt("intake");
@@ -128,13 +131,6 @@ const useMedia = (media: string) =>
 		() => false,
 	);
 
-// Where an HTML element sits over the scene, as a share of the figure.
-const pin = ([x, y, z]: k.Point3): CSSProperties => {
-	const [px, py] = at(x, y, z);
-
-	return { left: `${((px - VIEW.x) / VIEW.w) * 100}%`, top: `${((py - VIEW.y) / VIEW.h) * 100}%` };
-};
-
 const swap = (on: boolean, arriving: boolean): CSSProperties => ({
 	opacity: on ? 1 : 0,
 	transition: `opacity 300ms ease ${arriving ? MOVE : 0}ms`,
@@ -214,15 +210,20 @@ ${BUSY}{opacity:1;filter:drop-shadow(0 0 2px #30a46c)}
  * and Ship sends it down a belt into Vercel's truck. Then Retest takes an Experiment off the shelf, round its belt
  * back to CI, merged with no stamp and shipped again. Lessons from both Gates flow back under the floor.
  */
-/** `legend` shows the key under the floor; `overview` starts on the whole floor instead of the crate. */
+/**
+ * `legend` shows the key under the floor; `overview` starts on the whole floor instead of the crate.
+ * `floor` draws what waits now: null when GitHub couldn't be read, left out where the page reads no live state.
+ */
 export function FactoryScene({
 	experiments,
 	legend = true,
 	overview: startOverview = false,
+	floor,
 }: {
 	experiments: number;
 	legend?: boolean;
 	overview?: boolean;
+	floor?: FloorState | null;
 }) {
 	// The drawing is ~1 MB of SVG strings: build it once per page, not on every leg of the tour.
 	const ART = useMemo(() => {
@@ -332,6 +333,8 @@ export function FactoryScene({
 	const crate: k.Point3 = IN_MAIN.has(spot) ? [slot, SHELF_Y, START[2]] : crateAt(spot);
 	const look = mounted && !overview ? lookFor({ held, narrow, crate }) : null;
 	const onResume = held ? resume : null;
+	const drawsFloor = floor !== undefined;
+	const nowOf = (id: StopId) => nowAt(id, floor ?? null);
 
 	return (
 		<figure className="iso flex w-full scroll-mt-4 flex-col items-center gap-6" ref={figure}>
@@ -386,6 +389,7 @@ export function FactoryScene({
 										dangerouslySetInnerHTML={html(DRAFT_WRIST)}
 										key={`wrist-${spot === "draft"}`}
 									/>
+									{drawsFloor && <Queues floor={floor} />}
 									<Crates
 										art={ART.crate}
 										at={crate}
@@ -423,9 +427,11 @@ export function FactoryScene({
 										still={still}
 										you={ART.you.merge}
 									/>
-									<Pickers hold={hold} hover={setHover} />
+									{drawsFloor && <Signals floor={floor} />}
+									<Pickers hold={hold} hover={setHover} nowOf={nowOf} />
 								</svg>
 								<Labels atGate={atGate} autoMerge={autoMerge} now={now} shown={shown} spot={spot} />
+								{drawsFloor && <LiveNotes floor={floor} />}
 								<TourNotes
 									autoMerge={autoMerge}
 									move={move}
@@ -475,6 +481,7 @@ export function FactoryScene({
 						{!prop && shown === "clock" && <ClockCard now={now} onResume={onResume} />}
 						{!prop && shown !== "clock" && (
 							<StationCard
+								count={s ? nowOf(s.id) : null}
 								onResume={onResume}
 								onSite={onSite}
 								onStamp={atGate && s?.id === spot ? stamp : null}
@@ -556,7 +563,15 @@ function Crates({
 }
 
 /** The invisible, focusable targets over every object, clock and Station. */
-function Pickers({ hold, hover }: { hold: (id: Pick) => void; hover: (id: Pick | null) => void }) {
+function Pickers({
+	hold,
+	hover,
+	nowOf,
+}: {
+	hold: (id: Pick) => void;
+	hover: (id: Pick | null) => void;
+	nowOf: (id: StopId) => string | null;
+}) {
 	return (
 		<>
 			{LIBRARY.map((item) => (
@@ -582,7 +597,7 @@ function Pickers({ hold, hover }: { hold: (id: Pick) => void; hover: (id: Pick |
 					hover={hover}
 					id={stop.id}
 					key={stop.id}
-					label={`${stop.name}, ${when(stop)}: ${stop.does}`}
+					label={`${stop.name}, ${when(stop)}: ${stop.does} ${nowOf(stop.id) ?? ""}`.trim()}
 					point={PICK_AT[stop.id]}
 				/>
 			))}
@@ -851,11 +866,14 @@ function runBy(stop: Stop): [string, string] {
 /** The picked Station, or the one the crate is at, in full: everything the Factory gives it. */
 function StationCard({
 	stop,
+	count,
 	onSite,
 	onResume,
 	onStamp,
 }: {
 	stop: Stop | undefined;
+	/** The Station's live count in words, or null when there's none to show. */
+	count: string | null;
 	onSite: string;
 	onResume: (() => void) | null;
 	onStamp: (() => void) | null;
@@ -905,6 +923,12 @@ function StationCard({
 				<p className="text-muted-foreground">{stop.does}</p>
 			</header>
 			<dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
+				{count && (
+					<>
+						<dt className="text-muted-foreground">Now</dt>
+						<dd className="font-semibold">{count}</dd>
+					</>
+				)}
 				<dt className="text-muted-foreground">Runs on</dt>
 				<dd className="flex flex-wrap gap-x-3 gap-y-1">
 					{stop.tools.map((tool) => (
@@ -978,7 +1002,10 @@ function Picker({
 			className="fx-pick"
 			cx={x}
 			cy={y}
+			onBlur={() => hover(null)}
 			onClick={() => hold(id)}
+			// Focus previews like a hover, so the keyboard reaches the card's live count too.
+			onFocus={() => hover(id)}
 			onKeyDown={(event) => {
 				if (event.key === "Enter" || event.key === " ") {
 					event.preventDefault();

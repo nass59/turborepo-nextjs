@@ -35,7 +35,9 @@ const healthy = {
 	],
 	"/issues?state=all": [issue(4, { state: "closed", labels: [{ name: "wontfix" }] })],
 	"/issues/2/comments": [{ body: "Confirmed.", created_at: "2026-12-20T07:00:00Z" }],
-	"/workflows/ci.yml/": { workflow_runs: [{ created_at: "2026-12-20T09:00:00Z", conclusion: "failure" }] },
+	"/workflows/ci.yml/": {
+		workflow_runs: [{ created_at: "2026-12-20T09:00:00Z", conclusion: "failure" }],
+	},
 	"/workflows/retest.yml/": { workflow_runs: [] },
 };
 
@@ -63,7 +65,9 @@ describe("the /factory floor loader", () => {
 
 		expect(get).toHaveBeenCalledWith(
 			expect.any(String),
-			expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer read-only" }) }),
+			expect.objectContaining({
+				headers: expect.objectContaining({ Authorization: "Bearer read-only" }),
+			}),
 		);
 	});
 
@@ -84,7 +88,10 @@ describe("the /factory floor loader", () => {
 	});
 
 	it("gives null rather than too low a count when a page is full", async () => {
-		const full = { ...healthy, "/issues?state=open": Array.from({ length: 100 }, (_, i) => issue(i)) };
+		const full = {
+			...healthy,
+			"/issues?state=open": Array.from({ length: 100 }, (_, i) => issue(i)),
+		};
 
 		const floor = await fetchFloor(github(full), undefined, now);
 

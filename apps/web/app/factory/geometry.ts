@@ -1380,3 +1380,53 @@ export const art = (experiments: number, skills: number, rules: number) => ({
 	},
 	top: topCrates(experiments),
 });
+
+// The live floor: what GitHub says waits now, drawn over the static scene by live.tsx.
+
+/** Where an HTML element sits over the scene, as a share of the figure. */
+export const pin = ([x, y, z]: k.Point3) => {
+	const [px, py] = at(x, y, z);
+
+	return { left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%` };
+};
+
+export type QueueId = "intake" | "triage" | "draft";
+
+// Intake's queue rides its belt past where it drops the tour's crate; Triage's and Draft's wait on the aisle, at their door.
+const QUEUE_AT: Record<QueueId, k.Point3> = {
+	intake: [52, LINE_Y, BELT_Z],
+	triage: [100, LINE.y + LINE.d + 10, 0],
+	draft: [206, LINE.y + LINE.d + 10, 0],
+};
+
+/** Where crate `i` of a queue sits, counting from the left: one crate and a gap apart. */
+export const queueAt = (id: QueueId, i: number): k.Point3 => {
+	const [x, y, z] = QUEUE_AT[id];
+
+	return [x + i * (CRATE + 1), y, z];
+};
+
+/** A queue's waiting crates, all Sources, drawn left to right so the nearer one covers the farther. */
+export const waiting = (id: QueueId, crates: number) =>
+	`<g class="fx-source">${Array.from({ length: crates }, (_, i) => crateOnShelf(queueAt(id, i))).join("")}</g>`;
+
+/** A small table beside you at a Gate, with a sheet of paper on it for each thing waiting. */
+export function papers(gate: "confirm" | "merge", sheets: number) {
+	const x = GATE_X[gate] + 7;
+	const y = -62.5;
+	const out = [box(x, y, 5, 5, 0, 12, "mid", 0.3)];
+
+	for (let i = 0; i < sheets; i++) {
+		const plan = { x: x + 0.5 + (i % 2) * 0.3, y: y + 0.5, w: 4, d: 4, r: 0.2 };
+		out.push(S(k.slabOf(plan, 12 + i * 0.8, 0.6, P, 2), { tone: "hi", crease: "none" }));
+	}
+
+	return tint("you", out.join(""));
+}
+
+/** The status lamps on top of CI's and Retest's signs, and Retest's wall clock beside its sign. */
+export const STATUS_AT = {
+	ci: at(roomOf("ci").x + 14, FAR.y + FAR.d - 0.2, 24.5),
+	retest: at(roomOf("retest").x + 16, NEAR.y + NEAR.d - 7.2, 11),
+};
+export const RETEST_CLOCK_AT = at(roomOf("retest").x + 32, NEAR.y + NEAR.d - 7.2, 5);
