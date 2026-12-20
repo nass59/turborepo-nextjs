@@ -4,7 +4,7 @@
 	"tags": ["app"],
 	"tasks": {
 		"build": {
-			"env": ["NEXT_PUBLIC_VERCEL_ENV"],
+			"env": ["NEXT_PUBLIC_VERCEL_ENV", "GITHUB_READ_TOKEN"],
 			"inputs": [
 				"$TURBO_DEFAULT$",
 				".env*",
