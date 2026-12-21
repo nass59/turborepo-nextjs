@@ -32,10 +32,6 @@ _Avoid_: Latest, recent, fresh
 An Experiment whose last Step a visitor has reached, in this browser; there is no account, so it is not carried to another device.
 _Avoid_: Completed, done, read
 
-**Caught up**:
-A visitor who has Finished every New Experiment; the homepage says so, and says how many New Experiments are left until then.
-_Avoid_: Up to date, complete, streak
-
 **Prediction**:
 An optional question on the Step before an Experiment's surprising event, asking the visitor what will happen; the next Step reveals the answer, and skipping it never blocks moving on. An Experiment has at most one.
 _Avoid_: Quiz, question, test
