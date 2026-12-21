@@ -20,17 +20,23 @@ const browser = await chromium.launch();
 async function shoot(page: Page, slug: string, file: string) {
 	const errors: string[] = [];
 	const onError = (error: Error) => errors.push(error.message);
-	page.on("pageerror", onError);
-	await page.goto(`${origin}/${slug}/1`, { waitUntil: "networkidle" });
-	page.off("pageerror", onError);
 	// Padded, because speech bubbles can sit just outside the drawing's box; everything but the
 	// drawing is hidden, so the padding shows no legend or caption.
 	const scene = page.locator("[data-scene] svg").first().locator("..");
-	// Measure only once the scene is laid out: a scene not drawn yet has no box (#308).
-	const drawn = await scene.waitFor({ state: "visible", timeout: 15_000 }).then(
-		() => true,
-		() => false,
-	);
+	page.on("pageerror", onError);
+	let drawn: boolean;
+
+	// Errors are heard until the scene is drawn, so a late client error still explains a failure.
+	try {
+		await page.goto(`${origin}/${slug}/1`, { waitUntil: "networkidle" });
+		// Measure only once the scene is laid out: a scene not drawn yet has no box (#308).
+		drawn = await scene.waitFor({ state: "visible", timeout: 15_000 }).then(
+			() => true,
+			() => false,
+		);
+	} finally {
+		page.off("pageerror", onError);
+	}
 
 	if (!drawn) {
 		const why = errors.length ? `, page errors: ${errors.join(" | ")}` : ", no page error";
