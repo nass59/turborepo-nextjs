@@ -1,6 +1,7 @@
 import { cn } from "@workspace/design-system/lib/utils";
 import type { Metadata, Viewport } from "next";
 import { A11ySkipLink } from "@/components/a11y-skip-link";
+import { Footer } from "@/components/footer";
 import { RootProviders } from "@/components/providers/root-providers";
 import { Sidebar } from "@/components/sidebar";
 import { TopBar } from "@/components/top-bar";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps) {
 							{children}
 						</main>
 					</div>
+					<Footer />
 				</RootProviders>
 			</body>
 		</html>

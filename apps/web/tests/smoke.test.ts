@@ -1,7 +1,8 @@
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from "vite-plus/test";
 import { captionProblems } from "@workspace/trace/writing";
-import { listExperiments } from "@/lib/experiments";
+import { siteConfig } from "@/config/site";
+import { demoPath, listExperiments } from "@/lib/experiments";
 import { KEY } from "@/lib/visitor";
 import { startServer } from "./server";
 
@@ -404,6 +405,107 @@ it.each(["/", "/factory"].flatMap((path) => [320, 360].map((width) => ({ path, w
 		expect(errors).toEqual([]);
 	},
 );
+
+describe("Footer", () => {
+	const pages = ["/", "/experiments", "/factory"];
+	const experiments = listExperiments();
+	const newest = experiments[0];
+	// Only a Live Experiment with a Demo page has a /demos route; the others are a 404.
+	const withDemo = experiments.find((e) => e.live?.Demo);
+	const fileName = (path: string) => path.slice(1) || "home";
+
+	it.each(pages)("%s ends with the site's name, tagline and links", async (path) => {
+		const { page, errors } = await open(`footer-${fileName(path)}`);
+
+		expect(await goto(page, path)).toBe(200);
+		const footer = page.getByRole("contentinfo");
+
+		expect(await footer.count()).toBe(1);
+		expect(await footer.getByText(siteConfig.name, { exact: true }).isVisible()).toBe(true);
+		expect(await footer.getByText(siteConfig.tagline, { exact: true }).isVisible()).toBe(true);
+
+		const nav = footer.getByRole("navigation", { name: "Footer", exact: true });
+		const links = {
+			"All Experiments": "/experiments",
+			"How this site builds itself": "/factory",
+			"RSS feed": "/feed.xml",
+			GitHub: siteConfig.links.github,
+			Discussions: siteConfig.links.discussions,
+			X: siteConfig.links.twitter,
+		};
+
+		for (const [name, href] of Object.entries(links)) {
+			const link = nav.getByRole("link", { name, exact: true });
+			expect(await link.getAttribute("href")).toBe(href);
+		}
+
+		expect(errors).toEqual([]);
+	});
+
+	it.each(
+		pages.flatMap((path) =>
+			(["light", "dark"] as const).map((colorScheme) => ({ path, colorScheme })),
+		),
+	)("$path fits a 390 px phone in $colorScheme", async ({ path, colorScheme }) => {
+		const { page, errors } = await open(`footer-${fileName(path)}-390-${colorScheme}`);
+		await page.setViewportSize({ width: 390, height: 664 });
+		await page.emulateMedia({ colorScheme });
+
+		expect(await goto(page, path)).toBe(200);
+		const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth,
+		}));
+
+		expect(await page.getByRole("contentinfo").isVisible()).toBe(true);
+		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+		expect(errors).toEqual([]);
+	});
+
+	it("stays at the bottom of a screen taller than the page", async () => {
+		const { page, errors } = await open("footer-tall");
+		await page.setViewportSize({ width: 1280, height: 8000 });
+
+		expect(await goto(page, "/experiments")).toBe(200);
+		const { bottom, height } = await page.getByRole("contentinfo").evaluate((el) => ({
+			bottom: el.getBoundingClientRect().bottom,
+			height: innerHeight,
+		}));
+
+		expect(bottom).toBeGreaterThanOrEqual(height - 1);
+		expect(errors).toEqual([]);
+	});
+
+	it.runIf(newest)("is not on an Experiment's Step", async () => {
+		const { page, errors } = await open("footer-step");
+
+		expect(await goto(page, `/${newest?.slug}/1`)).toBe(200);
+		expect(await page.getByRole("contentinfo").count()).toBe(0);
+		expect(errors).toEqual([]);
+	});
+
+	it.runIf(withDemo)("is not on a Demo page", async () => {
+		const { page, errors } = await open("footer-demo");
+
+		expect(await goto(page, demoPath(withDemo?.slug ?? ""))).toBe(200);
+		expect(await page.getByRole("contentinfo").count()).toBe(0);
+		expect(errors).toEqual([]);
+	});
+
+	it.runIf(newest)("goes away when a card opens an Experiment", async () => {
+		const { page, errors } = await open("footer-client-navigation");
+		const footer = page.getByRole("contentinfo");
+		await goto(page, "/experiments");
+		expect(await footer.count()).toBe(1);
+
+		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
+		await cards.first().getByRole("link").click();
+		await page.waitForURL(/\/[a-z0-9-]+\/1$/);
+
+		await expect.poll(() => footer.count()).toBe(0);
+		expect(errors).toEqual([]);
+	});
+});
 
 it("the Factory page renders its scene without console errors", async () => {
 	const { page, errors } = await open("factory");
