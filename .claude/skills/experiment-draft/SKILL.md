@@ -38,7 +38,7 @@ git switch -c draft/<n>-<slug>
 
 ## 4. Draft
 
-**Existing Experiment:** make only the change the brief names, following the skill for what it touches (`experiment-writing` for words, `experiment-visualization` for the scene). Leave versions and Tested On alone.
+**Existing Experiment:** make only the change the brief names, following the skill for what it touches (`experiment-writing` for words, `experiment-visualization` for the scene). Leave versions and Tested On alone. If you edit a Demo file, even a comment, run `pnpm --filter @experiments/<slug> record` and re-shoot the thumbnails: a Demo file can be a task input, so the hashes in the Trace change, and `check` does not catch a stale one.
 
 **New Experiment:** follow `CLAUDE.md`, "Experiment skills", in order: `experiment-analogy`, then `experiment-visualization`, then `experiment-writing`.
 

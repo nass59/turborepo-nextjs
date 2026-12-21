@@ -16,6 +16,8 @@ When drafting or changing an Experiment, use the repo skills in this order:
 
 For the site's interface, build components with ui-sdk (`.claude/skills/ui-sdk`) and use the `emil:*` skills for motion and polish.
 
+When an issue prescribes a visitor-facing UI and a simpler option exists, show both before building one out: a rough screenshot (`.claude/skills/experiment-visualization/scripts/capture.mjs`), or both variants behind an unlisted query switch. Once the choice is made, delete the loser in the same PR.
+
 ### Issue tracker
 
 Issues live in GitHub Issues on nass59/turborepo-nextjs (via `gh`). See `docs/agents/issue-tracker.md`.
