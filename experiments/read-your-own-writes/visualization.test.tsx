@@ -24,9 +24,10 @@ const draw = (input: unknown, n: number) =>
 	renderToStaticMarkup(<Visualization {...at(input, n)} />);
 // Read from each recording, never typed: a Retest re-records them with new names and timings.
 // Safe: every recording holds each event type, as the Trace contract test checks.
-const data = (input: typeof referenceTrace, type: string) =>
+const data = (input: Pick<typeof referenceTrace, "events">, type: string) =>
 	input.events.find((e) => e.type === type)?.data as Record<string, unknown>;
-const nameOf = (input: typeof referenceTrace) => String(data(input, "chess-sent").name);
+const nameOf = (input: Pick<typeof referenceTrace, "events">) =>
+	String(data(input, "chess-sent").name);
 /** The names written on one club's last-drawn sheet, the one on top, in the drawing's order. */
 const sheet = (svg: string, club: string) => {
 	const sheets = svg.split('data-sheet="').filter((part) => part.startsWith(`${club}"`));

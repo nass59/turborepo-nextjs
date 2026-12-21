@@ -6,7 +6,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Trace, TraceEvent } from "@workspace/trace";
-import { testedOn } from "@workspace/trace/check";
+import { demoHash, testedOn } from "@workspace/trace/check";
+import experiment from "./experiment.ts";
 import { notScheduled, parseSummary, summaryEvents } from "./summary.ts";
 
 // Runs `turbo run build` on the Demo four times and turns each Run Summary into Trace events:
@@ -203,6 +204,7 @@ try {
 	// O(n log n) in events; n is about 20 per recording. Uploads land between a run's task events.
 	const trace: Trace = {
 		testedOn: testedOn(import.meta.dirname),
+		demoHash: demoHash(import.meta.dirname, experiment),
 		events: events.sort((a, b) => a.t - b.t),
 	};
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);

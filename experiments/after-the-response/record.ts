@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { writeFileSync } from "node:fs";
 import { parseTrace, resolveSteps, type Trace, type TraceEvent } from "@workspace/trace";
-import { testedOn } from "@workspace/trace/check";
+import { demoHash, testedOn } from "@workspace/trace/check";
 import experiment from "./experiment.ts";
 import { choreEvent, CHORES } from "./chores.ts";
 
@@ -106,7 +106,11 @@ try {
 	const events = await order(lines);
 	// Fails loudly on an event or a Step the Trace can't serve, before anything is written.
 	const trace: Trace = parseTrace(
-		{ testedOn: testedOn(import.meta.dirname), events },
+		{
+			testedOn: testedOn(import.meta.dirname),
+			demoHash: demoHash(import.meta.dirname, experiment),
+			events,
+		},
 		experiment.vocabulary,
 	);
 	resolveSteps(experiment.steps, trace, experiment.vocabulary);

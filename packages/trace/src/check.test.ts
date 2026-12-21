@@ -1,6 +1,13 @@
-import { describe, expect, it } from "vite-plus/test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
+	demoHash,
+	demoHashProblems,
 	duplicateStepIds,
+	hashFiles,
 	placeTakenBy,
 	prerequisiteProblems,
 	shippedProblems,
@@ -127,5 +134,106 @@ describe("unmarkedWaits", () => {
 			"setInterval(tick, 1000);",
 		].join("\n");
 		expect(unmarkedWaits(code)).toEqual([3]);
+	});
+});
+
+describe("hashFiles", () => {
+	const files = [
+		{ path: "demo/turbo.json", text: "{}" },
+		{ path: "demo/build.js", text: "build();" },
+	];
+
+	it("ignores the order the files come in", () => {
+		expect(hashFiles([...files].reverse())).toBe(hashFiles(files));
+	});
+
+	it("changes when a comment is added to one file", () => {
+		const edited = [
+			{ path: "demo/turbo.json", text: "{}" },
+			{ path: "demo/build.js", text: "// why\nbuild();" },
+		];
+
+		expect(hashFiles(edited)).not.toBe(hashFiles(files));
+	});
+});
+
+describe("demoHashProblems", () => {
+	it("passes a Trace recorded from the Demo as it is", () => {
+		expect(demoHashProblems("abc", "abc")).toEqual([]);
+	});
+
+	it("asks to re-record when the Demo changed", () => {
+		expect(demoHashProblems("abc", "def")[0]).toMatch(/run `record` again/);
+	});
+
+	it("asks to re-record a Trace with no Demo hash", () => {
+		expect(demoHashProblems(undefined, "def")[0]).toMatch(/no Demo hash/);
+	});
+});
+
+describe("demoHash", () => {
+	const dirs: string[] = [];
+
+	/** A git repo holding a root-level Next app: `app/`, its config, build output and a Trace. */
+	function experimentDir() {
+		const dir = mkdtempSync(join(tmpdir(), "demo-hash-"));
+		dirs.push(dir);
+		mkdirSync(join(dir, "app"));
+		mkdirSync(join(dir, ".next"));
+		writeFileSync(join(dir, "app/page.tsx"), "export default 1;");
+		writeFileSync(join(dir, "next.config.ts"), "export default { cacheComponents: true };");
+		writeFileSync(join(dir, ".gitignore"), ".next\n");
+		writeFileSync(join(dir, ".next/out.js"), "built");
+		writeFileSync(join(dir, "reference-trace.json"), "{}");
+		execFileSync("git", ["init", "-q"], { cwd: dir });
+
+		return dir;
+	}
+
+	afterEach(() => {
+		for (const dir of dirs.splice(0)) {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it("changes when a listed config file changes", () => {
+		const dir = experimentDir();
+		const experiment = { code: "app/page.tsx", demo: ["app", "next.config.ts"] };
+		const before = demoHash(dir, experiment);
+
+		writeFileSync(join(dir, "next.config.ts"), "export default {};");
+
+		expect(demoHash(dir, experiment)).not.toBe(before);
+	});
+
+	it("covers only the folder the code lives in when no Demo is listed", () => {
+		const dir = experimentDir();
+		const experiment = { code: "app/page.tsx" };
+		const before = demoHash(dir, experiment);
+
+		writeFileSync(join(dir, "reference-trace.json"), '{ "events": [] }');
+		writeFileSync(join(dir, "next.config.ts"), "export default {};");
+
+		expect(demoHash(dir, experiment)).toBe(before);
+	});
+
+	it("leaves out ignored build output", () => {
+		const dir = experimentDir();
+		const experiment = { code: "app/page.tsx", demo: ["app", ".next"] };
+		const before = demoHash(dir, experiment);
+
+		writeFileSync(join(dir, ".next/out.js"), "rebuilt");
+
+		expect(demoHash(dir, experiment)).toBe(before);
+	});
+
+	it("hashes a single-file Demo", () => {
+		const dir = experimentDir();
+		writeFileSync(join(dir, "demo.ts"), "run();");
+		const before = demoHash(dir, { code: "demo.ts" });
+
+		writeFileSync(join(dir, "demo.ts"), "// why\nrun();");
+
+		expect(demoHash(dir, { code: "demo.ts" })).not.toBe(before);
 	});
 });

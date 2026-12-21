@@ -10,6 +10,8 @@ export const traceEventSchema = z.object({
 export const traceSchema = z.object({
 	/** The framework versions the Trace was recorded with, written by `record`: the Tested On badge. */
 	testedOn: z.record(z.string(), z.string()).optional(),
+	/** A hash of the Demo's files when the Trace was recorded, written by `record`: `check` fails when they change. */
+	demoHash: z.string().optional(),
 	events: z
 		.array(traceEventSchema)
 		.min(1)
@@ -90,6 +92,11 @@ export type Experiment = {
 	vocabulary: Vocabulary;
 	/** Path of the Demo file shown in the code panel, relative to the Experiment package. */
 	code: string;
+	/**
+	 * The Demo's files and folders, relative to the Experiment package, when they are more than the
+	 * folder `code` lives in: a Next app at the package root also has its `next.config.ts`.
+	 */
+	demo?: string[];
 	analogy: Analogy;
 	steps: Step[];
 	takeaway: Takeaway;

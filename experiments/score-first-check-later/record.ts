@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { parseTrace, resolveSteps, type Trace, type TraceEvent } from "@workspace/trace";
-import { testedOn } from "@workspace/trace/check";
+import { demoHash, testedOn } from "@workspace/trace/check";
 import { chromium, type Page } from "playwright";
 import { type BoardState, shotEvents } from "./board.ts";
 import experiment from "./experiment.ts";
@@ -123,7 +123,11 @@ try {
 	const events = await match(page);
 	// Fails loudly on an event or a Step the Trace can't serve, before anything is written.
 	const trace: Trace = parseTrace(
-		{ testedOn: testedOn(import.meta.dirname), events },
+		{
+			testedOn: testedOn(import.meta.dirname),
+			demoHash: demoHash(import.meta.dirname, experiment),
+			events,
+		},
 		experiment.vocabulary,
 	);
 	resolveSteps(experiment.steps, trace, experiment.vocabulary);
