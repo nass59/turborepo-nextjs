@@ -114,14 +114,11 @@ export const baseMetadata: Metadata = {
 
 /**
  * Base viewport definition (injected into <meta name="viewport"> & related theme color tags).
- * Provides dynamic theme color for light vs. dark preference.
+ * The site is dark by default whatever the system prefers (#328), so the browser bar matches the dark background.
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-viewport
  */
 export const baseViewport: Viewport = {
-	themeColor: [
-		{ media: "(prefers-color-scheme: light)", color: "#ffffff" },
-		{ media: "(prefers-color-scheme: dark)", color: "#000000" },
-	],
+	themeColor: "#161612",
 	colorScheme: "dark light",
 	// width / initialScale can be customized here if needed
 };
