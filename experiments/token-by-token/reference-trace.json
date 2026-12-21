@@ -1,6 +1,6 @@
 {
 	"testedOn": {
-		"ai": "7.1.15"
+		"ai": "7.1.16"
 	},
 	"events": [
 		{
@@ -13,287 +13,287 @@
 		},
 		{
 			"type": "first-chunk",
-			"t": 1015.9,
+			"t": 1047.9,
 			"data": {
 				"text": "One"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1016,
+			"t": 1048,
 			"data": {
-				"text": " fog"
+				"text": " storm"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1037.1,
+			"t": 1069.3,
 			"data": {
-				"text": "gy"
+				"text": "y"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1037.4,
+			"t": 1069.3,
 			"data": {
 				"text": " night"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1037.4,
+			"t": 1069.8,
 			"data": {
 				"text": ","
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1037.7,
+			"t": 1069.9,
 			"data": {
 				"text": " the"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1037.9,
+			"t": 1717.4,
 			"data": {
 				"text": " lighthouse"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1042.3,
+			"t": 1717.6,
 			"data": {
 				"text": " keeper"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1091.9,
+			"t": 1717.6,
 			"data": {
 				"text": " noticed"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1092.3,
+			"t": 1718,
 			"data": {
-				"text": " a"
+				"text": " strange"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1092.3,
+			"t": 1718.4,
 			"data": {
-				"text": " faint"
+				"text": " flick"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1092.7,
+			"t": 1718.6,
 			"data": {
-				"text": " glow"
+				"text": "ers"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1092.7,
+			"t": 1718.7,
 			"data": {
-				"text": " drifting"
+				"text": " on"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1093,
-			"data": {
-				"text": " toward"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1093,
+			"t": 1718.7,
 			"data": {
 				"text": " the"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1093.2,
+			"t": 1719.1,
 			"data": {
-				"text": " rocks"
+				"text": " horizon"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1100.8,
+			"t": 1719.5,
 			"data": {
-				"text": "—an"
+				"text": ","
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1100.9,
+			"t": 1719.6,
 			"data": {
-				"text": " unlit"
+				"text": " but when"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1108,
+			"t": 1719.6,
 			"data": {
-				"text": " boat lost"
+				"text": " he checked"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1111.3,
+			"t": 1719.8,
 			"data": {
-				"text": " in the"
+				"text": " his light"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1119.1,
+			"t": 1719.9,
 			"data": {
-				"text": " mist."
+				"text": ", it"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1122.1,
+			"t": 1720,
+			"data": {
+				"text": " burned perfectly"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1720.3,
+			"data": {
+				"text": " bright."
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1720.5,
 			"data": {
 				"text": " As he"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1127.8,
+			"t": 1720.6,
 			"data": {
-				"text": " frantically"
+				"text": " stepped outside to"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1136.8,
+			"t": 1720.7,
 			"data": {
-				"text": " tried to alert"
+				"text": " investigate, he"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1142.8,
+			"t": 1720.7,
 			"data": {
-				"text": " others, the"
+				"text": " saw a ghost"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1157.7,
+			"t": 1720.7,
 			"data": {
-				"text": " light flickered"
+				"text": "ly ship drifting"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1158,
+			"t": 1721.7,
 			"data": {
-				"text": " and vanished,"
+				"text": " silently in the"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1163,
+			"t": 1721.8,
 			"data": {
-				"text": " leaving him alone"
+				"text": " fog, its"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.3,
+			"t": 1721.8,
 			"data": {
-				"text": " with the silent"
+				"text": " sails tattered and"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.3,
+			"t": 1721.9,
 			"data": {
-				"text": ", echoing waves"
+				"text": " vanished into the mist"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.4,
+			"t": 1721.9,
 			"data": {
 				"text": ". The next morning"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.5,
+			"t": 1721.9,
 			"data": {
-				"text": ", he found no"
+				"text": ", the lighthouse was found"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.5,
+			"t": 1722,
 			"data": {
-				"text": " boat, only a haunting"
+				"text": " deserted, with only a"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.6,
+			"t": 1722,
 			"data": {
-				"text": "ly cold breeze and the"
+				"text": " faint whisper carried by the"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.7,
+			"t": 1722.1,
 			"data": {
-				"text": " faint scent of the ocean"
+				"text": " wind — a warning to any"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.8,
+			"t": 1722.1,
 			"data": {
-				"text": "'s secret depths, as if"
+				"text": " who dared to"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.9,
+			"t": 1722.1,
 			"data": {
-				"text": " some unseen sailor"
+				"text": " ignore the lighthouse’s silent vigil"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1277.9,
-			"data": {
-				"text": " had vanished into the mist forever"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1356.8,
+			"t": 1722.4,
 			"data": {
 				"text": "."
 			}
 		},
 		{
 			"type": "text-end",
-			"t": 1356.8,
+			"t": 1722.5,
 			"data": {
 				"chunks": 39
 			}
 		},
 		{
 			"type": "finish",
-			"t": 1365.8,
+			"t": 1727.8,
 			"data": {
 				"inputTokens": 20,
 				"outputTokens": 92
