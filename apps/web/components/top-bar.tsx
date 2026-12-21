@@ -1,3 +1,4 @@
+import { Badge } from "@workspace/design-system/components/ui/badge";
 import { buttonVariants } from "@workspace/design-system/components/ui/button";
 import { GithubIcon, RssIcon } from "lucide-react";
 import Image from "next/image";
@@ -19,6 +20,9 @@ export function TopBar() {
 			>
 				<Image alt="" height={24} priority src="/logo.svg" width={27} />
 				<span className="sr-only sm:not-sr-only">{siteConfig.name}</span>
+				<Badge>
+					<span className="sr-only">, </span>Beta
+				</Badge>
 			</Link>
 			<span className="hidden text-muted-foreground text-sm lg:inline">{siteConfig.tagline}</span>
 			<div className="ml-auto flex items-center gap-1">
