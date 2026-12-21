@@ -10,6 +10,8 @@ export const traceEventSchema = z.object({
 export const traceSchema = z.object({
 	/** The framework versions the Trace was recorded with, written by `record`: the Tested On badge. */
 	testedOn: z.record(z.string(), z.string()).optional(),
+	/** A hash of the Demo's files when the Trace was recorded, written by `record`: `check` fails when they change. */
+	demoHash: z.string().optional(),
 	events: z
 		.array(traceEventSchema)
 		.min(1)

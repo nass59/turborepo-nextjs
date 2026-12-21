@@ -2,6 +2,7 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
+	"demoHash": "e7424d88aa7f01a6",
 	"events": [
 		{
 			"type": "request-start",

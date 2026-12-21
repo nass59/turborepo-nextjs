@@ -3,7 +3,8 @@ import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node
 import { createRequire } from "node:module";
 import { basename, join } from "node:path";
 import type { Trace, TraceEvent } from "@workspace/trace";
-import { testedOn } from "@workspace/trace/check";
+import { demoHash, testedOn } from "@workspace/trace/check";
+import experiment from "./experiment.ts";
 import {
 	type Batch,
 	cpuSaved,
@@ -191,7 +192,11 @@ try {
 			saved: cpuSaved(tsBatch.data, goBatch.data),
 		},
 	});
-	const trace: Trace = { testedOn: testedOn(import.meta.dirname), events };
+	const trace: Trace = {
+		testedOn: testedOn(import.meta.dirname),
+		demoHash: demoHash(import.meta.dirname, experiment.code),
+		events,
+	};
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, trace.events.map((e) => `${e.type} ${e.t}ms`).join(", "));
 } finally {

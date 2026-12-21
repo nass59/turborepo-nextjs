@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+	demoHashProblems,
 	duplicateStepIds,
+	hashFiles,
 	placeTakenBy,
 	prerequisiteProblems,
 	shippedProblems,
@@ -127,5 +129,39 @@ describe("unmarkedWaits", () => {
 			"setInterval(tick, 1000);",
 		].join("\n");
 		expect(unmarkedWaits(code)).toEqual([3]);
+	});
+});
+
+describe("hashFiles", () => {
+	const files = [
+		{ path: "demo/turbo.json", text: "{}" },
+		{ path: "demo/build.js", text: "build();" },
+	];
+
+	it("ignores the order the files come in", () => {
+		expect(hashFiles([...files].reverse())).toBe(hashFiles(files));
+	});
+
+	it("changes when a comment is added to one file", () => {
+		const edited = [
+			{ path: "demo/turbo.json", text: "{}" },
+			{ path: "demo/build.js", text: "// why\nbuild();" },
+		];
+
+		expect(hashFiles(edited)).not.toBe(hashFiles(files));
+	});
+});
+
+describe("demoHashProblems", () => {
+	it("passes a Trace recorded from the Demo as it is", () => {
+		expect(demoHashProblems("abc", "abc")).toEqual([]);
+	});
+
+	it("asks to re-record when the Demo changed", () => {
+		expect(demoHashProblems("abc", "def")[0]).toMatch(/run `record` again/);
+	});
+
+	it("asks to re-record a Trace with no Demo hash", () => {
+		expect(demoHashProblems(undefined, "def")[0]).toMatch(/no Demo hash/);
 	});
 });

@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, normalize } from "node:path";
@@ -109,6 +111,47 @@ export function testedOnProblems(
 		);
 }
 
+/** One hash of the Demo's files, by path and content, whatever order they come in. O(n log n) in files. */
+export function hashFiles(files: { path: string; text: string }[]): string {
+	const hash = createHash("sha256");
+
+	for (const { path, text } of [...files].sort((a, b) => a.path.localeCompare(b.path))) {
+		hash.update(`${path}\0${text}\0`);
+	}
+
+	return hash.digest("hex").slice(0, 16);
+}
+
+/**
+ * The hash of every file of the Demo (the folder or file the shown Demo code lives in) that git
+ * tracks or would track, so build output and `node_modules` stay out. Any edit, even a comment,
+ * changes it: a Demo file can be a task input, and some Traces record the task hashes.
+ */
+export function demoHash(dir: string, code: string): string {
+	const top = normalize(code).split("/")[0] as string;
+	const paths = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "--", top], {
+		cwd: dir,
+		encoding: "utf8",
+	})
+		.split("\n")
+		.filter((path) => path && existsSync(join(dir, path)));
+
+	return hashFiles(paths.map((path) => ({ path, text: readFileSync(join(dir, path), "utf8") })));
+}
+
+/** Whether the Reference Trace was recorded from the Demo as it is now. */
+export function demoHashProblems(recorded: string | undefined, current: string): string[] {
+	if (recorded === current) {
+		return [];
+	}
+
+	return [
+		recorded
+			? "The Demo changed since the Reference Trace was recorded: run `record` again and re-shoot the thumbnails"
+			: "Reference Trace has no Demo hash: run `record` to re-record it",
+	];
+}
+
 async function sourceStatus(url: string) {
 	const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(15_000) });
 
@@ -206,6 +249,7 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 	}
 
 	problems.push(...testedOnProblems(trace.testedOn, testedOn(dir)));
+	problems.push(...demoHashProblems(trace.demoHash, demoHash(dir, experiment.code)));
 
 	// The homepage card and the Open Graph image (#254).
 	for (const file of ["thumbnail.png", "thumbnail-dark.png"]) {

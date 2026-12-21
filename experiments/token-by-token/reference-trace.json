@@ -2,6 +2,7 @@
 	"testedOn": {
 		"ai": "7.1.16"
 	},
+	"demoHash": "a7a0fc6cadc4316c",
 	"events": [
 		{
 			"type": "prompt-sent",

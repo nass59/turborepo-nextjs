@@ -2,6 +2,7 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
+	"demoHash": "4d3a1aa499d82d05",
 	"events": [
 		{
 			"type": "build-started",
