@@ -385,11 +385,11 @@ describe("Navigation", () => {
 	);
 });
 
-it.each(["/", "/factory"])(
-	"the header names the site as Beta on %s and fits a 360 px phone",
-	async (path) => {
-		const { page, errors } = await open(`beta-${path.slice(1) || "home"}`);
-		await page.setViewportSize({ width: 360, height: 640 });
+it.each(["/", "/factory"].flatMap((path) => [320, 360].map((width) => ({ path, width }))))(
+	"the header names the site as Beta on $path and fits a $width px phone",
+	async ({ path, width }) => {
+		const { page, errors } = await open(`beta-${path.slice(1) || "home"}-${width}`);
+		await page.setViewportSize({ width, height: 640 });
 
 		expect(await goto(page, path)).toBe(200);
 		// Only the site's top bar is a banner: pages have their own <header> inside <main>.
