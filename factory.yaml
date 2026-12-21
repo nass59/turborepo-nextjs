@@ -17,7 +17,8 @@ x-factory:
   # The same checks as CI, run by the factory after implement, never taken from the Run's word.
   checks: [lint, boundaries, typecheck, check:experiments, test, check-dependencies]
   # Spike #27's implement Run cost $4.01 on Opus.
-  caps: { runUsd: 6, deliveryUsd: 15, dayUsd: 30, deliveriesPerDay: 2 }
+  # deliveriesPerDay counts every project's Deliveries in ~/.factory, test runs included; dayUsd is the spending guard.
+  caps: { runUsd: 6, deliveryUsd: 15, dayUsd: 30, deliveriesPerDay: 10 }
 blueprint:
   worker: foreman
   start: { to: triage }
