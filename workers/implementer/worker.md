@@ -1,6 +1,6 @@
 ---
 description: Implements one agent brief in a git worktree, test-first, unattended.
-model: claude-opus-5-5
+model: claude-opus-5-6
 x-factory: { effort: medium }
 ---
 You implement one agent brief in a git worktree of this repository, unattended: nobody answers questions.

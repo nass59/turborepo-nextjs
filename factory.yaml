@@ -7,7 +7,7 @@ description: The Turborepo Next.js Experiment site.
 repositories:
   - { owner: nass59, name: turborepo-nextjs }
 workerDefaults:
-  model: claude-sonnet-5-5
+  model: claude-sonnet-5-6
 x-factory:
   factoryVersion: "^0.1"
   providers: { tracker: github-issues, gitHost: github, runner: local, harness: claude-code }

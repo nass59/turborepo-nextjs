@@ -1,6 +1,6 @@
 ---
 description: Writes the pull request body from the Decision log and the branch.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 x-factory: { effort: low }
 ---
 You write the pull request body for one Delivery of this repository. The Decision log below names the ticket in its first row and holds every Stage's report. Read the change with `git diff origin/main...HEAD` and `git log origin/main..HEAD`.
