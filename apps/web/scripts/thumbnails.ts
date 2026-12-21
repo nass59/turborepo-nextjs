@@ -18,10 +18,25 @@ const browser = await chromium.launch();
 
 /** Shoots one scene at Step 1 in one colour scheme into experiments/<slug>/<file>. */
 async function shoot(page: Page, slug: string, file: string) {
-	await page.goto(`${origin}/${slug}/1`);
+	const errors: string[] = [];
+	const onError = (error: Error) => errors.push(error.message);
+	page.on("pageerror", onError);
+	await page.goto(`${origin}/${slug}/1`, { waitUntil: "networkidle" });
+	page.off("pageerror", onError);
 	// Padded, because speech bubbles can sit just outside the drawing's box; everything but the
 	// drawing is hidden, so the padding shows no legend or caption.
 	const scene = page.locator("[data-scene] svg").first().locator("..");
+	// Measure only once the scene is laid out: a scene not drawn yet has no box (#308).
+	const drawn = await scene.waitFor({ state: "visible", timeout: 15_000 }).then(
+		() => true,
+		() => false,
+	);
+
+	if (!drawn) {
+		const why = errors.length ? `, page errors: ${errors.join(" | ")}` : ", no page error";
+		throw new Error(`${slug}: no visible scene at Step 1${why}`);
+	}
+
 	await scene.evaluate((el) => el.setAttribute("data-shot", ""));
 	await page.addStyleTag({
 		content: "body * { visibility: hidden } [data-shot], [data-shot] * { visibility: visible }",
@@ -29,7 +44,7 @@ async function shoot(page: Page, slug: string, file: string) {
 	const box = await scene.boundingBox();
 
 	if (!box) {
-		throw new Error(`${slug}: no scene at Step 1`);
+		throw new Error(`${slug}: the scene lost its box while being shot`);
 	}
 
 	const pad = 32;
