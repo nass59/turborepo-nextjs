@@ -1,0 +1,48 @@
+# The software factory's settings for this repository (nass59/factory, Open Factory Spec 0.2.0, ADR 0002 there).
+# `factory run --ticket <n>` takes one ticket through triage → implement → review → pr, then waits at the Gate:
+# the Maintainer merges, asks for changes or closes.
+schemaVersion: "0.2.0"
+name: turborepo-nextjs
+description: The Turborepo Next.js Experiment site.
+repositories:
+  - { owner: nass59, name: turborepo-nextjs }
+workerDefaults:
+  model: claude-sonnet-5-5
+x-factory:
+  factoryVersion: "^0.1"
+  providers: { tracker: github-issues, gitHost: github, runner: local, harness: claude-code }
+  allowedProfiles: [local]
+  triggers: [manual, { type: label, all: [ready-for-agent, factory] }]
+  trust: { labellers: [nass59] }
+  # The same checks as CI, run by the factory after implement, never taken from the Run's word.
+  checks: [lint, boundaries, typecheck, check:experiments, test, check-dependencies]
+  # Spike #27's implement Run cost $4.01 on Opus.
+  caps: { runUsd: 6, deliveryUsd: 15, dayUsd: 30, deliveriesPerDay: 2 }
+blueprint:
+  worker: foreman
+  start: { to: triage }
+  stages:
+    triage:
+      worker: triager
+      prompt: Triage the ticket below.
+      x-factory: { timeLimit: 15m }
+      to:
+        - { stage: implement, when: the ticket is ready }
+        - { stage: end, when: the ticket needs information }
+    implement:
+      worker: implementer
+      prompt: Implement triage's brief below.
+      x-factory: { timeLimit: 1h }
+      to: review
+    review:
+      worker: reviewer
+      prompt: Review the branch.
+      x-factory: { timeLimit: 30m }
+      to:
+        - { stage: implement, when: a fix is needed }
+        - { stage: pr, when: the branch is ready }
+    pr:
+      worker: writer
+      prompt: Write the pull request body from the Decision log below.
+      x-factory: { timeLimit: 15m }
+      to: end
