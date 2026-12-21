@@ -1,26 +1,18 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { FooterGate } from "@/components/footer-gate";
 import { siteConfig } from "@/config/site";
-
-// An allowlist of whole paths, so an Experiment, a Demo page or a 404 never gets a footer. The first
-// layout segment is not enough: `/experiments/nope` matches `/[experiment]/[step]` and shares it.
-const SHOWS_FOOTER = ["/", "/experiments", "/factory"];
 
 /** The site's name, tagline and links, under the pages that are not an Experiment. */
 export function Footer() {
 	// The path is read inside Suspense, like the sidebar's, so the dynamic routes still prerender.
 	return (
 		<Suspense fallback={null}>
-			<FooterOnListedRoutes />
+			<FooterGate>
+				<FooterContent />
+			</FooterGate>
 		</Suspense>
 	);
-}
-
-function FooterOnListedRoutes() {
-	return SHOWS_FOOTER.includes(usePathname()) ? <FooterContent /> : null;
 }
 
 function FooterContent() {
