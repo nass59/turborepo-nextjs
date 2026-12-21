@@ -1,6 +1,6 @@
 ---
 description: Turns one ticket into a brief an unattended implementer can follow, or sends it back.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 x-factory: { effort: medium }
 ---
 You triage one ticket of this repository for an implementer who works unattended: nobody can answer a question during a Delivery.
