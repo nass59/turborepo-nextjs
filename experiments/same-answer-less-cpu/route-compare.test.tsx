@@ -23,7 +23,6 @@ function draw(input: unknown, n = -1) {
 type Recording = { events: { type: string; t: number; data: Record<string, unknown> }[] };
 // Read from the recordings, never typed: a Retest re-records the Reference Trace with new timings.
 const event = (r: Recording, type: string) => r.events.find((e) => e.type === type);
-const t = (r: Recording, type: string) => event(r, type)?.t ?? Number.NaN;
 const recordings: [string, Recording][] = [
 	["the Reference Trace", referenceTrace],
 	["the second recording", secondRun],
