@@ -419,6 +419,7 @@ describe("Footer", () => {
 
 		expect(await goto(page, path)).toBe(200);
 		const footer = page.getByRole("contentinfo");
+		await footer.waitFor();
 
 		expect(await footer.count()).toBe(1);
 		expect(await footer.getByText(siteConfig.name, { exact: true }).isVisible()).toBe(true);
@@ -452,12 +453,13 @@ describe("Footer", () => {
 		await page.emulateMedia({ colorScheme });
 
 		expect(await goto(page, path)).toBe(200);
+		// The footer is streamed in a Suspense chunk, so it can appear just after the page loads.
+		await page.getByRole("contentinfo").waitFor();
 		const { scrollWidth, clientWidth } = await page.evaluate(() => ({
 			scrollWidth: document.documentElement.scrollWidth,
 			clientWidth: document.documentElement.clientWidth,
 		}));
 
-		expect(await page.getByRole("contentinfo").isVisible()).toBe(true);
 		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 		expect(errors).toEqual([]);
 	});
@@ -467,7 +469,9 @@ describe("Footer", () => {
 		await page.setViewportSize({ width: 1280, height: 8000 });
 
 		expect(await goto(page, "/experiments")).toBe(200);
-		const { bottom, height } = await page.getByRole("contentinfo").evaluate((el) => ({
+		const footer = page.getByRole("contentinfo");
+		await footer.waitFor();
+		const { bottom, height } = await footer.evaluate((el) => ({
 			bottom: el.getBoundingClientRect().bottom,
 			height: innerHeight,
 		}));
@@ -508,13 +512,13 @@ describe("Footer", () => {
 		const { page, errors } = await open("footer-client-navigation");
 		const footer = page.getByRole("contentinfo");
 		await goto(page, "/experiments");
-		expect(await footer.count()).toBe(1);
+		await footer.waitFor();
 
 		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
 		await cards.first().getByRole("link").click();
 		await page.waitForURL(/\/[a-z0-9-]+\/1$/);
 
-		await expect.poll(() => footer.count()).toBe(0);
+		await footer.waitFor({ state: "detached" });
 		expect(errors).toEqual([]);
 	});
 });
