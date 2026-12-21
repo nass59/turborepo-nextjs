@@ -16,6 +16,8 @@ When a tool enforces a rule, the tool is the source of truth. This doc only name
 | Consistent dependency versions | `pnpm check-dependencies` (sherif) |
 | Zero lint and type warnings | CI |
 
+`pnpm lint` runs `vp check`; there is no `pnpm check`. Run `pnpm typecheck`, not only the web app's `tsc`: each Experiment is type-checked on its own with an ES2022 lib, so code that passes in `apps/web` can fail there (`findLast`). `apps/web/generated/experiments.ts` is generated and gitignored. `dev`, `build` and `typecheck` rebuild it; after editing an Experiment's data or Demo otherwise, run `node scripts/registry.ts` in `apps/web`.
+
 `pnpm format` fixes the formatting rules. Run it twice if a new block appears: the blank line after it comes on the second pass.
 
 Every new workspace package gets a `turbo.json` with its tag (`app`, `experiment` or `package`); copy one from a sibling.
@@ -49,6 +51,7 @@ The tools are set by ADR 0016: Vitest for logic, one generic browser smoke check
 - **Every Experiment is tested on two real recordings** (its Reference Trace and a second one in `fixtures/`), so a Step that only works on one set of timings fails.
 - **A test never types a value from the Reference Trace.** The Retest re-records it, so timings and random Demo data change. Read the value from the Trace (`Math.round(hole.t)`), or assert on a fixture, whose values are fixed.
 - **Test names read like specs:** `it("shows the remote hit on the CI runner")`.
+- **Browser checks (Playwright):** query by role or `{ visible: true }`, and scope text queries to the element under test: Step text and titles render in several places. After a URL change, poll for the new DOM. Run scripts from `apps/web/scripts/` and delete them afterwards. Headless Chromium can't show GPU raster glitches, so say so in the PR rather than claiming one is fixed.
 - **No coverage gate.** The rules above, checked in review, protect better than a percentage.
 
 ## Performance
