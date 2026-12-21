@@ -125,7 +125,7 @@ try {
 	const trace: Trace = parseTrace(
 		{
 			testedOn: testedOn(import.meta.dirname),
-			demoHash: demoHash(import.meta.dirname, experiment.code),
+			demoHash: demoHash(import.meta.dirname, experiment),
 			events,
 		},
 		experiment.vocabulary,

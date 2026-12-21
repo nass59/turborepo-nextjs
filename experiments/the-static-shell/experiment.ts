@@ -61,6 +61,7 @@ const experiment: Experiment = {
 		"response-end": "Response complete",
 	},
 	code: "app/page.tsx",
+	demo: ["app", "next.config.ts"],
 	analogy: {
 		place: "computer store",
 		cast: ["visitor", "clerk"],

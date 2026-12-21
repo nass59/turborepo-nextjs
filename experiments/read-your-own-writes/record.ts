@@ -24,7 +24,7 @@ async function measure(): Promise<Trace> {
 	return parseTrace(
 		{
 			testedOn: testedOn(import.meta.dirname),
-			demoHash: demoHash(import.meta.dirname, experiment.code),
+			demoHash: demoHash(import.meta.dirname, experiment),
 			events,
 		},
 		experiment.vocabulary,

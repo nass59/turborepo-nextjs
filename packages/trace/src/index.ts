@@ -92,6 +92,11 @@ export type Experiment = {
 	vocabulary: Vocabulary;
 	/** Path of the Demo file shown in the code panel, relative to the Experiment package. */
 	code: string;
+	/**
+	 * The Demo's files and folders, relative to the Experiment package, when they are more than the
+	 * folder `code` lives in: a Next app at the package root also has its `next.config.ts`.
+	 */
+	demo?: string[];
 	analogy: Analogy;
 	steps: Step[];
 	takeaway: Takeaway;

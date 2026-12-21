@@ -115,25 +115,31 @@ export function testedOnProblems(
 export function hashFiles(files: { path: string; text: string }[]): string {
 	const hash = createHash("sha256");
 
-	for (const { path, text } of [...files].sort((a, b) => a.path.localeCompare(b.path))) {
+	for (const { path, text } of [...files].sort((a, b) => (a.path < b.path ? -1 : 1))) {
 		hash.update(`${path}\0${text}\0`);
 	}
 
 	return hash.digest("hex").slice(0, 16);
 }
 
+/** The Demo's files and folders: the ones the Experiment lists, else the folder (or file) its code lives in. */
+export function demoPaths(experiment: Pick<Experiment, "code" | "demo">): string[] {
+	return experiment.demo ?? [normalize(experiment.code).split("/")[0] as string];
+}
+
 /**
- * The hash of every file of the Demo (the folder or file the shown Demo code lives in) that git
- * tracks or would track, so build output and `node_modules` stay out. Any edit, even a comment,
- * changes it: a Demo file can be a task input, and some Traces record the task hashes.
+ * The hash of every file of the Demo that git tracks or would track, so build output and
+ * `node_modules` stay out. Any edit, even a comment, changes it: a Demo file can be a task input,
+ * and some Traces record the task hashes.
  */
-export function demoHash(dir: string, code: string): string {
-	const top = normalize(code).split("/")[0] as string;
-	const paths = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "--", top], {
-		cwd: dir,
-		encoding: "utf8",
-	})
-		.split("\n")
+export function demoHash(dir: string, experiment: Pick<Experiment, "code" | "demo">): string {
+	// -z: unquoted paths, so a non-ASCII file name is read rather than silently dropped.
+	const paths = execFileSync(
+		"git",
+		["ls-files", "-z", "-co", "--exclude-standard", "--", ...demoPaths(experiment)],
+		{ cwd: dir, encoding: "utf8" },
+	)
+		.split("\0")
 		.filter((path) => path && existsSync(join(dir, path)));
 
 	return hashFiles(paths.map((path) => ({ path, text: readFileSync(join(dir, path), "utf8") })));
@@ -222,8 +228,8 @@ export function unmarkedWaits(text: string): number[] {
 
 const SKIP = new Set(["node_modules", ".next", "dist", ".turbo"]);
 
-/** Every code file of the Demo: the folder (or file) the shown Demo code lives in. */
-function demoFiles(dir: string, code: string): string[] {
+/** Every code file of the Demo. */
+function demoFiles(dir: string, experiment: Experiment): string[] {
 	const walk = (path: string): string[] => {
 		if (statSync(path).isDirectory()) {
 			return readdirSync(path)
@@ -234,7 +240,7 @@ function demoFiles(dir: string, code: string): string[] {
 		return /\.(m?[jt]sx?|go)$/.test(path) ? [path] : [];
 	};
 
-	return walk(join(dir, normalize(code).split("/")[0] as string));
+	return demoPaths(experiment).flatMap((path) => walk(join(dir, path)));
 }
 
 /** Every problem that should block an Experiment from merging. Empty means it passes. */
@@ -249,7 +255,7 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 	}
 
 	problems.push(...testedOnProblems(trace.testedOn, testedOn(dir)));
-	problems.push(...demoHashProblems(trace.demoHash, demoHash(dir, experiment.code)));
+	problems.push(...demoHashProblems(trace.demoHash, demoHash(dir, experiment)));
 
 	// The homepage card and the Open Graph image (#254).
 	for (const file of ["thumbnail.png", "thumbnail-dark.png"]) {
@@ -280,7 +286,7 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 		);
 	}
 
-	for (const file of demoFiles(dir, experiment.code)) {
+	for (const file of demoFiles(dir, experiment)) {
 		for (const line of unmarkedWaits(readFileSync(file, "utf8"))) {
 			problems.push(
 				`${file.slice(dir.length + 1)}:${line} waits a fixed time: add \`// stands in for <the service>\``,

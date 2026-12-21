@@ -204,7 +204,7 @@ try {
 	// O(n log n) in events; n is about 20 per recording. Uploads land between a run's task events.
 	const trace: Trace = {
 		testedOn: testedOn(import.meta.dirname),
-		demoHash: demoHash(import.meta.dirname, experiment.code),
+		demoHash: demoHash(import.meta.dirname, experiment),
 		events: events.sort((a, b) => a.t - b.t),
 	};
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);

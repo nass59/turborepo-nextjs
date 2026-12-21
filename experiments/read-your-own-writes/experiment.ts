@@ -77,6 +77,7 @@ const experiment: Experiment = {
 		"fresh-read": "Board read again",
 	},
 	code: "app/page.tsx",
+	demo: ["app", "next.config.ts"],
 	analogy: {
 		place: "school noticeboard",
 		cast: ["student", "school secretary"],

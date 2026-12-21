@@ -2,7 +2,7 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
-	"demoHash": "9c7ca9cbad549a2f",
+	"demoHash": "b88d8e181f2b6951",
 	"events": [
 		{
 			"type": "board-read",
