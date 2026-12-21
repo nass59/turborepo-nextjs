@@ -492,6 +492,18 @@ describe("Footer", () => {
 		expect(errors).toEqual([]);
 	});
 
+	// Both match /[experiment]/[step], with the name of a page that has a footer as the Experiment.
+	it.each(["/experiments/nope", "/factory/1"])("is not on the 404 at %s", async (path) => {
+		const { page, errors } = await open(`footer-404${path.replaceAll("/", "-")}`);
+
+		await goto(page, path);
+		await page.getByText("This page could not be found").waitFor();
+
+		expect(await page.getByRole("contentinfo").count()).toBe(0);
+		// The browser logs the page's own 404 as a console error.
+		expect(errors.filter((text) => !text.includes("404"))).toEqual([]);
+	});
+
 	it.runIf(newest)("goes away when a card opens an Experiment", async () => {
 		const { page, errors } = await open("footer-client-navigation");
 		const footer = page.getByRole("contentinfo");
