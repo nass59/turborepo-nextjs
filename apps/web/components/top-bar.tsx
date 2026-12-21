@@ -1,3 +1,4 @@
+import { Badge } from "@workspace/design-system/components/ui/badge";
 import { buttonVariants } from "@workspace/design-system/components/ui/button";
 import { GithubIcon, RssIcon } from "lucide-react";
 import Image from "next/image";
@@ -11,7 +12,7 @@ import { listExperimentLinks } from "@/lib/experiments";
 
 export function TopBar() {
 	return (
-		<header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md md:px-6">
+		<header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur-md sm:gap-3 sm:px-4 md:px-6">
 			<ExperimentsMenu experiments={listExperimentLinks()} />
 			<Link
 				className="flex items-center gap-2 rounded-full font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -19,9 +20,12 @@ export function TopBar() {
 			>
 				<Image alt="" height={24} priority src="/logo.svg" width={27} />
 				<span className="sr-only sm:not-sr-only">{siteConfig.name}</span>
+				<Badge>
+					<span className="sr-only">, </span>Beta
+				</Badge>
 			</Link>
 			<span className="hidden text-muted-foreground text-sm lg:inline">{siteConfig.tagline}</span>
-			<div className="ml-auto flex items-center gap-1">
+			<div className="ml-auto flex items-center sm:gap-1">
 				<Search experiments={listExperimentLinks()} />
 				<ThemeToggle />
 				<IconLink href="/feed.xml" label="RSS feed">

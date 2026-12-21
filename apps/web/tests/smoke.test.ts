@@ -385,6 +385,26 @@ describe("Navigation", () => {
 	);
 });
 
+it.each(["/", "/factory"].flatMap((path) => [320, 360].map((width) => ({ path, width }))))(
+	"the header names the site as Beta on $path and fits a $width px phone",
+	async ({ path, width }) => {
+		const { page, errors } = await open(`beta-${path.slice(1) || "home"}-${width}`);
+		await page.setViewportSize({ width, height: 640 });
+
+		expect(await goto(page, path)).toBe(200);
+		// Only the site's top bar is a banner: pages have their own <header> inside <main>.
+		const header = page.getByRole("banner");
+		const home = header.getByRole("link", { name: /beta/i });
+
+		expect(await home.getAttribute("href")).toBe("/");
+		// Every child of the flex link counts as a block, so the name may hold a space before the comma.
+		expect(await home.ariaSnapshot()).toMatch(/link "Turborepo Next\.js ?, Beta"/);
+		expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+		expect(await header.evaluate((el) => el.getBoundingClientRect().height)).toBe(56);
+		expect(errors).toEqual([]);
+	},
+);
+
 it("the Factory page renders its scene without console errors", async () => {
 	const { page, errors } = await open("factory");
 	expect(await goto(page, "/factory")).toBe(200);
