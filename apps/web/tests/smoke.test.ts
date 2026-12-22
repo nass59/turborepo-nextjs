@@ -496,17 +496,26 @@ describe("Footer", () => {
 		expect(errors).toEqual([]);
 	});
 
-	// Both match /[experiment]/[step], with the name of a page that has a footer as the Experiment.
-	it.each(["/experiments/nope", "/factory/1"])("is not on the 404 at %s", async (path) => {
-		const { page, errors } = await open(`footer-404${path.replaceAll("/", "-")}`);
+	// In order: two that match /[experiment]/[step], with the name of a page that has a footer as the
+	// Experiment; one that matches /[experiment]; and one that matches no route.
+	it.each(["/experiments/nope", "/factory/1", "/nope", "/nope/deeper/still"])(
+		"is not on the 404 at %s",
+		async (path) => {
+			const { page, errors } = await open(`footer-404${path.replaceAll("/", "-")}`);
+			const main = page.getByRole("main");
 
-		await goto(page, path);
-		await page.getByText("This page could not be found").waitFor();
+			await goto(page, path);
+			await main.getByRole("heading", { level: 1, name: "Page not found", exact: true }).waitFor();
 
-		expect(await page.getByRole("contentinfo").count()).toBe(0);
-		// The browser logs the page's own 404 as a console error.
-		expect(errors.filter((text) => !text.includes("404"))).toEqual([]);
-	});
+			const allExperiments = main.getByRole("link", { name: "All Experiments", exact: true });
+			const homepage = main.getByRole("link", { name: "Homepage", exact: true });
+			expect(await allExperiments.getAttribute("href")).toBe("/experiments");
+			expect(await homepage.getAttribute("href")).toBe("/");
+			expect(await page.getByRole("contentinfo").count()).toBe(0);
+			// The browser logs the page's own 404 as a console error.
+			expect(errors.filter((text) => !text.includes("404"))).toEqual([]);
+		},
+	);
 
 	it.runIf(newest)("goes away when a card opens an Experiment", async () => {
 		const { page, errors } = await open("footer-client-navigation");
@@ -522,6 +531,27 @@ describe("Footer", () => {
 		expect(errors).toEqual([]);
 	});
 });
+
+it.each(["light", "dark"] as const)(
+	"the 404 page fits a 320 px phone in %s",
+	async (colorScheme) => {
+		const { page, errors } = await open(`404-320-${colorScheme}`);
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.emulateMedia({ colorScheme });
+
+		await goto(page, "/nope/deeper/still");
+		const main = page.getByRole("main");
+		await main.getByRole("heading", { level: 1, name: "Page not found", exact: true }).waitFor();
+		const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth,
+		}));
+
+		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+		// The browser logs the page's own 404 as a console error.
+		expect(errors.filter((text) => !text.includes("404"))).toEqual([]);
+	},
+);
 
 it("the Factory page renders its scene without console errors", async () => {
 	const { page, errors } = await open("factory");
