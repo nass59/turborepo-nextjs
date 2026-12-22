@@ -7,7 +7,7 @@ This repo is **single-context**: one `CONTEXT.md` and one `docs/adr/` at the rep
 ## Before exploring, read these
 
 - **`CONTEXT.md`** at the repo root.
-- **`docs/adr/`** — read ADRs that touch the area you're about to work in.
+- **`docs/adr/`** — read ADRs that touch the area you're about to work in. Skip `docs/adr/archive/`: those are superseded, so open one only for the history. When numbering a new ADR, count the archive too.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The producer skill (`/grill-with-docs`) creates them lazily when terms or decisions actually get resolved.
 

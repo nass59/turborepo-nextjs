@@ -64,10 +64,12 @@ The tools are set by ADR 0016: Vitest for logic, one generic browser smoke check
 
 - **Pick the right structure up front** (a `Map` for lookups, not `.find()` in a loop). It costs nothing.
 - **No micro-optimisation without a measurement.** Memoisation, caching or hand-tuned loops need a comment saying what was measured.
-- **Web performance** follows the `vercel-react-best-practices` and `nextjs-app-architecture` skills: Server Components by default, `"use client"` only on the small piece that needs it.
+- **Web performance** follows the `nextjs-app-architecture` skill: Server Components by default, `"use client"` only on the small piece that needs it.
 
 ## Architecture
 
+- **Reuse before writing.** Search the repo for a helper, type or pattern that already does the job, then the platform and the installed dependencies, before adding code or a package.
+- **Delete rather than add.** Prefer the change that removes code. Fix a bug once, in the shared function, not in each caller.
 - **A change stays local.** Adding, changing or deleting an Experiment touches only `experiments/<slug>/` (ADR 0015). If one Experiment needs an edit in `apps/web`, the generic code is missing something: fix it generically, never with `if (slug === …)`.
 - **Dependencies point one way:** `apps/*` → `experiments/*` → `packages/*`. An Experiment never imports another Experiment; a package never imports an app or an Experiment.
 - **Pure core, I/O at the edges.** Logic is pure functions that are easy to test. File system, network and clock stay in thin outer layers.

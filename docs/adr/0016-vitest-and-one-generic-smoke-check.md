@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-06
-**Supersedes:** [ADR-0004](0004-testing-strategy-proposal.md)
+**Supersedes:** [ADR-0004](archive/0004-testing-strategy-proposal.md)
 
 Logic is tested with Vitest (`vp test`). Browser behaviour is covered by **one** spec, `apps/web/tests/smoke.test.ts`. It drives Chromium with the `playwright` library inside the same Vitest suite, against `next start` on the production build. It builds its cases from the Experiment registry. On every Step page of every Experiment, it checks that the page returns 200 and shows the Step's title, that the Visualization renders, and that there are no console errors. The only allowed console error is the `/_vercel/insights/script.js` 404 that every local `next start` produces. For every Live Experiment, it presses **Run live** on Step 1 and waits for the stage to show "Your Run" with no "Run failed", then moves to the next Step and checks that the Run is still shown. Nothing visual or timed is asserted.
 
