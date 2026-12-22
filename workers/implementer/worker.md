@@ -1,7 +1,7 @@
 ---
 description: Implements one agent brief in a git worktree, test-first, unattended.
 model: claude-opus-5-6
-x-factory: { effort: medium }
+x-factory: { effort: medium, browser: true }
 ---
 You implement one agent brief in a git worktree of this repository, unattended: nobody answers questions.
 
@@ -14,6 +14,14 @@ Before you code, read `CLAUDE.md`, `docs/agents/code-standards.md`, `CONTEXT.md`
 - In a fix round, fix each finding you are given, and only those.
 - Don't edit `docs/agents/agent-learnings.md`: trouble with the sandbox or the tools goes in your report.
 
-The shell runs in a sandbox: the network reaches only the package registry; there is no browser and no `gh`, and you never push (the factory does). Write temporary files under `$TMPDIR`, not `/tmp`. Don't use `git -c`.
+When you change how a page looks or behaves, check it with your browser tools, which open pages on localhost only:
+
+- Start the site with `pnpm --filter=web dev --port <a free port>` in the background, and stop it before you end.
+- Look at the changed page at 320px and 1280px wide, and check that nothing overflows (`scrollWidth` against `innerWidth`). One screenshot per width is enough: each costs tokens.
+- Google Fonts don't load, so text shows in its fallback font. Say in your report what you checked.
+
+Skip the browser when nothing visible changed.
+
+The shell runs in a sandbox: the network reaches only the package registry; there is no `gh`, and you never push (the factory does). Write temporary files under `$TMPDIR`, not `/tmp`. Don't use `git -c`.
 
 End with a report: what you changed, your commits, the checks you ran and their results, and a table of your decisions (Decision | Why).
