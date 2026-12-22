@@ -4,7 +4,8 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { parseTrace, resolveSteps, type Trace, type TraceEvent } from "@workspace/trace";
 import { demoHash, testedOn } from "@workspace/trace/check";
-import { type Browser, chromium, type Page } from "playwright";
+import { chromiumArgs } from "@workspace/trace/chromium";
+import { chromium, type Page } from "playwright";
 import experiment from "./experiment.ts";
 import { type Look, type Marks, rehearsalEvents } from "./rehearsal.ts";
 
@@ -79,12 +80,12 @@ const secondsAtLeast = (page: Page, n: number) =>
 		{ timeout: 5000 },
 	);
 
-/** One rehearsal in a fresh browser context, so no route is left over from an earlier one. */
-async function rehearse(browser: Browser): Promise<TraceEvent[]> {
-	const context = await browser.newContext();
+/** One rehearsal in a fresh browser, so no route is left over from an earlier one. */
+async function rehearse(): Promise<TraceEvent[]> {
+	const browser = await chromium.launch({ args: chromiumArgs });
 
 	try {
-		const page = await context.newPage();
+		const page = await browser.newPage();
 		await page.goto(url);
 		// getByRole skips the hidden page, so each click lands on the page on screen.
 		const note = page.getByRole("textbox", { name: "Note" });
@@ -111,13 +112,11 @@ async function rehearse(browser: Browser): Promise<TraceEvent[]> {
 
 		return rehearsalEvents({ shown, typed, hidden, restored, ticked }, await marks(page));
 	} finally {
-		await context.close();
+		await browser.close();
 	}
 }
 
 execFileSync(process.execPath, [next, "build"], { cwd: demo, stdio: "inherit" });
-// The browser starts first: if it can't, no server is left holding the port.
-const browser = await chromium.launch();
 const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
 	cwd: demo,
 	stdio: "ignore",
@@ -125,8 +124,8 @@ const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
 
 try {
 	await waitForServer(server);
-	await rehearse(browser); // warm-up: the first visit pays one-off startup costs
-	const events = await rehearse(browser);
+	await rehearse(); // warm-up: the first visit pays one-off startup costs
+	const events = await rehearse();
 	// Fails loudly on an event or a Step the Trace can't serve, before anything is written.
 	const trace: Trace = parseTrace(
 		{
@@ -140,10 +139,5 @@ try {
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, JSON.stringify(trace.events));
 } finally {
-	// The server stops even if closing the browser fails.
-	try {
-		await browser.close();
-	} finally {
-		server.kill();
-	}
+	server.kill();
 }

@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { chromiumArgs } from "@workspace/trace/chromium";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
 import { startServer } from "../tests/server.ts";
@@ -14,7 +15,9 @@ const slugs = readdirSync(root, { withFileTypes: true })
 	.map((d) => d.name)
 	.filter((slug) => !only.length || only.includes(slug));
 const { origin, stop } = await startServer(3214);
-const browser = await chromium.launch();
+// One browser per colour scheme: in the factory's sandbox, a browser runs in one process and can hold one page only.
+const lightBrowser = await chromium.launch({ args: chromiumArgs });
+const darkBrowser = await chromium.launch({ args: chromiumArgs });
 
 /** Shoots one scene at Step 1 in one colour scheme into experiments/<slug>/<file>. */
 async function shoot(page: Page, slug: string, file: string) {
@@ -76,8 +79,8 @@ try {
 		deviceScaleFactor: 2,
 		reducedMotion: "reduce",
 	} as const;
-	const light = await browser.newPage({ ...options, colorScheme: "light" });
-	const dark = await browser.newPage({ ...options, colorScheme: "dark" });
+	const light = await lightBrowser.newPage({ ...options, colorScheme: "light" });
+	const dark = await darkBrowser.newPage({ ...options, colorScheme: "dark" });
 
 	for (const slug of slugs) {
 		await shoot(light, slug, "thumbnail.png");
@@ -85,6 +88,6 @@ try {
 		console.log(`✓ ${slug}`);
 	}
 } finally {
-	await browser.close();
+	await Promise.all([lightBrowser.close(), darkBrowser.close()]);
 	stop();
 }
