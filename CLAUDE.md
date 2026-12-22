@@ -14,7 +14,7 @@ When drafting or changing an Experiment, use the repo skills in this order:
 
 ### UI work
 
-For the site's interface, build components with ui-sdk (`.claude/skills/ui-sdk`) and use the `emil:*` skills for motion and polish.
+For the site's interface, build components with ui-sdk (`.claude/skills/ui-sdk`) and use the `emil:*` skills for motion and polish when they are installed (they are a local plugin, absent in CI and cloud sessions).
 
 When an issue prescribes a visitor-facing UI and a simpler option exists, show both before building one out: a rough screenshot (`.claude/skills/experiment-visualization/scripts/capture.mjs`), or both variants behind an unlisted query switch. Once the choice is made, delete the loser in the same PR.
 
