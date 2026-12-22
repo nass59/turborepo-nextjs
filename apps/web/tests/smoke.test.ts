@@ -406,6 +406,53 @@ it.each(["/", "/factory"].flatMap((path) => [320, 360].map((width) => ({ path, w
 	},
 );
 
+it.each(
+	["/factory", ...listExperiments().map(({ slug }) => `/${slug}/1`)].flatMap((path) =>
+		[320, 360].map((width) => ({ path, width })),
+	),
+)("the figure title on $path stays readable on a $width px phone", async ({ path, width }) => {
+	const { page, errors } = await open(`figure${path.replaceAll("/", "-")}-${width}`);
+	await page.setViewportSize({ width, height: 640 });
+
+	expect(await goto(page, path)).toBe(200);
+	const plate = page.locator(".iso-plate").filter({ visible: true });
+	const fig = plate.locator('[data-corner="fig"]');
+	const title = plate.locator('[data-corner="title"]');
+	await title.waitFor();
+	const box = (el: Element) => {
+		const { left, right, top, bottom } = el.getBoundingClientRect();
+
+		return { left, right, top, bottom };
+	};
+
+	const plateBox = await plate.evaluate(box);
+	const figBox = await fig.evaluate(box);
+	const titleBox = await title.evaluate(box);
+	const drawingTop =
+		plateBox.top +
+		(await plate.evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingTop)));
+
+	const overlaps =
+		figBox.left < titleBox.right &&
+		titleBox.left < figBox.right &&
+		figBox.top < titleBox.bottom &&
+		titleBox.top < figBox.bottom;
+	expect(overlaps).toBe(false);
+
+	expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+	expect(titleBox.left).toBeGreaterThanOrEqual(plateBox.left);
+	expect(titleBox.right).toBeLessThanOrEqual(plateBox.right);
+	expect(titleBox.top).toBeGreaterThanOrEqual(plateBox.top);
+	expect(titleBox.bottom).toBeLessThanOrEqual(drawingTop);
+
+	const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+		scrollWidth: document.documentElement.scrollWidth,
+		clientWidth: document.documentElement.clientWidth,
+	}));
+	expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+	expect(errors).toEqual([]);
+});
+
 describe("Footer", () => {
 	const pages = ["/", "/experiments", "/factory"];
 	const experiments = listExperiments();
