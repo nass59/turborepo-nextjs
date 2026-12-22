@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { parseTrace, resolveSteps, type Trace, type TraceEvent } from "@workspace/trace";
 import { demoHash, testedOn } from "@workspace/trace/check";
+import { chromiumArgs } from "@workspace/trace/chromium";
 import { chromium, type Page } from "playwright";
 import { type BoardState, shotEvents } from "./board.ts";
 import experiment from "./experiment.ts";
@@ -110,7 +111,7 @@ async function match(page: Page): Promise<TraceEvent[]> {
 
 execFileSync(process.execPath, [next, "build"], { cwd: demo, stdio: "inherit" });
 // The browser starts first: if it can't, no server is left holding the port.
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: chromiumArgs });
 const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
 	cwd: demo,
 	stdio: "ignore",

@@ -1,4 +1,4 @@
-import { chromePort } from "./chrome-port.mjs";
+import { chromePort, sandboxArgs, sandboxChrome } from "./chrome-port.mjs";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -65,6 +65,7 @@ function parse(argv) {
 function chromePath() {
   const candidates = [
     process.env.CHROME_PATH,
+    sandboxChrome(),
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     "/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary",
@@ -103,7 +104,7 @@ async function main() {
   const profile = mkdtempSync(join(tmpdir(), "iso-capture-"));
   const chrome = spawn(binary, [
     "--headless=new", ...(process.platform === "linux" ? ["--no-sandbox"] : []),
-    "--remote-debugging-port=0",
+    ...sandboxArgs, "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
     "--no-first-run",
     "--no-default-browser-check",

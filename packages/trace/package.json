@@ -6,6 +6,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./check": "./src/check.ts",
+		"./chromium": "./src/chromium.ts",
 		"./writing": "./src/writing.ts"
 	},
 	"scripts": {

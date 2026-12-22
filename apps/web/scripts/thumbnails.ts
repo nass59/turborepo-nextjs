@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { chromiumArgs } from "@workspace/trace/chromium";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
 import { startServer } from "../tests/server.ts";
@@ -14,7 +15,7 @@ const slugs = readdirSync(root, { withFileTypes: true })
 	.map((d) => d.name)
 	.filter((slug) => !only.length || only.includes(slug));
 const { origin, stop } = await startServer(3214);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: chromiumArgs });
 
 /** Shoots one scene at Step 1 in one colour scheme into experiments/<slug>/<file>. */
 async function shoot(page: Page, slug: string, file: string) {
