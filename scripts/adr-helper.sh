@@ -30,7 +30,7 @@ create_new_adr() {
     fi
 
     # Find next ADR number
-    local last_num=$(ls docs/adr/[0-9]*.md 2>/dev/null | sed 's/.*\/\([0-9]*\)-.*/\1/' | sort -n | tail -1)
+    local last_num=$(ls docs/adr/[0-9]*.md docs/adr/archive/[0-9]*.md 2>/dev/null | sed 's/.*\/\([0-9]*\)-.*/\1/' | sort -n | tail -1)
     if [ -z "$last_num" ]; then
         last_num=0
     fi
@@ -80,7 +80,7 @@ list_adrs() {
     fi
 
     local found_adrs=false
-    for adr in docs/adr/[0-9]*.md; do
+    for adr in docs/adr/[0-9]*.md docs/adr/archive/[0-9]*.md; do
         if [ -f "$adr" ]; then
             found_adrs=true
             local num=$(basename "$adr" | cut -d'-' -f1)

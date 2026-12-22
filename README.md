@@ -21,7 +21,7 @@ When you add an Experiment, you don't edit the web app. `registry.ts` finds ever
 
 ## The Factory
 
-The **Factory** is the automated loop that turns an official Source (a blog post, a changelog entry or a post on X) into a merged Experiment, then keeps every Experiment current. It is a chain of **Stations**, each run by one GitHub Actions workflow. Two **Gates** are where the maintainer decides and the Factory waits: agents draft, a human merges ([ADR 0014](docs/adr/0014-ai-drafted-human-merged.md), [ADR 0018](docs/adr/0018-shared-software-factory-with-upgrade-prs.md)).
+The **Factory** is the automated loop that turns an official Source (a blog post, a changelog entry or a post on X) into a merged Experiment, then keeps every Experiment current. It is a chain of **Stations**, each run by one GitHub Actions workflow. Two **Gates** are where the maintainer decides and the Factory waits: agents draft, a human merges ([ADR 0014](docs/adr/0014-ai-drafted-human-merged.md), [ADR 0018](docs/adr/archive/0018-shared-software-factory-with-upgrade-prs.md)).
 
 <img src="docs/images/factory.svg" alt="The Factory: Sources go to Intake, Triage, Gate: confirm, Draft, Publish, CI and Code review, Gate: merge and Ship. Retest opens a PR that merges itself once CI passes when only versions and Traces changed, and a needs-triage issue otherwise. Report posts the weekly numbers." width="100%">
 

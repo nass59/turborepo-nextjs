@@ -13,4 +13,4 @@ The project stops being an AI App Builder starter (Clerk, Prisma/Postgres, Innge
 
 ## Consequences
 
-Supersedes [0005](0005-database-selection-for-user-data.md) and [0006](0006-authentication-flow-implementation.md). AI Demos protect their spend with an AI Gateway monthly budget ($20), 10 live Runs per visitor per day and BotID, and fall back to a Replay once the quota is reached.
+Supersedes [0005](archive/0005-database-selection-for-user-data.md) and [0006](archive/0006-authentication-flow-implementation.md). AI Demos protect their spend with an AI Gateway monthly budget ($20), 10 live Runs per visitor per day and BotID, and fall back to a Replay once the quota is reached.
