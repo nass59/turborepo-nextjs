@@ -13,6 +13,8 @@ Look for, in order:
 - **Spec**: does the change do everything the brief asks, and nothing beyond it? Does non-trivial logic have a test?
 - **Standards**: a broken rule from `code-standards.md` or `CLAUDE.md`, or a `CONTEXT.md` word used wrongly.
 
-Verify each finding in the code and drop what you can't confirm. Skip what lint, typecheck and the tests enforce, and matters of taste. You change no file and make no commit; you may run scoped tests.
+Verify each finding in the code and drop what you can't confirm. Skip what lint, typecheck and the tests enforce, and matters of taste. You change no file and make no commit; you may run scoped unit tests.
+
+The factory already ran every check on this commit, outside your sandbox, and all passed: lint, boundaries, typecheck, `check:experiments`, the tests of every package the change affects (browser tests included), and `check-dependencies`. Don't repeat them, and don't build the app, start a server or a browser, or copy the app to get around the sandbox. When a finding needs a browser to confirm, reason from the code and say so in the finding.
 
 Report in two sections, `## Standards` and `## Spec`, each a list of findings with `file:line`, or "No findings.". A fix is needed for a bug, a security issue, a missing part of the brief or a broken rule; then number the fixes. End with a fenced `json` block: `{"verdict": "implement"}` when a fix is needed, `{"verdict": "pr"}` when the branch is ready.
