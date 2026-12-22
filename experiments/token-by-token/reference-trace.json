@@ -1,6 +1,6 @@
 {
 	"testedOn": {
-		"ai": "7.1.16"
+		"ai": "7.1.17"
 	},
 	"demoHash": "a7a0fc6cadc4316c",
 	"events": [
@@ -14,290 +14,304 @@
 		},
 		{
 			"type": "first-chunk",
-			"t": 1047.9,
+			"t": 1017.1,
 			"data": {
-				"text": "One"
+				"text": "Every"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1048,
-			"data": {
-				"text": " storm"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1069.3,
-			"data": {
-				"text": "y"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1069.3,
+			"t": 1029.6,
 			"data": {
 				"text": " night"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1069.8,
+			"t": 1029.8,
 			"data": {
 				"text": ","
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1069.9,
+			"t": 1029.9,
 			"data": {
 				"text": " the"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1717.4,
+			"t": 1030.2,
 			"data": {
 				"text": " lighthouse"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1717.6,
+			"t": 1030.8,
 			"data": {
 				"text": " keeper"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1717.6,
+			"t": 1036,
 			"data": {
-				"text": " noticed"
+				"text": " lit"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1718,
-			"data": {
-				"text": " strange"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1718.4,
-			"data": {
-				"text": " flick"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1718.6,
-			"data": {
-				"text": "ers"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1718.7,
-			"data": {
-				"text": " on"
-			}
-		},
-		{
-			"type": "chunk",
-			"t": 1718.7,
+			"t": 1036.9,
 			"data": {
 				"text": " the"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1719.1,
+			"t": 1043.3,
 			"data": {
-				"text": " horizon"
+				"text": " beacon"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1719.5,
+			"t": 1064.9,
+			"data": {
+				"text": " to"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1065,
+			"data": {
+				"text": " guide"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1065.4,
+			"data": {
+				"text": " ships"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1065.5,
+			"data": {
+				"text": " safely"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1065.6,
+			"data": {
+				"text": " home"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1065.9,
 			"data": {
 				"text": ","
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1719.6,
+			"t": 1066.2,
 			"data": {
-				"text": " but when"
+				"text": " but"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1719.6,
+			"t": 1072.5,
 			"data": {
-				"text": " he checked"
+				"text": " one storm"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1719.8,
+			"t": 1074.1,
 			"data": {
-				"text": " his light"
+				"text": "y evening"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1719.9,
+			"t": 1078.4,
 			"data": {
-				"text": ", it"
+				"text": ", he"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1720,
+			"t": 1092.7,
 			"data": {
-				"text": " burned perfectly"
+				"text": " noticed the"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1720.3,
+			"t": 1092.8,
 			"data": {
-				"text": " bright."
+				"text": " light flick"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1720.5,
+			"t": 1093.2,
 			"data": {
-				"text": " As he"
+				"text": "ering myster"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1720.6,
+			"t": 1096.1,
 			"data": {
-				"text": " stepped outside to"
+				"text": "iously."
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1720.7,
+			"t": 1102.7,
 			"data": {
-				"text": " investigate, he"
+				"text": " As he climbed"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1720.7,
+			"t": 1123,
 			"data": {
-				"text": " saw a ghost"
+				"text": " to fix it"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1720.7,
+			"t": 1123.1,
 			"data": {
-				"text": "ly ship drifting"
+				"text": ", he saw"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1721.7,
+			"t": 1123.1,
 			"data": {
-				"text": " silently in the"
+				"text": " a faint shadow"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1721.8,
+			"t": 1135.9,
 			"data": {
-				"text": " fog, its"
+				"text": " at the edge"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1721.8,
+			"t": 1247.9,
 			"data": {
-				"text": " sails tattered and"
+				"text": " of the storm"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1721.9,
+			"t": 1248,
 			"data": {
-				"text": " vanished into the mist"
+				"text": "—an old lighthouse"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1721.9,
+			"t": 1248,
 			"data": {
-				"text": ". The next morning"
+				"text": " keeper, long gone"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1721.9,
+			"t": 1248.1,
 			"data": {
-				"text": ", the lighthouse was found"
+				"text": ", beckoning him"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1722,
+			"t": 1248.2,
 			"data": {
-				"text": " deserted, with only a"
+				"text": " to follow. The next"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1722,
+			"t": 1248.2,
 			"data": {
-				"text": " faint whisper carried by the"
+				"text": " morning, the lighthouse stood"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1722.1,
+			"t": 1248.4,
 			"data": {
-				"text": " wind — a warning to any"
+				"text": " silent, and no one"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1722.1,
+			"t": 1248.5,
 			"data": {
-				"text": " who dared to"
+				"text": " ever saw the keeper again,"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1722.1,
+			"t": 1248.5,
 			"data": {
-				"text": " ignore the lighthouse’s silent vigil"
+				"text": " though the light"
 			}
 		},
 		{
 			"type": "chunk",
-			"t": 1722.4,
+			"t": 1449.9,
+			"data": {
+				"text": " still flickers on stormy"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1449.9,
+			"data": {
+				"text": " nights, forever guiding those lost at"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1450,
+			"data": {
+				"text": " sea"
+			}
+		},
+		{
+			"type": "chunk",
+			"t": 1450,
 			"data": {
 				"text": "."
 			}
 		},
 		{
 			"type": "text-end",
-			"t": 1722.5,
+			"t": 1452,
 			"data": {
-				"chunks": 39
+				"chunks": 41
 			}
 		},
 		{
 			"type": "finish",
-			"t": 1727.8,
+			"t": 1466.6,
 			"data": {
 				"inputTokens": 20,
-				"outputTokens": 92
+				"outputTokens": 100
 			}
 		}
 	]

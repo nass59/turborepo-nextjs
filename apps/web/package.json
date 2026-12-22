@@ -40,7 +40,7 @@
 		"@types/react": "~19.2.18",
 		"@types/react-dom": "~19.2.7",
 		"@workspace/typescript-config": "workspace:*",
-		"ai": "^7.1.16",
+		"ai": "^7.1.17",
 		"babel-plugin-react-compiler": "^1.0.0",
 		"playwright": "^1.65.2",
 		"postcss": "^8.5.6",
