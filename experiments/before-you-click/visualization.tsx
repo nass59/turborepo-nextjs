@@ -229,7 +229,10 @@ function dinner(x: number) {
 	].join("");
 }
 
-/** The door's frame, with the note above it: the link's `prefetch` value. */
+/**
+ * The door's frame, with the note above it: the link's `prefetch` value. The trip's name lies on the
+ * carpet, inside its border and left of the open door.
+ */
 function doorway(x: number, link: Stage) {
 	const { w, h } = DOOR;
 	const dx = x + DOOR.x;
@@ -239,7 +242,7 @@ function doorway(x: number, link: Stage) {
 		box(dx + w, FRONT - 1, 2.4, 3, 0, h, "mid", 0.2),
 		box(dx - 7, FRONT - 1, w + 14, 3, h, 13, "hi", 0.4),
 		`<text class="tint" data-part="${link}" transform="${front(dx + w / 2, FRONT + 2, h + 4.2)}" font-size="6.6" text-anchor="middle">${link}</text>`,
-		`<text class="iso-face-text" data-tone="mid" transform="${k.topMatrix([dx + w / 2 + 4, FRONT + 40], 0, P)}" font-size="9" text-anchor="middle">${TRIPS[link]}</text>`,
+		`<text class="iso-face-text" data-tone="mid" transform="${k.topMatrix([dx + w / 2 - 2, FRONT + 34], 0, P)}" font-size="7" text-anchor="middle">${TRIPS[link]}</text>`,
 	].join("");
 }
 

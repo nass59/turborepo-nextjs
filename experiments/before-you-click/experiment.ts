@@ -86,7 +86,7 @@ const experiment: Experiment = {
 			docs: [link, prefetch],
 			predict: {
 				question: 'With `prefetch="navigation"`, what is left to load after the click?',
-				choices: ["Nothing", "Only the part below `navigation()`", "Both lower parts"],
+				choices: ["Nothing", "Only the part below navigation()", "Both lower parts"],
 				answer: "Nothing",
 				why: "All three parts of this page can be cached, so all of them arrive before the click.",
 			},
