@@ -22,9 +22,9 @@ const LEFT = FLOOR.x + 4; // the first room's left edge
 
 // Inside a room, x counts from its left edge.
 const DOOR = { x: 6, w: 32, h: 50 };
-const BED = { x: 54, y: BACK + 3, w: 38, d: 44, top: 11 };
+const BED = { x: 46, y: BACK + 3, w: 38, d: 44, top: 11 };
 const TABLE = { x: 64, y: -18, w: 38, d: 22, top: 15 };
-const GUEST_IN = { x: 40, y: -10 };
+const GUEST_IN = { x: 45, y: -2 };
 const GUEST_OUT = { x: 22, y: 38 };
 const CORRIDOR = { x: ROOM + 78, y: 42 }; // where the guest waits when no room is the subject
 
@@ -32,7 +32,7 @@ const P = k.fitProjection(
 	[...k.boxCorners(FLOOR, -SLAB, 0), [FLOOR.x, BACK, WALL], [FLOOR.x + FLOOR.w, BACK, WALL]],
 	W,
 	H,
-	{ pad: 6, azimuth: 62 },
+	{ pad: 6, azimuth: 72 },
 );
 
 /** The drawn part of the canvas: the frame crops to it, so the scene fills the figure. */
@@ -580,28 +580,26 @@ function Corridor({ rooms, overview }: { rooms: Room[]; overview: boolean }) {
 /** Speech bubbles: HTML over the figure, so the words stay readable at any size. */
 function Bubbles({ stage }: { stage: number }) {
 	const keeper = (x: number) => pin(x, KEEPER_Y, 42);
-	const inside = (link: Stage) =>
-		pin(LEFT + STAGES.indexOf(link) * ROOM + GUEST_IN.x, GUEST_IN.y, 42);
 
 	return (
 		<>
 			<Say at={keeper(inFrontOf(0))} on={stage === stepAt("parts")}>
-				Three rooms on hold. Will anyone come?
+				Will anyone come?
 			</Say>
 			<Say at={keeper(HOUSEKEEPER.shell)} on={stage === stepAt("shell")}>
 				The note says room only.
 			</Say>
-			<Say at={inside("shell")} on={stage === stepAt("click")}>
-				Nice room! And dinner?
+			<Say at={keeper(HOUSEKEEPER.shell)} on={stage === stepAt("click")}>
+				Welcome! Dinner is coming.
 			</Say>
-			<Say at={inside("prefetch")} on={stage === stepAt("prefetch")}>
-				A card, for me?
+			<Say at={keeper(HOUSEKEEPER.prefetch)} on={stage === stepAt("prefetch")}>
+				Card's ready!
 			</Say>
-			<Say at={inside("navigation")} on={stage === stepAt("navigation")}>
-				Dinner's already here!
+			<Say at={keeper(HOUSEKEEPER.navigation)} on={stage === stepAt("navigation")}>
+				Dinner is served!
 			</Say>
 			<Say at={keeper(inFrontOf(0))} on={stage === stepAt("cost")}>
-				All that cooking, and nobody came.
+				And if nobody comes?
 			</Say>
 		</>
 	);
