@@ -37,7 +37,7 @@ const experiment: Experiment = {
 	shipped: { release: "React 19.3", date: "2026-09-09" },
 	tags: ["nextjs"],
 	level: "Intermediate",
-	prerequisite: { text: "Know how `<Link>` moves between pages in Next.js." },
+	prerequisite: { text: "Know `<Link>` navigation and what a React transition is." },
 	sources: [
 		viewTransitionsGuide,
 		viewTransitionReference,
@@ -134,11 +134,11 @@ const experiment: Experiment = {
 	],
 	takeaway: {
 		useWhen: {
-			text: "Use it when the same thing appears on two pages, like a thumbnail and its detail view, so visitors see it is one thing.",
+			text: "The same thing appears on both pages, such as a thumbnail and its full photo, so motion shows where it went.",
 			source: viewTransitionsGuide,
 		},
 		notWhen: {
-			text: "When the parts of an element should move separately, one name moves them as a single picture. Wrap each part in its own `<ViewTransition>` instead.",
+			text: "Nothing is shared between the pages. Let the new page appear at once instead of animating the whole page.",
 			source: viewTransitionReference,
 		},
 	},

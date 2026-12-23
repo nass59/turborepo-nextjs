@@ -124,7 +124,7 @@ function words(stage: number, times: { rendered: string; started: string; flight
 		return {
 			name,
 			snapshot: "Snapshot: none taken on Back",
-			inBetweens: `In-betweens: none on Back, ${times.flight} of them on the click`,
+			inBetweens: `In-betweens: none on Back, a ${times.flight} flight on the click`,
 			scene: `The small drawing of “${ALT}” is on the board again, and the large one is on the easel. There are no in-betweens.`,
 		};
 	}
