@@ -11,6 +11,7 @@ Before you code, read `CLAUDE.md`, `docs/agents/code-standards.md`, `CONTEXT.md`
 - Work test-first where the brief has logic. Commit as soon as a piece works, with `git add` and `git commit -m "…"`. Commit everything before you end: uncommitted work is not delivered.
 - Run only scoped checks for what you touched, such as `pnpm --filter <package> test`, `pnpm --filter <package> typecheck` and `pnpm lint`. Don't run `pnpm build`, `next build` or the whole test suite: the factory runs every check after you.
 - An Experiment's own `record` script is the exception: run `pnpm --filter @experiments/<slug> record` when you add an Experiment or change a Demo. It builds the Demo, serves it and drives its own browser, all inside the sandbox. A new `record.ts` starts Chromium with `chromiumArgs` from `@workspace/trace/chromium`, and a fresh browser for each visit.
+- An Experiment's thumbnails are the other exception, because `check` fails without them. Once its scene is final, run `pnpm --filter web build`, then `pnpm --filter web exec node scripts/thumbnails.ts <slug>`, look at both PNGs and commit them.
 - Stay inside the brief. When it leaves a choice open, decide and say so in your report. When something cannot be decided safely, stop, commit what works and say why.
 - In a fix round, fix each finding you are given, and only those.
 - Don't edit `docs/agents/agent-learnings.md`: trouble with the sandbox or the tools goes in your report.
@@ -19,7 +20,7 @@ When you change how a page looks or behaves, check it with your browser tools, w
 
 - Start the site with `pnpm --filter=web dev --port <a free port>` in the background, and stop it before you end.
 - Look at the changed page at 320px and 1280px wide, and check that nothing overflows (`scrollWidth` against `innerWidth`). One screenshot per width is enough: each costs tokens.
-- Google Fonts don't load, so text shows in its fallback font. Say in your report what you checked.
+- Say in your report what you checked.
 
 Skip the browser when nothing visible changed.
 
