@@ -42,6 +42,11 @@ const allowed = (url: string, text: string) =>
 /** Opens a page that records console errors and saves a screenshot if the test fails. Closed when its test ends. */
 async function open(name: string) {
 	const test = running.getStore();
+
+	if (!test) {
+		throw new Error("open() must be called inside a test");
+	}
+
 	const page = await browser.newPage();
 	const errors: string[] = [];
 	page.on("console", (msg) => {
@@ -51,7 +56,7 @@ async function open(name: string) {
 	});
 	page.on("pageerror", (error) => errors.push(error.message));
 	// One hook for both: a separate "failed" hook would run after the page is closed.
-	test?.onTestFinished(async ({ task }) => {
+	test.onTestFinished(async ({ task }) => {
 		if (task.result?.state === "fail") {
 			await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
 		}
