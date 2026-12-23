@@ -7,7 +7,7 @@ export const stepAt = (id: string) => stepIndex(experiment.steps, id);
 
 // From the Demo's pages, which the Trace doesn't record.
 export const NAME = "photo-1";
-export const ALT = "A hill at sunset";
+const ALT = "A hill at sunset";
 const HEADINGS: Record<string, string> = { "/": "Gallery", "/photo": ALT };
 
 /** A duration: to a tenth of a ms under 10 ms, where rounding would hide the difference. */
