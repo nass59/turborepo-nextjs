@@ -1,5 +1,14 @@
 import { type Browser, chromium, type Page } from "playwright";
-import { afterAll, beforeAll, describe, expect, it, onTestFailed } from "vite-plus/test";
+import { AsyncLocalStorage } from "node:async_hooks";
+import {
+	afterAll,
+	aroundEach,
+	beforeAll,
+	describe,
+	expect,
+	it,
+	type TestContext,
+} from "vite-plus/test";
 import { captionProblems } from "@workspace/trace/writing";
 import { siteConfig } from "@/config/site";
 import { demoPath, listExperiments } from "@/lib/experiments";
@@ -22,12 +31,17 @@ afterAll(async () => {
 	stop();
 });
 
+// Tests run several at once, and Vitest's global hooks can't tell which one called them: keep each test's own.
+const running = new AsyncLocalStorage<TestContext>();
+aroundEach((runTest, context) => running.run(context, runTest));
+
 /** Every local `next start` 404s on the Vercel Analytics script; nothing else is allowed. */
 const allowed = (url: string, text: string) =>
 	url === `${origin}/_vercel/insights/script.js` && text.includes("404");
 
-/** Opens a page that records console errors and saves a screenshot if the test fails. Closed with the browser. */
+/** Opens a page that records console errors and saves a screenshot if the test fails. Closed when its test ends. */
 async function open(name: string) {
+	const test = running.getStore();
 	const page = await browser.newPage();
 	const errors: string[] = [];
 	page.on("console", (msg) => {
@@ -36,8 +50,13 @@ async function open(name: string) {
 		}
 	});
 	page.on("pageerror", (error) => errors.push(error.message));
-	onTestFailed(async () => {
-		await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
+	// One hook for both: a separate "failed" hook would run after the page is closed.
+	test?.onTestFinished(async ({ task }) => {
+		if (task.result?.state === "fail") {
+			await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
+		}
+
+		await page.close();
 	});
 
 	return { page, errors };
@@ -50,7 +69,7 @@ async function goto(page: Page, path: string) {
 	return res?.status();
 }
 
-describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
+describe.concurrent.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 	it.each(experiment.steps.map((step, i) => ({ n: i + 1, title: step.title })))(
 		"Step $n renders without console errors",
 		async ({ n, title }) => {
@@ -101,7 +120,7 @@ describe.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 	});
 });
 
-describe("Navigation", () => {
+describe.concurrent("Navigation", () => {
 	const experiments = listExperiments();
 	const newest = experiments[0];
 	// The PRD's walk-through runs on the newest Live Experiment with several Steps.
@@ -386,7 +405,9 @@ describe("Navigation", () => {
 	);
 });
 
-it.each(["/", "/factory"].flatMap((path) => [320, 360].map((width) => ({ path, width }))))(
+it.concurrent.each(
+	["/", "/factory"].flatMap((path) => [320, 360].map((width) => ({ path, width }))),
+)(
 	"the header names the site as Beta on $path and fits a $width px phone",
 	async ({ path, width }) => {
 		const { page, errors } = await open(`beta-${path.slice(1) || "home"}-${width}`);
@@ -406,7 +427,7 @@ it.each(["/", "/factory"].flatMap((path) => [320, 360].map((width) => ({ path, w
 	},
 );
 
-it.each(
+it.concurrent.each(
 	["/factory", ...listExperiments().map(({ slug }) => `/${slug}/1`)].flatMap((path) =>
 		[320, 360].map((width) => ({ path, width })),
 	),
@@ -519,7 +540,7 @@ function bubbleProblems({ plate, corners, bubbles }: ReturnType<typeof readBubbl
 describe("Speech bubbles on a phone", () => {
 	let found = 0;
 
-	it.each(
+	it.concurrent.each(
 		listExperiments().flatMap(({ slug, experiment }) =>
 			[320, 360].map((width) => ({ slug, width, steps: experiment.steps.length })),
 		),
@@ -551,7 +572,7 @@ describe("Speech bubbles on a phone", () => {
 	});
 });
 
-describe("Footer", () => {
+describe.concurrent("Footer", () => {
 	const pages = ["/", "/experiments", "/factory"];
 	const experiments = listExperiments();
 	const newest = experiments[0];
@@ -677,7 +698,7 @@ describe("Footer", () => {
 	});
 });
 
-it.each(["light", "dark"] as const)(
+it.concurrent.each(["light", "dark"] as const)(
 	"the 404 page fits a 320 px phone in %s",
 	async (colorScheme) => {
 		const { page, errors } = await open(`404-320-${colorScheme}`);
