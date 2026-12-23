@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseTrace, type Trace } from "@workspace/trace";
 import { describe, expect, it } from "vite-plus/test";
-import { type Visit, visitsEvents } from "./events.ts";
+import { type Stage, type Visit, visitsEvents, vocabulary } from "./events.ts";
 
 const visit: Visit = {
 	link: "prefetch",
@@ -86,5 +89,54 @@ describe("visitsEvents", () => {
 		expect(() => visitsEvents([{ ...visit, onScreen }])).toThrow(
 			'prefetch="prefetch": the prefetch part was downloaded before the click but shown 585 ms after the page',
 		);
+	});
+});
+
+describe("the recordings", () => {
+	const read = (file: string): Trace =>
+		parseTrace(JSON.parse(readFileSync(join(import.meta.dirname, file), "utf8")), vocabulary);
+	const ofLink = (trace: Trace, link: Stage) => trace.events.filter((e) => e.data.link === link);
+	const reference = read("reference-trace.json");
+	const second = read("fixtures/second-run.json");
+
+	// The server starts two parts at once, so which one it logs first is chance.
+	const unordered = (trace: Trace) =>
+		trace.events.map((e) => JSON.stringify([e.type, e.data])).sort();
+
+	it("visits the links one after the other", () => {
+		const shown = reference.events.filter((e) => e.type === "shown").map((e) => e.data.link);
+
+		expect(shown).toEqual(["shell", "prefetch", "navigation"]);
+	});
+
+	it.each<[Stage, Stage[]]>([
+		["shell", ["shell"]],
+		["prefetch", ["shell", "prefetch"]],
+		["navigation", ["shell", "prefetch", "navigation"]],
+	])('loads for prefetch="%s", before the click: %j', (link, expected) => {
+		const early = ofLink(second, link).filter((e) => e.type === "arrived" && e.data.beforeClick);
+
+		expect(early.map((e) => e.data.part).sort()).toEqual([...expected].sort());
+	});
+
+	it.each<[Stage, Stage[], Stage[]]>([
+		["shell", [], ["navigation", "prefetch"]],
+		["prefetch", ["prefetch"], ["navigation"]],
+		["navigation", ["navigation", "prefetch"], []],
+	])('renders for prefetch="%s", before the click: %j, after it: %j', (link, before, after) => {
+		const events = ofLink(second, link);
+		const click = events.findIndex((e) => e.type === "clicked");
+		const rendered = (some: Trace["events"]) =>
+			some
+				.filter((e) => e.type === "rendered")
+				.map((e) => e.data.part)
+				.sort();
+
+		expect(rendered(events.slice(0, click))).toEqual(before);
+		expect(rendered(events.slice(click))).toEqual(after);
+	});
+
+	it("shows the same behaviour in both runs, whatever the timings", () => {
+		expect(unordered(reference)).toEqual(unordered(second));
 	});
 });
