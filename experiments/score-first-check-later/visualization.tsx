@@ -1,9 +1,9 @@
 "use client";
 
 import type { VisualizationProps } from "@workspace/trace";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
-import { Key } from "@workspace/design-system/components/scene-text";
+import { Key, Say } from "@workspace/design-system/components/scene-text";
 import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
@@ -273,6 +273,8 @@ const SAYS = {
 	referee: pin(REFEREE.x, REFEREE.y, 44),
 	board: pin(BOARD.x + BOARD.w / 2, BOARD.y, BOARD_Z + BOARD_H + 4),
 };
+// On a phone, moved just enough that two bubbles of one Step don't overlap.
+const PHONE_BOARD = { ...SAYS.board, left: "95%" };
 // One colour per kind of content, shared with the legend: the board's guess, and the official score.
 const TINT_CSS = `
 .iso{--score-official:#00696c;--score-guess:var(--primary);--score-guess-line:color-mix(in oklab,var(--primary) 55%,#000)}
@@ -367,25 +369,25 @@ function Pitch(props: VisualizationProps) {
 							<g dangerouslySetInnerHTML={html(ART.front + ART.striker + ART.referee)} />
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.striker} on={stage === stepAt("shot")}>
+						<Say at={SAYS.striker} oneLine on={stage === stepAt("shot")}>
 							Here goes!
 						</Say>
-						<Say at={SAYS.board} delay={KICK} on={checking}>
+						<Say at={SAYS.board} phoneAt={PHONE_BOARD} oneLine delay={KICK} on={checking}>
 							<b className="rounded bg-primary/40 px-1">GOAL!</b> {score}–0
 						</Say>
-						<Say at={SAYS.referee} on={checking}>
+						<Say at={SAYS.referee} oneLine on={checking}>
 							Hold on, I'm watching the replay…
 						</Say>
-						<Say at={SAYS.referee} on={stage === stepAt("confirmed")}>
+						<Say at={SAYS.referee} oneLine on={stage === stepAt("confirmed")}>
 							<b className="text-[var(--score-official)]">{goalCall}</b> It stands.
 						</Say>
-						<Say at={SAYS.striker} on={stage === stepAt("offside")}>
+						<Say at={SAYS.striker} oneLine on={stage === stepAt("offside")}>
 							Another one!
 						</Say>
-						<Say at={SAYS.referee} on={stage === stepAt("rolled-back")}>
+						<Say at={SAYS.referee} oneLine on={stage === stepAt("rolled-back")}>
 							<b className="text-[var(--score-official)]">{offsideCall}</b>
 						</Say>
-						<Say at={SAYS.striker} delay={300} on={stage === stepAt("rolled-back")}>
+						<Say at={SAYS.striker} oneLine delay={300} on={stage === stepAt("rolled-back")}>
 							Oh no…
 						</Say>
 					</div>
@@ -406,27 +408,5 @@ function Pitch(props: VisualizationProps) {
 				</span>
 			</figcaption>
 		</figure>
-	);
-}
-
-function Say({
-	at,
-	on,
-	delay = 0,
-	children,
-}: {
-	at: CSSProperties;
-	on: boolean;
-	delay?: number;
-	children: ReactNode;
-}) {
-	return (
-		<p
-			aria-hidden={!on}
-			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
-			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` }}
-		>
-			{children}
-		</p>
 	);
 }

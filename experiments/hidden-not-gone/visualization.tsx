@@ -415,6 +415,8 @@ const SAYS = {
 	operator: pin(OPERATOR.x, OPERATOR.y, 44),
 	clock: pin(CLOCK.x, BARS.notes, DROP.z + CLOCK.z + CLOCK.r + 4),
 };
+// On a phone, moved just enough that two bubbles of one Step don't overlap.
+const PHONE_OPERATOR = { ...SAYS.operator, top: `calc(${SAYS.operator.top} - 16px)` };
 // One colour per kind of content, shared with the legend: the page's kept state, and its Effect.
 const TINT_CSS = `
 .iso{--kept:#00696c;--effect:var(--primary)}
@@ -509,19 +511,19 @@ function Theatre(props: VisualizationProps) {
 						<Say at={SAYS.manager} on={stage === stepAt("hidden")}>
 							Scene change: cast list, in!
 						</Say>
-						<Say at={SAYS.operator} on={stage === stepAt("hidden")}>
+						<Say at={SAYS.operator} phoneAt={PHONE_OPERATOR} on={stage === stepAt("hidden")}>
 							Notes going up!
 						</Say>
 						<Say at={SAYS.manager} on={stage === stepAt("lights-out")}>
 							Spotlight off: the clock stops at {seconds} s.
 						</Say>
-						<Say at={SAYS.operator} on={stage === stepAt("lights-out")}>
+						<Say at={SAYS.operator} phoneAt={PHONE_OPERATOR} on={stage === stepAt("lights-out")}>
 							It's still up there, chalk and all.
 						</Say>
 						<Say at={SAYS.manager} on={stage === stepAt("restored")}>
 							Notes, back in!
 						</Say>
-						<Say at={SAYS.operator} on={stage === stepAt("restored")}>
+						<Say at={SAYS.operator} phoneAt={PHONE_OPERATOR} on={stage === stepAt("restored")}>
 							Coming down, note intact.
 						</Say>
 						<Say at={SAYS.clock} on={stage === stepAt("ticked")}>

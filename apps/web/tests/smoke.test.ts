@@ -453,6 +453,104 @@ it.each(
 	expect(errors).toEqual([]);
 });
 
+type Box = { left: number; right: number; top: number; bottom: number };
+
+const intersects = (a: Box, b: Box) =>
+	a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** The shown figure's boxes: its plate, its two top corners, and each speech bubble of the current Step. */
+function readBubbles(plate: Element) {
+	const box = (el: Element) => {
+		const { left, right, top, bottom } = el.getBoundingClientRect();
+
+		return { left, right, top, bottom };
+	};
+
+	const corners = [...plate.querySelectorAll('[data-corner="title"], [data-corner="fig"]')];
+	const shown = [...plate.querySelectorAll<HTMLElement>('[data-say][aria-hidden="false"]')].filter(
+		(el) => el.getClientRects().length > 0,
+	);
+
+	return {
+		plate: box(plate),
+		corners: corners.map(box),
+		bubbles: shown.map((el) => {
+			// On a phone the bubble's wrapper is positioned in the scene, so its offset parent is the scene.
+			const scene = (el.parentElement?.offsetParent ?? plate).getBoundingClientRect();
+
+			return {
+				...box(el),
+				text: el.textContent,
+				speaker: scene.left + (scene.width * Number(el.dataset.say)) / 100,
+				clipped: el.scrollWidth > el.clientWidth,
+			};
+		}),
+	};
+}
+
+/** What is wrong with a Step's bubbles, in words, so a failure names the bubble. */
+function bubbleProblems({ plate, corners, bubbles }: ReturnType<typeof readBubbles>) {
+	// The browser rounds layout to fractions of a pixel.
+	const slack = 0.5;
+
+	// O(n²) in bubbles; a Step shows two at most.
+	return bubbles.flatMap((bubble, i) => {
+		const inside =
+			bubble.left >= plate.left - slack &&
+			bubble.right <= plate.right + slack &&
+			bubble.top >= plate.top - slack &&
+			bubble.bottom <= plate.bottom + slack;
+		const overSpeaker =
+			bubble.left <= bubble.speaker + slack && bubble.speaker <= bubble.right + slack;
+		const checks = {
+			"covers the figure's title": corners.some((corner) => intersects(bubble, corner)),
+			"leaves the figure": !inside,
+			"clips its text": bubble.clipped,
+			"is not over its speaker": !overSpeaker,
+			"overlaps another bubble": bubbles.slice(i + 1).some((other) => intersects(bubble, other)),
+		};
+
+		return Object.entries(checks)
+			.filter(([, failed]) => failed)
+			.map(([problem]) => `“${bubble.text}” ${problem}`);
+	});
+}
+
+describe("Speech bubbles on a phone", () => {
+	let found = 0;
+
+	it.each(
+		listExperiments().flatMap(({ slug, experiment }) =>
+			[320, 360].map((width) => ({ slug, width, steps: experiment.steps.length })),
+		),
+	)(
+		"$slug keeps them clear of the title and over their speaker at $width px",
+		{ timeout: 60_000 },
+		async ({ slug, width, steps }) => {
+			const { page, errors } = await open(`bubbles-${slug}-${width}`);
+			await page.setViewportSize({ width, height: 640 });
+			const problems: string[] = [];
+
+			for (let n = 1; n <= steps; n++) {
+				expect(await goto(page, `/${slug}/${n}`)).toBe(200);
+				const plate = page.locator(".iso-plate").filter({ visible: true });
+				const step = await plate.evaluate(readBubbles);
+
+				found += step.bubbles.length;
+				problems.push(...bubbleProblems(step).map((problem) => `Step ${n}: ${problem}`));
+			}
+
+			expect(problems).toEqual([]);
+			expect(errors).toEqual([]);
+		},
+	);
+
+	// Without this, a renamed attribute would make every check above pass on nothing.
+	it("finds bubbles to check", () => {
+		expect(found).toBeGreaterThan(0);
+	});
+});
+
 describe("Footer", () => {
 	const pages = ["/", "/experiments", "/factory"];
 	const experiments = listExperiments();
