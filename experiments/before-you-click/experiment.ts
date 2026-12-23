@@ -49,6 +49,8 @@ const experiment: Experiment = {
 			id: "parts",
 			title: "One page, three parts",
 			text: "Picture a hotel room prepared in three stages: the room, a welcome card, then dinner. This page has three parts too. The shell is the same for every trip. The route map sits below `prefetch()`, and the reviews sit below `navigation()`. Both functions came first, in Next.js 16.4.",
+			notice:
+				"This needs `partialPrefetching: true` in your Next.js config. Without it, a link can load more of the page before the click.",
 			anchor: "shown",
 			lines: [9, 21, 28],
 			soFar: [],
@@ -95,7 +97,8 @@ const experiment: Experiment = {
 			id: "navigation",
 			title: 'The "navigation" link',
 			text: 'The third note asks for everything. With `"navigation"`, the link goes past `navigation()` too, as if the click had already happened. The guest walks in and dinner is on the table. No sign is left to replace, so the whole page is there at once.',
-			notice: 'Content that isn\'t cached always waits for the click, even with `"navigation"`.',
+			notice:
+				'Content that isn\'t cached always waits for the click, even with `"navigation"`. Without Partial Prefetching, `"navigation"` works like `"prefetch"`.',
 			anchor: "arrived",
 			lines: [28],
 			soFar: [],
@@ -117,7 +120,7 @@ const experiment: Experiment = {
 			source: navigation,
 		},
 		notWhen: {
-			text: "For long lists of links, keep the default, which loads only the shell.",
+			text: "For long lists of links, keep the default. With Partial Prefetching on, it loads only the shell.",
 			source: link,
 		},
 	},
