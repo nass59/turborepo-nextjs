@@ -479,6 +479,12 @@ importers:
 
   experiments/the-photo-that-flies:
     dependencies:
+      '@workspace/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
+      '@workspace/iso-kit':
+        specifier: workspace:*
+        version: link:../../packages/iso-kit
       next:
         specifier: ^16.5.3
         version: 16.5.3(@opentelemetry/api@1.10.0)(@types/node@24.0.15)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
