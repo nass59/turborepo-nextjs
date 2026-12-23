@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { testedOn } from "./check.ts";
 
@@ -6,7 +6,8 @@ import { testedOn } from "./check.ts";
 // Retest can compare before and after a bump. Run from the repo root.
 const root = join(process.cwd(), "experiments");
 const slugs = readdirSync(root, { withFileTypes: true })
-	.filter((d) => d.isDirectory())
+	// A folder without experiment.ts is not on the site yet: the Retest would fail on its missing `check`.
+	.filter((d) => d.isDirectory() && existsSync(join(root, d.name, "experiment.ts")))
 	.map((d) => d.name)
 	.sort();
 

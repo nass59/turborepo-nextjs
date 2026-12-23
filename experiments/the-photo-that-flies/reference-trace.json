@@ -1,0 +1,53 @@
+{
+	"testedOn": {
+		"next": "16.5.3"
+	},
+	"demoHash": "54ecbdfd40b3fe63",
+	"events": [
+		{
+			"type": "shown",
+			"t": 0,
+			"data": {
+				"path": "/"
+			}
+		},
+		{
+			"type": "captured",
+			"t": 551.4,
+			"data": {
+				"path": "/"
+			}
+		},
+		{
+			"type": "rendered",
+			"t": 553.5,
+			"data": {
+				"path": "/photo"
+			}
+		},
+		{
+			"type": "started",
+			"t": 554.4,
+			"data": {
+				"path": "/photo",
+				"photoAnimated": true
+			}
+		},
+		{
+			"type": "finished",
+			"t": 819.7,
+			"data": {
+				"path": "/photo"
+			}
+		},
+		{
+			"type": "back",
+			"t": 1601.3,
+			"data": {
+				"path": "/",
+				"transition": false,
+				"photoAnimated": false
+			}
+		}
+	]
+}

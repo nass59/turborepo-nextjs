@@ -1,0 +1,17 @@
+.thumbnail {
+	width: 120px;
+	height: 80px;
+}
+
+.large {
+	width: 600px;
+	height: 400px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}
