@@ -57,11 +57,13 @@ async function open(name: string) {
 	page.on("pageerror", (error) => errors.push(error.message));
 	// One hook for both: a separate "failed" hook would run after the page is closed.
 	test.onTestFinished(async ({ task }) => {
-		if (task.result?.state === "fail") {
-			await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
+		try {
+			if (task.result?.state === "fail") {
+				await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
+			}
+		} finally {
+			await page.close();
 		}
-
-		await page.close();
 	});
 
 	return { page, errors };
