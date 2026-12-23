@@ -158,10 +158,29 @@ export function demoHashProblems(recorded: string | undefined, current: string):
 	];
 }
 
-async function sourceStatus(url: string) {
-	const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(15_000) });
+/**
+ * What is wrong with a Source link, if anything. One that cannot be reached at all blocks only CI: the factory runs
+ * the checks with no network, and CI runs them again on every pull request.
+ */
+export async function sourceProblems(url: string, ci: boolean): Promise<string[]> {
+	try {
+		const { status } = await fetch(url, {
+			redirect: "follow",
+			signal: AbortSignal.timeout(15_000),
+		});
 
-	return res.status;
+		return status === 200 ? [] : [`Source ${url} returned ${status}`];
+	} catch (error) {
+		const problem = `Source ${url} could not be reached: ${error instanceof Error ? error.message : String(error)}`;
+
+		if (ci) {
+			return [problem];
+		}
+
+		console.warn(`! ${problem}. CI checks it again`);
+
+		return [];
+	}
 }
 
 /** Shipped must be a real ISO date, so "New" (shipped in the last three months) can be worked out. */
@@ -317,11 +336,7 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 				? [experiment.takeaway.useWhen.source, experiment.takeaway.notWhen.source]
 				: []),
 		].map(async ({ url }) => {
-			const status = await sourceStatus(url).catch((error: Error) => error.message);
-
-			if (status !== 200) {
-				problems.push(`Source ${url} returned ${status}`);
-			}
+			problems.push(...(await sourceProblems(url, Boolean(process.env.CI))));
 		}),
 	);
 	console.log(

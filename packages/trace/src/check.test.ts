@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
 	demoHash,
 	demoHashProblems,
@@ -11,6 +11,7 @@ import {
 	placeTakenBy,
 	prerequisiteProblems,
 	shippedProblems,
+	sourceProblems,
 	testedOnProblems,
 	unmarkedWaits,
 } from "./check.ts";
@@ -235,5 +236,29 @@ describe("demoHash", () => {
 		writeFileSync(join(dir, "demo.ts"), "// why\nrun();");
 
 		expect(demoHash(dir, { code: "demo.ts" })).not.toBe(before);
+	});
+});
+
+describe("sourceProblems", () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it("reports a link that answers with an error, in CI or not", async () => {
+		vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 404 }));
+
+		const problem = ["Source https://example.com/gone returned 404"];
+
+		expect(await sourceProblems("https://example.com/gone", false)).toEqual(problem);
+		expect(await sourceProblems("https://example.com/gone", true)).toEqual(problem);
+	});
+
+	it("blocks on a link it cannot reach only in CI", async () => {
+		vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("fetch failed"));
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+		expect(await sourceProblems("https://example.com", false)).toEqual([]);
+		expect(warn).toHaveBeenCalledOnce();
+		expect(await sourceProblems("https://example.com", true)).toEqual([
+			"Source https://example.com could not be reached: fetch failed",
+		]);
 	});
 });
