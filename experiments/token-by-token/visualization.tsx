@@ -294,6 +294,9 @@ const SAYS = {
 	ranger: pin(RANGER.x, RANGER.y, 48),
 };
 const BACK_LISTENER = pin(BACK?.x ?? 0, BACK?.y ?? 0, 46);
+// On a phone, moved just enough that two bubbles of one Step don't overlap.
+const PHONE_RANGER = { ...SAYS.ranger, top: `calc(${SAYS.ranger.top} - 16px)` };
+const PHONE_LISTENER = { ...SAYS.listener, top: `calc(${SAYS.listener.top} + 8px)` };
 // The pause, drawn at the tent's door: three dots while the ranger waits for the first words.
 const WAIT_DOTS = [0, 1, 2].map((i) =>
 	at(TENT.x1 + 4, (TENT.y0 + TENT.y1) / 2 - 3 + i * 3, TENT.h * 0.7),
@@ -403,23 +406,23 @@ function Campfire(props: VisualizationProps) {
 							</g>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.listener} on={s.stage === stepAt("prompt")}>
+						<Say at={SAYS.listener} phoneAt={PHONE_LISTENER} on={s.stage === stepAt("prompt")}>
 							Tell us a story about {s.subject}!
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === stepAt("prompt")}>
+						<Say at={SAYS.ranger} phoneAt={PHONE_RANGER} on={s.stage === stepAt("prompt")}>
 							I'll grab a book from the tent:{" "}
 							<span className="whitespace-nowrap">“{s.model}”.</span>
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === stepAt("first-token")}>
+						<Say at={SAYS.ranger} phoneAt={PHONE_RANGER} on={s.stage === stepAt("first-token")}>
 							“{s.firstChunk}…”
 						</Say>
 						<Say at={BACK_LISTENER} on={s.stage === stepAt("chunks")}>
 							We hear the story as it's told!
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === stepAt("ends")}>
+						<Say at={SAYS.ranger} phoneAt={PHONE_RANGER} on={s.stage === stepAt("ends")}>
 							…and that's the end.
 						</Say>
-						<Say at={SAYS.ranger} on={s.stage === stepAt("tally")}>
+						<Say at={SAYS.ranger} phoneAt={PHONE_RANGER} on={s.stage === stepAt("tally")}>
 							Noted in the camp's tally.
 						</Say>
 					</div>

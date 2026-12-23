@@ -3,7 +3,7 @@
 import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
-import { Key } from "@workspace/design-system/components/scene-text";
+import { Key, Say } from "@workspace/design-system/components/scene-text";
 import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
@@ -307,6 +307,9 @@ const SAYS = {
 	secretary: pin(SECRETARY.x, SECRETARY.y, 46),
 	cabinet: pin(SECRETARY.x, SECRETARY.y + TRIP_Y, 46),
 };
+// On a phone, moved just enough that two bubbles of one Step don't overlap.
+const PHONE_BOARD = { ...SAYS.studentAtBoard, top: `calc(${SAYS.studentAtBoard.top} - 8px)` };
+const PHONE_SECRETARY = { ...SAYS.secretary, top: `calc(${SAYS.secretary.top} - 24px)` };
 // One colour per kind of content, shared with the legend: olive old copy, yellow name, teal register.
 const TINT_CSS = `
 .iso{--ryow-old:#7a785f;--ryow-yours:var(--primary);--ryow-register:#00696c}
@@ -455,31 +458,65 @@ function Corridor(props: VisualizationProps) {
 							</Walk>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.studentAtBoard} on={stage === stepAt("board")}>
+						<Say
+							at={SAYS.studentAtBoard}
+							phoneAt={PHONE_BOARD}
+							oneLine
+							on={stage === stepAt("board")}
+						>
 							Chess and drama? I'll join both!
 						</Say>
-						<Say at={SAYS.studentAtDesk} delay={WALK} on={stage === stepAt("chess-signup")}>
+						<Say at={SAYS.studentAtDesk} oneLine delay={WALK} on={stage === stepAt("chess-signup")}>
 							Chess club, please!
 						</Say>
-						<Say at={SAYS.secretary} delay={WALK + 900} on={stage === stepAt("chess-signup")}>
+						<Say
+							at={SAYS.secretary}
+							phoneAt={PHONE_SECRETARY}
+							oneLine
+							delay={WALK + 900}
+							on={stage === stepAt("chess-signup")}
+						>
 							Done! I'll mark the sheet old.
 						</Say>
-						<Say at={SAYS.studentAtBoard} delay={WALK} on={stage === stepAt("stale")}>
+						<Say
+							at={SAYS.studentAtBoard}
+							phoneAt={PHONE_BOARD}
+							oneLine
+							delay={WALK}
+							on={stage === stepAt("stale")}
+						>
 							<span className="text-[var(--ryow-old)]">Where's my name?</span>
 						</Say>
-						<Say at={SAYS.cabinet} delay={WALK + trip / 2} on={stage === stepAt("stale")}>
+						<Say at={SAYS.cabinet} oneLine delay={WALK + trip / 2} on={stage === stepAt("stale")}>
 							Copying a new sheet…
 						</Say>
-						<Say at={SAYS.studentAtBoard} on={stage === stepAt("refreshed")}>
+						<Say
+							at={SAYS.studentAtBoard}
+							phoneAt={PHONE_BOARD}
+							oneLine
+							on={stage === stepAt("refreshed")}
+						>
 							There it is: <b className="rounded bg-primary/40 px-1">{name}</b>
 						</Say>
-						<Say at={SAYS.studentAtDesk} delay={WALK} on={stage === stepAt("drama-signup")}>
+						<Say at={SAYS.studentAtDesk} oneLine delay={WALK} on={stage === stepAt("drama-signup")}>
 							And drama, please!
 						</Say>
-						<Say at={SAYS.secretary} delay={WALK + trip} on={stage === stepAt("drama-signup")}>
+						<Say
+							at={SAYS.secretary}
+							phoneAt={PHONE_SECRETARY}
+							oneLine
+							delay={WALK + trip}
+							on={stage === stepAt("drama-signup")}
+						>
 							Here's the new sheet: <b className="rounded bg-primary/40 px-1">{name}</b>
 						</Say>
-						<Say at={SAYS.studentAtBoard} delay={WALK} on={stage === stepAt("compare")}>
+						<Say
+							at={SAYS.studentAtBoard}
+							phoneAt={PHONE_BOARD}
+							oneLine
+							delay={WALK}
+							on={stage === stepAt("compare")}
+						>
 							Chess was quick. Drama was sure.
 						</Say>
 					</div>
@@ -509,28 +546,6 @@ function Corridor(props: VisualizationProps) {
 				</span>
 			</figcaption>
 		</figure>
-	);
-}
-
-function Say({
-	at,
-	on,
-	delay = 0,
-	children,
-}: {
-	at: CSSProperties;
-	on: boolean;
-	delay?: number;
-	children: ReactNode;
-}) {
-	return (
-		<p
-			aria-hidden={!on}
-			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
-			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` }}
-		>
-			{children}
-		</p>
 	);
 }
 

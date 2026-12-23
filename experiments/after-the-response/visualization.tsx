@@ -1,9 +1,9 @@
 "use client";
 
 import type { VisualizationProps } from "@workspace/trace";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
-import { Key } from "@workspace/design-system/components/scene-text";
+import { Key, Say } from "@workspace/design-system/components/scene-text";
 import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
@@ -319,6 +319,8 @@ const SAYS = {
 	agent: pin(AGENT.x, AGENT.y, 46),
 	hatch: pin(HATCH.x + HATCH.w / 2, BACK, HATCH.h + 8),
 };
+// On a phone, moved just enough that two bubbles of one Step don't overlap.
+const PHONE_GATE = { ...SAYS.gate, top: `calc(${SAYS.gate.top} - 6px)` };
 // One colour per kind of content, shared with the legend: the response, and the chores run after it.
 const TINT_CSS = `
 .iso{--desk-response:#00696c;--desk-after:var(--primary);--desk-after-line:color-mix(in oklab,var(--primary) 55%,#000)}
@@ -433,25 +435,37 @@ function CheckIn(props: VisualizationProps) {
 							</g>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.traveller} on={stage === stepAt("order")}>
+						<Say at={SAYS.traveller} oneLine on={stage === stepAt("order")}>
 							One bag to check, please.
 						</Say>
-						<Say at={SAYS.agent} on={stage === stepAt("response")}>
+						<Say at={SAYS.agent} oneLine on={stage === stepAt("response")}>
 							<b className="text-[var(--desk-response)]">
 								{confirmed.charAt(0).toUpperCase() + confirmed.slice(1)}!
 							</b>{" "}
 							Here's your boarding pass.
 						</Say>
-						<Say at={SAYS.gate} delay={WALK} on={stage === stepAt("response")}>
+						<Say
+							at={SAYS.gate}
+							phoneAt={PHONE_GATE}
+							oneLine
+							delay={WALK}
+							on={stage === stepAt("response")}
+						>
 							Off to the gate!
 						</Say>
-						<Say at={SAYS.agent} on={stage === stepAt("visit")}>
+						<Say at={SAYS.agent} oneLine on={stage === stepAt("visit")}>
 							<b className="rounded bg-primary/40 px-1">Click:</b> one more traveller.
 						</Say>
-						<Say at={SAYS.hatch} delay={rideMs} on={stage === stepAt("email")}>
+						<Say at={SAYS.hatch} oneLine delay={rideMs} on={stage === stepAt("email")}>
 							<b className="rounded bg-primary/40 px-1">Bag on board</b>
 						</Say>
-						<Say at={SAYS.gate} delay={rideMs} on={stage === stepAt("email")}>
+						<Say
+							at={SAYS.gate}
+							phoneAt={PHONE_GATE}
+							oneLine
+							delay={rideMs}
+							on={stage === stepAt("email")}
+						>
 							I'm already at the gate.
 						</Say>
 					</div>
@@ -472,27 +486,5 @@ function CheckIn(props: VisualizationProps) {
 				</span>
 			</figcaption>
 		</figure>
-	);
-}
-
-function Say({
-	at,
-	on,
-	delay = 0,
-	children,
-}: {
-	at: CSSProperties;
-	on: boolean;
-	delay?: number;
-	children: ReactNode;
-}) {
-	return (
-		<p
-			aria-hidden={!on}
-			className="-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none"
-			style={{ ...at, opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` }}
-		>
-			{children}
-		</p>
 	);
 }

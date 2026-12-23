@@ -3,7 +3,7 @@
 import type { VisualizationProps } from "@workspace/trace";
 import type { CSSProperties, ReactNode } from "react";
 import { SceneWithPanel } from "@workspace/design-system/components/behind-the-scene";
-import { Key } from "@workspace/design-system/components/scene-text";
+import { Key, Say } from "@workspace/design-system/components/scene-text";
 import { ViewSwitch } from "@workspace/design-system/components/view-switch";
 import * as k from "@workspace/iso-kit";
 import experiment from "./experiment";
@@ -500,24 +500,24 @@ function Store(props: VisualizationProps) {
 							</Walk>
 						</svg>
 						{/* Speech bubbles: HTML over the figure, so the words stay readable at any size. */}
-						<Say at={SAYS.customer} on={stage === stepAt("request")}>
+						<Say at={SAYS.customer} oneLine on={stage === stepAt("request")}>
 							Do you still have this one in stock?
 						</Say>
 						{/* "One moment" is said at the counter just before leaving: it fades as the clerk walks off. */}
 						{away ? (
-							<Say at={SAYS.clerk} brief on>
+							<Say at={SAYS.clerk} oneLine brief on>
 								One moment, I'll check.
 							</Say>
 						) : null}
-						<Say at={SAYS.rack} delay={WALK * 2} on={away}>
+						<Say at={SAYS.rack} oneLine delay={WALK * 2} on={away}>
 							<span className="text-[var(--shop-fallback)]">{fallback}</span>
 						</Say>
-						<Say at={SAYS.clerk} delay={wait} on={holeIn && stage === stepAt("hole")}>
+						<Say at={SAYS.clerk} oneLine delay={wait} on={holeIn && stage === stepAt("hole")}>
 							<b className="rounded bg-primary/40 px-1">
 								{inStock ? `Here's one: ${stock}` : `Sorry, ${stock}`}
 							</b>
 						</Say>
-						<Say at={SAYS.customer} on={stage === stepAt("response")}>
+						<Say at={SAYS.customer} oneLine on={stage === stepAt("response")}>
 							{inStock ? "Great, I'll take it!" : "Oh well, thanks!"}
 						</Say>
 					</div>
@@ -540,35 +540,6 @@ function Store(props: VisualizationProps) {
 				</span>
 			</figcaption>
 		</figure>
-	);
-}
-
-function Say({
-	at,
-	on,
-	delay = 0,
-	brief = false,
-	children,
-}: {
-	at: CSSProperties;
-	on: boolean;
-	delay?: number;
-	brief?: boolean;
-	children: ReactNode;
-}) {
-	const fade = { opacity: on ? 1 : 0, transitionDelay: `${on ? delay : 0}ms` };
-
-	return (
-		<p
-			aria-hidden={!on}
-			className={`-translate-x-1/2 -translate-y-full pointer-events-none absolute whitespace-nowrap rounded-lg border bg-card px-2 py-1 text-foreground text-xs shadow-md transition-opacity duration-300 motion-reduce:transition-none ${brief ? "animate-[shop-say_1.6s_ease_forwards] motion-reduce:hidden" : ""}`}
-			style={{
-				...at,
-				...(brief ? {} : fade),
-			}}
-		>
-			{children}
-		</p>
 	);
 }
 
