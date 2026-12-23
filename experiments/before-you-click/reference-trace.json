@@ -1,0 +1,179 @@
+{
+	"testedOn": {
+		"next": "16.5.3"
+	},
+	"demoHash": "571bb1c4f48c51fe",
+	"events": [
+		{
+			"type": "shown",
+			"t": 0,
+			"data": {
+				"link": "shell"
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 35.4,
+			"data": {
+				"link": "shell",
+				"part": "shell",
+				"beforeClick": true
+			}
+		},
+		{
+			"type": "clicked",
+			"t": 2119,
+			"data": {
+				"link": "shell"
+			}
+		},
+		{
+			"type": "rendered",
+			"t": 2131.4,
+			"data": {
+				"link": "shell",
+				"part": "prefetch"
+			}
+		},
+		{
+			"type": "rendered",
+			"t": 2131.4,
+			"data": {
+				"link": "shell",
+				"part": "navigation"
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 2741.4,
+			"data": {
+				"link": "shell",
+				"part": "prefetch",
+				"beforeClick": false
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 2741.4,
+			"data": {
+				"link": "shell",
+				"part": "navigation",
+				"beforeClick": false
+			}
+		},
+		{
+			"type": "shown",
+			"t": 4932.7,
+			"data": {
+				"link": "prefetch"
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 4967.4,
+			"data": {
+				"link": "prefetch",
+				"part": "shell",
+				"beforeClick": true
+			}
+		},
+		{
+			"type": "rendered",
+			"t": 4969.4,
+			"data": {
+				"link": "prefetch",
+				"part": "prefetch"
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 5595.4,
+			"data": {
+				"link": "prefetch",
+				"part": "prefetch",
+				"beforeClick": true
+			}
+		},
+		{
+			"type": "clicked",
+			"t": 7688.9,
+			"data": {
+				"link": "prefetch"
+			}
+		},
+		{
+			"type": "rendered",
+			"t": 7698.4,
+			"data": {
+				"link": "prefetch",
+				"part": "navigation"
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 8307.9,
+			"data": {
+				"link": "prefetch",
+				"part": "navigation",
+				"beforeClick": false
+			}
+		},
+		{
+			"type": "shown",
+			"t": 10479,
+			"data": {
+				"link": "navigation"
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 10517.4,
+			"data": {
+				"link": "navigation",
+				"part": "shell",
+				"beforeClick": true
+			}
+		},
+		{
+			"type": "rendered",
+			"t": 10519.4,
+			"data": {
+				"link": "navigation",
+				"part": "prefetch"
+			}
+		},
+		{
+			"type": "rendered",
+			"t": 10519.4,
+			"data": {
+				"link": "navigation",
+				"part": "navigation"
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 11131.4,
+			"data": {
+				"link": "navigation",
+				"part": "prefetch",
+				"beforeClick": true
+			}
+		},
+		{
+			"type": "arrived",
+			"t": 11131.4,
+			"data": {
+				"link": "navigation",
+				"part": "navigation",
+				"beforeClick": true
+			}
+		},
+		{
+			"type": "clicked",
+			"t": 13206.2,
+			"data": {
+				"link": "navigation"
+			}
+		}
+	]
+}
