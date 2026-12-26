@@ -37,6 +37,7 @@
 			"outputs": []
 		},
 		"test": {
+			"dependsOn": ["^test"],
 			"inputs": ["$TURBO_DEFAULT$", "!.next/**"],
 			"outputs": []
 		},
