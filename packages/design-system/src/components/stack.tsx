@@ -1,3 +1,4 @@
+import type { FixedLook } from "@workspace/design-system/lib/fixed-look";
 import type { ComponentProps } from "react";
 import { cn } from "cn";
 
@@ -11,7 +12,7 @@ const GAPS = {
 	16: "gap-16",
 } as const;
 
-type StackProps = Omit<ComponentProps<"div">, "className" | "style"> & {
+type StackProps = FixedLook<ComponentProps<"div">> & {
 	gap?: keyof typeof GAPS;
 	/** Side by side, on several lines if there is no room. */
 	row?: boolean;

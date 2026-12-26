@@ -1,3 +1,4 @@
+import type { FixedLook } from "@workspace/design-system/lib/fixed-look";
 import type { ComponentProps } from "react";
 import { cn } from "cn";
 
@@ -21,7 +22,7 @@ const TONES = {
 	refused: "text-refused",
 } as const;
 
-type TextProps = Omit<ComponentProps<"p">, "className" | "style" | "ref"> & {
+type TextProps = FixedLook<Omit<ComponentProps<"p">, "ref">> & {
 	size?: keyof typeof SIZES;
 	tone?: keyof typeof TONES;
 	/** When the element differs from the size's own: a heading's level follows the page's outline, not its look. */

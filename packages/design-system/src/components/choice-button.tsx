@@ -1,14 +1,16 @@
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
+import type { FixedLook } from "@workspace/design-system/lib/fixed-look";
 import type { ReactNode } from "react";
 
-type ChoiceGroupProps = {
+type ChoiceGroupProps = FixedLook<{
 	/** The chosen answer's value, or `null` before the visitor chooses. */
 	value: string | null;
 	onValueChange: (value: string) => void;
 	/** The choice buttons. */
 	children: ReactNode;
 	/** The question. Name the group with it, or with the id of the heading that asks it. */
-} & ({ "aria-label": string } | { "aria-labelledby": string });
+}> &
+	({ "aria-label": string } | { "aria-labelledby": string });
 
 /** A question with a few answers, one of which can be chosen. The arrow keys move between them. */
 export function ChoiceGroup({ onValueChange, ...props }: ChoiceGroupProps) {
