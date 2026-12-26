@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { checkExperiment, isHandsOn, loadExperiment, previewDir } from "./check.ts";
+import { checkExperiment, demoPaths, isHandsOn, loadExperiment, previewDir } from "./check.ts";
 import type { AnyExperiment, Experiment, HandsOnExperiment } from "./index.ts";
 
 const base = {
@@ -118,9 +118,33 @@ describe("checkExperiment on a Hands-on Experiment", () => {
 	});
 });
 
+describe("The Demo of a Hands-on Experiment", () => {
+	it("covers both files, even in different folders", async () => {
+		const code = { before: "waiting/button.tsx", after: "guessing/button.tsx" };
+		const dir = writePackage("instant", { ...handsOn, code });
+
+		for (const [file, text] of [
+			[code.before, "await wait(400);"],
+			[code.after, "guess(true);"],
+		] as const) {
+			mkdirSync(join(dir, file, ".."), { recursive: true });
+			writeFileSync(join(dir, file), text);
+		}
+
+		expect(demoPaths({ code })).toEqual(["waiting", "guessing"]);
+		expect(await checkExperiment(dir)).toContain(
+			"waiting/button.tsx:1 waits a fixed time: add `// stands in for <the service>`",
+		);
+	});
+
+	it("lists a folder both files share once", () => {
+		expect(demoPaths(handsOn)).toEqual(["buttons"]);
+	});
+});
+
 describe("A preview beside a live Steps Experiment", () => {
 	/** A Steps package, with its recording and thumbnails, holding a Hands-on version in preview. */
-	function withPreview(preview: HandsOnExperiment) {
+	function withPreview(preview: AnyExperiment) {
 		const dir = writePackage("instant", steps);
 
 		for (const file of ["thumbnail.png", "thumbnail-dark.png"]) {
@@ -149,6 +173,12 @@ describe("A preview beside a live Steps Experiment", () => {
 		expect(problems.filter((problem) => problem.startsWith("Preview"))).toEqual([
 			"Preview: Topic is empty: name the one feature or idea the Experiment teaches",
 		]);
+	});
+
+	it("must use the Hands-on format", async () => {
+		expect(await checkExperiment(withPreview(steps))).toContain(
+			"Preview: only a Hands-on Experiment can be in preview (ADR 0019)",
+		);
 	});
 
 	it("is absent from a package without one", () => {

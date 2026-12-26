@@ -132,11 +132,12 @@ export function hashFiles(files: { path: string; text: string }[]): string {
 
 type DemoFiles = { code: string | CodeComparison; demo?: string[] };
 
-/** The Demo's files and folders: the ones the Experiment lists, else the folder (or file) its code lives in. */
+/** The Demo's files and folders: the ones the Experiment lists, else the folder (or file) each code file lives in. */
 export function demoPaths({ code, demo }: DemoFiles): string[] {
-	const main = typeof code === "string" ? code : code.after;
+	const files = typeof code === "string" ? [code] : [code.before, code.after];
+	const folders = files.map((file) => normalize(file).split("/")[0] as string);
 
-	return demo ?? [normalize(main).split("/")[0] as string];
+	return demo ?? [...new Set(folders)];
 }
 
 /**
@@ -374,7 +375,10 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 	const problems = [...missingFiles(dir), ...(await versionProblems(dir, dir))];
 	const preview = previewDir(dir);
 
-	if (preview) {
+	// Read before loading: a Steps version would fail on its missing files instead of saying why.
+	if (preview && (await importExperiment(preview)).format !== "hands-on") {
+		problems.push("Preview: only a Hands-on Experiment can be in preview (ADR 0019)");
+	} else if (preview) {
 		const found = await versionProblems(preview, dir);
 		problems.push(...found.map((problem) => `Preview: ${problem}`));
 
