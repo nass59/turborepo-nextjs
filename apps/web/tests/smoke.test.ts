@@ -1,5 +1,6 @@
 import { type Browser, chromium, type Page } from "playwright";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { readFileSync } from "node:fs";
 import {
 	afterAll,
 	aroundEach,
@@ -75,6 +76,25 @@ async function goto(page: Page, path: string) {
 
 	return res?.status();
 }
+
+// Without this, every check below could pass on the pages of an earlier build.
+it("serves the pages of the build under test", async () => {
+	const buildId = readFileSync(`${import.meta.dirname}/../.next/BUILD_ID`, "utf8");
+	const steps = listExperiments().flatMap(({ slug, experiment }) =>
+		experiment.steps.map((_, i) => `/${slug}/${i + 1}`),
+	);
+	const stale: string[] = [];
+
+	for (const path of ["/", "/experiments", "/factory", ...steps]) {
+		const html = await (await fetch(origin + path)).text();
+
+		if (!html.includes(buildId)) {
+			stale.push(path);
+		}
+	}
+
+	expect(stale).toEqual([]);
+});
 
 describe.concurrent.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
 	it.each(experiment.steps.map((step, i) => ({ n: i + 1, title: step.title })))(
