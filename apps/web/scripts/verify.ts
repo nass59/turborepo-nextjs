@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { chromiumArgs } from "@workspace/trace/chromium";
 import { type BrowserContextOptions, chromium, type Page } from "playwright";
-import { isLocalNoise, startServer } from "../tests/server.ts";
+import { forgetServedPages, isLocalNoise, startServer } from "../tests/server.ts";
 
 // Uses the given pages like a visitor, for the `verify` skill (.claude/skills/verify), which says when and how.
 //   node scripts/verify.ts /experiments "/before-you-click/2" [--do /abs/path/scenario.mjs]
@@ -478,12 +478,7 @@ async function checkPort() {
 
 /** Serves the site so that fast clicks on Run live cost nothing: AI Demos play a Replay. */
 async function serve() {
-	// `next start` keeps rendered pages here. A build restored from Turbo's cache leaves them in place, so the
-	// site would show the pages of an earlier build.
-	rmSync(join(import.meta.dirname, "../.next/server/route-cache"), {
-		recursive: true,
-		force: true,
-	});
+	forgetServedPages();
 
 	// Next.js lets a variable that is already set win over .env. The AI key is wrong, not empty: without a key, the
 	// AI client would use the Vercel login of a linked checkout, and the Run would be real and paid for.
@@ -491,6 +486,17 @@ async function serve() {
 	process.env.KV_REST_API_URL = "";
 
 	return startServer(PORT);
+}
+
+/** Fails on a file without a scenario: skipped silently, it would look tried and found fine. */
+async function loadScenario(file: string): Promise<Scenario> {
+	const { default: scenario } = await import(pathToFileURL(resolve(file)).href);
+
+	if (typeof scenario !== "function") {
+		throw new Error(`${file} must have a function as its default export`);
+	}
+
+	return scenario;
 }
 
 const { values, positionals: paths } = parseArgs({
@@ -503,8 +509,7 @@ if (paths.length === 0 || paths.some((path) => !path.startsWith("/"))) {
 }
 
 const started = Date.now();
-const scenario: Scenario | undefined =
-	values.do && (await import(pathToFileURL(resolve(values.do)).href)).default;
+const scenario = values.do ? await loadScenario(values.do) : undefined;
 await checkPort();
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
