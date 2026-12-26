@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-05
+**Amended by:** [ADR-0019](0019-hands-on-format-replaces-steps.md): in the Hands-on format, the visitor's own press gives the Trace, and there are no Steps to anchor
 
 An Experiment's animated stage (the Visualization) draws a Trace: the ordered, timed events emitted by a real run of its Demo. It does not draw a hand-made illustration. Every Experiment ships a Reference Trace, recorded when it is written. Steps walk through that Trace by default, so pages stay static and indexable. A live Run swaps in the visitor's own Trace, and a Replay is just the Reference Trace played back. Steps anchor on **event types** ("first `shell-sent`"), never on timestamps, so the same Steps fit any Trace of that Demo.
 
