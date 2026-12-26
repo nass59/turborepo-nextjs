@@ -1,7 +1,7 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
-import ErrorPage from "@/app/error";
+import ErrorPage from "@/app/(site)/error";
 import { siteConfig } from "@/config/site";
 
 type ClickableProps = { children?: ReactNode; onClick?: () => void };

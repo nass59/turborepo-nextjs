@@ -32,7 +32,9 @@ export default async function Page() {
 
 	const experiments = listExperimentLinks();
 	const picks = pickNew(experiments, new Date());
-	const newest = picks[0] && getExperiment(picks[0].experiment.slug);
+	// The window plays a scene Step by Step: a Hands-on Experiment has neither.
+	const played = picks.find((pick) => pick.experiment.steps.length > 0);
+	const newest = played && getExperiment(played.experiment.slug);
 
 	return (
 		<div className="flex w-full flex-col">
@@ -114,7 +116,7 @@ export default async function Page() {
 							// ponytail: O(tags × experiments), a handful each; group once in a Map if the registry grows large.
 							const tagged = experiments
 								.filter((e) => e.tags.includes(tag))
-								.map((e) => ({ slug: e.slug, steps: e.steps }));
+								.map((e) => ({ slug: e.slug, finishedAt: e.finishedAt }));
 							const count = tagged.length;
 
 							return (

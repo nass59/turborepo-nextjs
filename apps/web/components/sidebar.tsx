@@ -15,7 +15,7 @@ import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, useState } from "react";
 import { FilterPills } from "@/components/filter-pills";
 import { type ExperimentLink, filterByTags, listTags } from "@/lib/navigation";
-import { useVisitor } from "@/lib/visitor";
+import { isFinished, useVisitor, type Visitor } from "@/lib/visitor";
 
 type Props = { experiments: ExperimentLink[] };
 
@@ -109,7 +109,7 @@ function CurrentList({ experiments }: Props) {
 }
 
 function List({ experiments, current }: Props & { current: string | null }) {
-	const { progress, bookmarks } = useVisitor();
+	const visitor = useVisitor();
 
 	if (experiments.length === 0) {
 		return <p className="text-muted-foreground text-sm">No Experiment has these Tags yet.</p>;
@@ -125,11 +125,11 @@ function List({ experiments, current }: Props & { current: string | null }) {
 							"block rounded-xl px-3 py-2 text-sm outline-none transition-colors duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
 							"aria-[current=page]:bg-secondary aria-[current=page]:font-semibold",
 						)}
-						href={`/${e.slug}/1`}
+						href={e.path}
 					>
 						<span className="flex items-start gap-2">
 							<span className="flex-1">{e.title}</span>
-							{bookmarks.includes(e.slug) && (
+							{visitor.bookmarks.includes(e.slug) && (
 								<BookmarkIcon
 									aria-label="Bookmarked"
 									className="mt-0.5 size-3.5 shrink-0 fill-current"
@@ -141,16 +141,31 @@ function List({ experiments, current }: Props & { current: string | null }) {
 							<span className="flex-1">
 								<time dateTime={e.published}>{e.published}</time> · {e.tags.join(", ")}
 							</span>
-							{progress[e.slug] && (
-								<span data-progress={e.slug}>
-									<span className="sr-only">Progress: Step </span>
-									{Math.min(progress[e.slug] ?? 0, e.steps.length)}/{e.steps.length}
-								</span>
-							)}
+							<Progress experiment={e} visitor={visitor} />
 						</span>
 					</Link>
 				</li>
 			))}
 		</ol>
+	);
+}
+
+/** The highest Step reached, or only whether it is Finished when there are no Steps to count. */
+function Progress({ experiment: e, visitor }: { experiment: ExperimentLink; visitor: Visitor }) {
+	const reached = visitor.progress[e.slug];
+
+	if (!reached) {
+		return null;
+	}
+
+	if (e.steps.length === 0) {
+		return isFinished(visitor, e) ? <span data-progress={e.slug}>Finished</span> : null;
+	}
+
+	return (
+		<span data-progress={e.slug}>
+			<span className="sr-only">Progress: Step </span>
+			{Math.min(reached, e.steps.length)}/{e.steps.length}
+		</span>
 	);
 }

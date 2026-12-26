@@ -7,7 +7,7 @@ import {
 	type VisualizationProps,
 } from "@workspace/trace";
 import type { ComponentType } from "react";
-import { registry } from "@/generated/experiments";
+import { handsOnRegistry, registry } from "@/generated/experiments";
 import type { ExperimentLink, Thumbnail } from "@/lib/navigation";
 
 export type RegistryEntry = {
@@ -31,12 +31,29 @@ export type HandsOnEntry = Omit<HandsOnPageProps, "trace"> & {
 	/** Unvalidated, like the Reference Trace of a RegistryEntry. */
 	trace?: unknown;
 	Page: ComponentType<HandsOnPageProps>;
+	/** The homepage card and the Open Graph image, like a RegistryEntry's. A preview may have none yet. */
+	thumbnail?: Thumbnail;
 };
 
-/** Every Experiment, newest first. */
-export function listExperiments() {
-	return [...registry].sort((a, b) => b.experiment.published.localeCompare(a.experiment.published));
-}
+type AnyEntry = RegistryEntry | HandsOnEntry;
+
+/** A sorted copy. O(n log n) in Experiments. */
+const newestFirst = <T extends AnyEntry>(entries: T[]) =>
+	[...entries].sort((a, b) => b.experiment.published.localeCompare(a.experiment.published));
+
+/** The Experiments a visitor can find, in either format, newest first: never one in preview. */
+export const publicExperiments = (steps: RegistryEntry[], handsOn: HandsOnEntry[]): AnyEntry[] =>
+	newestFirst([...steps, ...handsOn.filter((e) => !e.preview)]);
+
+/** Every Experiment on the site, in either format, newest first. */
+export const listExperiments = () => publicExperiments(registry, handsOnRegistry);
+
+/** Every Experiment that still uses the Steps format, newest first. */
+export const listStepsExperiments = () => newestFirst(registry);
+
+/** The address that opens an Experiment: its page, or its Step 1 in the Steps format. */
+export const experimentPath = ({ slug, experiment }: Pick<AnyEntry, "slug" | "experiment">) =>
+	experiment.format === "hands-on" ? `/${slug}` : `/${slug}/1`;
 
 /** The Live Experiment with this slug, or undefined if there is none. */
 export function getLiveExperiment(slug: string) {
@@ -62,20 +79,35 @@ export function getExperiment(slug: string) {
 	return { ...entry, trace, steps: resolveSteps(steps, trace, vocabulary, runStart) };
 }
 
-/** Every Experiment as a link, newest first. */
-export function listExperimentLinks(): ExperimentLink[] {
-	return listExperiments().map(({ slug, experiment, live, thumbnail }) => ({
-		slug,
-		title: experiment.title,
-		topic: experiment.topic,
-		formerTitle: experiment.formerTitle,
-		published: experiment.published,
-		shipped: experiment.shipped,
-		tags: experiment.tags,
-		level: experiment.level,
-		steps: experiment.steps.map((step) => step.title),
-		summary: experiment.summary,
-		live: Boolean(live),
-		thumbnail,
-	}));
+/** One version of a Hands-on Experiment, its Reference Trace validated. Throws if the Trace is broken. */
+export function getHandsOn(slug: string, { preview }: { preview: boolean }) {
+	const entry = handsOnRegistry.find((e) => e.slug === slug && e.preview === preview);
+
+	if (!entry) {
+		return undefined;
+	}
+
+	const { trace, experiment } = entry;
+
+	return { ...entry, trace: trace ? parseTrace(trace, experiment.vocabulary) : undefined };
 }
+
+/** An Experiment as a link: what the cards, the sidebar, search, the sitemap and the feed show of it. */
+export function experimentLink(entry: AnyEntry): ExperimentLink {
+	const { slug, experiment, thumbnail } = entry;
+	const { title, topic, formerTitle, published, shipped, tags, level, summary } = experiment;
+	const about = { title, topic, formerTitle, published, shipped, tags, level, summary };
+	const shared = { slug, path: experimentPath(entry), ...about, thumbnail };
+
+	if (experiment.format === "hands-on") {
+		// Its Demo runs in the page, so it is always live.
+		return { ...shared, steps: [], finishedAt: experiment.formerSteps ?? 1, live: true };
+	}
+
+	const steps = experiment.steps.map((step) => step.title);
+
+	return { ...shared, steps, finishedAt: steps.length, live: "live" in entry && !!entry.live };
+}
+
+/** Every Experiment as a link, newest first. */
+export const listExperimentLinks = () => listExperiments().map(experimentLink);

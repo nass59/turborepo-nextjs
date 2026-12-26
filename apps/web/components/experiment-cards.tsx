@@ -135,7 +135,7 @@ export function Card({ experiment: e, badge }: { experiment: ExperimentLink; bad
 	return (
 		<Link
 			className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card no-underline outline-none transition-colors duration-150 ease-out hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
-			href={`/${e.slug}/1`}
+			href={e.path}
 			onClick={() => track("card-opened", { slug: e.slug })}
 		>
 			{/* The scene at Step 1; decorative, since the title beside it names the Experiment. */}
@@ -158,7 +158,9 @@ export function Card({ experiment: e, badge }: { experiment: ExperimentLink; bad
 				</span>
 				<span className="flex flex-wrap items-center justify-between gap-1.5 text-muted-foreground text-xs">
 					<span>
-						{e.level} · {timeNeeded(e.steps.length)} · {e.live ? "Live" : "Recorded"}
+						{/* The time needed is told by the number of Steps, so a Hands-on Experiment gives none. */}
+						{e.level} · {e.steps.length > 0 && `${timeNeeded(e.steps.length)} · `}
+						{e.live ? "Live" : "Recorded"}
 					</span>
 					{finished && (
 						<span className="flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 font-semibold text-foreground">

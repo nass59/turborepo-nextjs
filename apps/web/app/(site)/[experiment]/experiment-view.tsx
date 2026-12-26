@@ -56,13 +56,13 @@ type Props = {
 	tags: string[];
 	level: Level;
 	/** "Before you start", with the Experiment to play first, if it names one. */
-	prerequisite?: { text: string; playFirst?: { slug: string; title: string } };
+	prerequisite?: { text: string; playFirst?: { path: string; title: string } };
 	shipped: Shipped;
 	sources: Source[];
 	/** Shown under the last Step: when to use what it shows, and what to use instead. */
 	takeaway: TakeawayLines;
 	/** Offered in place of Next on the last Step. */
-	nextExperiment?: { slug: string; title: string };
+	nextExperiment?: { path: string; title: string };
 	/** A Live Experiment offers "Run live"; its Run endpoint is /api/run/<slug>. */
 	live: boolean;
 	Visualization: ComponentType<VisualizationProps>;
@@ -379,7 +379,7 @@ export function ExperimentView(props: Props) {
 												Play{" "}
 												<Link
 													className="font-medium underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
-													href={`/${prerequisite.playFirst.slug}/1`}
+													href={prerequisite.playFirst.path}
 												>
 													{prerequisite.playFirst.title}
 												</Link>{" "}
@@ -460,7 +460,7 @@ export function ExperimentView(props: Props) {
 							<ArrowRight aria-hidden data-icon="inline-end" />
 						</StepLink>
 					) : (
-						<StepLink disabled={false} primary href={`/${nextExperiment.slug}/1`}>
+						<StepLink disabled={false} primary href={nextExperiment.path}>
 							<span className="truncate">Next Experiment: {nextExperiment.title}</span>
 							<ArrowRight aria-hidden data-icon="inline-end" />
 						</StepLink>

@@ -2,7 +2,7 @@
 
 import { isFinished, useLoaded, useVisitor } from "@/lib/visitor";
 
-type Countable = { slug: string; steps: string[] };
+type Countable = { slug: string; finishedAt: number };
 
 /**
  * A stack tile's tally: "5 of 18 Finished". Hidden, its space kept, until the stored progress loads,

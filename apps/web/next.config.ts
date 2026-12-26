@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { stepRedirects } from "./generated/redirects.ts";
 
 const nextConfig: NextConfig = {
 	pageExtensions: ["ts", "tsx"],
@@ -7,6 +8,7 @@ const nextConfig: NextConfig = {
 	partialPrefetching: true,
 	reactCompiler: true,
 	transpilePackages: ["@workspace/design-system/components/ui"],
+	redirects: () => stepRedirects,
 	images: {
 		remotePatterns: [
 			{

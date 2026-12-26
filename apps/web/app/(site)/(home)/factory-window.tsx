@@ -3,10 +3,12 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
-import type { FactoryScene as Scene } from "@/app/factory/scene";
+import type { FactoryScene as Scene } from "@/app/(site)/factory/scene";
 
 // The drawing is ~650 KB: its own chunk, fetched only when the window nears the screen.
-const FactoryScene = dynamic(() => import("@/app/factory/scene").then((m) => m.FactoryScene));
+const FactoryScene = dynamic(() =>
+	import("@/app/(site)/factory/scene").then((m) => m.FactoryScene),
+);
 
 /** The Factory's scene in a window, loaded when it scrolls within a screen of view. */
 export function FactoryWindow(props: ComponentProps<typeof Scene>) {

@@ -4,6 +4,8 @@ import type { StaticImageData } from "next/image";
 /** What the sidebar and search need to know about an Experiment: plain data, safe to send to the client. */
 export type ExperimentLink = {
 	slug: string;
+	/** The address that opens it. */
+	path: string;
 	title: string;
 	topic: string;
 	formerTitle?: string;
@@ -11,13 +13,20 @@ export type ExperimentLink = {
 	shipped: Shipped;
 	tags: string[];
 	level: Level;
+	/** The titles of its Steps; empty in the Hands-on format. */
 	steps: string[];
+	/** The stored progress that makes it Finished: its last Step, or the last one its Steps version had. */
+	finishedAt: number;
 	/** One plain line on what the Experiment shows; may hold `code` spans. */
 	summary: string;
 	/** True when a visitor can Run its Demo. */
 	live: boolean;
 	thumbnail?: Thumbnail;
 };
+
+/** The address of every page of an Experiment: one per Step, or its only page. */
+export const pagesOf = ({ slug, path, steps }: Pick<ExperimentLink, "slug" | "path" | "steps">) =>
+	steps.length === 0 ? [path] : steps.map((_, i) => `/${slug}/${i + 1}`);
 
 /** "Next.js 16 · October 2025": the release that shipped the feature and its month. */
 export const shippedLabel = ({ release, date }: Shipped) => {

@@ -15,7 +15,7 @@ Read `git diff main...HEAD --stat` and the uncommitted changes. For each changed
 
 - A page or its own component: that page.
 - A shared component, a style or the design system: search the repo for its uses, and take one page of each kind (`/`, `/experiments`, `/factory`, a Step).
-- An Experiment: each Step that changed, plus the first and the last.
+- An Experiment: each Step that changed, plus the first and the last. A Hands-on Experiment has one page: `/<slug>`, or `/preview/<slug>` while it isn't live.
 
 Write down the pages the change touches that you won't open. They go in the report.
 
