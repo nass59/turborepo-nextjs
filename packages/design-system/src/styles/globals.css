@@ -308,6 +308,18 @@
 	}
 }
 
+/*
+ * ui-sdk makes a button's transitions wait 0.3 s, for an effect on `data-pending`. Tailwind's `transition` classes keep
+ * that delay, so each hover and press showed late.
+ */
+@layer components {
+	:where(button[data-slot], [data-slot][role="menuitem"], [data-slot][role="option"]):not(
+		[data-pending]
+	) {
+		transition-delay: 0s;
+	}
+}
+
 @layer utilities {
 	/* Shared keyboard focus outline utility to ensure consistent accessible focus styling */
 	.focus-outline {

@@ -96,6 +96,31 @@ it("serves the pages of the build under test", async () => {
 	expect(stale).toEqual([]);
 });
 
+// ui-sdk's web.css delays a button's transitions by 0.3 s, which globals.css undoes.
+it("buttons react at once", async () => {
+	const { page } = await open("button-delay");
+	const live = listStepsExperiments().find((entry) => entry.live);
+	const late: string[] = [];
+
+	for (const path of ["/experiments", ...(live ? [`/${live.slug}/1`] : [])]) {
+		await goto(page, path);
+		late.push(
+			...(await page.getByRole("button").evaluateAll((buttons) =>
+				buttons
+					.filter((button) =>
+						// One delay for each property, such as "0s, 0.3s".
+						getComputedStyle(button)
+							.transitionDelay.split(",")
+							.some((delay) => parseFloat(delay) > 0),
+					)
+					.map((button) => button.ariaLabel ?? button.textContent),
+			)),
+		);
+	}
+
+	expect(late).toEqual([]);
+});
+
 describe.concurrent.each(listStepsExperiments())("$slug", ({ slug, experiment, live }) => {
 	it.each(experiment.steps.map((step, i) => ({ n: i + 1, title: step.title })))(
 		"Step $n renders without console errors",
