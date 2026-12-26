@@ -4,17 +4,24 @@ import { createRequire } from "node:module";
 
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
+/** Every local `next start` 404s on the Vercel Analytics script; no other console error is allowed. */
+export const isLocalNoise = (origin: string, url: string, text: string) =>
+	url === `${origin}/_vercel/insights/script.js` && text.includes("404");
+
 /**
  * Serves the production build with `next start` (`turbo run test` builds first).
  * Each test file passes its own port, because Vitest runs files in parallel.
  */
 export async function startServer(port: number) {
 	const origin = `http://localhost:${port}`;
-	const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
+	// Only this machine can open it: by default, Next.js listens on the whole network.
+	const server = spawn(process.execPath, [next, "start", "-p", String(port), "-H", "localhost"], {
 		cwd: `${import.meta.dirname}/..`,
 		stdio: "ignore",
 	});
 	const stop = () => server.kill();
+	// From the start, so a script that ends while the server is still starting leaves nothing behind.
+	process.once("exit", stop);
 
 	for (let i = 0; i < 100; i++) {
 		if (server.exitCode !== null) {
