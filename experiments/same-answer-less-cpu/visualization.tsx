@@ -351,7 +351,7 @@ const TINT_CSS = `
 @keyframes kt-flicker{50%{opacity:.55}}`;
 
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
-// Important, so it beats the inline `transition` each moving part sets.
+// Important, so it beats the inline `transition` each moving part sets. `animate-none!` is for the same reason.
 const motion = "motion-reduce:transition-none!";
 const show = (on: boolean, delay = 0): CSSProperties => ({
 	opacity: on ? 1 : 0,
@@ -382,7 +382,7 @@ function Meter({
 			/>
 			<path d={METER_TICKS} stroke="var(--anatomy-lo)" strokeWidth="0.5" />
 			<path
-				className="motion-reduce:animate-none"
+				className="motion-reduce:animate-none!"
 				d={`M0 1.6V${-(METER_R - 2)}`}
 				key={`${lang}-${cpu}`}
 				stroke="var(--anatomy-lit)"
@@ -491,7 +491,7 @@ function Kitchen(props: VisualizationProps) {
 							<Meter at={METER_AT.grill} cpu={meters.grill} lang="go" took={meters.ms} />
 							<g dangerouslySetInnerHTML={html(ART.prep + ART.stove + ART.grill)} />
 							<g
-								className={`kt-ts ${motion} motion-reduce:animate-none`}
+								className={`kt-ts ${motion} motion-reduce:animate-none!`}
 								dangerouslySetInnerHTML={html(FLAMES)}
 								style={{
 									...show(stoveOn),
@@ -499,7 +499,7 @@ function Kitchen(props: VisualizationProps) {
 								}}
 							/>
 							<g
-								className={`kt-go ${motion} motion-reduce:animate-none`}
+								className={`kt-go ${motion} motion-reduce:animate-none!`}
 								dangerouslySetInnerHTML={html(GLOW)}
 								style={{
 									...show(grillOn),

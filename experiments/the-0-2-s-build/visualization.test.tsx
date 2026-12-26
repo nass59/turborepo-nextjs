@@ -177,4 +177,16 @@ describe("anatomy workshop", () => {
 
 		expect(s.ciBench.some((spot) => spot?.kind === "skipped")).toBe(false);
 	});
+
+	it("stops every animation under reduced motion, on every Step", () => {
+		const html = steps.map((_, n) => draw(n)).join("");
+		const animated = [...html.matchAll(/<\w+([^>]*animation:[^>]*)>/g)];
+
+		expect(animated.length).toBeGreaterThan(0);
+
+		for (const [, attributes] of animated) {
+			// Important, or the inline `animation` wins over the class.
+			expect(attributes).toContain("motion-reduce:animate-none!");
+		}
+	});
 });
