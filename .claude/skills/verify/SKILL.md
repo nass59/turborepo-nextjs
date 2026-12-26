@@ -51,12 +51,12 @@ On every page the script also does this by itself:
 |---|---|
 | Four looks | 360 px and 1440 px, light and dark: scrolls to the end, checks nothing scrolls sideways, takes a picture of the first screen and of the whole page |
 | Keyboard | Tabs through the page and checks that focus shows; on a Step, uses the arrow keys |
-| Reduced motion | Checks that the page comes to rest |
+| Reduced motion | Checks that the page comes to rest, at first and after your scenario |
 | Hurry | Clicks fast and repeatedly, goes Back, reloads, also in the middle of a move |
 
 Console and page errors count as problems in every round. It exits with 1 if it finds any. The report and the pictures are in `apps/web/test-results/verify/`, which is not committed and is emptied by the next run.
 
-AI Demos play their Replay: the script removes the AI and Redis keys so that fast clicks cost nothing. A change to a real Run needs a check of its own.
+AI Demos play their Replay: the script swaps the AI key for a wrong one, so that fast clicks cost nothing. A change to a real Run needs a check of its own.
 
 ## 4. Look
 

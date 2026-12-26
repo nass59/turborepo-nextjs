@@ -13,11 +13,14 @@ export const isLocalNoise = (origin: string, url: string, text: string) =>
  */
 export async function startServer(port: number) {
 	const origin = `http://localhost:${port}`;
-	const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
+	// Only this machine can open it: by default, Next.js listens on the whole network.
+	const server = spawn(process.execPath, [next, "start", "-p", String(port), "-H", "localhost"], {
 		cwd: `${import.meta.dirname}/..`,
 		stdio: "ignore",
 	});
 	const stop = () => server.kill();
+	// From the start, so a script that ends while the server is still starting leaves nothing behind.
+	process.once("exit", stop);
 
 	for (let i = 0; i < 100; i++) {
 		if (server.exitCode !== null) {

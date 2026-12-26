@@ -227,16 +227,17 @@ async function stepsAgree(page: Page) {
 }
 
 const keyboard: Scenario = async (visited) => {
-	const { page, path, ok, broken } = visited;
+	const { page, ok, broken } = visited;
+	const { pathname } = new URL(page.url());
 
 	if ((await stepLinks(page).count()) > 1) {
-		const [there, back] = path.endsWith("/1")
+		const [there, back] = pathname.endsWith("/1")
 			? ["ArrowRight", "ArrowLeft"]
 			: ["ArrowLeft", "ArrowRight"];
 		await page.keyboard.press(there);
-		await page.waitForURL((url) => url.pathname !== path, { timeout: 5000 });
+		await page.waitForURL((url) => url.pathname !== pathname, { timeout: 5000 });
 		await page.keyboard.press(back);
-		await page.waitForURL((url) => url.pathname === path, { timeout: 5000 });
+		await page.waitForURL((url) => url.pathname === pathname, { timeout: 5000 });
 
 		if (!(await stepsAgree(page))) {
 			broken("after the arrow keys, the URL and the Step shown differ");
@@ -249,7 +250,7 @@ const keyboard: Scenario = async (visited) => {
 };
 
 /** With reduced motion, the page must come to rest: two pictures a second apart are the same. */
-const stillness: Scenario = async ({ page, shot, ok, broken }) => {
+async function stillness({ page, shot, ok, broken }: Visit, when: "at-first" | "after-scenario") {
 	await page.waitForTimeout(3000);
 	const before = await page.screenshot();
 	await page.waitForTimeout(1000);
@@ -267,9 +268,9 @@ const stillness: Scenario = async ({ page, shot, ok, broken }) => {
 		broken(`still moves with reduced motion: ${[...new Set(names)].join(", ") || "cause unknown"}`);
 	}
 
-	await shot("reduced-motion");
-	ok("waited for the page to rest with reduced motion");
-};
+	await shot(when);
+	ok(`waited for the page to rest with reduced motion, ${when.replace("-", " ")}`);
+}
 
 /** Goes back once and expects the page the visitor was on just before. */
 async function goBackTo(page: Page, expected: string, broken: Visit["broken"]) {
@@ -302,9 +303,12 @@ async function hurryThroughSteps({ page, shot, ok, broken }: Visit) {
 			visited.push(pathOf(page));
 		}
 	});
-	const next = page.getByRole("link", { name: /^Next: / });
+	// The last Step's button leads to the next Experiment instead: a visitor in a hurry clicks it all the same.
+	const next = page.getByRole("link", { name: /^Next(?: Experiment)?: / });
 
 	if ((await next.count()) === 0) {
+		broken(`${pathOf(page)} has no Next link: fast clicks, Back and reload weren't tried`);
+
 		return;
 	}
 
@@ -326,8 +330,7 @@ async function hurryThroughSteps({ page, shot, ok, broken }: Visit) {
 	await shot("after-back");
 	ok("went Back");
 
-	// Fast clicks can run past the last Step into the next Experiment: Back is then the last Step, with no Next.
-	if (!arrived || (await next.count()) === 0) {
+	if (!arrived) {
 		return;
 	}
 
@@ -405,11 +408,12 @@ function roundsOf(origin: string, path: string, scenario?: Scenario) {
 		...Object.entries(looks).map(([view, options]) => round(view, options, lookThenPlay)),
 		round("keyboard", looks["desktop-light"], keyboard),
 		round("reduced-motion", still, async (visited) => {
-			await stillness(visited);
+			await stillness(visited, "at-first");
 
 			if (scenario) {
 				await scenario(visited);
 				visited.ok("played the scenario");
+				await stillness(visited, "after-scenario");
 			}
 		}),
 		round("hurry", looks["phone-light"], hurry),
@@ -460,19 +464,20 @@ function build() {
 	}
 }
 
-/** Serves the site with no AI or Redis keys, so fast clicks on Run live cost nothing: AI Demos play a Replay. */
-async function serve() {
+/** Fails while another run is using the port: called first, so that run keeps its build and its screenshots. */
+async function checkPort() {
 	const taken = await fetch(`http://localhost:${PORT}`).then(
 		() => true,
 		() => false,
 	);
 
 	if (taken) {
-		throw new Error(
-			`port ${PORT} is taken: stop what runs there, or you would verify another site`,
-		);
+		throw new Error(`port ${PORT} is taken: wait for the other run, or stop what runs there`);
 	}
+}
 
+/** Serves the site so that fast clicks on Run live cost nothing: AI Demos play a Replay. */
+async function serve() {
 	// `next start` keeps rendered pages here. A build restored from Turbo's cache leaves them in place, so the
 	// site would show the pages of an earlier build.
 	rmSync(join(import.meta.dirname, "../.next/server/route-cache"), {
@@ -480,10 +485,10 @@ async function serve() {
 		force: true,
 	});
 
-	// Next.js lets a variable that is already set win over .env, even an empty one.
-	for (const name of ["AI_GATEWAY_API_KEY", "VERCEL_OIDC_TOKEN", "KV_REST_API_URL"]) {
-		process.env[name] = "";
-	}
+	// Next.js lets a variable that is already set win over .env. The AI key is wrong, not empty: without a key, the
+	// AI client would use the Vercel login of a linked checkout, and the Run would be real and paid for.
+	process.env.AI_GATEWAY_API_KEY = "verify-never-pays";
+	process.env.KV_REST_API_URL = "";
 
 	return startServer(PORT);
 }
@@ -500,14 +505,14 @@ if (paths.length === 0 || paths.some((path) => !path.startsWith("/"))) {
 const started = Date.now();
 const scenario: Scenario | undefined =
 	values.do && (await import(pathToFileURL(resolve(values.do)).href)).default;
+await checkPort();
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 build();
-const { origin, stop } = await serve();
-// Covers every way out, Ctrl+C and a kill included.
-process.on("exit", stop);
+// Before the server starts: startServer stops it on exit, and Ctrl+C or a kill must count as one.
 process.on("SIGINT", () => process.exit(130));
 process.on("SIGTERM", () => process.exit(143));
+const { origin } = await serve();
 
 const results = await runAll(paths.flatMap((path) => roundsOf(origin, path, scenario)));
 
