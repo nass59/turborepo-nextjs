@@ -657,7 +657,7 @@ function TraceLabel({
 	if (shown === "run") {
 		return (
 			<>
-				<span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+				<span aria-hidden className="size-2 rounded-full bg-trace-run" />
 				<span>Your Run · {lastT} ms, just now</span>
 			</>
 		);
@@ -666,7 +666,7 @@ function TraceLabel({
 	if (shown === "replay") {
 		return (
 			<>
-				<span aria-hidden className="size-2 rounded-full bg-amber-500" />
+				<span aria-hidden className="size-2 rounded-full bg-trace-replay" />
 				<span>
 					Replay · {replayReason === "quota" ? "live quota reached" : "live Runs unavailable now"},
 					showing the Reference Trace

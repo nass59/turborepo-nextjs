@@ -25,7 +25,7 @@ const BRAND_NAME: Record<Brand, string> = {
 export function Logo({ brand, size = 28 }: { brand: Brand; size?: number }) {
 	return (
 		<span
-			className="grid shrink-0 place-items-center rounded-xl bg-white p-2 shadow-sm ring-1 ring-black/5"
+			className="grid shrink-0 place-items-center rounded-xl bg-logo p-2 shadow-sm ring-1 ring-logo-edge"
 			style={{ minHeight: Math.max(size, 28) + 16, minWidth: size + 16 }}
 		>
 			<Image

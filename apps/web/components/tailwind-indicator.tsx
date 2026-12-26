@@ -1,6 +1,6 @@
 export function TailwindIndicator() {
 	return (
-		<div className="fixed bottom-1 left-1 z-50 flex size-6 items-center justify-center rounded-full bg-gray-800 p-3 font-mono text-white text-xs">
+		<div className="fixed bottom-1 left-1 z-50 flex size-6 items-center justify-center rounded-full bg-foreground p-3 font-mono text-background text-xs">
 			<div className="block sm:hidden">xs</div>
 			<div className="hidden sm:block md:hidden lg:hidden xl:hidden 2xl:hidden">sm</div>
 			<div className="hidden md:block lg:hidden xl:hidden 2xl:hidden">md</div>

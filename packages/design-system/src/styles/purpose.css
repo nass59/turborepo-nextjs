@@ -1,0 +1,81 @@
+/*
+ * Only our colours exist (ADR 0020): Tailwind's palette is gone, so `bg-emerald-500` makes no CSS. This comes before
+ * every colour of ours, here and in globals.css: it also removes the ones declared above it.
+ */
+@theme {
+	--color-*: initial;
+}
+
+/*
+ * The Hands-on look (ADR 0020): each colour is named by its purpose and has one value for light, dark and X-ray,
+ * so a component never needs `dark:`. The rules are in docs/agents/design-rules.md.
+ * `action` is yellow in all three and means one thing: you can press this.
+ */
+:root {
+	--page: #f8f8f5;
+	--surface: #ffffff;
+	--soft: #f1f1ea;
+	--text: #181811;
+	--quiet: #5d5c4c;
+	--line: #d9d9cd;
+	--action: #f9f506;
+	--on-action: #181811;
+	--focus: #00716b;
+	--waiting: #5d5c4c;
+	--confirmed: #00716b;
+	--refused: #c8102e;
+}
+
+.dark {
+	--page: #181811;
+	--surface: #2b2b24;
+	--soft: #38382f;
+	--text: #f5f5f0;
+	--quiet: #bdbca4;
+	--line: #4a4a3e;
+	--action: #f9f506;
+	--on-action: #181811;
+	--focus: #64ddd4;
+	--waiting: #bdbca4;
+	--confirmed: #64ddd4;
+	--refused: #ff8a9c;
+}
+
+/* After .dark: X-ray looks the same in both themes. */
+[data-xray] {
+	--page: #1231d6;
+	--surface: #0d27b8;
+	--soft: #1b3ae0;
+	--text: #ffffff;
+	--quiet: #cdd6ff;
+	--line: #6f86ff;
+	--action: #f9f506;
+	--on-action: #181811;
+	--focus: #7df5e6;
+	--waiting: #cdd6ff;
+	--confirmed: #7df5e6;
+	--refused: #ffb3c1;
+}
+
+@theme inline {
+	--color-page: var(--page);
+	--color-surface: var(--surface);
+	--color-soft: var(--soft);
+	--color-text: var(--text);
+	--color-quiet: var(--quiet);
+	--color-line: var(--line);
+	--color-action: var(--action);
+	--color-on-action: var(--on-action);
+	--color-focus: var(--focus);
+	--color-waiting: var(--waiting);
+	--color-confirmed: var(--confirmed);
+	--color-refused: var(--refused);
+}
+
+@theme {
+	/* The old look's radii change between light and dark; these don't. */
+	--radius-control: 0.75rem;
+	--radius-panel: 1.25rem;
+	/* Goes a little past its end, then settles: for something the visitor just caused. */
+	--ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}

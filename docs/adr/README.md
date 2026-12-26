@@ -16,6 +16,7 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 | [0016](0016-vitest-and-one-generic-smoke-check.md) | Vitest for everything, one generic browser smoke check | ✅ Accepted | 2026-12-06 | Medium |
 | [0017](0017-anatomy-house-style-for-visualizations.md) | Visualizations are drawn in the anatomy house style | ✅ Accepted | 2026-12-08 | High |
 | [0019](0019-hands-on-format-replaces-steps.md) | A hands-on format replaces Steps | ✅ Accepted | 2026-12-26 | High |
+| [0020](0020-few-design-choices-checked-by-lint.md) | Few design choices, checked by lint | ✅ Accepted | 2026-12-26 | High |
 
 ## Archive
 

@@ -9,6 +9,7 @@
 @import "@ui-sdk/core/web.css" layer(components);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./purpose.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -67,6 +68,14 @@
 	--spacing: 0.25rem;
 	/* The stage floor, under the raised Visualization. */
 	--canvas: #f0f0eb;
+	/* Which Trace the stage shows: the visitor's Run, or a Replay in its place. */
+	--trace-run: oklch(69.6% 0.17 162.48);
+	--trace-replay: oklch(76.9% 0.188 70.08);
+	/* Behind a brand's logo, whose own colours need white in both themes. */
+	--logo: #fff;
+	--logo-edge: #0000000d;
+	/* Behind an open drawer. */
+	--scrim: #0000004d;
 	--dots: rgb(140 139 95 / 0.25);
 }
 
@@ -125,7 +134,13 @@
 	--dots: rgb(249 245 6 / 0.12);
 }
 
+/* The old look's names. New code uses the ones in purpose.css. */
 @theme inline {
+	--color-trace-run: var(--trace-run);
+	--color-trace-replay: var(--trace-replay);
+	--color-logo: var(--logo);
+	--color-logo-edge: var(--logo-edge);
+	--color-scrim: var(--scrim);
 	--color-canvas: var(--canvas);
 	--color-dots: var(--dots);
 	--color-background: var(--background);
