@@ -6,50 +6,13 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
 	demoHash,
 	demoHashProblems,
-	duplicateStepIds,
 	hashFiles,
-	placeTakenBy,
 	prerequisiteProblems,
 	shippedProblems,
 	sourceProblems,
 	testedOnProblems,
 	unmarkedWaits,
 } from "./check.ts";
-
-const others = [
-	{ slug: "the-static-shell", place: "computer store" },
-	{ slug: "the-0-2-s-build", place: "workshop" },
-];
-
-describe("placeTakenBy", () => {
-	it("names the Experiment that already uses the place", () => {
-		expect(placeTakenBy("workshop", others)).toBe("the-0-2-s-build");
-	});
-
-	it("compares places case-insensitively, ignoring surrounding spaces", () => {
-		expect(placeTakenBy(" Computer Store ", others)).toBe("the-static-shell");
-	});
-
-	it("passes a place nobody uses", () => {
-		expect(placeTakenBy("bakery", others)).toBeUndefined();
-	});
-
-	it("passes the first Experiment", () => {
-		expect(placeTakenBy("bakery", [])).toBeUndefined();
-	});
-});
-
-describe("duplicateStepIds", () => {
-	it("names every id two Steps share", () => {
-		const ids = duplicateStepIds([{ id: "shell" }, { id: "hole" }, { id: "shell" }]);
-
-		expect(ids).toEqual(["shell"]);
-	});
-
-	it("passes Steps with unique ids", () => {
-		expect(duplicateStepIds([{ id: "shell" }, { id: "hole" }])).toEqual([]);
-	});
-});
 
 describe("testedOnProblems", () => {
 	it("asks for a recording when the Trace says nothing about its versions", () => {

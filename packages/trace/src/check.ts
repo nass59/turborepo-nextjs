@@ -5,39 +5,65 @@ import { createRequire } from "node:module";
 import { basename, dirname, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
+	type AnyExperiment,
+	type CodeComparison,
 	type Experiment,
+	type HandsOnExperiment,
 	parseTrace,
 	type Prerequisite,
-	resolveSteps,
 	type Shipped,
-	type Step,
+	type Trace,
 } from "./index.ts";
-import { writingProblems } from "./writing.ts";
+import { stepsLinks, stepsProblems } from "./steps-check.ts";
+import { sharedWritingProblems } from "./writing.ts";
 
 const FRAMEWORKS = ["next", "turbo", "ai"];
 const INTRO_MAX = 240;
 
-/**
- * Load an Experiment package: its definition, Reference Trace, Demo code, and the Tested On
- * versions its Reference Trace was recorded with.
- */
-export async function loadExperiment(dir: string) {
-	const experiment = await importExperiment(dir);
-	const trace = parseTrace(
-		JSON.parse(readFileSync(join(dir, "reference-trace.json"), "utf8")),
-		experiment.vocabulary,
-	);
-	const code = readFileSync(join(dir, experiment.code), "utf8");
+/** The folder of a package that holds a version not live yet: checked like the live one, listed nowhere. */
+const PREVIEW = "preview";
 
-	return { experiment, trace, code, testedOn: trace.testedOn ?? {} };
+type Loaded = { trace?: Trace; testedOn: Record<string, string> };
+export type LoadedSteps = Loaded & { experiment: Experiment; trace: Trace; code: string };
+export type LoadedHandsOn = Loaded & { experiment: HandsOnExperiment; code: CodeComparison };
+
+/**
+ * Load an Experiment from its folder: its definition, Reference Trace, Demo code, and the Tested On
+ * versions its Reference Trace was recorded with. Throws if a file is missing, except the Reference
+ * Trace of a Hands-on Experiment, which `check` asks for once the Experiment is live.
+ */
+export async function loadExperiment(dir: string): Promise<LoadedSteps | LoadedHandsOn> {
+	const experiment = await importExperiment(dir);
+	const read = (file: string) => readFileSync(join(dir, file), "utf8");
+	const readTrace = () =>
+		parseTrace(JSON.parse(read("reference-trace.json")), experiment.vocabulary);
+
+	if (experiment.format === "hands-on") {
+		const { before, after } = experiment.code;
+		const trace = existsSync(join(dir, "reference-trace.json")) ? readTrace() : undefined;
+		const code = { before: read(before), after: read(after) };
+
+		return { experiment, trace, code, testedOn: trace?.testedOn ?? {} };
+	}
+
+	const trace = readTrace();
+
+	return { experiment, trace, code: read(experiment.code), testedOn: trace.testedOn ?? {} };
 }
 
-async function importExperiment(dir: string): Promise<Experiment> {
+/** The folder of the package's unlisted new version, or undefined if it has none. */
+export function previewDir(dir: string): string | undefined {
+	const preview = join(dir, PREVIEW);
+
+	return existsSync(join(preview, "experiment.ts")) ? preview : undefined;
+}
+
+async function importExperiment(dir: string): Promise<AnyExperiment> {
 	return (await import(pathToFileURL(join(dir, "experiment.ts")).href)).default;
 }
 
-/** The Analogy place of every other Experiment next to `dir`. */
-async function otherPlaces(dir: string): Promise<{ slug: string; place: string }[]> {
+/** Every other Experiment next to `dir`, with its Analogy's place if it has one. */
+async function otherExperiments(dir: string): Promise<{ slug: string; place?: string }[]> {
 	const root = dirname(dir);
 	const slugs = readdirSync(root, { withFileTypes: true })
 		.filter((d) => d.isDirectory() && d.name !== basename(dir))
@@ -45,21 +71,15 @@ async function otherPlaces(dir: string): Promise<{ slug: string; place: string }
 		.map((d) => d.name);
 
 	return Promise.all(
-		slugs.map(async (slug) => ({
-			slug,
-			place: (await importExperiment(join(root, slug))).analogy.place,
-		})),
+		slugs.map(async (slug) => {
+			const experiment = await importExperiment(join(root, slug));
+
+			return {
+				slug,
+				place: experiment.format === "hands-on" ? undefined : experiment.analogy.place,
+			};
+		}),
 	);
-}
-
-/** The Experiment that already uses `place`, compared case-insensitively. O(n) in Experiments. */
-export function placeTakenBy(
-	place: string,
-	others: { slug: string; place: string }[],
-): string | undefined {
-	const key = place.trim().toLowerCase();
-
-	return others.find((other) => other.place.trim().toLowerCase() === key)?.slug;
 }
 
 /** The installed version of each framework the Experiment package depends on. */
@@ -80,18 +100,6 @@ export function testedOn(dir: string): Record<string, string> {
 	}
 
 	return versions;
-}
-
-/** Every id more than one Step uses. O(n) in Steps. */
-export function duplicateStepIds(steps: Pick<Step, "id">[]): string[] {
-	const seen = new Set<string>();
-	const repeated = new Set<string>();
-
-	for (const { id } of steps) {
-		(seen.has(id) ? repeated : seen).add(id);
-	}
-
-	return [...repeated];
 }
 
 /** Whether the Reference Trace was recorded with the framework versions installed now. */
@@ -122,9 +130,13 @@ export function hashFiles(files: { path: string; text: string }[]): string {
 	return hash.digest("hex").slice(0, 16);
 }
 
+type DemoFiles = { code: string | CodeComparison; demo?: string[] };
+
 /** The Demo's files and folders: the ones the Experiment lists, else the folder (or file) its code lives in. */
-export function demoPaths(experiment: Pick<Experiment, "code" | "demo">): string[] {
-	return experiment.demo ?? [normalize(experiment.code).split("/")[0] as string];
+export function demoPaths({ code, demo }: DemoFiles): string[] {
+	const main = typeof code === "string" ? code : code.after;
+
+	return demo ?? [normalize(main).split("/")[0] as string];
 }
 
 /**
@@ -132,7 +144,7 @@ export function demoPaths(experiment: Pick<Experiment, "code" | "demo">): string
  * `node_modules` stay out. Any edit, even a comment, changes it: a Demo file can be a task input,
  * and some Traces record the task hashes.
  */
-export function demoHash(dir: string, experiment: Pick<Experiment, "code" | "demo">): string {
+export function demoHash(dir: string, experiment: DemoFiles): string {
 	// -z: unquoted paths, so a non-ASCII file name is read rather than silently dropped.
 	const paths = execFileSync(
 		"git",
@@ -248,7 +260,7 @@ export function unmarkedWaits(text: string): number[] {
 const SKIP = new Set(["node_modules", ".next", "dist", ".turbo"]);
 
 /** Every code file of the Demo. */
-function demoFiles(dir: string, experiment: Experiment): string[] {
+function demoFiles(dir: string, experiment: DemoFiles): string[] {
 	const walk = (path: string): string[] => {
 		if (statSync(path).isDirectory()) {
 			return readdirSync(path)
@@ -262,47 +274,55 @@ function demoFiles(dir: string, experiment: Experiment): string[] {
 	return demoPaths(experiment).flatMap((path) => walk(join(dir, path)));
 }
 
-/** Every problem that should block an Experiment from merging. Empty means it passes. */
-export async function checkExperiment(dir: string): Promise<string[]> {
-	const problems: string[] = [];
-	const { experiment, trace, code } = await loadExperiment(dir);
+/** What only a Hands-on Experiment must have: a page the site can render, and two versions of the code. */
+export function handsOnProblems(dir: string, { experiment, code }: LoadedHandsOn): string[] {
+	const problems = sharedWritingProblems(experiment);
 
-	try {
-		resolveSteps(experiment.steps, trace, experiment.vocabulary, experiment.runStart);
-	} catch (error) {
-		problems.push(`Reference Trace: ${error instanceof Error ? error.message : String(error)}`);
+	if (!existsSync(join(dir, "page.tsx"))) {
+		problems.push("page.tsx is missing: a Hands-on Experiment exports the page the site renders");
 	}
 
-	problems.push(...testedOnProblems(trace.testedOn, testedOn(dir)));
-	problems.push(...demoHashProblems(trace.demoHash, demoHash(dir, experiment)));
+	if (code.before === code.after) {
+		problems.push("Code: `before` and `after` are the same, so there is nothing to compare");
+	}
 
-	// The homepage card and the Open Graph image (#254).
-	for (const file of ["thumbnail.png", "thumbnail-dark.png"]) {
-		if (!existsSync(join(dir, file))) {
-			problems.push(`${file} is missing: run \`node scripts/thumbnails.ts <slug>\` in apps/web`);
-		}
+	return problems;
+}
+
+/** The files `record` and the thumbnails script write that are not there yet. */
+export function missingFiles(dir: string): string[] {
+	const files = {
+		"reference-trace.json": "run `record`",
+		// The homepage card and the Open Graph image (#254).
+		"thumbnail.png": "run `node scripts/thumbnails.ts <slug>` in apps/web",
+		"thumbnail-dark.png": "run `node scripts/thumbnails.ts <slug>` in apps/web",
+	};
+
+	return Object.entries(files)
+		.filter(([file]) => !existsSync(join(dir, file)))
+		.map(([file, fix]) => `${file} is missing: ${fix}`);
+}
+
+/** Every rule both formats share, for the Experiment in `dir`. `versions` are the installed ones. */
+async function sharedProblems(
+	dir: string,
+	{ experiment, trace }: LoadedSteps | LoadedHandsOn,
+	versions: Record<string, string>,
+	slugs: string[],
+): Promise<string[]> {
+	const problems: string[] = [];
+
+	// A missing Reference Trace is reported with the other missing files.
+	if (trace) {
+		problems.push(...testedOnProblems(trace.testedOn, versions));
+		problems.push(...demoHashProblems(trace.demoHash, demoHash(dir, experiment)));
 	}
 
 	problems.push(...shippedProblems(experiment.shipped));
 
-	for (const id of duplicateStepIds(experiment.steps)) {
-		problems.push(`Steps: more than one Step has the id "${id}"`);
-	}
-
-	// ponytail: a character cap, so the intro stays readable at a glance; the Steps carry the detail.
+	// ponytail: a character cap, so the intro stays readable at a glance; the page carries the detail.
 	if (experiment.intro.length > INTRO_MAX) {
 		problems.push(`Intro is ${experiment.intro.length} characters, keep it under ${INTRO_MAX}`);
-	}
-
-	problems.push(...writingProblems(experiment));
-
-	const others = await otherPlaces(dir);
-	const takenBy = placeTakenBy(experiment.analogy.place, others);
-
-	if (takenBy) {
-		problems.push(
-			`Analogy: "${experiment.analogy.place}" is the place of both ${basename(dir)} and ${takenBy}, pick another`,
-		);
 	}
 
 	for (const file of demoFiles(dir, experiment)) {
@@ -313,35 +333,59 @@ export async function checkExperiment(dir: string): Promise<string[]> {
 		}
 	}
 
-	problems.push(
-		...prerequisiteProblems(
-			experiment.prerequisite,
-			others.map((o) => o.slug),
-		),
+	problems.push(...prerequisiteProblems(experiment.prerequisite, slugs));
+
+	const links = [
+		...experiment.sources.map((source) => source.url),
+		...(experiment.format === "hands-on" ? [] : stepsLinks(experiment)),
+	];
+	const broken = await Promise.all(
+		links.map((url) => sourceProblems(url, Boolean(process.env.CI))),
 	);
 
-	const lineCount = code.split("\n").length;
-	experiment.steps.forEach((step, n) => {
-		const outside = step.lines.filter((l) => l < 1 || l > lineCount);
+	return [...problems, ...broken.flat()];
+}
 
-		if (outside.length) {
-			problems.push(`Step ${n + 1}: lines ${outside.join(", ")} are outside ${experiment.code}`);
+/** Tells a loaded Hands-on Experiment from a Steps one. */
+export const isHandsOn = (loaded: LoadedSteps | LoadedHandsOn): loaded is LoadedHandsOn =>
+	loaded.experiment.format === "hands-on";
+
+/** Every problem with the version in `dir`, the package itself or its preview folder. */
+async function versionProblems(dir: string, packageDir: string): Promise<string[]> {
+	const loaded = await loadExperiment(dir);
+	const others = await otherExperiments(packageDir);
+	const slugs = others.map((other) => other.slug);
+	const shared = await sharedProblems(dir, loaded, testedOn(packageDir), slugs);
+
+	if (isHandsOn(loaded)) {
+		return [...shared, ...handsOnProblems(dir, loaded)];
+	}
+
+	const places = others.flatMap(({ slug, place }) => (place ? [{ slug, place }] : []));
+
+	return [...shared, ...stepsProblems(packageDir, loaded, places)];
+}
+
+/**
+ * Every problem that should block an Experiment package from merging. Empty means it passes. Files a
+ * preview still misses are only listed: they block once it goes live.
+ */
+export async function checkExperiment(dir: string): Promise<string[]> {
+	const problems = [...missingFiles(dir), ...(await versionProblems(dir, dir))];
+	const preview = previewDir(dir);
+
+	if (preview) {
+		const found = await versionProblems(preview, dir);
+		problems.push(...found.map((problem) => `Preview: ${problem}`));
+
+		for (const missing of missingFiles(preview)) {
+			console.log(`… Preview, before it goes live: ${missing}`);
 		}
-	});
-	await Promise.all(
-		[
-			...experiment.sources,
-			...experiment.steps.flatMap((s) => s.docs ?? []),
-			...(experiment.takeaway
-				? [experiment.takeaway.useWhen.source, experiment.takeaway.notWhen.source]
-				: []),
-		].map(async ({ url }) => {
-			problems.push(...(await sourceProblems(url, Boolean(process.env.CI))));
-		}),
-	);
+	}
+
 	console.log(
-		`Tested On: ${Object.entries(trace.testedOn ?? {})
-			.map(([n, v]) => `${n}@${v}`)
+		`Tested On: ${Object.entries(testedOn(dir))
+			.map(([name, version]) => `${name}@${version}`)
 			.join(", ")}`,
 	);
 
