@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-05
+**Amended by:** [ADR-0019](0019-hands-on-format-replaces-steps.md): a press that calls no paid service and stores nothing has no quota or bot check
 
 The project stops being an AI App Builder starter (Clerk, Prisma/Postgres, Inngest, E2B, Credits) and becomes a learning site of Experiments about Next.js, Turborepo, Vercel and AI. The builder needed auth, a database, sandboxes and paid AI just to be shown off. A content site can be almost entirely static, which is cheaper to run and a better showcase of Cache Components and PPR. There are no accounts and no database. Progress and bookmarks live in `localStorage`, comments go to GitHub Discussions, and new Experiments are announced through an RSS feed. The only server state is a small Redis store for the live Run quota. The old builder code stays in git history and gets no write-up.
 

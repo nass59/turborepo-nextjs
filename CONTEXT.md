@@ -1,12 +1,20 @@
 # Turborepo Next.js
 
-A site where developers understand how modern software works, by trying it themselves. Each Experiment takes one question, such as "Why was the second build so fast?", and answers it with real code that runs and a drawing of what happens, so a visitor learns how it works, what it is for and when to use it. Topics come from Next.js, React, Turborepo, Vercel, AI and software engineering. A new release is one source of topics, not the reason the site exists. The Experiments are the product; the Factory, which reads the Sources and writes and retests the Experiments, is what keeps them correct as the tools change.
+A site where developers understand how modern software works, by trying it themselves. Each Experiment takes one question, such as "Why was the second build so fast?", and answers it with real code that runs and a view of what happens, so a visitor learns how it works, what it is for and when to use it. Topics come from Next.js, React, Turborepo, Vercel, AI and software engineering. A new release is one source of topics, not the reason the site exists. The Experiments are the product; the Factory, which reads the Sources and writes and retests the Experiments, is what keeps them correct as the tools change.
 
 ## Language
 
 **Experiment**:
-The single unit of content: one topic explained in numbered Steps over a Visualization, with a Demo and links to its Sources.
+The single unit of content: one topic, taught through a Demo and a Visualization, with links to its Sources. It uses the Hands-on format or the Steps format.
 _Avoid_: Post, article, lesson, tutorial
+
+**Hands-on format**:
+One page where a visitor uses the Demo first and reads after: try it, timeline, Prediction, code, Depth, Challenge (ADR 0019).
+_Avoid_: New format, interactive format
+
+**Steps format**:
+The older format, where numbered Steps explain a Visualization. It is transitional: each Experiment that uses it is later converted or removed.
+_Avoid_: Old format, classic format
 
 **Live Experiment**:
 An Experiment whose Demo a visitor can Run on the site.
@@ -17,7 +25,7 @@ An Experiment that offers no Run and shows only its Reference Trace, labelled wi
 _Avoid_: Static experiment, offline experiment
 
 **Step**:
-One numbered stage of an Experiment, anchored to a kind of event in the Trace, viewed on its own.
+One numbered stage of an Experiment in the Steps format, anchored to a kind of event in the Trace, viewed on its own.
 _Avoid_: Slide, page, section
 
 **Shipped**:
@@ -29,15 +37,23 @@ An Experiment whose feature Shipped in the last three months; every other Experi
 _Avoid_: Latest, recent, fresh
 
 **Finished**:
-An Experiment whose last Step a visitor has reached, in this browser; there is no account, so it is not carried to another device.
+An Experiment a visitor has gone through, in this browser: they reached its last Step or, in the Hands-on format, solved its Challenge or had the solution shown; there is no account, so it is not carried to another device.
 _Avoid_: Completed, done, read
 
 **Prediction**:
-An optional question on the Step before an Experiment's surprising event, asking the visitor what will happen; the next Step reveals the answer, and skipping it never blocks moving on. An Experiment has at most one.
+An optional question before an Experiment's surprising event, asking the visitor what will happen. The next Step reveals the answer or, in the Hands-on format, the visitor makes it happen. Skipping it never blocks moving on. An Experiment has at most one.
 _Avoid_: Quiz, question, test
 
+**Depth**:
+How far the explanation on a Hands-on page goes, chosen by the visitor at any time: In plain words, Using it well, or Under the hood. Each one gives them something to do. It is not the Level, which is what to know before starting.
+_Avoid_: Level, difficulty, tab
+
+**Challenge**:
+A broken version of the Demo at the end of a Hands-on page, which the visitor repairs by choosing a change and testing it; a hint and the solution are always available.
+_Avoid_: Exercise, quiz, puzzle
+
 **Takeaway**:
-Two lines under an Experiment's last Step: when to use what it shows, and what to reach for instead when not; it belongs to no event in the Trace.
+Two lines under the last Step of the Steps format: when to use what it shows, and what to reach for instead when not; it belongs to no event in the Trace.
 _Avoid_: Summary, conclusion, trade-offs
 
 **Source**:
@@ -61,11 +77,11 @@ The ordered, timed events a Run emits, such as shell sent, cache hit, task finis
 _Avoid_: Log, events, telemetry
 
 **Visualization**:
-The animated stage of an Experiment that draws a Trace; Steps walk through it and a Run feeds it live.
+The part of an Experiment that draws a Trace, fed live by a Run: an animated scene that Steps walk through or, in the Hands-on format, a timeline.
 _Avoid_: Animation, diagram, illustration
 
 **Analogy**:
-The everyday place and cast a Visualization stages its concept in, where each part of the concept has a real-world counterpart, such as the computer store for Partial Prerendering or the workshop for the Turborepo cache.
+An everyday place and cast where each part of a concept has a real-world counterpart, such as the computer store for Partial Prerendering. In the Steps format, the Visualization is staged in it. In the Hands-on format, it is optional: one short paragraph.
 _Avoid_: Metaphor, story, theme
 
 **Technical view**:

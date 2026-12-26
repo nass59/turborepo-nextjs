@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-08
+**Amended by:** [ADR-0019](0019-hands-on-format-replaces-steps.md): this style applies only to the Steps format
 
 Every Experiment draws its Visualization (ADR 0013) the same way.
 - **The scene:** an isometric "anatomy" scene in plain SVG, built with the shared `iso-kit` (`packages/iso-kit`). It shows a relatable place with characters, speech bubbles and one colour per kind of content, so the scene's working *is* the concept. The Static Shell's computer store is the model.
