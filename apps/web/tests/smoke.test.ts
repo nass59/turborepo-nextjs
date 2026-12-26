@@ -347,7 +347,7 @@ describe.concurrent("Navigation", () => {
 	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by Topic", async () => {
 		const { page, errors } = await open("experiments");
 		const tag = newest?.experiment.tags[0] ?? "";
-		const tagged = experiments.filter((e) => e.experiment.tags.includes(tag));
+		const tagged = experiments.filter((e) => e.experiment.tags.some((t) => t === tag));
 		expect(await goto(page, `/experiments?tag=${tag}`)).toBe(200);
 		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
 		await page.getByRole("button", { name: tag, pressed: true }).waitFor();

@@ -44,7 +44,7 @@ const experiment: Experiment = {
 		"With `useOptimistic`, React shows a change at once while the server checks it, and takes it back if the server says no. Step through two real shots on goal.",
 	published: "2026-12-14",
 	shipped: { release: "React 19", date: "2024-12-05" },
-	tags: ["nextjs"],
+	tags: ["react", "nextjs"],
 	level: "Intermediate",
 	prerequisite: { text: "Know Server Actions and React state." },
 	sources: [

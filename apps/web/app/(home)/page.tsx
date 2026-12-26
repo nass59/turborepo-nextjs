@@ -14,6 +14,7 @@ import "./home.css";
 const TAG_BRAND: Record<string, Brand | undefined> = {
 	ai: "vercel-ai-sdk",
 	nextjs: "nextjs",
+	react: "react",
 	turborepo: "turborepo",
 	vercel: "vercel",
 };
@@ -108,7 +109,7 @@ export default async function Page() {
 					<h2 className="font-semibold text-xl" id="stacks-title">
 						Explore by stack
 					</h2>
-					<ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+					<ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-4">
 						{listTags(experiments).map((tag) => {
 							// ponytail: O(tags × experiments), a handful each; group once in a Map if the registry grows large.
 							const tagged = experiments
