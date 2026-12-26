@@ -18,6 +18,7 @@
 		"check:experiments": "turbo run check"
 	},
 	"devDependencies": {
+		"@shadcn/lint": "0.2.5",
 		"sherif": "^1.6.1",
 		"turbo": "^2.11.17",
 		"typescript": "^7.0.2",

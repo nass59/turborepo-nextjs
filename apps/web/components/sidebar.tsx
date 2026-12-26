@@ -58,7 +58,7 @@ export function ExperimentsMenu({ experiments }: Props) {
 			>
 				<MenuIcon aria-hidden />
 			</DrawerTrigger>
-			<DrawerBackdrop className="bg-black/30" />
+			<DrawerBackdrop className="bg-scrim" />
 			<DrawerContent className="h-full w-72 max-w-[85vw] overflow-y-auto border-r bg-background px-4 py-6">
 				<DrawerTitle className="sr-only">Experiments</DrawerTitle>
 				{/* Following a link keeps the layout mounted, so the drawer closes itself. */}

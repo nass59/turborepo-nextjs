@@ -1,0 +1,45 @@
+# Design rules
+
+For any interface code: pages, components and Hands-on Experiments. `pnpm lint` checks these rules and says what to use instead. The reasons are in [ADR 0020](../adr/0020-few-design-choices-checked-by-lint.md).
+
+## Colours
+
+Named by what they are for, never by how they look. Each has one value for light, dark and X-ray, so never write `dark:`.
+
+| Name | For |
+|---|---|
+| `page`, `surface`, `soft` | The page, a panel on it, a quiet area inside a panel |
+| `text`, `quiet` | Text, and text that matters less |
+| `line` | Borders and separators |
+| `action`, `on-action` | Something you can press, and the text on it. Nothing else is yellow |
+| `focus` | The keyboard focus ring |
+| `waiting`, `confirmed`, `refused` | The server hasn't answered, said yes, said no |
+
+A colour never says something alone: add a word or a shape. Waiting is drawn with hatching.
+
+The values are in `packages/design-system/src/styles/purpose.css`. A test checks that every text colour is readable on every background.
+
+## Scales
+
+| Scale | Values |
+|---|---|
+| Spacing (padding, margin, gap, position) | `0` `1` `2` `3` `4` `6` `8` `12` `16` `24` |
+| Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `6xl` |
+| Corners | `none` `control` (a button or a field) `panel` (a card) `full` |
+| Duration | `150` (feedback) `300` (something moves) `700` (something is explained) |
+| Easing | `out` `in-out` `spring` (something the visitor just caused) |
+
+Widths and heights are free, from Tailwind's scale. For a value that comes from data, such as a position on a timeline, set a CSS variable: `style={{ "--at": at }}`.
+
+**A value is missing?** Add it to `SCALES` in `packages/lint-rules/src/design.ts`, and explain why in the pull request. Don't write it by hand, and don't turn a rule off with a comment.
+
+## Pages assemble components
+
+Before writing markup, look in `packages/design-system/src/components`. The components in its `ui/` folder belong to the old look: they have no X-ray colours.
+
+## Files that don't follow the rules
+
+Both lists are in `packages/lint-rules/src/old-look.ts`:
+
+- `FREE_VALUES`: drawings and Demos, each with its reason.
+- `OLD_LOOK`: files written before these rules. It only gets shorter. When you convert or delete one, remove it and lower the count.

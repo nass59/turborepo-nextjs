@@ -1,5 +1,10 @@
 {
 	"$schema": "https://turbo.build/schema.json",
 	"extends": ["//"],
-	"tags": ["package"]
+	"tags": ["package"],
+	"tasks": {
+		"test": {
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/design-system/src/styles/**"]
+		}
+	}
 }
