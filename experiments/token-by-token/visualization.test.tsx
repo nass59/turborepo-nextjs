@@ -87,6 +87,18 @@ describe("campfire", () => {
 		expect(second.lastT).not.toBe(reference.lastT);
 	});
 
+	it("stops every looping animation under reduced motion", () => {
+		const html = draw(0);
+		const looping = [...html.matchAll(/<\w+([^>]*animation:[^>]*)>/g)];
+
+		expect(looping.length).toBeGreaterThan(0);
+
+		for (const [, attributes] of looping) {
+			// Important, or the inline `animation` wins over the class.
+			expect(attributes).toContain("motion-reduce:animate-none!");
+		}
+	});
+
 	it("shows the Experiment's name on the campsite's entrance sign", () => {
 		expect(draw(0)).toContain(
 			`>${(experiment.formerTitle ?? experiment.topic).toUpperCase()}</text>`,
