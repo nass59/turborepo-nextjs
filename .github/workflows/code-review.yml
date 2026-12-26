@@ -2,7 +2,8 @@ name: Code review
 
 # Claude reviews every pull request before it can merge: a bug or security finding fails the
 # "Code review" commit status (a required check on main), nits only comment. Retest pull requests
-# skip it: they change only versions and Reference Traces, which CI checks.
+# skip it: they change only versions and Reference Traces, which CI checks. A draft is reviewed once
+# it is marked ready.
 #
 # pull_request_target runs this file as it is on main, never a pull request's copy, so a pull
 # request can't edit its way past the review. The pull request's code is only read, never run.
@@ -39,6 +40,8 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           ACTION: ${{ github.event.action }}
           LABEL: ${{ github.event.label.name }}
+          # Empty on workflow_dispatch: a review started by hand runs, draft or not.
+          DRAFT: ${{ github.event.pull_request.draft }}
           # Empty on workflow_dispatch, which only someone with write access (or this repo's workflows) can start.
           ASSOCIATION: ${{ github.event.pull_request.author_association }}
         run: |
@@ -61,7 +64,9 @@ jobs:
             echo "New commits from an untrusted author: safe-to-review removed."
           fi
           run=review
-          if [[ "$ACTION" == "labeled" && "$LABEL" != "safe-to-review" ]]; then
+          # After the label's removal above, which must see every push. A draft gets no status either: a
+          # pending one would never end if nothing marked the draft ready.
+          if [[ "$DRAFT" == "true" || ( "$ACTION" == "labeled" && "$LABEL" != "safe-to-review" ) ]]; then
             run=none
           elif [[ "$head" == retest/* && "$author" == "app/github-actions" && "$fork" == "false" ]]; then
             run=pass
