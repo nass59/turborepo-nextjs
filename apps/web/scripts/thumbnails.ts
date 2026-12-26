@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { chromiumArgs } from "@workspace/trace/chromium";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
-import { startServer } from "../tests/server.ts";
+import { forgetServedPages, startServer } from "../tests/server.ts";
 
 // Shoots each Experiment's scene at Step 1 into experiments/<slug>/thumbnail.png and
 // thumbnail-dark.png: the homepage card in each theme, and the Open Graph image (#254). Needs `pnpm build` first. Pass slugs to shoot only those.
@@ -14,6 +14,7 @@ const slugs = readdirSync(root, { withFileTypes: true })
 	.filter((d) => d.isDirectory() && existsSync(join(root, d.name, "experiment.ts")))
 	.map((d) => d.name)
 	.filter((slug) => !only.length || only.includes(slug));
+forgetServedPages();
 const { origin, stop } = await startServer(3214);
 // One browser per colour scheme: in the factory's sandbox, a browser runs in one process and can hold one page only.
 const lightBrowser = await chromium.launch({ args: chromiumArgs });
