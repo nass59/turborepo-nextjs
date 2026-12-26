@@ -326,7 +326,8 @@ async function hurryThroughSteps({ page, shot, ok, broken }: Visit) {
 	await shot("after-back");
 	ok("went Back");
 
-	if (!arrived) {
+	// Fast clicks can run past the last Step into the next Experiment: Back is then the last Step, with no Next.
+	if (!arrived || (await next.count()) === 0) {
 		return;
 	}
 
