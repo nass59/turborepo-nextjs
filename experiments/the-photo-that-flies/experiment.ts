@@ -28,7 +28,9 @@ const viewTransitionsGuide = { title: "Designing view transitions", url: guide }
 const viewTransitionReference = { title: "<ViewTransition>", url: `${react}/ViewTransition` };
 
 const experiment: Experiment = {
-	title: "The photo that flies",
+	title: "How does a photo fly from one page to the next?",
+	topic: "View Transitions",
+	formerTitle: "The photo that flies",
 	summary:
 		"How React's <ViewTransition> pairs a small photo with the large one on the next page by name, so the browser animates one into the other when you follow a Next.js <Link>.",
 	intro:

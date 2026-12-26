@@ -20,7 +20,9 @@ const docs = {
 };
 
 const experiment: Experiment = {
-	title: "After the response",
+	title: "How can the server answer before the work is done?",
+	topic: "after()",
+	formerTitle: "After the response",
 	summary:
 		"How `after()` lets a Next.js route send its answer first and run slow chores, like an email, once the visitor already has it.",
 	intro:

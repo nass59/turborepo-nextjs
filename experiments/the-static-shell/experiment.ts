@@ -35,7 +35,9 @@ const docs = {
 };
 
 const experiment: Experiment = {
-	title: "The static shell",
+	title: "Why does part of the page appear first?",
+	topic: "Partial Prerendering",
+	formerTitle: "The static shell",
 	summary:
 		"How Next.js sends the unchanging part of a page instantly and streams the fresh part into the same response.",
 	intro:

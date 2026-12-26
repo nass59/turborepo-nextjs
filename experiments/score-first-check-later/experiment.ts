@@ -37,6 +37,7 @@ const docs = {
 
 const experiment: Experiment = {
 	title: "Score first, check later",
+	topic: "useOptimistic",
 	summary:
 		"How React's useOptimistic shows a change at once while a Next.js Server Action checks it, and rolls it back if the server says no.",
 	intro:

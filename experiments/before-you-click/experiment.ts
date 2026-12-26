@@ -8,7 +8,9 @@ const prefetch = { title: "prefetch", url: `${api}/functions/prefetch` };
 const navigation = { title: "navigation", url: `${api}/functions/navigation` };
 
 const experiment: Experiment = {
-	title: "Before you click",
+	title: "What loads before I click a link?",
+	topic: "Prefetching",
+	formerTitle: "Before you click",
 	summary:
 		"How the prefetch value of a Next.js <Link> decides which parts of the next page are already in the browser when you click, and what that costs the server.",
 	intro:

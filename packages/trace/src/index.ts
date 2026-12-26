@@ -77,7 +77,12 @@ export type TakeawayLine = { text: string; source: Source };
 export type Takeaway = { useWhen: TakeawayLine; notWhen: TakeawayLine };
 
 export type Experiment = {
+	/** A question a developer would ask, such as "Why was the second build so fast?". */
 	title: string;
+	/** The one feature or idea it teaches, by its usual name (CONTEXT.md: Topic). */
+	topic: string;
+	/** Its title before titles became questions: still painted in its scene, and search finds it. */
+	formerTitle?: string;
 	summary: string;
 	/** The intention in one or two plain sentences, shown under the title: readable at a glance. */
 	intro: string;

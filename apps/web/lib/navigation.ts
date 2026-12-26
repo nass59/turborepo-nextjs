@@ -5,6 +5,8 @@ import type { StaticImageData } from "next/image";
 export type ExperimentLink = {
 	slug: string;
 	title: string;
+	topic: string;
+	formerTitle?: string;
 	published: string;
 	shipped: Shipped;
 	tags: string[];
@@ -46,24 +48,41 @@ export const filterByTags = <T extends { tags: string[] }>(experiments: T[], tag
 export const filterByLevels = <T extends { level: Level }>(experiments: T[], levels: Level[]) =>
 	levels.length === 0 ? experiments : experiments.filter((e) => levels.includes(e.level));
 
-export type SortBy = "shipped" | "title";
+/**
+ * Whether search shows an item: every word typed is somewhere in its label or keywords. Matching
+ * loose letters instead finds "The cost" in "Why was the second build so fast?".
+ * O(words × text) per item; the index holds a few hundred short items.
+ */
+export const matchesSearch = (item: { label?: string; keywords?: string[] }, query: string) => {
+	const text = [item.label ?? "", ...(item.keywords ?? [])].join(" ").toLowerCase();
 
-/** A sorted copy: newest Shipped date first (ties by title), or by title A to Z. */
-export const sortExperiments = <T extends { title: string; shipped: Shipped }>(
+	return query
+		.toLowerCase()
+		.split(/\s+/)
+		.every((word) => text.includes(word));
+};
+
+/** The time an Experiment needs, from its number of Steps: no visitor was timed, so never in minutes. */
+export const timeNeeded = (steps: number) => (steps <= 5 ? "Short" : "Medium");
+
+export type SortBy = "shipped" | "topic";
+
+/** A sorted copy: newest Shipped date first (ties by Topic), or by Topic A to Z: most titles start with How or Why. */
+export const sortExperiments = <T extends { topic: string; shipped: Shipped }>(
 	experiments: T[],
 	by: SortBy,
 ) =>
 	[...experiments].sort((a, b) =>
 		by === "shipped"
-			? b.shipped.date.localeCompare(a.shipped.date) || a.title.localeCompare(b.title)
-			: a.title.localeCompare(b.title),
+			? b.shipped.date.localeCompare(a.shipped.date) || a.topic.localeCompare(b.topic)
+			: a.topic.localeCompare(b.topic),
 	);
 
 /**
  * The homepage's New section: every Experiment whose feature Shipped in the three months before
  * `today`, newest first, with `isNew`. Under `min`, the most recently Shipped others fill it up.
  */
-export const pickNew = <T extends { title: string; shipped: Shipped }>(
+export const pickNew = <T extends { topic: string; shipped: Shipped }>(
 	experiments: T[],
 	today: Date,
 	min = 3,

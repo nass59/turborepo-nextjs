@@ -47,7 +47,9 @@ const docs = {
 };
 
 const experiment: Experiment = {
-	title: "The 0.2 s build",
+	title: "Why was the second build so fast?",
+	topic: "Turborepo cache",
+	formerTitle: "The 0.2 s build",
 	summary:
 		"How Turborepo skips work it has already done: a cold build, a local cache hit, a remote cache hit on a machine that never built the code, and a branch build that skips what the change didn't touch.",
 	intro:

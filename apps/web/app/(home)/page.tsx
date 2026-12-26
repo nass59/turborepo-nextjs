@@ -94,10 +94,7 @@ export default async function Page() {
 												New
 											</span>
 										) : (
-											// The month alone: the release would repeat the Tag beside it.
-											<span className="ml-auto">
-												{shippedLabel({ date: experiment.shipped.date })}
-											</span>
+											<span>{shippedLabel({ date: experiment.shipped.date })}</span>
 										)
 									}
 									experiment={experiment}

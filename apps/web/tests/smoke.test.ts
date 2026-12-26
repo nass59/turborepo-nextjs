@@ -328,7 +328,7 @@ describe.concurrent("Navigation", () => {
 		expect(errors).toEqual([]);
 	});
 
-	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by title", async () => {
+	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by Topic", async () => {
 		const { page, errors } = await open("experiments");
 		const tag = newest?.experiment.tags[0] ?? "";
 		const tagged = experiments.filter((e) => e.experiment.tags.includes(tag));
@@ -338,12 +338,32 @@ describe.concurrent("Navigation", () => {
 		expect(await cards.count()).toBe(tagged.length);
 
 		await page.getByRole("radio", { name: "A–Z" }).click();
-		await page.waitForURL(`${origin}/experiments?tag=${tag}&sort=title`);
-		const sorted = tagged.map((e) => e.experiment.title).sort((a, b) => a.localeCompare(b));
+		await page.waitForURL(`${origin}/experiments?tag=${tag}&sort=topic`);
+		const sorted = tagged.map((e) => e.experiment.topic).sort((a, b) => a.localeCompare(b));
 		// The URL changes before React re-renders the list, so wait for the order, don't read it once.
 		await expect
-			.poll(async () => (await cards.locator(".text-lg").allTextContents()).map((t) => t.trim()))
+			.poll(async () =>
+				(await cards.locator("[data-topic]").allTextContents()).map((t) => t.trim()),
+			)
 			.toEqual(sorted);
+		expect(errors).toEqual([]);
+	});
+
+	it.runIf(newest)("search finds an Experiment by its Topic and by its former title", async () => {
+		const { page, errors } = await open("search-topic");
+		const renamed = experiments.find((e) => e.experiment.formerTitle)?.experiment;
+		expect(await goto(page, "/experiments")).toBe(200);
+		await page.getByRole("button", { name: /Search Experiments/ }).click();
+		const input = page.getByRole("combobox", { name: /Search Experiments/ });
+
+		for (const query of [renamed?.topic ?? "", renamed?.formerTitle ?? ""]) {
+			await input.fill(query);
+			await page
+				.getByRole("group", { name: "Experiments" })
+				.getByRole("option", { name: renamed?.title })
+				.waitFor();
+		}
+
 		expect(errors).toEqual([]);
 	});
 
@@ -401,7 +421,9 @@ describe.concurrent("Navigation", () => {
 			const { page, errors } = await open("search");
 			await goto(page, `/${newest?.slug}/1`);
 			await page.keyboard.press("ControlOrMeta+k");
-			const input = page.getByRole("combobox", { name: "Search Experiments, Tags and Steps" });
+			const input = page.getByRole("combobox", {
+				name: "Search Experiments, topics, Tags and Steps",
+			});
 			await input.waitFor();
 			const last = newest?.experiment.steps.length ?? 1;
 			await input.fill(newest?.experiment.steps[last - 1]?.title ?? "");

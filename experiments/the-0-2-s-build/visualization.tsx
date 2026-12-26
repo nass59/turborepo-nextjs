@@ -63,13 +63,17 @@ function room() {
 	out.push(
 		slab({ x: FLOOR.x, y: FLOOR.y + 4, w: 4, d: FLOOR.d - 4, r: 0.8 }, 0, WALL_H, "mid", 0.6),
 	);
-	// The Experiment's title, painted on the floor of the aisle like a workshop floor marking.
+	// The Experiment's short name, painted on the floor of the aisle like a workshop floor marking.
 	out.push(
-		k.faceTextSvg(k.topMatrix([4, 32], 0.1, P), experiment.title.toUpperCase(), {
-			size: 7,
-			tone: "lo",
-			anchor: "middle",
-		}),
+		k.faceTextSvg(
+			k.topMatrix([4, 32], 0.1, P),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
+			{
+				size: 7,
+				tone: "lo",
+				anchor: "middle",
+			},
+		),
 	);
 	// A low partition: the laptop on the left, the CI runner on the right, the remote cache between them.
 	out.push(slab({ x: 50, y: FLOOR.y + 4, w: 3, d: 70, r: 0.6 }, 0, 18, "mid", 0.4));

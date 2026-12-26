@@ -1,6 +1,6 @@
 ---
 name: experiment-writing
-description: Write or edit the words of an Experiment (title, summary, intro, Step titles, Step text, notices, speech bubbles, interface strings) so a developer new to the topic understands it on one fluid read. Use when drafting a new Experiment, rewriting a Step, or fixing a writing failure reported by `check`.
+description: Write or edit the words of an Experiment (title, topic, summary, intro, Step titles, Step text, notices, speech bubbles, interface strings) so a developer new to the topic understands it on one fluid read. Use when drafting a new Experiment, rewriting a Step, or fixing a writing failure reported by `check`.
 ---
 
 # Experiment writing
@@ -19,6 +19,8 @@ Write in two layers:
 | Where | Voice |
 |---|---|
 | Speech bubbles in the scene | Playful, in character, short |
+| Title | A question a developer would ask before knowing the feature's name, at most about 50 characters: "Why was the second build so fast?". The Experiment must really answer it. |
+| Topic (on every card, beside the title) | The feature's usual name, as the docs write it: "Partial Prerendering", "`updateTag`" without its backticks |
 | Step titles | Playful or vivid, at most 6 words: "The shell arrives", "FULL TURBO" |
 | Intro (under the title on every Step) | 1–2 sentences: what the Experiment shows and what to do. A visitor grasps the intention at a glance; detail belongs in the Steps. |
 | Step text, intro, summary | Plain and warm: "you", present tense, active voice. No jokes. |
@@ -40,6 +42,7 @@ Each Step picks up where the previous one ended. Its first sentence should follo
 | Limit | Value | Why |
 |---|---|---|
 | Intro | ≤ 240 characters | Read at a glance, on every Step |
+| Topic | ≤ 24 characters, never empty | It fits on one line of a card |
 | Step text | ≤ 60 words | One Step is one idea; more is two Steps |
 | Any sentence (intro, text, notice, caption) | ≤ 25 words | A sentence you can hold in your head on one read |
 | Notice | 1–2 sentences | It is the takeaway, not more explanation |

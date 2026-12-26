@@ -38,7 +38,9 @@ const docs = {
 };
 
 const experiment: Experiment = {
-	title: "Hidden, not gone",
+	title: "Why is my draft still there when I come back?",
+	topic: "Activity",
+	formerTitle: "Hidden, not gone",
 	summary:
 		"How Next.js, with cacheComponents, hides the page you leave in React's <Activity> instead of removing it, so its state survives the trip while its Effects pause.",
 	intro:

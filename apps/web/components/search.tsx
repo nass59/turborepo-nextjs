@@ -20,7 +20,7 @@ import {
 import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { ExperimentLink } from "@/lib/navigation";
+import { type ExperimentLink, matchesSearch } from "@/lib/navigation";
 
 const item = "flex cursor-pointer items-baseline justify-between gap-3";
 
@@ -43,6 +43,7 @@ export function Search({ experiments }: { experiments: ExperimentLink[] }) {
 				<DialogTitle className="sr-only">Search Experiments</DialogTitle>
 				<Command
 					className="w-full rounded-none border-0"
+					filter={matchesSearch}
 					onAction={(value) => {
 						setOpen(false);
 						// An Experiment opens at Step 1; a Step's value is already "<slug>/<n>".
@@ -52,8 +53,8 @@ export function Search({ experiments }: { experiments: ExperimentLink[] }) {
 					<div>
 						<SearchIcon aria-hidden />
 						<CommandInput
-							aria-label="Search Experiments, Tags and Steps"
-							placeholder="Search Experiments, Tags and Steps…"
+							aria-label="Search Experiments, topics, Tags and Steps"
+							placeholder="Search Experiments, topics and Steps…"
 						/>
 					</div>
 					<CommandEmpty>No results.</CommandEmpty>
@@ -64,13 +65,13 @@ export function Search({ experiments }: { experiments: ExperimentLink[] }) {
 								<CommandItem
 									className={item}
 									key={e.slug}
-									keywords={e.tags}
+									keywords={[e.topic, e.formerTitle ?? "", ...e.tags]}
 									label={e.title}
 									value={e.slug}
 								>
 									{e.title}
-									<span className="font-mono text-muted-foreground text-xs">
-										{e.tags.join(", ")}
+									<span className="shrink-0 font-mono text-muted-foreground text-xs">
+										{e.topic}
 									</span>
 								</CommandItem>
 							))}

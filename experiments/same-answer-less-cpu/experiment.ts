@@ -22,7 +22,9 @@ const docs = {
 };
 
 const experiment: Experiment = {
-	title: "Same answer, less CPU",
+	title: "Can Go answer the same request with less CPU?",
+	topic: "route.go",
+	formerTitle: "Same answer, less CPU",
 	summary:
 		"One sales report written twice in a Next.js 16.5 app, as route.ts and as route.go: the same answer, and the CPU time each spent over 200 requests.",
 	intro:

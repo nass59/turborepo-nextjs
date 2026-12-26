@@ -49,8 +49,10 @@ describe("anatomy kitchen", () => {
 		expect(html).not.toContain("CPU on");
 	});
 
-	it("shows the Experiment's title on the kitchen floor", () => {
-		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	it("shows the Experiment's name on the kitchen floor", () => {
+		expect(draw(0)).toContain(
+			`>${(experiment.formerTitle ?? experiment.topic).toUpperCase()}</text>`,
+		);
 	});
 
 	it("serves the report's real best seller on both plates", () => {

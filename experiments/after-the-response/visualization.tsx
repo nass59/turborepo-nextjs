@@ -81,13 +81,13 @@ function hall() {
 			{ size: 0.5 },
 		),
 	);
-	// The terminal's sign over the desks: the Experiment's title.
+	// The terminal's sign over the desks: the Experiment's short name.
 	const sign = { x: -96, y: BACK, w: 84, d: 1.4, r: 0.4 };
 	out.push(S(k.slabOf(sign, 37, 11, P, 3, 0.3), { tone: "mid" }));
 	out.push(
 		k.faceTextSvg(
 			k.sideMatrix([sign.x + sign.w / 2, sign.y + sign.d], 40.6, P, "left"),
-			experiment.title.toUpperCase(),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
 			{ size: 5, tone: "lo", anchor: "middle" },
 		),
 	);
