@@ -105,13 +105,16 @@ it("buttons react at once", async () => {
 	for (const path of ["/experiments", ...(live ? [`/${live.slug}/1`] : [])]) {
 		await goto(page, path);
 		late.push(
-			...(await page
-				.getByRole("button")
-				.evaluateAll((buttons) =>
-					buttons
-						.filter((button) => parseFloat(getComputedStyle(button).transitionDelay) > 0)
-						.map((button) => button.ariaLabel ?? button.textContent),
-				)),
+			...(await page.getByRole("button").evaluateAll((buttons) =>
+				buttons
+					.filter((button) =>
+						// One delay for each property, such as "0s, 0.3s".
+						getComputedStyle(button)
+							.transitionDelay.split(",")
+							.some((delay) => parseFloat(delay) > 0),
+					)
+					.map((button) => button.ariaLabel ?? button.textContent),
+			)),
 		);
 	}
 
