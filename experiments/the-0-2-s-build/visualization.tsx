@@ -330,7 +330,7 @@ const TINT_CSS = `
 @keyframes ws-pump{50%{transform:translateY(1.6px)}}`;
 
 // Transitions, not keyframes: stepping quickly retargets the motion instead of queueing it.
-// Important, so it beats the inline `transition` each moving part sets.
+// Important, so it beats the inline `transition` each moving part sets. `animate-none!` is for the same reason.
 const motion = "motion-reduce:transition-none!";
 const fade = (on: boolean, delay = 0): CSSProperties => ({
 	opacity: on ? 1 : 0,
@@ -380,7 +380,7 @@ function Boxes({
 				}}
 			>
 				<g
-					className="motion-reduce:animate-none"
+					className="motion-reduce:animate-none!"
 					dangerouslySetInnerHTML={html(art)}
 					key={`${kind}-${label?.hash}`}
 					style={
@@ -413,7 +413,7 @@ function Clock({ run, ms: took, done }: { run: number; ms: number; done: boolean
 			/>
 			<path d={CLOCK_TICKS} stroke="var(--anatomy-lo)" strokeWidth="0.5" />
 			<path
-				className="motion-reduce:animate-none"
+				className="motion-reduce:animate-none!"
 				d={`M0 1.6V${-(CLOCK.r - 2)}`}
 				key={`${run}-${took > 0}`}
 				stroke="var(--anatomy-lit)"
@@ -530,7 +530,7 @@ function Workshop(props: VisualizationProps) {
 							<g dangerouslySetInnerHTML={html(ART.robots + ART.benches + PRESS.ci)} />
 							{/* The press pumps only while the laptop builds: a cache hit does no work. */}
 							<g
-								className="motion-reduce:animate-none"
+								className="motion-reduce:animate-none!"
 								dangerouslySetInnerHTML={html(PRESS.laptop)}
 								style={{
 									animation:

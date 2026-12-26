@@ -394,7 +394,8 @@ function Campfire(props: VisualizationProps) {
 							>
 								{WAIT_DOTS.map(([x, y], i) => (
 									<circle
-										className="motion-reduce:animate-none"
+										// Important, so it beats the inline `animation`.
+										className="motion-reduce:animate-none!"
 										cx={x}
 										cy={y}
 										fill="var(--cf-wait)"
