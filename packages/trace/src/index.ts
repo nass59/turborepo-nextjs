@@ -64,6 +64,9 @@ export type Analogy = {
 export const LEVELS = ["Fundamentals", "Intermediate", "Advanced"] as const;
 export type Level = (typeof LEVELS)[number];
 
+/** CONTEXT.md: Tag. Every Tag an Experiment may have; the site lists only the ones in use. */
+export type Tag = "ai" | "engineering" | "nextjs" | "react" | "turborepo" | "vercel";
+
 /** CONTEXT.md: Prerequisite, shown as "Before you start". `experiment` is the slug of one to play first. */
 export type Prerequisite = { text: string; experiment?: string };
 
@@ -90,7 +93,7 @@ export type Experiment = {
 	published: string;
 	/** When the feature first reached the public (CONTEXT.md: Shipped), taken from the Sources. */
 	shipped: Shipped;
-	tags: string[];
+	tags: Tag[];
 	level: Level;
 	prerequisite?: Prerequisite;
 	sources: Source[];

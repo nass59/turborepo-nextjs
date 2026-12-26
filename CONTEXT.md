@@ -1,6 +1,6 @@
 # Turborepo Next.js
 
-A site where working developers keep up with what's new and explore what came before: each Experiment turns one Next.js, Turborepo, Vercel or AI feature, found in its Sources, into real code that runs and draws what happens, step by step, so a visitor learns how it works, what it is for, how to use it and when. The Experiments are the product; the Factory, which reads the releases and writes and retests the Experiments, is what keeps the site current.
+A site where developers understand how modern software works, by trying it themselves. Each Experiment takes one question, such as "Why was the second build so fast?", and answers it with real code that runs and a drawing of what happens, so a visitor learns how it works, what it is for and when to use it. Topics come from Next.js, React, Turborepo, Vercel, AI and software engineering. A new release is one source of topics, not the reason the site exists. The Experiments are the product; the Factory, which reads the Sources and writes and retests the Experiments, is what keeps them correct as the tools change.
 
 ## Language
 
@@ -41,7 +41,7 @@ Two lines under an Experiment's last Step: when to use what it shows, and what t
 _Avoid_: Summary, conclusion, trade-offs
 
 **Source**:
-An official reference an Experiment is based on, such as a docs page, a blog post or a post on X.
+An official reference an Experiment is based on, such as a docs page, a blog post or a post on X. A topic that belongs to no framework, such as race conditions, uses the official docs of a tool its Demo runs on.
 _Avoid_: Reference, citation, link
 
 **Demo**:
@@ -89,8 +89,12 @@ The one feature or idea an Experiment teaches, by its usual name, such as Partia
 _Avoid_: Subject, keyword, feature name
 
 **Tag**:
-A label naming a technology an Experiment covers, such as nextjs, turborepo, vercel or ai; an Experiment has several.
+A label naming a technology an Experiment covers (nextjs, react, turborepo, vercel or ai), or engineering for a topic that would be the same in any framework; an Experiment has at least one.
 _Avoid_: Track, category
+
+**Main activity**:
+What a visitor mostly does in an Experiment: Change a setting and see the effect, Fix something broken, Measure two versions with real numbers, or Follow a real recorded run. An Experiment has exactly one.
+_Avoid_: Activity alone (React has an `<Activity>`), exercise, game
 
 **Level**:
 How much a visitor needs to know before an Experiment, not how hard its topic is: Fundamentals, Intermediate or Advanced; an Experiment has exactly one.

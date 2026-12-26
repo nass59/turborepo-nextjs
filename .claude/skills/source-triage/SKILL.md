@@ -36,19 +36,48 @@ Skip any issue that already has `triage-proposed`. Take the 20 oldest left: the 
 
 Read `CONTEXT.md` and every `experiments/*/experiment.ts` (title, summary, tags, Sources) so you know what each Experiment already covers.
 
+Then read the maintainer's list of later topics:
+
+```sh
+gh issue list --state open --author nass59 --search "Topic backlog in:title" --json number,body
+```
+
+When a Source fits one of its topics, name that topic in the proposal. Never edit the list: the maintainer moves topics out of it.
+
 ## 4. Decide each issue
 
-The site exists so a visitor keeps up with what's new and explores what came before, by playing with it. A Source earns an Experiment when it unlocks something to play with, not when it only documents a change. A feature that shipped long ago qualifies like a new one: the site marks what is New, triage doesn't.
+The site exists so a visitor understands how modern software works, by trying it. A topic can be **timeless** (as useful a year ago as in a year) or a **release** (something that just shipped). Both qualify.
+
+A topic earns an Experiment when the visitor can change something and be surprised by what happens, and when at least one of these is true:
+
+- it is hard to grasp from the docs alone;
+- it is a real decision with trade-offs.
+
+The maintainer aims for about 60% timeless topics across the site. Never refuse a good topic because of it.
 
 Read the Source page itself, not only the issue title. Then pick the first row that fits:
 
 | Proposal | When |
 |---|---|
-| `wontfix` | Marketing, pricing, billing, partnerships, events, case studies or business value; a feature with nothing a Demo can show happening at runtime; or outside the Tags (nextjs, turborepo, vercel, ai). |
+| `wontfix` | Marketing, pricing, billing, partnerships, events, case studies or business value; nothing a visitor can change and see the effect of; or outside the Tags (nextjs, react, turborepo, vercel, ai, engineering). |
 | `needs-info` | The page doesn't load, or is too thin to say what changed. |
 | `ready-for-agent`, existing Experiment | It changes or deepens what an existing Experiment shows: name the Experiment and the Step or Source to add or change. |
-| `ready-for-agent`, new Experiment | It lets a developer do something a visitor can see happen: a Demo they Run or watch, a Trace that times it (events in order, with durations), and one moment worth showing a colleague. It has official docs to link from each Step, and no Experiment covers it. A real change with no such moment is `wontfix`. |
+| `ready-for-agent`, new Experiment | It earns an Experiment by the rule above, has official docs to link from each Step, and no Experiment covers it. A real change that surprises nobody is `wontfix`. |
 | `ready-for-human` | Worth doing, but it needs a human: a paid service or account to set up, credentials, a design call, or a security release that needs a Retest. |
+
+A new Experiment has one main activity, chosen for the topic. Never add a second one for variety.
+
+| Activity | The visitor… | Good for |
+|---|---|---|
+| Change | changes a setting and sees the effect | caching, dependencies, failures |
+| Fix | finds and repairs something broken | React keys, hydration, waterfalls, race conditions |
+| Measure | compares two versions with real numbers | bundles, page speed, coupling |
+| Follow | walks through a real recorded run | AI agents, tool calls |
+
+- A timeline is not an activity: use it wherever the order of events matters.
+- Measure shows only real measurements and says where they come from: the visitor's browser, or our recording with its versions.
+- What can't run safely on the site, such as a `turbo` build, is recorded for real for every choice offered. Offer few choices.
+- Fix offers a few prepared changes to pick from, not a code editor.
 
 A `ready-for-agent` proposal names exactly one change an agent can make without asking: no "consider" or "if". Leave version bumps and Tested On to the Retest.
 
@@ -60,13 +89,13 @@ Several issues about the same release or feature: propose one of them as the mai
 gh issue comment <n> --body "<comment>"
 ```
 
-The comment, at most 120 words:
+The comment, at most 160 words:
 
 ```md
 <!-- source-triage -->
 **Proposed: `wontfix`**: one sentence saying why.
 
-- For a new Experiment: what a visitor can do with it, the fun moment, the behaviour the Trace would show, Live or Recorded, its Level and Before you start (CONTEXT.md: Level, Prerequisite), and 2 or 3 docs links.
+- For a new Experiment: its title as a question a developer would ask, such as "Why did my text jump to another row?"; timeless or release; its main activity; what the visitor can change; the surprising moment; Live or Recorded; its Level and Before you start (CONTEXT.md: Level, Prerequisite); its Tags; the backlog topic it fits, if any; and 2 or 3 official docs links.
 - For an existing Experiment: its name, and what to add or change.
 - Related: #n (only if any)
 

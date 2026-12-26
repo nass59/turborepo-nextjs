@@ -37,7 +37,7 @@ const experiment: Experiment = {
 		"Click a small photo and it grows into the large one on the next page, because both carry the same name. Step through one real click, then the trip back.",
 	published: "2026-12-23",
 	shipped: { release: "React 19.3", date: "2026-09-09" },
-	tags: ["nextjs"],
+	tags: ["react", "nextjs"],
 	level: "Intermediate",
 	prerequisite: { text: "Know `<Link>` navigation and what a React transition is." },
 	sources: [
