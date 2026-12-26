@@ -19,11 +19,12 @@ A Hands-on Experiment is one page, in this order:
 
 ## How the site picks a format
 
-`experiment.ts` declares `format`. Without it, an Experiment uses Steps, so existing ones don't change. A Hands-on package also exports its own page, which the site renders at `/<slug>`, with no code that names a slug (ADR 0015). While it is being built, a page is shown only at an unlisted `/preview/<slug>`, so the live page stays static and unchanged.
+`experiment.ts` declares `format`. Without it, an Experiment uses Steps, so existing ones don't change. A Hands-on package also exports its own page, which the site renders at `/<slug>`, with no code that names a slug (ADR 0015). While it is being built, a new version lives in the package's `preview/` folder and is shown only at an unlisted `/preview/<slug>`, so the live page stays static and unchanged.
 
 ## What changes in earlier decisions
 
 - **ADR 0013** still holds: the page draws a real Trace, never an illustration. The Trace now comes from the visitor's own press, in the page, and there are no Steps to anchor.
+- **ADR 0015** still holds: one package per Experiment. A Hands-on package holds its page instead of Steps and `visualization.tsx`.
 - **ADR 0017** applies only to the Steps format. A Hands-on Experiment has no isometric scene: its Visualization is the timeline.
 - **The Analogy becomes optional.** It is used only when it makes the idea quicker to grasp, as one short paragraph.
 - **ADR 0012's quota** and bot check don't cover a press that calls no paid service and stores nothing. Ten a day would be gone in a minute, and a check before each press could distort the times shown. The Demo's Server Action must then accept only listed values, and its wait must be short.

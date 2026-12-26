@@ -1,5 +1,6 @@
 import {
 	type Experiment,
+	type HandsOnPageProps,
 	parseTrace,
 	type RunDemo,
 	resolveSteps,
@@ -20,6 +21,16 @@ export type RegistryEntry = {
 	thumbnail?: Thumbnail;
 	/** Only on a Live Experiment: how to Run its Demo, and the Demo page the Run requests, if it has one. */
 	live?: { run: RunDemo; Demo?: ComponentType };
+};
+
+/** CONTEXT.md: Hands-on format. What its page receives, and the page itself, from its package. */
+export type HandsOnEntry = Omit<HandsOnPageProps, "trace"> & {
+	slug: string;
+	/** Not live yet: shown only at an unlisted address. */
+	preview: boolean;
+	/** Unvalidated, like the Reference Trace of a RegistryEntry. */
+	trace?: unknown;
+	Page: ComponentType<HandsOnPageProps>;
 };
 
 /** Every Experiment, newest first. */

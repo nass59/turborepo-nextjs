@@ -10,7 +10,7 @@ import {
 	it,
 	type TestContext,
 } from "vite-plus/test";
-import { captionProblems } from "@workspace/trace/writing";
+import { captionProblems } from "@workspace/trace/steps-writing";
 import { siteConfig } from "@/config/site";
 import { demoPath, listExperiments } from "@/lib/experiments";
 import { KEY } from "@/lib/visitor";
