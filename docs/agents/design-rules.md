@@ -26,7 +26,7 @@ The values are in `packages/design-system/src/styles/purpose.css`. A test checks
 | Spacing (padding, margin, gap, position) | `0` `1` `2` `3` `4` `6` `8` `12` `16` `24` |
 | Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `6xl` |
 | Corners | `none` `control` (a button or a field) `panel` (a card) `full` |
-| Duration | `150` (feedback) `300` (something moves) `700` (something is explained) |
+| Duration | `150` (feedback) `300` (something moves) `explain` (something is explained: 0.7 s, longer in Slow time) |
 | Easing | `out` `in-out` `spring` (something the visitor just caused) |
 
 Widths and heights are free, from Tailwind's scale. For a value that comes from data, such as a position on a timeline, set a CSS variable: `style={{ "--at": at }}`.
@@ -39,10 +39,11 @@ Before writing markup, look in `packages/design-system/src/components`:
 
 | Component | For |
 |---|---|
-| `Card` | A panel on the page |
+| `Card` | A panel on the page. `runs` says where it runs, such as "In your browser": X-ray shows it |
 | `Stack` | The same space between things, in a column or a `row` |
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ChoiceGroup`, `ChoiceButton` | A question with a few answers, one of which can be chosen |
+| `WithBottomBar`, `Find` | Already around every Hands-on page: Slow time, X-ray and the list of questions. A Stand-in waits `useSlowTime()` times longer |
 
 They take no `className`: if one doesn't fit, change it for every page, or write a component of your own beside the page.
 

@@ -190,6 +190,44 @@ describe.concurrent.each(handsOnRegistry)("$slug, Hands-on", (entry) => {
 		expect(errors).toEqual([]);
 	});
 
+	it("has a way back to every question, and Find lists them all", async () => {
+		const { page, errors } = await open(`${name}-find`);
+		await goto(page, path);
+
+		await page.keyboard.press("ControlOrMeta+k");
+		const find = page.getByRole("dialog", { name: "Every question" });
+		const listed = await find.getByRole("option").count();
+		await find.getByRole("switch", { name: "Dark theme" }).click();
+		await page.locator("html.dark").waitFor();
+		await find.getByRole("button", { name: "Close" }).click();
+		await page.getByRole("link", { name: "All questions" }).click();
+		await page.waitForURL(`${origin}/`);
+
+		expect(listed).toBe(listExperimentLinks().length);
+		expect(errors).toEqual([]);
+	});
+
+	it("keeps its tools on the screen of a phone, and off the end of its content", async () => {
+		const { page } = await open(`${name}-phone`);
+		await page.setViewportSize({ width: 360, height: 640 });
+		await goto(page, path);
+
+		const tools = page.getByRole("region", { name: "Page tools" });
+		const buttons = await tools.getByRole("button").all();
+		const boxes = await Promise.all(buttons.map((button) => button.boundingBox()));
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		const covered = await tools.evaluate(
+			(bar) =>
+				bar.getBoundingClientRect().top <
+				(bar.previousElementSibling?.getBoundingClientRect().bottom ?? 0) - 1,
+		);
+
+		expect(boxes).toHaveLength(2);
+		expect(boxes.every((box) => box && box.x >= 0 && box.x + box.width <= 360)).toBe(true);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+		expect(covered).toBe(false);
+	});
+
 	it.runIf(preview)("stays hidden while it is in preview", async () => {
 		const text = async (from: string) => (await fetch(origin + from)).text();
 
@@ -210,6 +248,17 @@ describe.concurrent.each(handsOnRegistry)("$slug, Hands-on", (entry) => {
 		expect(res.status).toBe(307);
 		expect(new URL(res.headers.get("location") ?? "", origin).pathname).toBe(path);
 	});
+});
+
+it("keeps the Hands-on tools off the site's other pages", async () => {
+	const { page } = await open("no-tools");
+	const steps = listStepsExperiments()[0];
+
+	for (const path of ["/", "/experiments", ...(steps ? [`/${steps.slug}/1`] : [])]) {
+		await goto(page, path);
+
+		expect(await page.getByRole("region", { name: "Page tools" }).count(), path).toBe(0);
+	}
 });
 
 describe.concurrent("Navigation", () => {

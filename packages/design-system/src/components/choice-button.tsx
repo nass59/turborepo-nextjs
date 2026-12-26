@@ -25,12 +25,12 @@ export function ChoiceGroup({ onValueChange, ...props }: ChoiceGroupProps) {
 
 /**
  * One answer of a {@link ChoiceGroup}. Yellow only under the pointer: a chosen answer has nothing left to press.
- * `h-auto`, `justify-start` and `delay-0` undo ui-sdk's default button: one line high, centred, and 0.3 s late.
+ * `h-auto` and `justify-start` undo ui-sdk's default button: one line high and centred.
  */
 export function ChoiceButton({ value, children }: { value: string; children: ReactNode }) {
 	return (
 		<Radio
-			className="flex h-auto min-h-11 w-full cursor-pointer items-center justify-start gap-3 rounded-control border-2 border-quiet bg-surface px-4 py-2 text-left font-medium text-base text-text outline-none outline-focus transition delay-0 duration-150 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid motion-safe:active:scale-98 data-checked:border-text data-checked:bg-text data-checked:text-surface not-data-checked:hover:border-on-action not-data-checked:hover:bg-action not-data-checked:hover:text-on-action"
+			className="flex h-auto min-h-11 w-full cursor-pointer items-center justify-start gap-3 rounded-control border-2 border-quiet bg-surface px-4 py-2 text-left font-medium text-base text-text outline-none outline-focus transition duration-150 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid motion-safe:active:scale-98 data-checked:border-text data-checked:bg-text data-checked:text-surface not-data-checked:hover:border-on-action not-data-checked:hover:bg-action not-data-checked:hover:text-on-action"
 			value={value}
 		>
 			<span

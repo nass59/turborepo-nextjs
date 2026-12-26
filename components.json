@@ -1,0 +1,23 @@
+{
+	"$schema": "https://ui.shadcn.com/schema.json",
+	"style": "ui-sdk-nova",
+	"rsc": true,
+	"tsx": true,
+	"tailwind": {
+		"baseColor": "neutral",
+		"config": "",
+		"css": "packages/design-system/src/styles/globals.css",
+		"cssVariables": true
+	},
+	"aliases": {
+		"components": "@workspace/design-system/components",
+		"hooks": "@workspace/design-system/hooks",
+		"lib": "@workspace/design-system/lib",
+		"ui": "@workspace/design-system/components/ui",
+		"utils": "@workspace/design-system/lib/utils"
+	},
+	"iconLibrary": "lucide",
+	"rtl": false,
+	"menuColor": "default",
+	"menuAccent": "subtle"
+}

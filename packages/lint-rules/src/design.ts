@@ -106,7 +106,7 @@ export const SCALES: Scale[] = [
 			/^rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(none|xs|sm|md|lg|\d?xl|full|control|panel))?$/,
 		allowed: ["none", "control", "panel", "full"],
 	},
-	{ name: "duration", pattern: /^duration-(\d+)$/, allowed: ["150", "300", "700"] },
+	{ name: "duration", pattern: /^duration-(\d+|explain)$/, allowed: ["150", "300", "explain"] },
 	{
 		name: "easing",
 		pattern: /^ease-(linear|in|out|in-out|initial|spring)$/,
