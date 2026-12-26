@@ -1,6 +1,6 @@
-import type { Experiment } from "@workspace/trace";
+import type { ExperimentLink } from "@/lib/navigation";
 
-type Item = { slug: string; experiment: Pick<Experiment, "title" | "summary" | "published"> };
+type Item = Pick<ExperimentLink, "path" | "title" | "summary" | "published">;
 
 const escape = (text: string) =>
 	text.replace(
@@ -10,15 +10,15 @@ const escape = (text: string) =>
 
 /** An RSS 2.0 feed of the given Experiments, in the order given (newest first). */
 export function buildFeed(site: { name: string; description: string; url: string }, items: Item[]) {
-	const entries = items.map(({ slug, experiment }) => {
-		const link = `${site.url}/${slug}/1`;
+	const entries = items.map(({ path, title, summary, published }) => {
+		const link = `${site.url}${path}`;
 
 		return `		<item>
-			<title>${escape(experiment.title)}</title>
+			<title>${escape(title)}</title>
 			<link>${link}</link>
 			<guid isPermaLink="true">${link}</guid>
-			<description>${escape(experiment.summary)}</description>
-			<pubDate>${new Date(`${experiment.published}T00:00:00Z`).toUTCString()}</pubDate>
+			<description>${escape(summary)}</description>
+			<pubDate>${new Date(`${published}T00:00:00Z`).toUTCString()}</pubDate>
 		</item>`;
 	});
 

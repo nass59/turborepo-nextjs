@@ -23,7 +23,7 @@ describe("Visitor", () => {
 	});
 
 	it("counts an Experiment Finished once its last Step is reached", () => {
-		const e = { slug: "a", steps: ["one", "two", "three"] };
+		const e = { slug: "a", finishedAt: 3 };
 		expect(isFinished(none, e)).toBe(false);
 		expect(isFinished(reachStep(none, "a", 2), e)).toBe(false);
 		expect(isFinished(reachStep(none, "a", 3), e)).toBe(true);

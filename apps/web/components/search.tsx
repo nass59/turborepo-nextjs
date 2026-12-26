@@ -46,8 +46,8 @@ export function Search({ experiments }: { experiments: ExperimentLink[] }) {
 					filter={matchesSearch}
 					onAction={(value) => {
 						setOpen(false);
-						// An Experiment opens at Step 1; a Step's value is already "<slug>/<n>".
-						router.push(value.includes("/") ? `/${value}` : `/${value}/1`);
+						// An Experiment's value is its slug; a Step's is already its address, "<slug>/<n>".
+						router.push(experiments.find((e) => e.slug === value)?.path ?? `/${value}`);
 					}}
 				>
 					<div>

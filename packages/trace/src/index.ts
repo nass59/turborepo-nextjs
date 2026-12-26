@@ -82,6 +82,11 @@ export type CodeComparison = { before: string; after: string };
 export type HandsOnExperiment = ExperimentBase & {
 	format: "hands-on";
 	code: CodeComparison;
+	/**
+	 * How many Steps it had before it was converted, if it was. Links to them then lead to its page, and a
+	 * visitor who had reached the last one still has it Finished.
+	 */
+	formerSteps?: number;
 	/** Never here: it belongs to the Steps format, so TypeScript rejects a mix of both. */
 	steps?: never;
 };

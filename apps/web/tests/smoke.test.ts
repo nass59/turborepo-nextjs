@@ -12,7 +12,14 @@ import {
 } from "vite-plus/test";
 import { captionProblems } from "@workspace/trace/steps-writing";
 import { siteConfig } from "@/config/site";
-import { demoPath, listExperiments } from "@/lib/experiments";
+import { handsOnRegistry } from "@/generated/experiments";
+import {
+	demoPath,
+	experimentPath,
+	listExperimentLinks,
+	listStepsExperiments,
+} from "@/lib/experiments";
+import { pagesOf } from "@/lib/navigation";
 import { KEY } from "@/lib/visitor";
 import { isLocalNoise, startServer } from "./server";
 
@@ -76,12 +83,9 @@ async function goto(page: Page, path: string) {
 // Without this, every check below could pass on the pages of an earlier build.
 it("serves the pages of the build under test", async () => {
 	const buildId = readFileSync(`${import.meta.dirname}/../.next/BUILD_ID`, "utf8");
-	const steps = listExperiments().flatMap(({ slug, experiment }) =>
-		experiment.steps.map((_, i) => `/${slug}/${i + 1}`),
-	);
 	const stale: string[] = [];
 
-	for (const path of ["/", "/experiments", "/factory", ...steps]) {
+	for (const path of ["/", "/experiments", "/factory", ...listExperimentLinks().flatMap(pagesOf)]) {
 		const html = await (await fetch(origin + path)).text();
 
 		if (!html.includes(buildId)) {
@@ -92,7 +96,7 @@ it("serves the pages of the build under test", async () => {
 	expect(stale).toEqual([]);
 });
 
-describe.concurrent.each(listExperiments())("$slug", ({ slug, experiment, live }) => {
+describe.concurrent.each(listStepsExperiments())("$slug", ({ slug, experiment, live }) => {
 	it.each(experiment.steps.map((step, i) => ({ n: i + 1, title: step.title })))(
 		"Step $n renders without console errors",
 		async ({ n, title }) => {
@@ -143,8 +147,50 @@ describe.concurrent.each(listExperiments())("$slug", ({ slug, experiment, live }
 	});
 });
 
+describe.concurrent.each(handsOnRegistry)("$slug, Hands-on", (entry) => {
+	const { slug, preview, experiment } = entry;
+	const path = preview ? `/preview/${slug}` : experimentPath(entry);
+	const name = `${slug}-hands-on${preview ? "-preview" : ""}`;
+
+	it("renders its page alone, without the site's header, side menu or footer", async () => {
+		const { page, errors } = await open(name);
+		// Wide enough for the side menu to show on the site's other pages.
+		await page.setViewportSize({ width: 1600, height: 900 });
+
+		expect(await goto(page, path)).toBe(200);
+		await page.getByRole("heading", { level: 1, name: experiment.title }).waitFor();
+		expect(await page.getByRole("banner").count()).toBe(0);
+		expect(await page.getByRole("navigation", { name: "Experiments" }).count()).toBe(0);
+		expect(await page.getByRole("contentinfo").count()).toBe(0);
+		expect(errors).toEqual([]);
+	});
+
+	it.runIf(preview)("stays hidden while it is in preview", async () => {
+		const text = async (from: string) => (await fetch(origin + from)).text();
+
+		expect(await text(path)).toMatch(/<meta name="robots" content="noindex/);
+		expect(await text("/sitemap.xml")).not.toContain("/preview/");
+		expect(await text("/feed.xml")).not.toContain("/preview/");
+	});
+
+	it.runIf(!preview)("names its own address as the canonical one", async () => {
+		const html = await (await fetch(origin + path)).text();
+
+		expect(html).toContain(`<link rel="canonical" href="${siteConfig.url}${path}"`);
+	});
+
+	it.runIf(!preview && experiment.formerSteps)("sends its old Step links to its page", async () => {
+		const res = await fetch(`${origin}${path}/${experiment.formerSteps}`, { redirect: "manual" });
+
+		expect(res.status).toBe(307);
+		expect(new URL(res.headers.get("location") ?? "", origin).pathname).toBe(path);
+	});
+});
+
 describe.concurrent("Navigation", () => {
-	const experiments = listExperiments();
+	// Every Experiment, as the lists show them; and the Steps ones, for what only Steps have.
+	const links = listExperimentLinks();
+	const experiments = listStepsExperiments();
 	const newest = experiments[0];
 	// The PRD's walk-through runs on the newest Live Experiment with several Steps.
 	const walk = experiments.find((e) => e.live && e.experiment.steps.length > 1);
@@ -220,10 +266,10 @@ describe.concurrent("Navigation", () => {
 			expect(await goto(page, "/")).toBe(200);
 			expect(page.url()).toBe(`${origin}/`);
 			const cards = page.getByRole("region", { name: "New" }).getByRole("link");
-			expect(await cards.count()).toBeGreaterThanOrEqual(Math.min(3, experiments.length));
+			expect(await cards.count()).toBeGreaterThanOrEqual(Math.min(3, links.length));
 
 			const stacks = page.getByRole("region", { name: "Explore by stack" }).getByRole("link");
-			const tags = new Set(experiments.flatMap((e) => e.experiment.tags));
+			const tags = new Set(links.flatMap((e) => e.tags));
 			expect(await stacks.count()).toBe(tags.size);
 			expect(await stacks.first().getAttribute("href")).toMatch(/^\/experiments\?tag=/);
 
@@ -232,8 +278,9 @@ describe.concurrent("Navigation", () => {
 			await page.getByRole("heading", { name: /this site builds itself/ }).scrollIntoViewIfNeeded();
 			await factory.waitFor();
 
+			const href = await cards.first().getAttribute("href");
 			await cards.first().click();
-			await page.waitForURL(/\/[a-z0-9-]+\/1$/);
+			await page.waitForURL(`${origin}${href}`);
 			expect(errors).toEqual([]);
 		},
 	);
@@ -255,9 +302,7 @@ describe.concurrent("Navigation", () => {
 			expect(await tally(fresh.page).isVisible()).toBe(false);
 
 			const { page, errors } = await open("home-tallies");
-			const progress = Object.fromEntries(
-				experiments.map((e) => [e.slug, e.experiment.steps.length]),
-			);
+			const progress = Object.fromEntries(links.map((e) => [e.slug, e.finishedAt]));
 			await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
 				KEY,
 				JSON.stringify({ progress, bookmarks: [] }),
@@ -320,8 +365,10 @@ describe.concurrent("Navigation", () => {
 			.first()
 			.waitFor();
 
-		await page.getByRole("link", { name: /^Next Experiment:/ }).click();
-		await page.waitForURL(/\/1$/);
+		const next = page.getByRole("link", { name: /^Next Experiment:/ });
+		const href = await next.getAttribute("href");
+		await next.click();
+		await page.waitForURL(`${origin}${href}`);
 		expect(page.url()).not.toContain(`/${newest?.slug}/`);
 		expect(errors).toEqual([]);
 	});
@@ -347,7 +394,7 @@ describe.concurrent("Navigation", () => {
 	it.runIf(newest)("/experiments filters by Tag from the URL and sorts by Topic", async () => {
 		const { page, errors } = await open("experiments");
 		const tag = newest?.experiment.tags[0] ?? "";
-		const tagged = experiments.filter((e) => e.experiment.tags.some((t) => t === tag));
+		const tagged = links.filter((e) => e.tags.some((t) => t === tag));
 		expect(await goto(page, `/experiments?tag=${tag}`)).toBe(200);
 		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
 		await page.getByRole("button", { name: tag, pressed: true }).waitFor();
@@ -355,7 +402,7 @@ describe.concurrent("Navigation", () => {
 
 		await page.getByRole("radio", { name: "A–Z" }).click();
 		await page.waitForURL(`${origin}/experiments?tag=${tag}&sort=topic`);
-		const sorted = tagged.map((e) => e.experiment.topic).sort((a, b) => a.localeCompare(b));
+		const sorted = tagged.map((e) => e.topic).sort((a, b) => a.localeCompare(b));
 		// The URL changes before React re-renders the list, so wait for the order, don't read it once.
 		await expect
 			.poll(async () =>
@@ -367,7 +414,7 @@ describe.concurrent("Navigation", () => {
 
 	it.runIf(newest)("search finds an Experiment by its Topic and by its former title", async () => {
 		const { page, errors } = await open("search-topic");
-		const renamed = experiments.find((e) => e.experiment.formerTitle)?.experiment;
+		const renamed = links.find((e) => e.formerTitle);
 		expect(await goto(page, "/experiments")).toBe(200);
 		await page.getByRole("button", { name: /Search Experiments/ }).click();
 		const input = page.getByRole("combobox", { name: /Search Experiments/ });
@@ -385,22 +432,22 @@ describe.concurrent("Navigation", () => {
 
 	it("/experiments filters by Level, and an Experiment page says what to know first", async () => {
 		const { page, errors } = await open("levels");
-		const advanced = experiments.filter((e) => e.experiment.level === "Advanced");
+		const advanced = links.filter((e) => e.level === "Advanced");
 		expect(await goto(page, "/experiments?level=Advanced")).toBe(200);
 		await page.getByRole("button", { name: "Advanced", pressed: true }).waitFor();
 		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
 		await expect.poll(() => cards.count()).toBe(advanced.length);
 
 		const linked = experiments.find((e) => e.experiment.prerequisite?.experiment);
-		const first = experiments.find((e) => e.slug === linked?.experiment.prerequisite?.experiment);
+		const first = links.find((e) => e.slug === linked?.experiment.prerequisite?.experiment);
 		await goto(page, `/${linked?.slug}/1`);
 		await page.getByRole("tab", { name: "About" }).click();
 		const before = page.getByRole("tabpanel", { name: "About" });
 		expect(await before.getByRole("link", { name: "Retest history" }).getAttribute("href")).toBe(
 			`https://github.com/nass59/turborepo-nextjs/commits/main/experiments/${linked?.slug}/reference-trace.json`,
 		);
-		await before.getByRole("link", { name: first?.experiment.title }).click();
-		await page.waitForURL(`${origin}/${first?.slug}/1`);
+		await before.getByRole("link", { name: first?.title }).click();
+		await page.waitForURL(`${origin}${first?.path}`);
 		expect(errors).toEqual([]);
 	});
 
@@ -410,7 +457,7 @@ describe.concurrent("Navigation", () => {
 		await goto(page, `/${newest?.slug}/1`);
 		const sidebar = page.getByRole("navigation", { name: "Experiments" });
 		const titles = await sidebar.getByRole("listitem").allTextContents();
-		expect(titles).toHaveLength(experiments.length);
+		expect(titles).toHaveLength(links.length);
 		expect(errors).toEqual([]);
 	});
 
@@ -422,10 +469,10 @@ describe.concurrent("Navigation", () => {
 			const menu = page.getByRole("navigation", { name: "Experiments" });
 			expect(await menu.isVisible()).toBe(false);
 			await page.getByRole("button", { name: "Experiments", exact: true }).click();
-			expect(await menu.getByRole("listitem").count()).toBe(experiments.length);
-			const last = experiments.at(-1);
-			await menu.getByRole("link", { name: new RegExp(last?.experiment.title ?? "") }).click();
-			await page.waitForURL(`${origin}/${last?.slug}/1`);
+			expect(await menu.getByRole("listitem").count()).toBe(links.length);
+			const last = links.at(-1);
+			await menu.getByRole("link", { name: new RegExp(last?.title ?? "") }).click();
+			await page.waitForURL(`${origin}${last?.path}`);
 			await menu.waitFor({ state: "hidden" });
 			expect(errors).toEqual([]);
 		},
@@ -473,7 +520,7 @@ it.concurrent.each(
 );
 
 it.concurrent.each(
-	["/factory", ...listExperiments().map(({ slug }) => `/${slug}/1`)].flatMap((path) =>
+	["/factory", ...listStepsExperiments().map(({ slug }) => `/${slug}/1`)].flatMap((path) =>
 		[320, 360].map((width) => ({ path, width })),
 	),
 )("the figure title on $path stays readable on a $width px phone", async ({ path, width }) => {
@@ -586,7 +633,7 @@ describe("Speech bubbles on a phone", () => {
 	let found = 0;
 
 	it.concurrent.each(
-		listExperiments().flatMap(({ slug, experiment }) =>
+		listStepsExperiments().flatMap(({ slug, experiment }) =>
 			[320, 360].map((width) => ({ slug, width, steps: experiment.steps.length })),
 		),
 	)(
@@ -619,7 +666,7 @@ describe("Speech bubbles on a phone", () => {
 
 describe.concurrent("Footer", () => {
 	const pages = ["/", "/experiments", "/factory"];
-	const experiments = listExperiments();
+	const experiments = listStepsExperiments();
 	const newest = experiments[0];
 	// Only a Live Experiment with a Demo page has a /demos route; the others are a 404.
 	const withDemo = experiments.find((e) => e.live?.Demo);
@@ -735,8 +782,10 @@ describe.concurrent("Footer", () => {
 		await footer.waitFor();
 
 		const cards = page.getByRole("region", { name: /Experiments/ }).getByRole("listitem");
-		await cards.first().getByRole("link").click();
-		await page.waitForURL(/\/[a-z0-9-]+\/1$/);
+		const card = cards.first().getByRole("link");
+		const href = await card.getAttribute("href");
+		await card.click();
+		await page.waitForURL(`${origin}${href}`);
 
 		await footer.waitFor({ state: "detached" });
 		expect(errors).toEqual([]);

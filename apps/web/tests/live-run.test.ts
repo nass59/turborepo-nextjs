@@ -1,6 +1,6 @@
 import type { Step } from "@workspace/trace";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { startRun } from "@/app/[experiment]/use-live-run";
+import { startRun } from "@/app/(site)/[experiment]/use-live-run";
 
 const vocabulary = { "request-start": "Request sent", "response-end": "Response ended" };
 

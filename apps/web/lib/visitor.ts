@@ -38,9 +38,12 @@ export const reachStep = (visitor: Visitor, slug: string, n: number): Visitor =>
 		? visitor
 		: { ...visitor, progress: { ...visitor.progress, [slug]: n } };
 
-/** Finished: the visitor reached the Experiment's last Step. */
-export const isFinished = (visitor: Visitor, e: { slug: string; steps: unknown[] }) =>
-	(visitor.progress[e.slug] ?? 0) >= e.steps.length;
+/**
+ * Finished: the visitor's progress reached `finishedAt`. Comparing with the current number of Steps would
+ * make an Experiment without Steps Finished for everyone.
+ */
+export const isFinished = (visitor: Visitor, e: { slug: string; finishedAt: number }) =>
+	(visitor.progress[e.slug] ?? 0) >= e.finishedAt;
 
 export const toggleBookmark = (visitor: Visitor, slug: string): Visitor => ({
 	...visitor,

@@ -1,12 +1,17 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getExperiment, listExperiments } from "@/lib/experiments";
+import {
+	experimentPath,
+	getExperiment,
+	listExperiments,
+	listStepsExperiments,
+} from "@/lib/experiments";
 import { highlight } from "@/lib/highlight";
 import { nextExperiment } from "@/lib/navigation";
 import { ExperimentView } from "./experiment-view";
 
 export function generateStaticParams() {
-	return listExperiments().map((e) => ({ experiment: e.slug }));
+	return listStepsExperiments().map((e) => ({ experiment: e.slug }));
 }
 
 /**
@@ -36,7 +41,7 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 	const playFirst = all.find((e) => e.slug === prerequisite?.experiment);
 	const next = nextExperiment(
 		slug,
-		all.map((e) => ({ slug: e.slug, ...e.experiment })),
+		all.map((e) => ({ slug: e.slug, path: experimentPath(e), ...e.experiment })),
 	);
 
 	return (
@@ -51,12 +56,12 @@ async function Experiment({ children, params }: LayoutProps<"/[experiment]">) {
 			intro={experiment.intro}
 			level={level}
 			takeaway={experiment.takeaway}
-			nextExperiment={next && { slug: next.slug, title: next.title }}
+			nextExperiment={next && { path: next.path, title: next.title }}
 			prerequisite={
 				prerequisite && {
 					text: prerequisite.text,
 					playFirst: playFirst
-						? { slug: playFirst.slug, title: playFirst.experiment.title }
+						? { path: experimentPath(playFirst), title: playFirst.experiment.title }
 						: undefined,
 				}
 			}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { siteConfig } from "@/config/site";
+import type { Thumbnail } from "@/lib/navigation";
 import { absoluteUrl } from "@/lib/utils";
 
 // Derive frequently used site primitives for reuse in metadata objects
@@ -111,6 +112,39 @@ export const baseMetadata: Metadata = {
 		telephone: false,
 	},
 };
+
+/**
+ * The metadata of one page of an Experiment: its own title and URL, and the Experiment's when it is shared.
+ * Nested metadata replaces openGraph, twitter and alternates whole: without its own URL, the page would name
+ * the homepage as its canonical page and as og:url, and shares would show it.
+ */
+export function experimentMetadata(page: {
+	url: string;
+	title: string;
+	description: string;
+	experiment: { title: string; summary: string; thumbnail?: Thumbnail };
+}): Metadata {
+	const { title, summary, thumbnail } = page.experiment;
+	const image = thumbnail && { url: thumbnail.light.src, width: 1200, height: 630, alt: title };
+	const shared = { title, description: summary };
+
+	return {
+		title: page.title,
+		description: page.description,
+		alternates: { canonical: page.url },
+		openGraph: {
+			...baseMetadata.openGraph,
+			...shared,
+			url: page.url,
+			images: image ? [image] : baseMetadata.openGraph?.images,
+		},
+		twitter: {
+			...baseMetadata.twitter,
+			...shared,
+			images: image ? [image] : baseMetadata.twitter?.images,
+		},
+	};
+}
 
 /**
  * Base viewport definition (injected into <meta name="viewport"> & related theme color tags).

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getLiveExperiment, listExperiments } from "@/lib/experiments";
+import { getLiveExperiment, listStepsExperiments } from "@/lib/experiments";
 
 export function generateStaticParams() {
-	return listExperiments()
+	return listStepsExperiments()
 		.filter((e) => e.live?.Demo)
 		.map((e) => ({ experiment: e.slug }));
 }
