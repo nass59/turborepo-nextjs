@@ -58,6 +58,8 @@
 }
 
 @theme inline {
+	/* Titles. The pages that use it load the font: apps/web/config/fonts.ts. */
+	--font-title: var(--font-anybody), ui-sans-serif, system-ui, sans-serif;
 	--color-page: var(--page);
 	--color-surface: var(--surface);
 	--color-soft: var(--soft);

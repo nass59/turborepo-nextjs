@@ -35,7 +35,20 @@ Widths and heights are free, from Tailwind's scale. For a value that comes from 
 
 ## Pages assemble components
 
-Before writing markup, look in `packages/design-system/src/components`. The components in its `ui/` folder belong to the old look: they have no X-ray colours.
+Before writing markup, look in `packages/design-system/src/components`:
+
+| Component | For |
+|---|---|
+| `Card` | A panel on the page |
+| `Stack` | The same space between things, in a column or a `row` |
+| `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
+| `ChoiceGroup`, `ChoiceButton` | A question with a few answers, one of which can be chosen |
+
+They take no `className`: if one doesn't fit, change it for every page, or write a component of your own beside the page.
+
+A new component here needs a story in `apps/storybook/stories/hands-on`, with the `inEveryLook` decorator: it draws light, dark and X-ray at once. `pnpm test` opens each story in a browser and fails on an accessibility error, contrast included.
+
+The components in the `ui/` folder belong to the old look: they have no X-ray colours.
 
 ## Files that don't follow the rules
 
