@@ -51,7 +51,7 @@ The tools are set by ADR 0016: Vitest for logic, one generic browser smoke check
 - **Every Experiment is tested on two real recordings** (its Reference Trace and a second one in `fixtures/`), so a Step that only works on one set of timings fails.
 - **A test never types a value from the Reference Trace.** The Retest re-records it, so timings and random Demo data change. Read the value from the Trace (`Math.round(hole.t)`), or assert on a fixture, whose values are fixed.
 - **Test names read like specs:** `it("shows the remote hit on the CI runner")`.
-- **Browser checks (Playwright):** query by role or `{ visible: true }`, and scope text queries to the element under test: Step text and titles render in several places. After a URL change, poll for the new DOM. Run scripts from `apps/web/scripts/` and delete them afterwards. Headless Chromium can't show GPU raster glitches, so say so in the PR rather than claiming one is fixed.
+- **Browser checks (Playwright):** query by role or `{ visible: true }`, and scope text queries to the element under test: Step text and titles render in several places. After a URL change, poll for the new DOM. To check a visual change like a visitor, use the `verify` skill; run any other one-off script from `apps/web/scripts/` and delete it afterwards. Headless Chromium can't show GPU raster glitches, so say so in the PR rather than claiming one is fixed.
 - **No coverage gate.** The rules above, checked in review, protect better than a percentage.
 
 ## Performance

@@ -3,6 +3,10 @@ import { createRequire } from "node:module";
 
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
+/** Every local `next start` 404s on the Vercel Analytics script; no other console error is allowed. */
+export const isLocalNoise = (origin: string, url: string, text: string) =>
+	url === `${origin}/_vercel/insights/script.js` && text.includes("404");
+
 /**
  * Serves the production build with `next start` (`turbo run test` builds first).
  * Each test file passes its own port, because Vitest runs files in parallel.

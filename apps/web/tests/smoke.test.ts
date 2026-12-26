@@ -13,7 +13,7 @@ import { captionProblems } from "@workspace/trace/writing";
 import { siteConfig } from "@/config/site";
 import { demoPath, listExperiments } from "@/lib/experiments";
 import { KEY } from "@/lib/visitor";
-import { startServer } from "./server";
+import { isLocalNoise, startServer } from "./server";
 
 // ADR 0016: one generic browser check, built from the registry. Adding an Experiment needs no edit here.
 let origin = "";
@@ -35,10 +35,6 @@ afterAll(async () => {
 const running = new AsyncLocalStorage<TestContext>();
 aroundEach((runTest, context) => running.run(context, runTest));
 
-/** Every local `next start` 404s on the Vercel Analytics script; nothing else is allowed. */
-const allowed = (url: string, text: string) =>
-	url === `${origin}/_vercel/insights/script.js` && text.includes("404");
-
 /** Opens a page that records console errors and saves a screenshot if the test fails. Closed when its test ends. */
 async function open(name: string) {
 	const test = running.getStore();
@@ -50,7 +46,7 @@ async function open(name: string) {
 	const page = await browser.newPage();
 	const errors: string[] = [];
 	page.on("console", (msg) => {
-		if (msg.type() === "error" && !allowed(msg.location().url, msg.text())) {
+		if (msg.type() === "error" && !isLocalNoise(origin, msg.location().url, msg.text())) {
 			errors.push(msg.text());
 		}
 	});

@@ -18,6 +18,10 @@ For the site's interface, build components with ui-sdk (`.claude/skills/ui-sdk`)
 
 When an issue prescribes a visitor-facing UI and a simpler option exists, show both before building one out: a rough screenshot (`.claude/skills/experiment-visualization/scripts/capture.mjs`), or both variants behind an unlisted query switch. Once the choice is made, delete the loser in the same PR.
 
+### Visual changes
+
+Before each pull request that changes what a visitor sees, run `.claude/skills/verify`: it uses the changed pages like a visitor and ends with a report. Put the report in the pull request description.
+
 ### Issue tracker
 
 Issues live in GitHub Issues on nass59/turborepo-nextjs (via `gh`). See `docs/agents/issue-tracker.md`.

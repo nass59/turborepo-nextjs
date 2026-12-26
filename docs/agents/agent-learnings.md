@@ -4,6 +4,7 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-26: `next start` keeps rendered pages in `apps/web/.next/server/route-cache`, and a build restored from Turbo's cache doesn't clear them: the site, and the smoke test, can show the pages of an earlier build. Delete that folder after a cached build, or build with `--force`. The `verify` skill deletes it by itself.
 - 2026-12-22: TypeScript 7 ships no `tsserver`, which `typescript-language-server` relies on. Its own server, `tsc --lsp --stdio`, works for code navigation. Open a file in `apps/web` before asking for references, or uses in unloaded packages are missing.
 - 2026-12-17: `apps/web/generated/experiments.ts` is gitignored and rebuilt only when `pnpm dev` or `pnpm build` starts. After editing a Demo, run `node scripts/registry.ts` in `apps/web`, or a running dev server keeps showing the old code.
 - 2026-12-17: auto mode blocks `git reset --hard`. Undo a local commit with `git revert --no-commit <sha>`, then commit.
