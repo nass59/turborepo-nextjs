@@ -17,6 +17,7 @@ import {
 	listTags,
 	type SortBy,
 	sortExperiments,
+	timeNeeded,
 } from "@/lib/navigation";
 import { isFinished, useVisitor } from "@/lib/visitor";
 
@@ -25,7 +26,7 @@ type View = { tags: string[]; levels: Level[]; sort: SortBy };
 
 /**
  * Every Experiment as a card, filterable by Tag and Level and sortable, with the visitor's progress.
- * The view lives in the URL (`?tag=nextjs&level=Advanced&sort=title`), so a link can open it filtered.
+ * The view lives in the URL (`?tag=nextjs&level=Advanced&sort=topic`), so a link can open it filtered.
  */
 export function ExperimentCards({ experiments }: Props) {
 	// The URL is read inside Suspense, so the page still prerenders: the shell shows the default view.
@@ -46,7 +47,7 @@ function CardsFromUrl({ experiments }: Props) {
 		tags: params.getAll("tag").filter((t) => known.includes(t)),
 		// Only the known Levels pass the filter, so each one left is a Level.
 		levels: params.getAll("level").filter((l) => LEVELS.includes(l as Level)) as Level[],
-		sort: params.get("sort") === "title" ? "title" : "shipped",
+		sort: params.get("sort") === "topic" ? "topic" : "shipped",
 	};
 	// Next.js keeps useSearchParams in step with replaceState, without a server round trip.
 	const onChange = ({ tags, levels, sort }: View) => {
@@ -104,7 +105,7 @@ function Cards({
 						<SegmentedControlItem className={SORT_ITEM} value="shipped">
 							Newest
 						</SegmentedControlItem>
-						<SegmentedControlItem className={SORT_ITEM} value="title">
+						<SegmentedControlItem className={SORT_ITEM} value="topic">
 							A–Z
 						</SegmentedControlItem>
 					</SegmentedControl>
@@ -127,7 +128,7 @@ function Cards({
 const SORT_ITEM =
 	"rounded-full px-2.5 py-0.5 font-semibold text-muted-foreground text-xs outline-none transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-foreground data-checked:text-background";
 
-/** One Experiment as a card; `badge` sits after its Tags, like the New label on the homepage. */
+/** One Experiment as a card; `badge` sits after its Topic, like the New label on the homepage. */
 export function Card({ experiment: e, badge }: { experiment: ExperimentLink; badge?: ReactNode }) {
 	const finished = isFinished(useVisitor(), e);
 
@@ -145,27 +146,27 @@ export function Card({ experiment: e, badge }: { experiment: ExperimentLink; bad
 				</span>
 			)}
 			<span className="flex flex-1 flex-col gap-3 p-5">
-				<span className="flex flex-wrap items-center gap-1.5 font-mono text-muted-foreground text-xs">
-					<span className="font-semibold text-foreground">{e.level}</span>
-					<span aria-hidden>·</span>
-					{e.tags.join(" · ")}
-					{e.live && (
-						<span className="rounded-full border border-foreground px-2 font-semibold text-foreground">
-							Live
-						</span>
-					)}
+				<span className="flex flex-wrap items-center justify-between gap-1.5 font-mono text-muted-foreground text-xs">
+					<span className="font-semibold text-foreground" data-topic>
+						{e.topic}
+					</span>
 					{badge}
 				</span>
 				<span className="font-semibold text-lg leading-snug">{e.title}</span>
 				<span className="flex-1 text-muted-foreground text-sm">
 					<Inline text={e.summary} />
 				</span>
-				{finished && (
-					<span className="flex items-center gap-1 self-start rounded-full bg-secondary px-2 py-0.5 font-semibold text-xs">
-						<CheckIcon aria-hidden className="size-3.5" />
-						Finished
+				<span className="flex flex-wrap items-center justify-between gap-1.5 text-muted-foreground text-xs">
+					<span>
+						{e.level} · {timeNeeded(e.steps.length)} · {e.live ? "Live" : "Recorded"}
 					</span>
-				)}
+					{finished && (
+						<span className="flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 font-semibold text-foreground">
+							<CheckIcon aria-hidden className="size-3.5" />
+							Finished
+						</span>
+					)}
+				</span>
 			</span>
 		</Link>
 	);

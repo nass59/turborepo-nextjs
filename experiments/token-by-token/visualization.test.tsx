@@ -87,8 +87,10 @@ describe("campfire", () => {
 		expect(second.lastT).not.toBe(reference.lastT);
 	});
 
-	it("shows the Experiment's title on the campsite's entrance sign", () => {
-		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	it("shows the Experiment's name on the campsite's entrance sign", () => {
+		expect(draw(0)).toContain(
+			`>${(experiment.formerTitle ?? experiment.topic).toUpperCase()}</text>`,
+		);
 	});
 
 	it("has the ranger grab the book named after the model from the tent", () => {

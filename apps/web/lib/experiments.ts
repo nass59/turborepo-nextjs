@@ -56,6 +56,8 @@ export function listExperimentLinks(): ExperimentLink[] {
 	return listExperiments().map(({ slug, experiment, live, thumbnail }) => ({
 		slug,
 		title: experiment.title,
+		topic: experiment.topic,
+		formerTitle: experiment.formerTitle,
 		published: experiment.published,
 		shipped: experiment.shipped,
 		tags: experiment.tags,

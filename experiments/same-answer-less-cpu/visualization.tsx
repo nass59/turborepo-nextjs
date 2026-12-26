@@ -76,13 +76,17 @@ function room() {
 			tone: "faint",
 		}),
 	);
-	// The Experiment's title, painted on the floor in front of the pass, like a kitchen floor marking.
+	// The Experiment's short name, painted on the floor in front of the pass, like a kitchen floor marking.
 	out.push(
-		k.faceTextSvg(k.topMatrix([-2, 34], 0.1, P), experiment.title.toUpperCase(), {
-			size: 7,
-			tone: "lo",
-			anchor: "middle",
-		}),
+		k.faceTextSvg(
+			k.topMatrix([-2, 34], 0.1, P),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
+			{
+				size: 7,
+				tone: "lo",
+				anchor: "middle",
+			},
+		),
 	);
 	// A low partition: the main kitchen on the left, the grill station on the right.
 	out.push(slab({ x: 52, y: FLOOR.y + 4, w: 3, d: 64, r: 0.6 }, 0, 18, "mid", 0.4));

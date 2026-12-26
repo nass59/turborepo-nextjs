@@ -5,9 +5,11 @@ import {
 	filterByLevels,
 	filterByTags,
 	listTags,
+	matchesSearch,
 	nextExperiment,
 	pickNew,
 	sortExperiments,
+	timeNeeded,
 } from "@/lib/navigation";
 
 const links = listExperimentLinks();
@@ -81,21 +83,39 @@ describe("Navigation", () => {
 		expect(tags).toEqual([...new Set(links.flatMap((e) => e.tags))].sort());
 	});
 
-	it("sorts by Shipped, newest first and ties by title, or by title", () => {
+	it("sorts by Shipped, newest first and ties by Topic, or by Topic", () => {
 		const experiments = [
-			{ title: "B", shipped: { date: "2025-10-21" } },
-			{ title: "C", shipped: { date: "2026-12-02" } },
-			{ title: "A", shipped: { date: "2025-10-21" } },
+			{ topic: "B", shipped: { date: "2025-10-21" } },
+			{ topic: "C", shipped: { date: "2026-12-02" } },
+			{ topic: "A", shipped: { date: "2025-10-21" } },
 		];
-		const titles = (by: "shipped" | "title") =>
-			sortExperiments(experiments, by).map((e) => e.title);
-		expect(titles("shipped")).toEqual(["C", "A", "B"]);
-		expect(titles("title")).toEqual(["A", "B", "C"]);
-		expect(experiments.map((e) => e.title)).toEqual(["B", "C", "A"]);
+		const topics = (by: "shipped" | "topic") =>
+			sortExperiments(experiments, by).map((e) => e.topic);
+		expect(topics("shipped")).toEqual(["C", "A", "B"]);
+		expect(topics("topic")).toEqual(["A", "B", "C"]);
+		expect(experiments.map((e) => e.topic)).toEqual(["B", "C", "A"]);
+	});
+
+	it("finds an item by whole or partial words, in any order, never by loose letters", () => {
+		const item = {
+			label: "Why was the second build so fast?",
+			keywords: ["Turborepo cache", "The 0.2 s build"],
+		};
+		const finds = (query: string) => matchesSearch(item, query);
+
+		expect(finds("second BUILD")).toBe(true);
+		expect(finds("cache turbo")).toBe(true);
+		expect(finds("The 0.2 s build")).toBe(true);
+		expect(finds("The cost")).toBe(false);
+	});
+
+	it("calls an Experiment Short up to 5 Steps, Medium above", () => {
+		expect(timeNeeded(5)).toBe("Short");
+		expect(timeNeeded(6)).toBe("Medium");
 	});
 
 	it("picks the New Experiments, filled up to 3 with the most recently Shipped", () => {
-		const at = (title: string, date: string) => ({ title, shipped: { date } });
+		const at = (topic: string, date: string) => ({ topic, shipped: { date } });
 		const experiments = [
 			at("Old", "2024-01-01"),
 			at("A", "2026-12-02"),
@@ -104,7 +124,7 @@ describe("Navigation", () => {
 		];
 		const picked = (today: string, min?: number) =>
 			pickNew(experiments, new Date(today), min).map(
-				(p) => `${p.experiment.title}${p.isNew ? "*" : ""}`,
+				(p) => `${p.experiment.topic}${p.isNew ? "*" : ""}`,
 			);
 		expect(picked("2026-12-17")).toEqual(["A*", "C*", "B"]);
 		expect(picked("2026-12-17", 1)).toEqual(["A*", "C*"]);

@@ -65,11 +65,11 @@ The animated stage of an Experiment that draws a Trace; Steps walk through it an
 _Avoid_: Animation, diagram, illustration
 
 **Analogy**:
-The everyday place and cast a Visualization stages its concept in, where each part of the concept has a real-world counterpart, such as the computer store for The Static Shell or the workshop for The 0.2 s build.
+The everyday place and cast a Visualization stages its concept in, where each part of the concept has a real-world counterpart, such as the computer store for Partial Prerendering or the workshop for the Turborepo cache.
 _Avoid_: Metaphor, story, theme
 
 **Technical view**:
-An optional second drawing of a Visualization: the real mechanism in plain 2D, such as the request swimlane of The Static Shell, shown instead of the Analogy by a switch.
+An optional second drawing of a Visualization: the real mechanism in plain 2D, such as the request swimlane for Partial Prerendering, shown instead of the Analogy by a switch.
 _Avoid_: Diagram mode, raw view
 
 **Reference Trace**:
@@ -84,9 +84,13 @@ _Avoid_: Mock, fake, cache
 Running an Experiment's Demo again on newer framework versions to refresh its Reference Trace and Tested On, or to reveal what broke.
 _Avoid_: Upgrade, bump, regression test
 
+**Topic**:
+The one feature or idea an Experiment teaches, by its usual name, such as Partial Prerendering or `updateTag`; every card shows it beside the title, which is a question. An Experiment has exactly one.
+_Avoid_: Subject, keyword, feature name
+
 **Tag**:
 A label naming a technology an Experiment covers, such as nextjs, turborepo, vercel or ai; an Experiment has several.
-_Avoid_: Track, category, topic
+_Avoid_: Track, category
 
 **Level**:
 How much a visitor needs to know before an Experiment, not how hard its topic is: Fundamentals, Intermediate or Advanced; an Experiment has exactly one.

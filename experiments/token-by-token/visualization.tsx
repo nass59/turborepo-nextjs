@@ -243,7 +243,7 @@ function fir({ x, y, s }: { x: number; y: number; s: number }) {
 	].join("");
 }
 
-/** The campsite's entrance sign, with the Experiment's title, on two posts at the front edge. */
+/** The campsite's entrance sign, with the Experiment's short name, on two posts at the front edge. */
 function entrance() {
 	const board = { x: -118, y: 48, w: 44, d: 2, r: 0.4 };
 
@@ -254,7 +254,7 @@ function entrance() {
 		slab(board, 12, 8, "mid", 0.3),
 		k.faceTextSvg(
 			k.sideMatrix([board.x + board.w / 2, board.y + board.d], 14.6, P, "left"),
-			experiment.title.toUpperCase(),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
 			{ size: 3.4, tone: "lo", anchor: "middle" },
 		),
 	].join("");

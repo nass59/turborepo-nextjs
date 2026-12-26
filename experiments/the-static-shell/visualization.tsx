@@ -78,13 +78,13 @@ function floor() {
 			{ size: 0.5 },
 		),
 	);
-	// The shop's sign on the back wall: the Experiment's title, as the store's name.
+	// The shop's sign on the back wall: the Experiment's short name, as the store's name.
 	const sign = { x: -84, y: FLOOR.y + 4, w: 84, d: 1.4, r: 0.4 };
 	out.push(S(k.slabOf(sign, 37, 11, P, 3, 0.3), { tone: "mid" }));
 	out.push(
 		k.faceTextSvg(
 			k.sideMatrix([sign.x + sign.w / 2, sign.y + sign.d], 40.6, P, "left"),
-			experiment.title.toUpperCase(),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
 			{ size: 5, tone: "lo", anchor: "middle" },
 		),
 	);

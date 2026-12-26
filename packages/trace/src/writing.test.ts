@@ -22,6 +22,7 @@ const step = (overrides: Partial<Step>): Step => ({
 
 const experiment = (steps: Step[], intro = "One short intro."): Experiment => ({
 	title: "T",
+	topic: "Caching",
 	summary: "S",
 	intro,
 	published: "2026-12-09",
@@ -46,6 +47,18 @@ const experiment = (steps: Step[], intro = "One short intro."): Experiment => ({
 });
 
 const many = (n: number) => Array.from({ length: n }, () => "word").join(" ");
+
+describe("Topic", () => {
+	it("must be there and fit on one line of a card", () => {
+		const withTopic = (topic: string) => writingProblems({ ...experiment([step({})]), topic });
+
+		expect(withTopic("Partial Prerendering")).toEqual([]);
+		expect(withTopic(" ")).toEqual([
+			"Topic is empty: name the one feature or idea the Experiment teaches",
+		]);
+		expect(withTopic("a".repeat(25))).toEqual(["Topic has 25 characters, keep it to 24"]);
+	});
+});
 
 describe("words", () => {
 	it("counts a backticked term as one word", () => {

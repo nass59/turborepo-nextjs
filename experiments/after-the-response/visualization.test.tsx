@@ -80,7 +80,9 @@ describe("anatomy check-in desk", () => {
 		expect(html).toMatch(/<p aria-hidden="true"[^>]*><b[^>]*>Bag on board/);
 	});
 
-	it("shows the Experiment's title on the terminal sign", () => {
-		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	it("shows the Experiment's name on the terminal sign", () => {
+		expect(draw(0)).toContain(
+			`>${(experiment.formerTitle ?? experiment.topic).toUpperCase()}</text>`,
+		);
 	});
 });

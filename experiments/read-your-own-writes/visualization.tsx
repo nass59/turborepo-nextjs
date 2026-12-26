@@ -133,13 +133,13 @@ function lockers() {
 		out.push(D([at(x + LOCKERS.w - 3, face, 19)], { size: 0.55 }));
 	}
 
-	// The school's banner above the lockers: the Experiment's title.
+	// The school's banner above the lockers: the Experiment's short name.
 	const sign = { x: LOCKERS.x + 6, y: WALL_Y, w: 84, d: 1.4, r: 0.4 };
 	out.push(S(k.slabOf(sign, 40, 9, P, 3, 0.3), { tone: "mid" }));
 	out.push(
 		k.faceTextSvg(
 			k.sideMatrix([sign.x + sign.w / 2, sign.y + sign.d], 43, P, "left"),
-			experiment.title.toUpperCase(),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
 			{ size: 4.6, tone: "lo", anchor: "middle" },
 		),
 	);

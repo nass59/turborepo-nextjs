@@ -6,6 +6,7 @@ export const LIMITS = {
 	sentenceWords: 25,
 	noticeSentences: 2,
 	titleWords: 6,
+	topicCharacters: 24,
 	captionWords: 60,
 	newTerms: 3,
 	takeawayWords: 30,
@@ -60,7 +61,7 @@ export function captionProblems(caption: string): string[] {
  * O(total words): each Step's text is scanned a constant number of times.
  */
 export function writingProblems(experiment: Experiment): string[] {
-	const problems: string[] = [];
+	const problems = topicProblems(experiment.topic);
 	problems.push(...longSentences("Intro", experiment.intro));
 	const seen = new Set<string>();
 
@@ -109,6 +110,17 @@ export function writingProblems(experiment: Experiment): string[] {
 	problems.push(...takeawayProblems(experiment.takeaway));
 
 	return problems;
+}
+
+/** A Topic is the label a visitor scans on every card: always there, and short enough for one line. */
+function topicProblems(topic: string): string[] {
+	if (!topic.trim()) {
+		return ["Topic is empty: name the one feature or idea the Experiment teaches"];
+	}
+
+	return topic.length > LIMITS.topicCharacters
+		? [`Topic has ${topic.length} characters, keep it to ${LIMITS.topicCharacters}`]
+		: [];
 }
 
 /** A Takeaway needs both lines, each with words and a Source, and each short enough to read in one go. */

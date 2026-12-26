@@ -81,8 +81,10 @@ describe("anatomy computer store", () => {
 		expect(html).not.toMatch(/<p aria-hidden="false"[^>]*>(?!Do you still)/);
 	});
 
-	it("shows the Experiment's title on the shop sign", () => {
-		expect(draw(referenceTrace, 0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	it("shows the Experiment's name on the shop sign", () => {
+		expect(draw(referenceTrace, 0)).toContain(
+			`>${(experiment.formerTitle ?? experiment.topic).toUpperCase()}</text>`,
+		);
 	});
 
 	it("doesn't name the product before the shell has arrived", () => {

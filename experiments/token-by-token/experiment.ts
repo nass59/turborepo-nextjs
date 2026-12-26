@@ -28,7 +28,9 @@ const docs = {
 };
 
 const experiment: Experiment = {
-	title: "Token by token",
+	title: "Why does an AI answer arrive piece by piece?",
+	topic: "Token streaming",
+	formerTitle: "Token by token",
 	summary:
 		"How the AI SDK streams a model's answer through AI Gateway, so the first words show long before the last one is written.",
 	intro:

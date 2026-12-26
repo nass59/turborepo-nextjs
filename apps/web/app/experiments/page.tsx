@@ -4,7 +4,7 @@ import { baseMetadata } from "@/config/metadata";
 import { listExperimentLinks } from "@/lib/experiments";
 
 const description =
-	"Every Experiment on the site, filterable by Tag and sorted by when its feature shipped.";
+	"Every Experiment on the site, filterable by Tag and Level, and sorted by when its feature shipped or by topic.";
 
 export const metadata: Metadata = {
 	title: "Experiments",
@@ -23,7 +23,11 @@ export default function Page() {
 				<h1 className="text-balance font-bold text-3xl tracking-tight md:text-4xl">Experiments</h1>
 				<p className="text-pretty text-lg text-muted-foreground">
 					Each one runs the real code of one feature and draws what happens. Filter by Tag or by
-					Level, or sort by when the feature shipped.
+					Level, or sort by when the feature shipped or by topic.
+				</p>
+				<p className="text-pretty text-muted-foreground text-sm">
+					Short means up to 5 Steps, Medium means more. In a Live Experiment you run the code
+					yourself; a Recorded one shows a real run we recorded.
 				</p>
 			</header>
 			<ExperimentCards experiments={listExperimentLinks()} />

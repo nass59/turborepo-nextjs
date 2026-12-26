@@ -44,7 +44,9 @@ const docs = {
 };
 
 const experiment: Experiment = {
-	title: "Read your own writes",
+	title: "Why do I still see the old version after saving?",
+	topic: "updateTag",
+	formerTitle: "Read your own writes",
 	summary:
 		"How updateTag in a Server Action lets a visitor see their own change at once, where revalidateTag serves the old copy first.",
 	intro:

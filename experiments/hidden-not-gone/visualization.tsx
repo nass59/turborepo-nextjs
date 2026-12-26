@@ -192,11 +192,15 @@ function proscenium() {
 
 	out.push(box(-x - w, y, (x + w) * 2, d, h, header, "mid", 0.8));
 	out.push(
-		k.faceTextSvg(front(0, y + d, h + header / 2 + 2.4), experiment.title.toUpperCase(), {
-			size: 6.5,
-			tone: "mid",
-			anchor: "middle",
-		}),
+		k.faceTextSvg(
+			front(0, y + d, h + header / 2 + 2.4),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
+			{
+				size: 6.5,
+				tone: "mid",
+				anchor: "middle",
+			},
+		),
 	);
 	out.push(
 		D(
@@ -467,7 +471,7 @@ function Theatre(props: VisualizationProps) {
 						Fig 1
 					</span>
 					<span className="iso-plate-corner" data-corner="title">
-						{experiment.title}
+						{experiment.formerTitle ?? experiment.topic}
 					</span>
 					<span className="iso-plate-corner" data-corner="hint">
 						← → step the scene changes

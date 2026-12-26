@@ -86,8 +86,10 @@ describe("anatomy workshop", () => {
 		expect(html.match(/<p aria-hidden="false"/g)).toHaveLength(1);
 	});
 
-	it("shows the Experiment's title on the workshop floor", () => {
-		expect(draw(0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	it("shows the Experiment's name on the workshop floor", () => {
+		expect(draw(0)).toContain(
+			`>${(experiment.formerTitle ?? experiment.topic).toUpperCase()}</text>`,
+		);
 	});
 
 	it("labels each box with its task and hash, and lists stored boxes on the remote cache's screen", () => {

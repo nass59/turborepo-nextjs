@@ -110,11 +110,15 @@ function building() {
 	out.push(box(FLOOR.x, BACK, FLOOR.w, 1.2, 0, 5, "lo", 0.3));
 	out.push(box(FLOOR.x, BACK, FLOOR.w, 1.2, 94, 1.6, "lo", 0.3));
 	out.push(
-		k.faceTextSvg(front(FLOOR.x + FLOOR.w / 2, BACK + 0.4, 102), experiment.title.toUpperCase(), {
-			size: 8.5,
-			tone: "mid",
-			anchor: "middle",
-		}),
+		k.faceTextSvg(
+			front(FLOOR.x + FLOOR.w / 2, BACK + 0.4, 102),
+			(experiment.formerTitle ?? experiment.topic).toUpperCase(),
+			{
+				size: 8.5,
+				tone: "mid",
+				anchor: "middle",
+			},
+		),
 	);
 
 	return out.join("");
@@ -453,7 +457,7 @@ export default function Visualization(props: VisualizationProps) {
 						Fig 1
 					</span>
 					<span className="iso-plate-corner" data-corner="title">
-						{experiment.title}
+						{experiment.formerTitle ?? experiment.topic}
 					</span>
 					<span className="iso-plate-corner" data-corner="hint">
 						← → visit the rooms

@@ -105,8 +105,10 @@ describe("anatomy school noticeboard", () => {
 		expect(html).not.toMatch(/<p aria-hidden="false"[^>]*>Chess club, please!/);
 	});
 
-	it("shows the Experiment's title on the school banner", () => {
-		expect(draw(referenceTrace, 0)).toContain(`>${experiment.title.toUpperCase()}</text>`);
+	it("shows the Experiment's name on the school banner", () => {
+		expect(draw(referenceTrace, 0)).toContain(
+			`>${(experiment.formerTitle ?? experiment.topic).toUpperCase()}</text>`,
+		);
 	});
 
 	it("keeps each time out of the legend until its Step", () => {

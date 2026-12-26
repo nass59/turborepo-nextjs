@@ -133,7 +133,7 @@ function board() {
 function sign() {
 	return k.faceTextSvg(
 		front(BOARD.x + BOARD.w / 2, BACK + 0.4, 157),
-		experiment.title.toUpperCase(),
+		(experiment.formerTitle ?? experiment.topic).toUpperCase(),
 		{ size: 8, tone: "mid", anchor: "middle" },
 	);
 }
@@ -395,7 +395,7 @@ export default function Visualization(props: VisualizationProps) {
 						Fig 1
 					</span>
 					<span className="iso-plate-corner" data-corner="title">
-						{experiment.title}
+						{experiment.formerTitle ?? experiment.topic}
 					</span>
 					<span className="iso-plate-corner" data-corner="hint">
 						← → step the flight
