@@ -12,7 +12,7 @@ A Hands-on Experiment is one page, in this order:
 3. **Timeline:** the visitor's own Trace, with measured times. The Reference Trace shows until the first Run, labelled as recorded.
 4. **Prediction:** the visitor guesses the surprising case, then makes it happen.
 5. **Code:** before and after, read from the files that run.
-6. **Depth:** three levels of explanation, each with something to do. Nothing is locked.
+6. **Depth:** In plain words, Using it well and Under the hood, each with something to do. Nothing is locked.
 7. **Challenge:** something broken to repair.
 
 `score-first-check-later` is the first to use it. The **Steps format** is transitional: each existing Experiment is later converted or removed, and the Steps code goes with the last one. Until then, both work side by side.
