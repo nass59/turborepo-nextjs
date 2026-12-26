@@ -1,6 +1,6 @@
 # The software factory's settings for this repository (nass59/factory, Open Factory Spec 0.2.0, ADR 0002 there).
 # `factory run --ticket <n>` takes one ticket through triage → implement → review → pr, then waits at the Gate:
-# the Maintainer merges, asks for changes or closes.
+# the Maintainer merges, asks for changes or closes. A big or risky ticket goes to the architect after triage (ADR 0026 there).
 schemaVersion: "0.2.0"
 name: turborepo-nextjs
 description: The Turborepo Next.js Experiment site.
@@ -29,10 +29,18 @@ blueprint:
       x-factory: { timeLimit: 15m }
       to:
         - { stage: implement, when: the ticket is ready }
+        - { stage: architect, when: the ticket is ready and reaches far or is risky }
+        - { stage: end, when: the ticket needs information }
+    architect:
+      worker: architect
+      prompt: Correct the brief below.
+      x-factory: { timeLimit: 30m }
+      to:
+        - { stage: implement, when: the corrected brief is ready }
         - { stage: end, when: the ticket needs information }
     implement:
       worker: implementer
-      prompt: Implement triage's brief below.
+      prompt: Implement the brief below.
       x-factory: { timeLimit: 1h }
       to: review
     review:
