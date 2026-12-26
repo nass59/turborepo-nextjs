@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning storybook dev -p 6006 --no-open",
 		"build": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning storybook build",
+		"test": "vitest run",
 		"chromatic": "chromatic --exit-zero-on-changes --build-script-name=build",
 		"clean": "git clean -xdf .cache .turbo node_modules",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"

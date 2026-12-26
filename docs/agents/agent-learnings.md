@@ -4,6 +4,7 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-27: after a story imports a package for the first time, the Storybook tests can fail once with "Cannot read properties of null (reading 'useState')": Vite's cache predates the package, so it loads React twice. Run them again. An empty cache, as in CI, is not affected (5 runs out of 5).
 - 2026-12-26: `vp check --fix` follows symlinks: run in a trial folder that linked to this repo's `node_modules`, it reformatted thousands of installed files. Try a tool in a copy (`git archive HEAD`, then `pnpm install --offline`), name the files to check, and leave `--fix` out.
 - 2026-12-26: `next start` keeps rendered pages in `apps/web/.next/server/route-cache`, and a build restored from Turbo's cache doesn't clear them. The tests, the thumbnails script and the `verify` skill delete them first. If you run `next start` by hand after a cached build, delete that folder, or you can see the pages of an earlier build.
 - 2026-12-22: TypeScript 7 ships no `tsserver`, which `typescript-language-server` relies on. Its own server, `tsc --lsp --stdio`, works for code navigation. Open a file in `apps/web` before asking for references, or uses in unloaded packages are missing.

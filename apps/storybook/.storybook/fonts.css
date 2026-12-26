@@ -1,0 +1,18 @@
+/* The site's fonts, which Next.js loads there (apps/web/config/fonts.ts). */
+@font-face {
+	font-family: "Spline Sans";
+	font-weight: 300 700;
+	src: url("../../web/config/fonts/spline-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "Anybody";
+	font-stretch: 50% 150%;
+	font-weight: 100 900;
+	src: url("../../web/config/fonts/anybody-latin.woff2") format("woff2");
+}
+
+:root {
+	--font-spline-sans: "Spline Sans";
+	--font-anybody: "Anybody";
+}
