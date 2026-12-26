@@ -80,8 +80,12 @@ export function getExperiment(slug: string) {
 }
 
 /** One version of a Hands-on Experiment, its Reference Trace validated. Throws if the Trace is broken. */
-export function getHandsOn(slug: string, { preview }: { preview: boolean }) {
-	const entry = handsOnRegistry.find((e) => e.slug === slug && e.preview === preview);
+export function getHandsOn(
+	slug: string,
+	{ preview }: { preview: boolean },
+	entries: HandsOnEntry[] = handsOnRegistry,
+) {
+	const entry = entries.find((e) => e.slug === slug && e.preview === preview);
 
 	if (!entry) {
 		return undefined;

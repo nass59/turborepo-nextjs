@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
 	experimentLink,
+	getHandsOn,
 	type HandsOnEntry,
 	listStepsExperiments,
 	publicExperiments,
@@ -39,6 +40,23 @@ describe("Hands-on Experiments on the site", () => {
 		const listed = publicExperiments(steps, [handsOn("instant", false), handsOn("draft", true)]);
 
 		expect(listed.map((e) => e.slug)).toEqual(["instant", ...steps.map((e) => e.slug)]);
+	});
+
+	it("opens the live version and the preview of one Experiment apart, and nothing for a missing one", () => {
+		const live = handsOn("instant", false);
+		const next = handsOn("instant", true);
+		const draft = handsOn("draft", true);
+		const entries = [next, live, draft];
+
+		expect(getHandsOn("instant", { preview: false }, entries)).toEqual(live);
+		expect(getHandsOn("instant", { preview: true }, entries)).toEqual(next);
+		expect(getHandsOn("draft", { preview: false }, entries)).toBeUndefined();
+	});
+
+	it("refuses a broken recording", () => {
+		const broken = { ...handsOn("instant", false), trace: { events: [{ type: "unknown", t: 0 }] } };
+
+		expect(() => getHandsOn("instant", { preview: false }, [broken])).toThrow(/vocabulary/);
 	});
 
 	it("has one page, at its own address", () => {
