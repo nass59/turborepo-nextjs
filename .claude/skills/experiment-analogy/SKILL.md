@@ -1,69 +1,39 @@
 ---
 name: experiment-analogy
-description: Choose the Analogy for a new Experiment (the everyday place and cast its Visualization is staged in) by mapping the concept, scoring 5 candidates from different worlds, and picking the one that is faithful, familiar, drawable, unique and fun. Use when drafting a new Experiment, before drawing its Visualization or writing its Steps, or when an Experiment's scene needs replacing.
+description: Decide whether a new Experiment needs an Analogy, and write it if it does - one short paragraph that maps the concept to an everyday place, following four rules (optional, small, predictive, honest). Use when drafting a new Experiment, before writing its "In plain words" part, or when an Experiment's Analogy confuses more than it helps.
 ---
 
 # Experiment analogy
 
-An **Analogy** (see `CONTEXT.md`) is the everyday place and cast a Visualization stages its concept in, where each part of the concept has a real-world counterpart. The Static Shell is a computer store; The 0.2 s build is a workshop. A good Analogy lets someone who knows nothing about the topic follow every Step, and makes each Experiment a new place to discover.
+An **Analogy** (see `CONTEXT.md`) is an everyday place and cast where each part of a concept has a real-world counterpart. In the Hands-on format it is one short paragraph in "In plain words". The visitor learns from the Demo; the Analogy only helps them keep the idea.
 
-Run the steps in order. Write each one down: steps 2, 3 and 5 go into the PR description.
+## The four rules
 
-## 1. Map the concept
+1. **Optional.** Use one only when it makes the idea quicker to grasp than the plain sentence does. No Analogy is a good result, and needs no apology.
+2. **Small.** One paragraph of at most about 60 words, under a title that names the place. No drawing, no characters who speak, and no trace of it in the Demo, the timeline or the code.
+3. **Predictive.** Someone who knows the place can guess what the software does, the surprising case included. If it only describes what they already saw, leave it out.
+4. **Honest.** Every part has a true counterpart, and the paragraph itself says where the comparison breaks.
 
-List the parts the Analogy must have. Take them from:
+## The model
 
-- every event type in the Experiment's vocabulary (what happens),
-- every Step (what the reader must see),
-- every actor and store: who asks, who makes, who waits, where things are kept,
-- every timing the readout shows: what is fast, what is slow, and why.
+From `experiments/score-first-check-later/depth/plain-words.tsx`:
 
-Each line is one part: `first token → ?`. The Analogy must fill every `?`.
+> **Picture a football scoreboard**
+>
+> The striker scores, and the board shows 1–0 at once. The referee then checks the replay, and can take the goal back. The goal is your like, the board is your screen, and the referee is the server. But a whole stadium sees the board, and only you see the guess.
 
-## 2. Generate 5 candidates from different worlds
+- **Predictive:** a goal can be taken back, so the reader expects the heart to go back when the server refuses.
+- **Honest:** the last sentence says where it breaks.
 
-Pick each from a different world: a trade, a shop or public place, a sport, nature, travel, home, school, a festival. Five shops are one idea five times.
+## How to choose
 
-For each candidate write:
+1. **Write the plain idea first,** in 2 or 3 sentences with no function name. If it is already clear to someone new, stop here: no Analogy.
+2. **List the parts** the Analogy must have: who asks, who decides, what is shown, what is kept, and the surprising case. Usually 3 to 5.
+3. **Try 3 places from different worlds,** such as a sport, a shop, travel or home. A 12-year-old should know each one. Match every part, the surprising case first: that is where most places fail.
+4. **Drop** any place where a part has no counterpart, or that suggests something false. A conveyor belt for a stream sent to one person suggests that everyone sees every item.
+5. **Compare what is left with the plain idea.** If none is quicker to grasp, use none.
+6. **Write the paragraph** with the `experiment-writing` skill: what happens in the place, what each part stands for, where it breaks.
 
-- **Place** and **cast**,
-- the full **mapping**: every part from step 1 → its counterpart,
-- the **moment**: the one beat a reader remembers (the clerk saying "one moment", the robot taking a box off the shelf).
+Avoid a place another Experiment already uses: search `experiments/*/experiment.ts` for `place:` and the `depth/` folders.
 
-## 3. Score every candidate
-
-Read the `analogy` field of every existing Experiment (`experiments/*/experiment.ts`) first.
-
-Score each criterion from 1 to 5:
-
-| Criterion | 5 means | A 1 looks like |
-|---|---|---|
-| **Faithful** | Every part has a counterpart, and nothing in the scene implies behaviour the real thing doesn't have | A conveyor belt for a stream sent to one person (a belt suggests everyone sees every item) |
-| **Familiar** | A 12-year-old has been there or seen it | A telegraph office |
-| **Drawable** | An isometric anatomy scene with characters and speech bubbles (ADR 0017): one room or yard, a few props, room for the speech bubbles | A whole city, or something mostly invisible like air |
-| **Unique** | No place, cast or core moment reused from an existing Experiment | Another shop with a customer at a counter |
-| **Fun** | A natural moment of surprise or wit the Steps can land on | A correct scene with nothing to smile at |
-
-`check` rejects a reused place, but the score must also catch a reused cast or moment.
-
-## 4. Say where it breaks
-
-Every Analogy breaks somewhere. Name where for the winner, in one sentence, and put that sentence in the Step text where the break matters, not in a footnote. A reader who finds the break alone stops trusting the scene; a reader told where it breaks learns the real behaviour.
-
-## 5. Pick and show the table
-
-Pick the highest total. On a tie, take the more faithful one. Put the scoring table in the PR description with all 5 candidates, the winner first, so the reviewer can swap:
-
-```md
-| Candidate | Faithful | Familiar | Drawable | Unique | Fun | Total | Moment |
-|---|---|---|---|---|---|---|---|
-| **Computer store** (winner) | 5 | 5 | 5 | 5 | 4 | 24 | The clerk: "One moment, I'll check." |
-```
-
-Below the table, give the winner's mapping and its break sentence.
-
-## 6. Draw and write it
-
-- Declare it in `experiment.ts` as `analogy: { place, cast, mapping }`, the mapping from step 2.
-- Draw it with the `experiment-visualization` skill, with The Static Shell's computer store as the model: one place, its cast, speech bubbles, one colour per kind of content, and a legend of swatches.
-- Write the Step text, speech bubbles and legend with the `experiment-writing` skill.
+Put the choice in the pull request: the paragraph and why it beats the plain idea, or "None", with the reason in one sentence.
