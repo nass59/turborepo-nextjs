@@ -24,7 +24,7 @@ export type RegistryEntry = {
 };
 
 /** CONTEXT.md: Hands-on format. What its page receives, and the page itself, from its package. */
-export type HandsOnEntry = Omit<HandsOnPageProps, "trace"> & {
+export type HandsOnEntry = Omit<HandsOnPageProps, "trace" | "finished"> & {
 	slug: string;
 	/** Not live yet: shown only at an unlisted address. */
 	preview: boolean;

@@ -1,14 +1,14 @@
-import { Card } from "@workspace/design-system/components/card";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import type { HandsOnPageProps } from "@workspace/trace";
+import { Challenge } from "./challenge/challenge";
 import { Comparison } from "./code/comparison";
 import { JumpLink } from "./jump-link";
 import { LikeLab } from "./like-lab";
 import { CHALLENGE, CODE, UNDER_THE_HOOD } from "./parts";
 import { likeEvents } from "./try-it/events";
 
-export default function Page({ experiment, trace, code, testedOn }: HandsOnPageProps) {
+export default function Page({ experiment, trace, code, testedOn, finished }: HandsOnPageProps) {
 	if (!trace || !testedOn.next) {
 		throw new Error("The timeline needs a Reference Trace: run `record`");
 	}
@@ -33,7 +33,7 @@ export default function Page({ experiment, trace, code, testedOn }: HandsOnPageP
 					<Comparison code={code} files={experiment.code} id={CODE} />
 				</LikeLab>
 				<div className="mx-auto w-full max-w-4xl">
-					<ComingPart id={CHALLENGE} title="The challenge" />
+					<Challenge finished={finished} id={CHALLENGE} />
 				</div>
 			</Stack>
 		</div>
@@ -58,19 +58,5 @@ function BeforeStarting({ next }: { next: string }) {
 				</Stack>
 			</nav>
 		</Stack>
-	);
-}
-
-/** The place of a part that isn't built yet, so that the link above already leads to it (#404). */
-function ComingPart({ id, title }: { id: string; title: string }) {
-	return (
-		<div className="scroll-mt-6" id={id}>
-			<Card>
-				<Stack gap={2}>
-					<Text size="heading">{title}</Text>
-					<Text tone="quiet">This part is still being built.</Text>
-				</Stack>
-			</Card>
-		</div>
 	);
 }

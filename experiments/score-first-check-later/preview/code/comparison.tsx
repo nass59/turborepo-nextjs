@@ -2,9 +2,9 @@ import { Card } from "@workspace/design-system/components/card";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import type { CodeComparison } from "@workspace/trace";
-import type { CSSProperties } from "react";
 import { Code } from "../inline-code";
 import { NAMES } from "../try-it/events";
+import { CodeLines } from "./code-lines";
 import { type ComparedLine, compare } from "./compare";
 
 type ComparisonProps = {
@@ -43,7 +43,7 @@ export function Comparison({ id, code, files }: ComparisonProps) {
 	);
 }
 
-/** One file, line by line. A long line wraps, so that a phone never scrolls sideways. */
+/** One file, line by line. */
 function File({ name, path, lines }: { name: string; path: string; lines: ComparedLine[] }) {
 	return (
 		<Card aria-label={`Code: ${name}`} runs="In your browser">
@@ -56,41 +56,8 @@ function File({ name, path, lines }: { name: string; path: string; lines: Compar
 						{path.split("/").pop()}
 					</Text>
 				</Stack>
-				<pre>
-					<code className="block rounded-none bg-transparent p-0 font-mono text-sm leading-normal">
-						{lines.map((line, i) => (
-							// The lines of a file never change place while the page is open.
-							<Line {...line} key={i} />
-						))}
-					</code>
-				</pre>
+				<CodeLines lines={lines} />
 			</Stack>
 		</Card>
-	);
-}
-
-function Line({ text, isNew }: ComparedLine) {
-	const Element = isNew ? "ins" : "span";
-	// Two spaces for a tab. What doesn't fit on a line goes on below, a little further right.
-	const indent = "  ".repeat(text.length - text.trimStart().length);
-
-	return (
-		<Element
-			className={
-				isNew
-					? "flex border-text border-l-4 bg-soft pr-2 text-text no-underline"
-					: "flex border-transparent border-l-4 pr-2 text-quiet"
-			}
-		>
-			<span className="w-6 shrink-0 select-none text-center">{isNew && "+"}</span>
-			{/* The line break gives an empty line its height, and stays when the code is copied. */}
-			<span
-				className="min-w-0 whitespace-pre-wrap wrap-anywhere pl-(--wrapped) -indent-(--wrapped)"
-				// React's type leaves out CSS variables, which it does set.
-				style={{ "--wrapped": `${indent.length + 2}ch` } as CSSProperties}
-			>
-				{`${indent}${text.trimStart()}\n`}
-			</span>
-		</Element>
 	);
 }

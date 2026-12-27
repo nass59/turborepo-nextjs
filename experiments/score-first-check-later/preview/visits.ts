@@ -95,6 +95,44 @@ async function guessAndWatch(page: Page, text: string) {
 	return answer(page).textContent();
 }
 
+/** The Challenge: its heart, what happened to it, and the change the visitor chooses. */
+const challenge = (page: Page) => page.locator("section").filter({ hasText: "Can you repair" });
+const repairHeart = (page: Page) => challenge(page).getByRole("button", { name: /: like/ });
+const change = (page: Page, text: string) => challenge(page).getByRole("radio", { name: text });
+
+/**
+ * Presses the heart of the Challenge, and reads what a visitor sees: whether it is liked while the server checks, and
+ * once the verdict shows.
+ */
+async function pressToRepair(page: Page, verdict: string) {
+	const isLiked = async () => (await repairHeart(page).getAttribute("aria-pressed")) === "true";
+
+	await repairHeart(page).click();
+	await challenge(page).getByText("The server is checking").waitFor();
+	const during = await isLiked();
+	await challenge(page).getByRole("status").filter({ hasText: verdict }).waitFor();
+
+	return { during, after: await isLiked() };
+}
+
+const REPAIR = "Keep the guess, and save the like after a yes";
+
+/** Each way to finish the page (CONTEXT.md: Finished). The site checks that it remembers it after each one. */
+export const finishes: Record<string, (page: Page) => Promise<void>> = {
+	"repairing the button": async (page) => {
+		await change(page, REPAIR).click();
+
+		await pressToRepair(page, "Repaired:");
+	},
+
+	"showing the solution": async (page) => {
+		await challenge(page).getByRole("button", { name: "Show the solution" }).click();
+
+		await challenge(page).getByRole("status").filter({ hasText: "The solution:" }).waitFor();
+		expect(await change(page, REPAIR).isChecked()).toBe(true);
+	},
+};
+
 export const visits: Record<string, (page: Page) => Promise<void>> = {
 	"shows one like at once and the other after the server's answer, with one request": async (
 		page,
@@ -280,7 +318,7 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 	"leads an expert straight to the code and the challenge": async (page) => {
 		const parts = {
 			Code: "The code of both hearts",
-			Challenge: "The challenge",
+			Challenge: "Can you repair this button?",
 		};
 
 		for (const [link, title] of Object.entries(parts)) {
@@ -371,5 +409,63 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		expect(Number(second) - Number(first)).toBeGreaterThanOrEqual(399);
 		expect(await liked(page)).toEqual([true, true]);
 		expect(sent.count).toBe(2);
+	},
+
+	"loses the like of the broken button, although the server said yes": async (page) => {
+		await slowDown(page);
+
+		const liked = await pressToRepair(page, "And the like is gone.");
+
+		expect(liked).toEqual({ during: true, after: false });
+	},
+
+	"changes what the broken button does with each change, and says why": async (page) => {
+		await slowDown(page);
+
+		for (const [text, verdict, expected] of [
+			["Keep the guess one second longer", "Not repaired:", { during: true, after: false }],
+			["Show the guess after the server’s yes", "Not repaired:", { during: false, after: false }],
+			["Save the like, and remove the guess", "Almost:", { during: false, after: true }],
+			[REPAIR, "Repaired:", { during: true, after: true }],
+		] as const) {
+			await change(page, text).click();
+
+			expect(await pressToRepair(page, verdict), text).toEqual(expected);
+		}
+	},
+
+	"forgets a press when the visitor chooses another change before the answer": async (page) => {
+		await slowDown(page);
+		await repairHeart(page).click();
+		await challenge(page).getByText("The server is checking").waitFor();
+
+		await change(page, "Save the like, and remove the guess").click();
+		await challenge(page).getByText("Press the heart.").waitFor();
+		const liked = await pressToRepair(page, "Almost:");
+
+		expect(liked).toEqual({ during: false, after: true });
+	},
+
+	"gives no verdict when the request fails, and lets the visitor press again": async (page) => {
+		await change(page, REPAIR).click();
+		const reconnect = await cutTheNetwork(page);
+
+		await repairHeart(page).click();
+		await challenge(page).getByText("The request failed").waitFor();
+		expect(await challenge(page).getByText("Repaired:").count()).toBe(0);
+
+		await reconnect();
+		expect(await pressToRepair(page, "Repaired:")).toEqual({ during: true, after: true });
+	},
+
+	"opens and closes the hint": async (page) => {
+		const button = challenge(page).getByRole("button", { name: "Hint" });
+		const hint = challenge(page).getByText("When the action ends, React drops the guess and");
+
+		await button.press("Enter");
+		await hint.waitFor();
+		await button.press("Enter");
+
+		await hint.waitFor({ state: "hidden" });
 	},
 };
