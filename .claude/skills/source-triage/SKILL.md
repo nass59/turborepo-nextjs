@@ -61,8 +61,8 @@ Read the Source page itself, not only the issue title. Then pick the first row t
 |---|---|
 | `wontfix` | Marketing, pricing, billing, partnerships, events, case studies or business value; nothing a visitor can change and see the effect of; or outside the Tags (nextjs, react, turborepo, vercel, ai, engineering). |
 | `needs-info` | The page doesn't load, or is too thin to say what changed. |
-| `ready-for-agent`, existing Experiment | It changes or deepens what an existing Experiment shows: name the Experiment and the Step or Source to add or change. |
-| `ready-for-agent`, new Experiment | It earns an Experiment by the rule above, has official docs to link from each Step, and no Experiment covers it. A real change that surprises nobody is `wontfix`. |
+| `ready-for-agent`, existing Experiment | It changes or deepens what an existing Experiment shows: name the Experiment and what to add or change in it: a part of its page, a Step if it has Steps, or a Source. |
+| `ready-for-agent`, new Experiment | It earns an Experiment by the rule above, has official docs behind each thing it explains, and no Experiment covers it. A real change that surprises nobody is `wontfix`. |
 | `ready-for-human` | Worth doing, but it needs a human: a paid service or account to set up, credentials, a design call, or a security release that needs a Retest. |
 
 A new Experiment has one main activity, chosen for the topic. Never add a second one for variety.

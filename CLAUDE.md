@@ -6,11 +6,13 @@ Follow `docs/agents/code-standards.md` for every change: robustness, readability
 
 ### Experiment skills
 
-When drafting or changing an Experiment, use the repo skills in this order:
+A new Experiment is one page in the Hands-on format (ADR 0019), with `experiments/score-first-check-later` as the model. `.claude/skills/experiment-draft` lists its parts and the order to build them. For each part, use:
 
-1. `.claude/skills/experiment-analogy`: choose the Analogy (the scene's place and cast) before drawing or writing.
-2. `.claude/skills/experiment-visualization`: draw the Visualization (a trimmed, pinned copy; Experiments import `@workspace/iso-kit`).
-3. `.claude/skills/experiment-writing`: write or edit any words (title, intro, Steps, notices, speech bubbles, legend). `pnpm check:experiments` enforces its limits.
+1. `.claude/skills/experiment-visualization`: build the timeline from the visitor's own Trace.
+2. `.claude/skills/experiment-analogy`: decide whether the page needs an Analogy, and write it as one short paragraph if it does.
+3. `.claude/skills/experiment-writing`: write or edit any words on the page. `pnpm check:experiments` enforces the limits it lists.
+
+The Steps format is only for existing Experiments: the visualization and writing skills keep its rules in their `references/`.
 
 ### UI work
 

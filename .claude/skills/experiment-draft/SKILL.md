@@ -1,6 +1,6 @@
 ---
 name: experiment-draft
-description: Draft one confirmed Source issue (`ready-for-agent`, title "New Source: …") as a commit ready for a pull request, either a new Experiment or the one change to an existing Experiment that the triage named, with every machine check passing. Use from the daily Experiment draft workflow, or when asked to draft the next Source.
+description: 'Draft one confirmed Source issue (`ready-for-agent`, title "New Source: …") as a commit ready for a pull request, either a new Experiment or the one change to an existing Experiment that the triage named, with every machine check passing. Use from the daily Experiment draft workflow, or when asked to draft the next Source.'
 disable-model-invocation: true
 ---
 
@@ -38,22 +38,49 @@ git switch -c draft/<n>-<slug>
 
 ## 4. Draft
 
-**Existing Experiment:** make only the change the brief names, following the skill for what it touches (`experiment-writing` for words, `experiment-visualization` for the scene). Leave versions and Tested On alone. If you edit a Demo file, even a comment, run `pnpm --filter @experiments/<slug> record` and re-shoot the thumbnails: `check` fails until you do.
+**Existing Experiment:** make only the change the brief names, in the format the Experiment already has, following the skill for what it touches (`experiment-writing` for words, `experiment-visualization` for the timeline or the scene). Leave versions and Tested On alone. If you edit a Demo file, even a comment, run `pnpm --filter @experiments/<slug> record` and re-shoot the thumbnails: `check` fails until you do.
 
-**New Experiment:** follow `CLAUDE.md`, "Experiment skills", in order: `experiment-analogy`, then `experiment-visualization`, then `experiment-writing`.
+**New Experiment:** one page in the Hands-on format (CONTEXT.md: Hands-on format; ADR 0019), where the visitor uses the Demo first and reads after. It never has Steps or an isometric scene.
 
-- Build it around the fun moment: the intro says what the feature lets you do, and the Steps lead to the moment the triage named. Prefer a Live Experiment, so the visitor makes it happen themselves.
-- If the Source gives no such moment, stop (step 6) rather than draft a dutiful tour of the change.
+The model is `experiments/score-first-check-later`. Read all of it first, then build yours in this order:
 
-- Copy the layout of the closest sibling in `experiments/`: `the-0-2-s-build` for a Recorded Experiment, `token-by-token` for a Live one that calls a model, `the-static-shell` for a Live one with a Demo page. The web app picks the new package up by itself (ADR 0015).
-- Fill in `shipped` (CONTEXT.md: Shipped): the release that first made the feature public and its date, read from the Source's release notes or post, never from memory. For a Source that is no release, the post's date alone. It is not `published`, the day the Experiment goes on the site.
-- Fill in `level` and `prerequisite` (CONTEXT.md: Level, Prerequisite) from the brief, as the maintainer confirmed them. Level is what a visitor needs to know first, not how hard the topic is. `prerequisite.text` starts with "Know", and `prerequisite.experiment` is the slug of an Experiment to play first, only when one teaches what this one builds on.
-- A fixed wait that plays an outside service (CONTEXT.md: Stand-in) ends its line with `// stands in for <the service>`, like `await wait(600); // stands in for an email service`. `check` fails a fixed wait without it.
-- If the triage named a surprising moment, you may add one `predict: { question, choices, answer, why }` (CONTEXT.md: Prediction) to the Step before it, following `experiment-writing`. Leave it out when nothing would surprise a newcomer.
-- A Demo line there only to record the Trace, like a `console.log` the record script reads, gets the comment `// only for this page`, so a visitor knows to leave it out of their app.
-- The Demo is real code that does what the Source describes. Produce the Reference Trace by running it: `pnpm --filter @experiments/<slug> record`. Never write or edit a Trace by hand.
+1. **The surprise.** Find the moment the triage named, and the one thing a visitor presses to make it happen themselves, within seconds of opening the page. No such moment, or a Demo that can't run from a page, such as a build: stop (step 6). Don't draft a dutiful tour of the change.
+2. **`experiment.ts`**, with `format: "hands-on"`.
+3. **Try it:** the Demo, in two versions the visitor can compare, and its controls.
+4. **The Trace** the page measures, then `record` and the timeline, with `experiment-visualization`.
+5. **The Prediction,** about the surprise, which the visitor then makes happen. Leave it out when nothing would surprise a newcomer.
+6. **The code,** before and after, read from the files that run.
+7. **Depth:** In plain words, Using it well and Under the hood, each with something to do. `experiment-analogy` says whether the first one needs an Analogy.
+8. **The Challenge:** the Demo broken by the mistake people really make. The visitor chooses a change and tests it. A hint and the solution are always there.
+9. **The words,** with `experiment-writing`, over the whole page.
+10. **`visits.ts`:** what a visitor does on each part, a hurried press and a failed request included, and in `finishes` each way to finish the Challenge.
+
+### The package
+
+- Copy the model's layout: one folder per part of the page, with the logic in small pure modules and their tests beside them. Leave out `formerSteps` and `formerTitle`, which are for a converted Experiment. The web app picks the new package up by itself (ADR 0015).
+- Copy the parts you need into your package and adapt them. Never import from another Experiment, and don't move shared code to `packages/`: list in the pull request what you copied unchanged, so the maintainer can decide.
+- Build the page with the design system's components, and give each `Card` its `runs` ("In your browser", "On the server"), which X-ray shows.
+- `page.tsx` renders `finished` once the Challenge is solved or its solution shown. The site itself adds the Sources, Bookmark and Discuss at the end, and the bar at the bottom.
+
+### `experiment.ts`
+
+- `shipped` (CONTEXT.md: Shipped): the release that first made the feature public and its date, read from the Source's release notes or post, never from memory. For a Source that is no release, the post's date alone. It is not `published`, the day the Experiment goes on the site.
+- `level` and `prerequisite` (CONTEXT.md: Level, Prerequisite) from the brief, as the maintainer confirmed them. Level is what a visitor needs to know first, not how hard the topic is. `prerequisite.text` starts with "Know", and `prerequisite.experiment` is the slug of an Experiment to play first, only when one teaches what this one builds on.
+- `code: { before, after }`: the two files that run in the Demo.
+
+### The Demo
+
+- It is real code that does what the Source describes, the same on the page and in `record`. A press calls the real thing, never a pretend answer in the browser.
+- A Server Action accepts only listed values, stores nothing and waits a short time, as in `try-it/save-like.ts`: anyone can call it. A Demo that calls a paid service needs the quota of ADR 0012, which no Hands-on page has yet: stop (step 6).
+- A fixed wait that plays an outside service (CONTEXT.md: Stand-in) is marked `// stands in for <the service>`, at the end of its line or right above it. `check` fails a fixed wait without it. The page says it too.
+- Its folder holds only the Demo, and `data-thumbnail` marks what the thumbnail shows. Put both in place before you record: any later change to that folder, even a comment, means recording again.
+
+### The recordings
+
+- Produce the Reference Trace by running the Demo: `pnpm --filter @experiments/<slug> record`. Record the surprising case too, in `fixtures/`, as the model does with `--refuse`: the tests read both. Never write or edit a Trace by hand.
+- Give `record.ts` a port that no other Experiment's uses.
 - If `record` needs credentials or a service that isn't available here, stop (step 6).
-- Once the site builds, shoot the scene at Step 1 for the homepage card and the shared link: `pnpm --filter web exec node scripts/thumbnails.ts <slug>`. Look at both PNGs; `check` fails without them.
+- Once the site builds, shoot the homepage card and the shared link: `pnpm --filter web exec node scripts/thumbnails.ts <slug>`. Look at both PNGs; `check` fails without them.
 
 ## 5. Pass every gate
 
@@ -73,7 +100,7 @@ pnpm check-dependencies
 
 Fix what fails and run the gates again, at most 3 rounds. Never weaken a check, skip a test or loosen a limit to pass.
 
-Then do the `experiment-writing` skill's read-aloud pass on the intro and every Step.
+Then use the page like a visitor, with the `verify` skill; if its browser can't start here, say so in the pull request. Last, do the `experiment-writing` skill's read-aloud pass on the whole page.
 
 ## 6. Stop when you can't finish
 
@@ -99,16 +126,19 @@ Write the pull request for the workflow in `/tmp/experiment-draft/pr.md`: the fi
 Closes #<n>
 
 ## What
-What the Experiment shows (or what changed), and the Source it comes from. Live or Recorded.
+What the visitor does and what surprises them (or what changed), and the Source it comes from.
 
 ## Analogy
-The scoring table, the winner's mapping and where it breaks (new Experiment only, from `experiment-analogy`).
+The paragraph and why it beats the plain idea, or "None" and why (new Experiment only, from `experiment-analogy`).
 
 ## Reference Trace
 How it was recorded, on which versions, and its key numbers.
 
+## Copied from another Experiment
+Each file taken unchanged, and where from (new Experiment only).
+
 ## Checks
-Every gate from step 5 that passed.
+Every gate from step 5 that passed, and the `verify` report.
 
 ## Review
 What to look at on the Vercel preview, and any call you were unsure of.
