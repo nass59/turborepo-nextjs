@@ -5,7 +5,8 @@ import { Card } from "@workspace/design-system/components/card";
 import { Stack } from "@workspace/design-system/components/stack";
 import { SwitchField } from "@workspace/design-system/components/switch-field";
 import { Text } from "@workspace/design-system/components/text";
-import { type ComponentProps, useRef, useState } from "react";
+import { type ReactNode, type Ref, useImperativeHandle, useRef, useState } from "react";
+import { ActionButton } from "../action-button";
 import { type Answer, NAMES, type Side } from "./events";
 import { LikeButton as GuessingButton } from "./guesses";
 import type { LikeButtonProps } from "./heart";
@@ -47,14 +48,33 @@ const TONES = {
 	failed: "refused",
 } as const;
 
+/** Time to reach the hearts and look at them before they change, in ms. */
+const BEFORE_PRESS = 900;
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+export type TryItHandle = {
+	/** Brings the hearts on the screen, makes the server refuse, and presses both. */
+	watchRefusal: () => void;
+};
+
+type TryItProps = {
+	recorder: Recorder;
+	ref?: Ref<TryItHandle>;
+	/** Shown beside "Press both hearts". */
+	children?: ReactNode;
+};
+
 /** The two like buttons, side by side, and the server they both ask. Each press goes to the recorder. */
-export function TryIt({ recorder }: { recorder: Recorder }) {
+export function TryIt({ recorder, ref, children }: TryItProps) {
 	const slower = useSlowTime();
 	const [refuse, setRefuse] = useState(false);
 	const [status, setStatus] = useState<Record<Side, Status>>({ waits: "ready", guesses: "ready" });
 	const waitsHeart = useRef<HTMLButtonElement>(null);
 	const guessesHeart = useRef<HTMLButtonElement>(null);
 	const bothButton = useRef<HTMLButtonElement>(null);
+	const hearts = useRef<HTMLDivElement>(null);
+	const nextPress = useRef<number>(undefined);
 	// The request both hearts await, while "Press both hearts" presses them.
 	const sharedRequest = useRef<Promise<Answer>>(null);
 
@@ -111,9 +131,23 @@ export function TryIt({ recorder }: { recorder: Recorder }) {
 		pressed?.click();
 	}
 
+	useImperativeHandle(ref, () => ({
+		watchRefusal() {
+			setRefuse(true);
+			hearts.current?.scrollIntoView({
+				block: "start",
+				behavior: matchMedia(REDUCED).matches ? "auto" : "smooth",
+			});
+
+			// Asked twice, it presses once. The button is pressed, not `pressBoth`: by then, it knows the server refuses.
+			window.clearTimeout(nextPress.current);
+			nextPress.current = window.setTimeout(() => bothButton.current?.click(), BEFORE_PRESS);
+		},
+	}));
+
 	return (
 		<Stack gap={6}>
-			<div className="grid grid-cols-2 gap-3 md:gap-6">
+			<div className="grid scroll-mt-6 grid-cols-2 gap-3 md:gap-6" ref={hearts}>
 				<Half {...half("waits")} ref={waitsHeart} />
 				<Half {...half("guesses")} ref={guessesHeart} />
 			</div>
@@ -125,6 +159,7 @@ export function TryIt({ recorder }: { recorder: Recorder }) {
 					failed={status.waits === "failed" || status.guesses === "failed"}
 					onRetry={pressAgain}
 				/>
+				{children}
 			</Stack>
 			<Server onRefuseChange={setRefuse} refuse={refuse} slower={slower} />
 		</Stack>
@@ -191,13 +226,3 @@ function Server({ slower, refuse, onRefuseChange }: ServerProps) {
 }
 
 const duration = (ms: number) => (ms < 1000 ? `${ms} ms` : `${ms / 1000} s`);
-
-function ActionButton(props: Omit<ComponentProps<"button">, "className" | "type">) {
-	return (
-		<button
-			{...props}
-			className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border-2 border-on-action bg-action px-6 font-semibold text-base text-on-action outline-none outline-focus transition duration-150 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid motion-safe:active:scale-98 aria-disabled:cursor-default aria-disabled:border-line aria-disabled:bg-soft aria-disabled:text-quiet"
-			type="button"
-		/>
-	);
-}

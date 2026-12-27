@@ -4,6 +4,7 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-27: a hydration error whose diff shows only your latest edit, old code on the browser's side (`+`), can come from `next dev`'s saved cache: a new browser gets the old bundle too, and saving the file again doesn't help. The same code ran without the error from an empty cache. Stop the dev server, delete `apps/web/.next/dev`, and start it again.
 - 2026-12-27: Playwright counts `aria-disabled` as disabled, so `click()` waits until the button works again, then presses it: a test of a hurried press passes or fails for the wrong reason. Use `click({ force: true })` there.
 - 2026-12-27: after a story imports a package for the first time, the Storybook tests can fail once with "Cannot read properties of null (reading 'useState')": Vite's cache predates the package, so it loads React twice. Run them again. An empty cache, as in CI, is not affected (5 runs out of 5).
 - 2026-12-26: `vp check --fix` follows symlinks: run in a trial folder that linked to this repo's `node_modules`, it reformatted thousands of installed files. Try a tool in a copy (`git archive HEAD`, then `pnpm install --offline`), name the files to check, and leave `--fix` out.

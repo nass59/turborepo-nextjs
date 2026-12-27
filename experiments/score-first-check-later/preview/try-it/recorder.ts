@@ -2,7 +2,9 @@ import { useState } from "react";
 import {
 	type Answer,
 	type AnswerEvent,
+	hasJustGoneBack,
 	isAnswer,
+	isRunning,
 	type LikeEvent,
 	type PressedEvent,
 	type Side,
@@ -51,7 +53,6 @@ export function createRecorder(
 		events.find((e): e is AnswerEvent => isAnswer(e) && e.data.sides.includes(side));
 	const has = (type: "guess-shown" | "settled", side: Side) =>
 		events.some((e) => e.type === type && e.data.side === side);
-	const running = () => events.some((e) => e.type === "pressed" && !has("settled", e.data.side));
 
 	function add(event: LikeEvent) {
 		events = [...events, event];
@@ -67,7 +68,7 @@ export function createRecorder(
 	return {
 		/** `liked`: what the heart shows before this press. */
 		pressed(side: Side, liked: boolean) {
-			if (!running() || pressOf(side)) {
+			if (!isRunning(events) || pressOf(side)) {
 				start = now();
 				events = [];
 				pauses = [];
@@ -118,10 +119,19 @@ export function createRecorder(
 	};
 }
 
-/** A recorder for the two like buttons, and the Trace of the last press, if there was one. */
+/** A recorder for the two like buttons, the Trace of the last press, if any, and how many guesses were refused. */
 export function useRecorder() {
 	const [events, setEvents] = useState<LikeEvent[]>();
-	const [recorder] = useState(() => createRecorder(setEvents));
+	const [refusals, setRefusals] = useState(0);
+	const [recorder] = useState(() =>
+		createRecorder((published) => {
+			setEvents(published);
 
-	return { recorder, events };
+			if (hasJustGoneBack(published)) {
+				setRefusals((count) => count + 1);
+			}
+		}),
+	);
+
+	return { recorder, events, refusals };
 }

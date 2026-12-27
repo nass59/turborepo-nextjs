@@ -31,6 +31,21 @@ export type LikeEvent = PressedEvent | AnswerEvent | ScreenEvent;
 export const isAnswer = (event: LikeEvent): event is AnswerEvent =>
 	ANSWERS.some((answer) => answer === event.type);
 
+/** Whether a heart that was pressed doesn't show the server's decision yet. O(n²) in events; a Trace has at most 8. */
+export const isRunning = (events: LikeEvent[]) =>
+	events.some(
+		({ type, data }) =>
+			type === "pressed" && !events.some((e) => e.type === "settled" && e.data.side === data.side),
+	);
+
+/** Whether the last event is the guess being taken back, because the server refused. */
+export function hasJustGoneBack(events: LikeEvent[]): boolean {
+	const last = events.at(-1);
+	const refused = events.some((e) => e.type === "refused" && e.data.sides.includes("guesses"));
+
+	return refused && last?.type === "settled" && last.data.side === "guesses";
+}
+
 const isSide = (value: unknown): value is Side => SIDES.some((side) => side === value);
 
 /** Reads a stored Trace, and throws on an event the timeline couldn't draw. */
