@@ -18,6 +18,7 @@ function record() {
 		later: (ms: number) => {
 			clock.now += ms;
 		},
+		events: () => events,
 		/** The last Trace published, as "type side@time". */
 		trace: () =>
 			events.map(({ type, t, data }) =>
@@ -167,6 +168,39 @@ describe("createRecorder", () => {
 			"confirmed waits@400",
 			"confirmed guesses@800",
 		]);
+	});
+
+	it("places such a press late by the answer's trip back, and no more", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.later(1000);
+		run.recorder.pressed("guesses", false);
+
+		// The server answers at 2000, and the browser hears it 50 ms later.
+		run.later(1050);
+		run.recorder.answered(["waits"], "confirmed", 5);
+
+		expect(run.trace()).toEqual(["pressed waits@0", "pressed guesses@450", "confirmed waits@450"]);
+	});
+
+	it.each([
+		[1, true],
+		[5, false],
+	])("after a heart it left out fails %i times slower, exact is %s", (slower, exact) => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.recorder.pressed("guesses", false);
+		run.recorder.answered(["waits"], "confirmed", 1);
+		run.recorder.shown("waits", LIKED);
+		run.recorder.pressed("waits", true);
+
+		run.later(700);
+		run.recorder.answered(["guesses"], "failed", slower);
+		run.later(400);
+		run.recorder.answered(["waits"], "confirmed", 1);
+
+		expect(run.trace()).toEqual(["pressed waits@0", "confirmed waits@1100"]);
+		expect(run.events().at(-1)?.data).toMatchObject({ exact });
 	});
 
 	it("starts a new Trace at the next press", () => {

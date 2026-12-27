@@ -17,8 +17,11 @@ type Timed<Type, Data> = { type: Type; t: number; data: Data };
 
 /** `liked`: what the heart showed before the press. */
 export type PressedEvent = Timed<"pressed", { side: Side; liked: boolean }>;
-/** One request can answer both hearts. `slower`: the Slow time it was sent with. */
-export type AnswerEvent = Timed<Answer, { sides: Side[]; slower: number }>;
+/**
+ * One request can answer both hearts. `slower`: the Slow time it was sent with. `exact`: whether the wait added by
+ * Slow time could be left out of `t`.
+ */
+export type AnswerEvent = Timed<Answer, { sides: Side[]; slower: number; exact: boolean }>;
 /** `guess-shown`: the heart changed before the answer. `settled`: it shows what the server decided. */
 export type ScreenEvent = Timed<"guess-shown" | "settled", { side: Side }>;
 
@@ -33,7 +36,7 @@ const isSide = (value: unknown): value is Side => SIDES.some((side) => side === 
 /** Reads a stored Trace, and throws on an event the timeline couldn't draw. */
 export function likeEvents(events: TraceEvent[]): LikeEvent[] {
 	return events.map(({ type, t, data }) => {
-		const { side, sides, liked, slower } = data;
+		const { side, sides, liked, slower, exact } = data;
 
 		if (type === "pressed" && isSide(side) && typeof liked === "boolean") {
 			return { type, t, data: { side, liked } };
@@ -45,8 +48,10 @@ export function likeEvents(events: TraceEvent[]): LikeEvent[] {
 
 		const answer = ANSWERS.find((listed) => listed === type);
 
-		if (answer && Array.isArray(sides) && sides.every(isSide) && typeof slower === "number") {
-			return { type: answer, t, data: { sides, slower } };
+		const timed = typeof slower === "number" && typeof exact === "boolean";
+
+		if (answer && Array.isArray(sides) && sides.every(isSide) && timed) {
+			return { type: answer, t, data: { sides, slower, exact } };
 		}
 
 		throw new Error(`Not an event of a like: ${JSON.stringify({ type, t, data })}`);

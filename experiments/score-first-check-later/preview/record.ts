@@ -17,7 +17,7 @@ const refuse = args.includes("--refuse");
 const file = args.find((arg) => !arg.startsWith("--"));
 const out = file ? resolve(file) : join(import.meta.dirname, "reference-trace.json");
 const app = join(import.meta.dirname, "recording");
-const port = 3217;
+const port = 3219;
 const url = `http://localhost:${port}/`;
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 

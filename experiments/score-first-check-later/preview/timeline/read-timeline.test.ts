@@ -49,6 +49,7 @@ describe.each(recordings)("readTimeline on $name", ({ events }) => {
 		expect(lanes.waits.words).toContain(ms(answer?.t ?? Number.NaN));
 		expect(lanes.guesses.words).toContain(ms(answer?.t ?? Number.NaN));
 		expect(lanes.guesses.words).toContain(ms(timeOf(events, "guess-shown")));
+		expect(lanes.guesses.words).toContain(ms(timeOf(events, "settled", "guesses")));
 	});
 
 	it("marks the axis from 0, inside the drawing", () => {
@@ -92,25 +93,36 @@ describe("readTimeline", () => {
 		const { answers, lanes } = readTimeline([
 			{ type: "pressed", t: 0, data: { side: "waits", liked: false } },
 			{ type: "pressed", t: 100, data: { side: "guesses", liked: false } },
-			{ type: "confirmed", t: 400, data: { sides: ["waits"], slower: 1 } },
-			{ type: "refused", t: 800, data: { sides: ["guesses"], slower: 1 } },
+			{ type: "confirmed", t: 400, data: { sides: ["waits"], slower: 1, exact: true } },
+			{ type: "refused", t: 800, data: { sides: ["guesses"], slower: 1, exact: true } },
 		]);
 
 		expect(answers.map((answer) => answer.label)).toEqual(["Answer 1: 400 ms", "Answer 2: 800 ms"]);
 		expect(lanes.guesses.words).toContain("Pressed at 100 ms.");
 	});
 
-	it.each([
-		[1, false],
-		[5, true],
-	])("after a failure %i times slower, says whether Slow time is left in", (slower, leftIn) => {
+	it("says a time is approximate when the press came during the wait Slow time added", () => {
+		const { lanes } = readTimeline([
+			{ type: "pressed", t: 0, data: { side: "waits", liked: false } },
+			{ type: "pressed", t: 450, data: { side: "guesses", liked: false } },
+			{ type: "guess-shown", t: 450, data: { side: "guesses" } },
+			{ type: "confirmed", t: 450, data: { sides: ["waits"], slower: 5, exact: true } },
+		]);
+
+		expect(lanes.guesses.words).toContain(
+			"Pressed at about 450 ms. The heart changed at about 450 ms.",
+		);
+		expect(lanes.waits.words).not.toContain("about");
+	});
+
+	it.each([true, false])("says whether Slow time is left in, when exact is %s", (exact) => {
 		const timeline = readTimeline([
 			{ type: "pressed", t: 0, data: { side: "waits", liked: false } },
-			{ type: "failed", t: 12, data: { sides: ["waits"], slower } },
+			{ type: "failed", t: 12, data: { sides: ["waits"], slower: 5, exact } },
 			{ type: "settled", t: 13, data: { side: "waits" } },
 		]);
 
-		expect(timeline.slowTimeLeftIn).toBe(leftIn);
+		expect(timeline.slowTimeLeftIn).toBe(!exact);
 		expect(timeline.lanes.waits.words).toBe(
 			"The request failed at 12 ms. The heart never changed.",
 		);
@@ -121,7 +133,7 @@ describe("likeEvents", () => {
 	it.each([
 		{ type: "goal-shown", t: 0, data: {} },
 		{ type: "pressed", t: 0, data: { side: "left", liked: false } },
-		{ type: "confirmed", t: 0, data: { sides: ["waits"] } },
+		{ type: "confirmed", t: 0, data: { sides: ["waits"], slower: 1 } },
 	])("throws on $type with $data", (event) => {
 		expect(() => likeEvents([event])).toThrow("Not an event of a like");
 	});

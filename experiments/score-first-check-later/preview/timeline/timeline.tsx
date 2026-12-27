@@ -77,7 +77,7 @@ export function Timeline({ events, recordedOn }: TimelineProps) {
 				</Stack>
 				<Text size="small" tone="quiet">
 					{timeline.slowTimeLeftIn
-						? "The request failed, so these times still include any wait added by Slow time."
+						? "A request failed, so these times still include any wait added by Slow time."
 						: "Times are shown at real speed: the wait added by Slow time is left out."}
 				</Text>
 			</Stack>

@@ -96,10 +96,24 @@ function answerWords({ type, t }: AnswerEvent): string {
 	return words[type];
 }
 
-/** The lane in words, with every time of the drawing. */
-function wordsOf({ pressed, guessShown, answer, settled }: Times): string {
-	const late = pressed >= 1 ? [`Pressed at ${ms(pressed)}.`] : [];
-	const guess = guessShown === undefined ? [] : [`The heart changed at ${ms(guessShown)}.`];
+/** What the page showed once it knew the answer. */
+function resultWords(confirmed: boolean, guessed: boolean, settled: number): string {
+	if (confirmed) {
+		return guessed
+			? `The page showed it as saved at ${ms(settled)}.`
+			: `Only then did the heart change, at ${ms(settled)}.`;
+	}
+
+	return guessed ? `The heart went back at ${ms(settled)}.` : "The heart never changed.";
+}
+
+/** The lane in words, with every time of the drawing. `slowed`: Slow time added a wait to this Trace. */
+function wordsOf({ pressed, guessShown, answer, settled }: Times, slowed: boolean): string {
+	const isLate = pressed >= 1;
+	// Pressed while the other heart waited: the recorder can't place it exactly in a wait that Slow time stretched.
+	const at = isLate && slowed ? "at about" : "at";
+	const late = isLate ? [`Pressed ${at} ${ms(pressed)}.`] : [];
+	const guess = guessShown === undefined ? [] : [`The heart changed ${at} ${ms(guessShown)}.`];
 
 	if (!answer) {
 		const waiting = guess.length > 0 ? "The server is still checking." : "Nothing has changed yet.";
@@ -109,12 +123,8 @@ function wordsOf({ pressed, guessShown, answer, settled }: Times): string {
 
 	const parts = [...late, ...guess, answerWords(answer)];
 
-	if (answer.type === "confirmed" && guess.length === 0 && settled !== undefined) {
-		parts.push(`Only then did the heart change, at ${ms(settled)}.`);
-	} else if (answer.type !== "confirmed" && guess.length === 0) {
-		parts.push("The heart never changed.");
-	} else if (answer.type !== "confirmed" && settled !== undefined) {
-		parts.push(`The heart went back at ${ms(settled)}.`);
+	if (settled !== undefined) {
+		parts.push(resultWords(answer.type === "confirmed", guess.length > 0, settled));
 	}
 
 	return parts.join(" ");
@@ -152,11 +162,13 @@ export function readTimeline(events: LikeEvent[]): Timeline {
 	// Room after the last event for its result. While the server is silent, the axis already has its usual length.
 	const end = Math.max(SERVER_WAIT, ...events.map((e) => e.t)) * 1.6;
 
+	const slowed = answers.some((e) => e.data.slower > 1);
+
 	const lane = (side: Side): Lane => {
 		const times = timesOf(events, side);
 
 		return times
-			? { bars: barsOf(side, times, end), words: wordsOf(times) }
+			? { bars: barsOf(side, times, end), words: wordsOf(times, slowed) }
 			: { bars: [], words: "Not pressed this time." };
 	};
 
@@ -167,6 +179,6 @@ export function readTimeline(events: LikeEvent[]): Timeline {
 			label: answerLabel(answer, i, answers.length),
 		})),
 		ticks: ticksOf(end),
-		slowTimeLeftIn: answers.some((e) => e.type === "failed" && e.data.slower > 1),
+		slowTimeLeftIn: answers.some((e) => !e.data.exact),
 	};
 }

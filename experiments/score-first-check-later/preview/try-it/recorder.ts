@@ -9,7 +9,10 @@ import {
 } from "./events";
 import { SERVER_WAIT } from "./server-wait";
 
-/** A stretch of the Trace that Slow time added, in ms since its first press. */
+/**
+ * A stretch of the Trace that Slow time added, in ms since its first press. The browser only knows when the answer
+ * arrived, so the stretch ends there: a heart pressed meanwhile is placed late by the answer's trip back, at most.
+ */
 type Pause = { from: number; to: number };
 
 /** What a heart shows, each time React changes the page. */
@@ -39,6 +42,8 @@ export function createRecorder(
 	// Measured times: Slow time is left out only when publishing, once the answer says how long the pause was.
 	let events: LikeEvent[] = [];
 	let pauses: Pause[] = [];
+	// Every request waits for the one before it, even one whose heart isn't in this Trace.
+	let exact = true;
 
 	const pressOf = (side: Side) =>
 		events.find((e): e is PressedEvent => e.type === "pressed" && e.data.side === side);
@@ -66,6 +71,7 @@ export function createRecorder(
 				start = now();
 				events = [];
 				pauses = [];
+				exact = true;
 			}
 
 			add({ type: "pressed", t: now() - start, data: { side, liked } });
@@ -75,7 +81,9 @@ export function createRecorder(
 			const t = now() - start;
 
 			// A request that failed may never have reached the server, so nothing says how long Slow time held it.
-			if (answer !== "failed") {
+			if (answer === "failed") {
+				exact = exact && slower === 1;
+			} else {
 				pauses = [...pauses, { from: Math.max(0, t - SERVER_WAIT * (slower - 1)), to: t }];
 			}
 
@@ -83,7 +91,7 @@ export function createRecorder(
 			const drawn = sides.filter(pressOf);
 
 			if (drawn.length > 0) {
-				add({ type: answer, t, data: { sides: drawn, slower } });
+				add({ type: answer, t, data: { sides: drawn, slower, exact } });
 			}
 		},
 
