@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page } from "playwright";
 import { expect } from "vite-plus/test";
 
@@ -42,6 +44,13 @@ async function cutTheNetwork(page: Page) {
 	return () => page.unroute("**/*");
 }
 
+/** Runs in the browser: whether the whole element is on the screen. */
+function isOnScreen(element: Element) {
+	const { top, bottom } = element.getBoundingClientRect();
+
+	return top >= 0 && bottom <= window.innerHeight;
+}
+
 /** The timeline's card. */
 const timeline = (page: Page) =>
 	page.locator("section").filter({ hasText: "What happened, and when" });
@@ -51,6 +60,26 @@ const watch = (page: Page) => page.getByRole("button", { name: "Make it refuse, 
 
 /** The answer to the Prediction, where a screen reader hears it. */
 const answer = (page: Page) => note(page, "The heart changed at once, then went back");
+
+/** The lines of a file that runs on the page, without their indentation. */
+const linesOf = (file: string) =>
+	readFileSync(join(import.meta.dirname, "try-it", file), "utf8")
+		.trimEnd()
+		.split("\n")
+		.map((line) => line.trim());
+
+/** The card that shows the code of one heart. */
+const codeOf = (page: Page, name: string) => page.getByRole("region", { name: `Code: ${name}` });
+
+/** The lines of code in a card, or only the marked ones, without their indentation and their mark. */
+async function shownLines(page: Page, name: string, only = "ins, pre code > span") {
+	const lines = await codeOf(page, name)
+		.locator(only)
+		.locator("> span:last-child")
+		.allTextContents();
+
+	return lines.map((line) => line.trim());
+}
 
 /** Makes a guess, watches the server refuse, and gives the answer the page shows. */
 async function guessAndWatch(page: Page, text: string) {
@@ -169,11 +198,7 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		await watch(page).click();
 		await note(page, "Nothing has changed yet").waitFor();
 		const during = await answer(page).count();
-		const heartsShow = await heart(page, GUESSES).evaluate((button) => {
-			const { top, bottom } = button.getBoundingClientRect();
-
-			return top >= 0 && bottom <= window.innerHeight;
-		});
+		const heartsShow = await heart(page, GUESSES).evaluate(isOnScreen);
 		await answer(page).waitFor();
 
 		expect([before, during]).toEqual([0, 0]);
@@ -234,5 +259,32 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 
 		expect(changed).toBe(0);
 		expect(await answer(page).textContent()).toContain("You guessed right.");
+	},
+
+	"shows the code of the two files that run, and marks only the lines the first one lacks": async (
+		page,
+	) => {
+		const marked = await shownLines(page, GUESSES, "ins");
+
+		expect(await shownLines(page, WAITS)).toEqual(linesOf("waits.tsx"));
+		expect(await shownLines(page, GUESSES)).toEqual(linesOf("guesses.tsx"));
+		expect(await shownLines(page, WAITS, "ins")).toEqual([]);
+		expect(marked).toContainEqual(expect.stringContaining("useOptimistic(liked)"));
+		expect(marked.filter((line) => linesOf("waits.tsx").includes(line))).toEqual([]);
+	},
+
+	"leads an expert straight to the code, under the hood and the challenge": async (page) => {
+		const parts = {
+			Code: "The code of both hearts",
+			"Under the hood": "Under the hood",
+			Challenge: "The challenge",
+		};
+
+		for (const [link, title] of Object.entries(parts)) {
+			await page.getByRole("link", { name: link }).press("Enter");
+			const heading = page.getByRole("heading", { name: title });
+
+			await expect.poll(() => heading.evaluate(isOnScreen)).toBe(true);
+		}
 	},
 };
