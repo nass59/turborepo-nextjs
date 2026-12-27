@@ -19,6 +19,11 @@ const experiment: HandsOnExperiment = {
 			title: "Server Actions in Next.js",
 			url: "https://nextjs.org/docs/app/guides/server-actions",
 		},
+		{ title: "useActionState", url: "https://react.dev/reference/react/useActionState" },
+		{
+			title: "Async actions can finish out of order",
+			url: "https://react.dev/reference/react/useTransition#my-state-updates-in-transitions-are-out-of-order",
+		},
 	],
 	vocabulary: {
 		pressed: "You pressed the heart",
@@ -26,6 +31,7 @@ const experiment: HandsOnExperiment = {
 		confirmed: "The server said yes",
 		refused: "The server said no",
 		failed: "The request failed",
+		ignored: "You pressed again, and the heart did nothing",
 		settled: "The heart showed what the server decided",
 	},
 	code: { before: "try-it/waits.tsx", after: "try-it/guesses.tsx" },

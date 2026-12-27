@@ -12,6 +12,8 @@ export type LikeButtonProps = {
 	waiting: boolean;
 	/** Called just before the press. Not from `save`: in a transition, React would hold the update back. */
 	onStart: (liked: boolean) => void;
+	/** Called instead of `onStart` when the heart ignores a press. */
+	onIgnored: () => void;
 	/** Called each time React has changed the heart on the page, just before the browser paints it. */
 	onShown: (heart: Shown) => void;
 	ref: Ref<HTMLButtonElement>;
@@ -19,13 +21,24 @@ export type LikeButtonProps = {
 
 type HeartProps = Omit<LikeButtonProps, "save"> & { liked: boolean; onPress: () => void };
 
-export function Heart({ name, waiting, onStart, onShown, ref, liked, onPress }: HeartProps) {
+export function Heart({
+	name,
+	waiting,
+	onStart,
+	onIgnored,
+	onShown,
+	ref,
+	liked,
+	onPress,
+}: HeartProps) {
 	const likes = LIKES + (liked ? 1 : 0);
 
 	useLayoutEffect(() => onShown({ liked, waiting }));
 
 	function press() {
 		if (waiting) {
+			onIgnored();
+
 			return;
 		}
 

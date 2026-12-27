@@ -24,14 +24,16 @@ export type PressedEvent = Timed<"pressed", { side: Side; liked: boolean }>;
 export type AnswerEvent = Timed<Answer, { sides: Side[]; slower: number; exact: boolean }>;
 /** `guess-shown`: the heart changed before the answer. `settled`: it shows what the server decided. */
 export type ScreenEvent = Timed<"guess-shown" | "settled", { side: Side }>;
+/** The heart was pressed again while it waited, and did nothing. Written once, however many times it was pressed. */
+export type IgnoredEvent = Timed<"ignored", { side: Side }>;
 
 /** One event of a press. `t` is in ms since the first press of the Trace, at real speed. */
-export type LikeEvent = PressedEvent | AnswerEvent | ScreenEvent;
+export type LikeEvent = PressedEvent | AnswerEvent | ScreenEvent | IgnoredEvent;
 
 export const isAnswer = (event: LikeEvent): event is AnswerEvent =>
 	ANSWERS.some((answer) => answer === event.type);
 
-/** Whether a heart that was pressed doesn't show the server's decision yet. O(n²) in events; a Trace has at most 8. */
+/** Whether a heart that was pressed doesn't show the server's decision yet. O(n²) in events; a Trace has at most 10. */
 export const isRunning = (events: LikeEvent[]) =>
 	events.some(
 		({ type, data }) =>
@@ -49,7 +51,7 @@ export function likeEvents(events: TraceEvent[]): LikeEvent[] {
 			return { type, t, data: { side, liked } };
 		}
 
-		if ((type === "guess-shown" || type === "settled") && isSide(side)) {
+		if ((type === "guess-shown" || type === "settled" || type === "ignored") && isSide(side)) {
 			return { type, t, data: { side } };
 		}
 

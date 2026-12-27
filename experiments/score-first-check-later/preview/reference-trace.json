@@ -2,7 +2,7 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
-	"demoHash": "d5695d1460eb4a93",
+	"demoHash": "e92fbd7238e74482",
 	"events": [
 		{
 			"type": "pressed",
@@ -29,7 +29,7 @@
 		},
 		{
 			"type": "confirmed",
-			"t": 406.7,
+			"t": 409.5,
 			"data": {
 				"sides": ["waits", "guesses"],
 				"slower": 1,
@@ -38,14 +38,14 @@
 		},
 		{
 			"type": "settled",
-			"t": 407.3,
+			"t": 411.9,
 			"data": {
 				"side": "waits"
 			}
 		},
 		{
 			"type": "settled",
-			"t": 407.3,
+			"t": 411.9,
 			"data": {
 				"side": "guesses"
 			}

@@ -1,45 +1,80 @@
 "use client";
 
 import { Stack } from "@workspace/design-system/components/stack";
-import { useRef } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import { Depth } from "./depth/depth";
+import { differenceIn } from "./depth/read-press";
 import { JumpLink } from "./jump-link";
+import { DEPTH, PREDICTION } from "./parts";
 import { Prediction, usePrediction } from "./prediction/prediction";
 import { Timeline } from "./timeline/timeline";
 import { isRunning, type LikeEvent } from "./try-it/events";
 import { useRecorder } from "./try-it/recorder";
 import { TryIt, type TryItHandle } from "./try-it/try-it";
 
-const PREDICTION = "prediction";
-
-/** The Reference Trace, and the Next.js version it was recorded on. */
-type Recorded = { events: LikeEvent[]; on: string };
+type LikeLabProps = {
+	/** The Reference Trace, and the Next.js version it was recorded on. */
+	recorded: { events: LikeEvent[]; on: string };
+	/** What each type of event means, in plain words. */
+	vocabulary: Record<string, string>;
+	/** What the page shows between the Prediction and Depth. */
+	children: ReactNode;
+};
 
 /**
- * The two like buttons, their timeline and the Prediction, which all follow the same presses. The timeline shows the
- * Reference Trace until the visitor's first press.
+ * The two like buttons and every part that follows their presses: the timeline, the Prediction and Depth. The timeline
+ * shows the Reference Trace until the visitor's first press.
  */
-export function LikeLab({ recorded }: { recorded: Recorded }) {
+export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 	const { recorder, events, refusals } = useRecorder();
 	const prediction = usePrediction(refusals);
+	// Whether the last press the page made for the visitor was asked from Depth.
+	const [comparing, setComparing] = useState(false);
 	const tryIt = useRef<TryItHandle>(null);
+	const waiting = isRunning(events ?? []);
+	const difference = events && differenceIn(events);
+
+	function watchRefusal() {
+		setComparing(false);
+		tryIt.current?.watch({ refuse: true });
+	}
+
+	function compare() {
+		setComparing(true);
+		tryIt.current?.watch({ refuse: false });
+	}
 
 	return (
 		<Stack gap={8}>
-			<TryIt recorder={recorder} ref={tryIt}>
-				{/* The hearts and the answer don't fit on one screen. */}
-				{prediction.answered && <JumpLink to={PREDICTION}>Read the answer</JumpLink>}
-			</TryIt>
-			{events ? (
-				<Timeline events={events} />
-			) : (
-				<Timeline events={recorded.events} recordedOn={recorded.on} />
-			)}
-			<Prediction
-				{...prediction}
-				id={PREDICTION}
-				onWatch={() => tryIt.current?.watchRefusal()}
-				waiting={isRunning(events ?? [])}
-			/>
+			<div className="mx-auto w-full max-w-4xl">
+				<Stack gap={8}>
+					<TryIt recorder={recorder} ref={tryIt}>
+						{/* The hearts and the text that sent the visitor here don't fit on one screen. */}
+						{comparing && difference && <JumpLink to={DEPTH}>Read the difference</JumpLink>}
+						{!comparing && prediction.answered && (
+							<JumpLink to={PREDICTION}>Read the answer</JumpLink>
+						)}
+					</TryIt>
+					{events ? (
+						<Timeline events={events} />
+					) : (
+						<Timeline events={recorded.events} recordedOn={recorded.on} />
+					)}
+					<Prediction {...prediction} id={PREDICTION} onWatch={watchRefusal} waiting={waiting} />
+				</Stack>
+			</div>
+			{children}
+			<div className="mx-auto w-full max-w-4xl scroll-mt-6" id={DEPTH}>
+				<Depth
+					difference={difference}
+					events={events}
+					onCompare={compare}
+					onPressQuickly={(first, second) => tryIt.current?.pressQuickly(first, second)}
+					recorded={recorded.events}
+					vocabulary={vocabulary}
+					waiting={waiting}
+				/>
+			</div>
 		</Stack>
 	);
 }

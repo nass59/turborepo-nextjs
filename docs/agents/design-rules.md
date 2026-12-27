@@ -43,6 +43,7 @@ Before writing markup, look in `packages/design-system/src/components`:
 | `Stack` | The same space between things, in a column or a `row` |
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ChoiceGroup`, `ChoiceButton` | A question with a few answers, one of which can be chosen |
+| `Tabs` | Two or three views of one thing, one shown at a time |
 | `SwitchField` | A setting that is on or off, with its label |
 | `WithBottomBar`, `Find` | Already around every Hands-on page: Slow time, X-ray and the list of questions. A Stand-in waits `useSlowTime()` times longer |
 

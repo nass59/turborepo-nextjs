@@ -239,6 +239,43 @@ describe("createRecorder", () => {
 	});
 });
 
+describe("createRecorder, on a press the heart ignores", () => {
+	it("records a fast double press as one press, and writes the ignored one once", () => {
+		const run = record();
+		run.recorder.pressed("guesses", false);
+		run.recorder.shown("guesses", { liked: true, waiting: true });
+
+		run.later(100);
+		run.recorder.ignored("guesses");
+		run.later(100);
+		run.recorder.ignored("guesses");
+		run.later(200);
+		run.recorder.answered(["guesses"], "confirmed", 1);
+		run.recorder.shown("guesses", LIKED);
+
+		expect(run.trace()).toEqual([
+			"pressed guesses@0",
+			"guess-shown guesses@0",
+			"ignored guesses@100",
+			"confirmed guesses@400",
+			"settled guesses@400",
+		]);
+	});
+
+	it("leaves out a press made before the heart has a Trace, or after it", () => {
+		const run = record();
+		run.recorder.ignored("waits");
+		pressBoth(run);
+		run.recorder.answered(["waits", "guesses"], "confirmed", 1);
+		run.recorder.shown("waits", LIKED);
+		run.recorder.shown("guesses", LIKED);
+
+		run.recorder.ignored("waits");
+
+		expect(run.trace().filter((event) => event.startsWith("ignored"))).toEqual([]);
+	});
+});
+
 describe("createRecorder, counting refusals", () => {
 	/** Answers both hearts, then shows them as the server left them. */
 	function answerBoth(run: ReturnType<typeof record>, answer: "confirmed" | "refused" | "failed") {

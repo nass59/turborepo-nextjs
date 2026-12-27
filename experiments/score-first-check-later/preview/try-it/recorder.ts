@@ -2,10 +2,12 @@ import { useState } from "react";
 import {
 	type Answer,
 	type AnswerEvent,
+	type IgnoredEvent,
 	isAnswer,
 	isRunning,
 	type LikeEvent,
 	type PressedEvent,
+	type ScreenEvent,
 	type Side,
 } from "./events";
 import { SERVER_WAIT } from "./server-wait";
@@ -15,6 +17,9 @@ import { SERVER_WAIT } from "./server-wait";
  * arrived, so the stretch ends there: a heart pressed meanwhile is placed late by the answer's trip back, at most.
  */
 type Pause = { from: number; to: number };
+
+/** An event a heart can have only once in a Trace. */
+type OnceEvent = ScreenEvent | IgnoredEvent;
 
 /** What a heart shows, each time React changes the page. */
 export type Shown = { liked: boolean; waiting: boolean };
@@ -54,7 +59,7 @@ export function createRecorder(
 		events.find((e): e is PressedEvent => e.type === "pressed" && e.data.side === side);
 	const answerTo = (side: Side) =>
 		events.find((e): e is AnswerEvent => isAnswer(e) && e.data.sides.includes(side));
-	const has = (type: "guess-shown" | "settled", side: Side) =>
+	const has = (type: OnceEvent["type"], side: Side) =>
 		events.some((e) => e.type === type && e.data.side === side);
 
 	function add(event: LikeEvent) {
@@ -62,7 +67,7 @@ export function createRecorder(
 		publish(events.map((e) => ({ ...e, t: atRealSpeed(e.t, pauses) })));
 	}
 
-	function addOnce(type: "guess-shown" | "settled", side: Side) {
+	function addOnce(type: OnceEvent["type"], side: Side) {
 		if (!has(type, side)) {
 			add({ type, t: now() - start, data: { side } });
 		}
@@ -83,6 +88,14 @@ export function createRecorder(
 			}
 
 			add({ type: "pressed", t: now() - start, data: { side, liked } });
+		},
+
+		/** A press on a heart that still waits for the server. */
+		ignored(side: Side) {
+			// The heart also ignores a press just before the page presses it: that one is part of no Trace.
+			if (pressOf(side) && !has("settled", side)) {
+				addOnce("ignored", side);
+			}
 		},
 
 		answered(sides: Side[], answer: Answer, slower: number) {

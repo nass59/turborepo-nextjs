@@ -5,11 +5,8 @@ import type { HandsOnPageProps } from "@workspace/trace";
 import { Comparison } from "./code/comparison";
 import { JumpLink } from "./jump-link";
 import { LikeLab } from "./like-lab";
+import { CHALLENGE, CODE, UNDER_THE_HOOD } from "./parts";
 import { likeEvents } from "./try-it/events";
-
-const CODE = "code";
-const UNDER_THE_HOOD = "under-the-hood";
-const CHALLENGE = "challenge";
 
 export default function Page({ experiment, trace, code, testedOn }: HandsOnPageProps) {
 	if (!trace || !testedOn.next) {
@@ -20,24 +17,23 @@ export default function Page({ experiment, trace, code, testedOn }: HandsOnPageP
 		<div className="mx-auto w-full max-w-7xl px-4 py-6 md:py-8">
 			<Stack gap={8}>
 				<div className="mx-auto w-full max-w-4xl">
-					<Stack gap={8}>
-						<Stack gap={4}>
-							<Text size="small" tone="quiet">
-								{experiment.topic}
-							</Text>
-							<Text size="title">{experiment.title}</Text>
-							<Text size="lead">{experiment.intro}</Text>
-							<BeforeStarting next={testedOn.next} />
-						</Stack>
-						<LikeLab recorded={{ events: likeEvents(trace.events), on: testedOn.next }} />
+					<Stack gap={4}>
+						<Text size="small" tone="quiet">
+							{experiment.topic}
+						</Text>
+						<Text size="title">{experiment.title}</Text>
+						<Text size="lead">{experiment.intro}</Text>
+						<BeforeStarting next={testedOn.next} />
 					</Stack>
 				</div>
-				<Comparison code={code} files={experiment.code} id={CODE} />
+				<LikeLab
+					recorded={{ events: likeEvents(trace.events), on: testedOn.next }}
+					vocabulary={experiment.vocabulary}
+				>
+					<Comparison code={code} files={experiment.code} id={CODE} />
+				</LikeLab>
 				<div className="mx-auto w-full max-w-4xl">
-					<Stack gap={8}>
-						<ComingPart id={UNDER_THE_HOOD} title="Under the hood" />
-						<ComingPart id={CHALLENGE} title="The challenge" />
-					</Stack>
+					<ComingPart id={CHALLENGE} title="The challenge" />
 				</div>
 			</Stack>
 		</div>
@@ -65,7 +61,7 @@ function BeforeStarting({ next }: { next: string }) {
 	);
 }
 
-/** The place of a part that isn't built yet, so that the links above already lead to it (#403, #404). */
+/** The place of a part that isn't built yet, so that the link above already leads to it (#404). */
 function ComingPart({ id, title }: { id: string; title: string }) {
 	return (
 		<div className="scroll-mt-6" id={id}>
