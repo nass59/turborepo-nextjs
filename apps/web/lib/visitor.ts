@@ -32,7 +32,7 @@ export function parseVisitor(raw: string | null): Visitor {
 	}
 }
 
-/** Keeps the highest Step reached: going back to Step 1 never loses progress. */
+/** Keeps the highest Step reached: going back to Step 1 never loses progress. A Hands-on page reaches `finishedAt` at once. */
 export const reachStep = (visitor: Visitor, slug: string, n: number): Visitor =>
 	n <= (visitor.progress[slug] ?? 0)
 		? visitor

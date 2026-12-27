@@ -17,12 +17,13 @@ import { siteConfig } from "@/config/site";
 import { handsOnRegistry } from "@/generated/experiments";
 import {
 	demoPath,
+	experimentLink,
 	experimentPath,
 	listExperimentLinks,
 	listStepsExperiments,
 } from "@/lib/experiments";
 import { pagesOf } from "@/lib/navigation";
-import { KEY } from "@/lib/visitor";
+import { isFinished, KEY, parseVisitor } from "@/lib/visitor";
 import { isLocalNoise, startServer } from "./server";
 
 // ADR 0016: one generic browser check, built from the registry. Adding an Experiment needs no edit here.
@@ -176,25 +177,27 @@ describe.concurrent.each(listStepsExperiments())("$slug", ({ slug, experiment, l
 
 type Visits = Record<string, (page: Page) => Promise<void>>;
 
-/** What a visitor does on a Hands-on page, from the `visits.ts` of its package. A page may have none yet. */
+/** What a visitor does on a Hands-on page, and each way to finish it, from the `visits.ts` of its package. A page may have none yet. */
 async function visitsOf({ slug, preview }: { slug: string; preview: boolean }) {
 	const dir = join(import.meta.dirname, "../../../experiments", slug, preview ? "preview" : "");
 	const file = join(dir, "visits.ts");
 
 	if (!existsSync(file)) {
-		return [];
+		return { visits: [], finishes: [] };
 	}
 
-	const { visits }: { visits: Visits } = await import(pathToFileURL(file).href);
+	const { visits, finishes = {} }: { visits: Visits; finishes?: Visits } = await import(
+		pathToFileURL(file).href
+	);
 
-	return Object.entries(visits);
+	return { visits: Object.entries(visits), finishes: Object.entries(finishes) };
 }
 
 const handsOnPages = await Promise.all(
-	handsOnRegistry.map(async (entry) => ({ ...entry, visits: await visitsOf(entry) })),
+	handsOnRegistry.map(async (entry) => ({ ...entry, ...(await visitsOf(entry)) })),
 );
 
-describe.concurrent.each(handsOnPages)("$slug, Hands-on", ({ visits, ...entry }) => {
+describe.concurrent.each(handsOnPages)("$slug, Hands-on", ({ visits, finishes, ...entry }) => {
 	const { slug, preview, experiment } = entry;
 	const path = preview ? `/preview/${slug}` : experimentPath(entry);
 	const name = `${slug}-hands-on${preview ? "-preview" : ""}`;
@@ -237,6 +240,21 @@ describe.concurrent.each(handsOnPages)("$slug, Hands-on", ({ visits, ...entry })
 
 		// A visit may cut the network: the browser logs that by itself.
 		expect(errors.filter((error) => !error.includes("net::ERR_FAILED"))).toEqual([]);
+	});
+
+	it.for(finishes)("is Finished after %s, and not before", async ([title, finish], { expect }) => {
+		const { page, errors } = await open(`${name}-${title.replaceAll(/\W+/g, "-")}`);
+		const link = experimentLink(entry);
+		const finished = async () =>
+			isFinished(parseVisitor(await page.evaluate((key) => localStorage.getItem(key), KEY)), link);
+		await goto(page, path);
+		const before = await finished();
+
+		await finish(page);
+
+		await expect.poll(finished).toBe(true);
+		expect(before).toBe(false);
+		expect(errors).toEqual([]);
 	});
 
 	it("keeps its tools on the screen of a phone, and off the end of its content", async () => {

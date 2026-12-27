@@ -1,11 +1,13 @@
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { HandsOnTools } from "@/components/hands-on-tools";
-import { type getHandsOn, listExperimentLinks } from "@/lib/experiments";
+import { RecordFinished } from "@/components/record-finished";
+import { experimentLink, type getHandsOn, listExperimentLinks } from "@/lib/experiments";
 
 /** Draws the page a Hands-on Experiment's package exports, live or in preview, with the way back and the tools. */
 export function HandsOnPage({ entry }: { entry: NonNullable<ReturnType<typeof getHandsOn>> }) {
-	const { Page, experiment, trace, code, testedOn } = entry;
+	const { Page, slug, experiment, trace, code, testedOn } = entry;
+	const { finishedAt } = experimentLink(entry);
 	const questions = listExperimentLinks().map(({ path, title, topic, formerTitle, tags }) => ({
 		path,
 		title,
@@ -22,7 +24,13 @@ export function HandsOnPage({ entry }: { entry: NonNullable<ReturnType<typeof ge
 				<ArrowLeftIcon aria-hidden className="size-4" />
 				All questions
 			</Link>
-			<Page code={code} experiment={experiment} testedOn={testedOn} trace={trace} />
+			<Page
+				code={code}
+				experiment={experiment}
+				finished={<RecordFinished finishedAt={finishedAt} slug={slug} />}
+				testedOn={testedOn}
+				trace={trace}
+			/>
 		</HandsOnTools>
 	);
 }

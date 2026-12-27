@@ -18,6 +18,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "^24.0.15",
+		"@types/react": "~19.2.18",
 		"@workspace/typescript-config": "workspace:*",
 		"typescript": "^7.0.2",
 		"vite-plus": "^1.8.0"

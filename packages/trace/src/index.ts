@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { z } from "zod";
 import type { Experiment } from "./steps.ts";
 
@@ -101,6 +102,8 @@ export type HandsOnPageProps = {
 	/** The text of the two files, read from the ones that run. */
 	code: CodeComparison;
 	testedOn: Record<string, string>;
+	/** Render it once the visitor has solved the Challenge or seen its solution: the site then records it as Finished. */
+	finished: ReactNode;
 };
 
 /** Parse a Trace and check every event type belongs to the vocabulary. Throws on failure. */
