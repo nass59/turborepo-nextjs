@@ -197,6 +197,18 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		expect(await answer(page).textContent()).toMatch(/^The heart changed at once/);
 	},
 
+	"presses both hearts as promised, even if the visitor presses one just before": async (page) => {
+		await slowDown(page);
+		await guess(page, "It changes, then goes back").click();
+
+		await watch(page).click();
+		// Forced: Playwright would wait until the page stops scrolling.
+		await heart(page, WAITS).click({ force: true });
+		await answer(page).waitFor({ timeout: 8000 });
+
+		expect(await answer(page).textContent()).toContain("You guessed right.");
+	},
+
 	"keeps the answer back when the request fails, then gives it when tried again": async (page) => {
 		const reconnect = await cutTheNetwork(page);
 		await guess(page, "It changes, then goes back").click();

@@ -6,6 +6,7 @@ import { Stack } from "@workspace/design-system/components/stack";
 import { SwitchField } from "@workspace/design-system/components/switch-field";
 import { Text } from "@workspace/design-system/components/text";
 import { type ReactNode, type Ref, useImperativeHandle, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ActionButton } from "../action-button";
 import { type Answer, NAMES, type Side } from "./events";
 import { LikeButton as GuessingButton } from "./guesses";
@@ -69,6 +70,8 @@ type TryItProps = {
 export function TryIt({ recorder, ref, children }: TryItProps) {
 	const slower = useSlowTime();
 	const [refuse, setRefuse] = useState(false);
+	// "Press both hearts" is about to be pressed for the visitor: until then, nothing else can be.
+	const [pressingSoon, setPressingSoon] = useState(false);
 	const [status, setStatus] = useState<Record<Side, Status>>({ waits: "ready", guesses: "ready" });
 	const waitsHeart = useRef<HTMLButtonElement>(null);
 	const guessesHeart = useRef<HTMLButtonElement>(null);
@@ -79,7 +82,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 	const sharedRequest = useRef<Promise<Answer>>(null);
 
 	const report = (side: Side, now: Status) => setStatus((all) => ({ ...all, [side]: now }));
-	const anyWaiting = status.waits === "waiting" || status.guesses === "waiting";
+	const busy = pressingSoon || status.waits === "waiting" || status.guesses === "waiting";
 
 	/** One request, for one heart or for both. */
 	async function ask(sides: Side[]): Promise<Answer> {
@@ -96,6 +99,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 	const half = (side: Side) => ({
 		side,
 		status: status[side],
+		waiting: pressingSoon || status[side] === "waiting",
 		onStart: (liked: boolean) => {
 			recorder.pressed(side, liked);
 			report(side, "waiting");
@@ -110,7 +114,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 	});
 
 	function pressBoth() {
-		if (anyWaiting) {
+		if (busy) {
 			return;
 		}
 
@@ -134,6 +138,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 	useImperativeHandle(ref, () => ({
 		watchRefusal() {
 			setRefuse(true);
+			setPressingSoon(true);
 			hearts.current?.scrollIntoView({
 				block: "start",
 				behavior: matchMedia(REDUCED).matches ? "auto" : "smooth",
@@ -141,7 +146,11 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 
 			// Asked twice, it presses once. The button is pressed, not `pressBoth`: by then, it knows the server refuses.
 			window.clearTimeout(nextPress.current);
-			nextPress.current = window.setTimeout(() => bothButton.current?.click(), BEFORE_PRESS);
+			nextPress.current = window.setTimeout(() => {
+				// At once: the hearts must work again before they are pressed.
+				flushSync(() => setPressingSoon(false));
+				bothButton.current?.click();
+			}, BEFORE_PRESS);
 		},
 	}));
 
@@ -152,7 +161,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 				<Half {...half("guesses")} ref={guessesHeart} />
 			</div>
 			<Stack row>
-				<ActionButton aria-disabled={anyWaiting} onClick={pressBoth} ref={bothButton}>
+				<ActionButton aria-disabled={busy} onClick={pressBoth} ref={bothButton}>
 					Press both hearts
 				</ActionButton>
 				<Failure
@@ -166,7 +175,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 	);
 }
 
-type HalfProps = Omit<LikeButtonProps, "name" | "waiting"> & { side: Side; status: Status };
+type HalfProps = Omit<LikeButtonProps, "name"> & { side: Side; status: Status };
 
 /** One like button in its card, with a line that says what the server is doing. */
 function Half({ side, status, ...button }: HalfProps) {
@@ -179,7 +188,7 @@ function Half({ side, status, ...button }: HalfProps) {
 				<Text as="h2" size="heading">
 					{name}
 				</Text>
-				<LikeButton {...button} name={name} waiting={status === "waiting"} />
+				<LikeButton {...button} name={name} />
 				{/* Room for the longest note, so that the page never moves under the pointer. */}
 				<div className="min-h-18 md:min-h-12" role="status">
 					<span className="sr-only">{name}: </span>

@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
 	type Answer,
 	type AnswerEvent,
-	hasJustGoneBack,
 	isAnswer,
 	isRunning,
 	type LikeEvent,
@@ -35,9 +34,11 @@ function atRealSpeed(t: number, pauses: Pause[]): number {
 /**
  * Turns presses into a Trace, and publishes it after each event. A press made while the other heart still waits
  * joins the same Trace: Next.js sends one Server Action at a time, and the shared axis shows the second one queue.
+ * `onRefusal`: the server refused, and the heart that shows a guess first has gone back.
  */
 export function createRecorder(
 	publish: (events: LikeEvent[]) => void,
+	onRefusal: () => void,
 	now = () => performance.now(),
 ) {
 	let start = 0;
@@ -46,6 +47,8 @@ export function createRecorder(
 	let pauses: Pause[] = [];
 	// Every request waits for the one before it, even one whose heart isn't in this Trace.
 	let exact = true;
+	// The guess the server hasn't settled yet. Apart from the events: a new Trace can start before it is.
+	let guess: { likedBefore: boolean; refused: boolean } | undefined;
 
 	const pressOf = (side: Side) =>
 		events.find((e): e is PressedEvent => e.type === "pressed" && e.data.side === side);
@@ -75,11 +78,19 @@ export function createRecorder(
 				exact = true;
 			}
 
+			if (side === "guesses") {
+				guess = { likedBefore: liked, refused: false };
+			}
+
 			add({ type: "pressed", t: now() - start, data: { side, liked } });
 		},
 
 		answered(sides: Side[], answer: Answer, slower: number) {
 			const t = now() - start;
+
+			if (guess && sides.includes("guesses")) {
+				guess.refused = answer === "refused";
+			}
 
 			// A request that failed may never have reached the server, so nothing says how long Slow time held it.
 			if (answer === "failed") {
@@ -98,6 +109,11 @@ export function createRecorder(
 
 		/** Call it each time the page changes: it keeps only the changes that mean something. */
 		shown(side: Side, { liked, waiting }: Shown) {
+			if (side === "guesses" && guess?.refused && !waiting && liked === guess.likedBefore) {
+				guess = undefined;
+				onRefusal();
+			}
+
 			const press = pressOf(side);
 			const answer = answerTo(side);
 
@@ -124,13 +140,7 @@ export function useRecorder() {
 	const [events, setEvents] = useState<LikeEvent[]>();
 	const [refusals, setRefusals] = useState(0);
 	const [recorder] = useState(() =>
-		createRecorder((published) => {
-			setEvents(published);
-
-			if (hasJustGoneBack(published)) {
-				setRefusals((count) => count + 1);
-			}
-		}),
+		createRecorder(setEvents, () => setRefusals((count) => count + 1)),
 	);
 
 	return { recorder, events, refusals };
