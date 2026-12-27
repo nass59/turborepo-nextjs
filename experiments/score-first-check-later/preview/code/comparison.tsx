@@ -2,7 +2,8 @@ import { Card } from "@workspace/design-system/components/card";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import type { CodeComparison } from "@workspace/trace";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
+import { Code } from "../inline-code";
 import { NAMES } from "../try-it/events";
 import { type ComparedLine, compare } from "./compare";
 
@@ -40,10 +41,6 @@ export function Comparison({ id, code, files }: ComparisonProps) {
 			</Stack>
 		</div>
 	);
-}
-
-function Code({ children }: { children: ReactNode }) {
-	return <code className="rounded-control bg-soft px-1 font-mono text-sm">{children}</code>;
 }
 
 /** One file, line by line. A long line wraps, so that a phone never scrolls sideways. */

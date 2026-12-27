@@ -52,11 +52,16 @@ const TONES = {
 /** Time to reach the hearts and look at them before they change, in ms. */
 const BEFORE_PRESS = 900;
 
+/** Between two quick presses, in ms: a fast double press, well before the server answers. */
+const BETWEEN_PRESSES = 100;
+
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 export type TryItHandle = {
-	/** Brings the hearts on the screen, makes the server refuse, and presses both. */
-	watchRefusal: () => void;
+	/** Brings the hearts on the screen, sets whether the server refuses, and presses both. */
+	watch: (options: { refuse: boolean }) => void;
+	/** Presses one heart, then quickly the same one or the other, where they are. Does nothing while a heart waits. */
+	pressQuickly: (first: Side, second: Side) => void;
 };
 
 type TryItProps = {
@@ -104,6 +109,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 			recorder.pressed(side, liked);
 			report(side, "waiting");
 		},
+		onIgnored: () => recorder.ignored(side),
 		onShown: (heart: Shown) => recorder.shown(side, heart),
 		save: async () => {
 			const answer = await (sharedRequest.current ?? ask([side]));
@@ -136,21 +142,32 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 	}
 
 	useImperativeHandle(ref, () => ({
-		watchRefusal() {
-			setRefuse(true);
+		watch({ refuse: refuses }) {
+			setRefuse(refuses);
 			setPressingSoon(true);
 			hearts.current?.scrollIntoView({
 				block: "start",
 				behavior: matchMedia(REDUCED).matches ? "auto" : "smooth",
 			});
 
-			// Asked twice, it presses once. The button is pressed, not `pressBoth`: by then, it knows the server refuses.
+			// Asked twice, it presses once. The button is pressed, not `pressBoth`: by then, it knows what the server will say.
 			window.clearTimeout(nextPress.current);
 			nextPress.current = window.setTimeout(() => {
 				// At once: the hearts must work again before they are pressed.
 				flushSync(() => setPressingSoon(false));
 				bothButton.current?.click();
 			}, BEFORE_PRESS);
+		},
+
+		pressQuickly(first, second) {
+			if (busy) {
+				return;
+			}
+
+			const buttons = { waits: waitsHeart, guesses: guessesHeart };
+
+			buttons[first].current?.click();
+			window.setTimeout(() => buttons[second].current?.click(), BETWEEN_PRESSES);
 		},
 	}));
 

@@ -61,6 +61,10 @@ const watch = (page: Page) => page.getByRole("button", { name: "Make it refuse, 
 /** The answer to the Prediction, where a screen reader hears it. */
 const answer = (page: Page) => note(page, "The heart changed at once, then went back");
 
+/** One Depth: the tab that opens it, and what it shows. */
+const tab = (page: Page, name: string) => page.getByRole("tab", { name });
+const panel = (page: Page, name: string) => page.getByRole("tabpanel", { name });
+
 /** The lines of a file that runs on the page, without their indentation. */
 const linesOf = (file: string) =>
 	readFileSync(join(import.meta.dirname, "try-it", file), "utf8")
@@ -273,10 +277,9 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		expect(marked.filter((line) => linesOf("waits.tsx").includes(line))).toEqual([]);
 	},
 
-	"leads an expert straight to the code, under the hood and the challenge": async (page) => {
+	"leads an expert straight to the code and the challenge": async (page) => {
 		const parts = {
 			Code: "The code of both hearts",
-			"Under the hood": "Under the hood",
 			Challenge: "The challenge",
 		};
 
@@ -286,5 +289,87 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 
 			await expect.poll(() => heading.evaluate(isOnScreen)).toBe(true);
 		}
+	},
+
+	"opens Under the hood from its link, also after the visitor chose another Depth": async (
+		page,
+	) => {
+		const link = page.getByRole("link", { name: "Under the hood" });
+		await link.press("Enter");
+		await panel(page, "Under the hood").waitFor();
+		await expect.poll(() => tab(page, "Under the hood").evaluate(isOnScreen)).toBe(true);
+
+		await tab(page, "Using it well").click();
+		await panel(page, "Using it well").waitFor();
+		await link.press("Enter");
+
+		await panel(page, "Under the hood").waitFor();
+	},
+
+	"presses both hearts from the plain words, and says how soon each one changed": async (page) => {
+		await page.getByRole("switch", { name: "The server refuses" }).click();
+		await page.getByRole("button", { name: "Press both, and compare" }).click();
+
+		await page.getByRole("link", { name: "Read the difference" }).click();
+		const words = await panel(page, "In plain words").getByRole("status").textContent();
+
+		expect(words).toMatch(/“Shows a guess first” changed after [\d.]+ ms/);
+		expect(await liked(page)).toEqual([true, true]);
+	},
+
+	"says why for each of the four cases, and keeps the choices and the hearts": async (page) => {
+		await both(page).click();
+		await note(page, `${WAITS}: Saved`).waitFor();
+		await tab(page, "Using it well").click();
+		const cases = panel(page, "Using it well");
+
+		for (const [question, choice, verdict] of [
+			["A visitor likes a post", "Show a guess", "Good choice."],
+			["A customer pays for an order", "Show a guess", "Risky."],
+			["Someone renames a file of their own", "Wait for the server", "It works, but"],
+			["A traveller books the last seat", "Wait for the server", "Good choice."],
+		] as const) {
+			await cases
+				.getByRole("radiogroup", { name: question })
+				.getByRole("radio", { name: choice })
+				.click();
+			await cases.getByRole("status").filter({ hasText: verdict }).last().waitFor();
+		}
+
+		await cases.getByText("To sum up:").waitFor();
+		await tab(page, "In plain words").click();
+		await tab(page, "Using it well").click();
+
+		expect(await cases.getByRole("radio", { checked: true }).count()).toBe(4);
+		expect(await liked(page)).toEqual([true, true]);
+	},
+
+	"sends one request for a fast double press on the same heart": async (page) => {
+		const sent = countRequests(page);
+		await tab(page, "Under the hood").click();
+		const hood = panel(page, "Under the hood");
+		await hood.getByRole("heading", { name: "The events of a recorded press" }).waitFor();
+
+		await hood.getByRole("button", { name: "The same heart twice" }).click();
+		await hood.getByText("Your other press sent nothing").waitFor();
+
+		expect(await hood.getByText('ignored {"side":"guesses"}').count()).toBe(1);
+		expect(await liked(page)).toEqual([false, true]);
+		expect(sent.count).toBe(1);
+	},
+
+	"sends the second heart's request only once the first one has ended": async (page) => {
+		const sent = countRequests(page);
+		await tab(page, "Under the hood").click();
+		const hood = panel(page, "Under the hood");
+
+		await hood.getByRole("button", { name: "One heart, then the other" }).click();
+		const words = await hood.getByRole("status").filter({ hasText: "Two requests" }).textContent();
+		const [, first, second] = /ended at (\d+) ms, the second at (\d+) ms/.exec(words ?? "") ?? [];
+
+		// The server waits 400 ms for each. Sent together, both would end at about the same time.
+		expect(Number(second) - Number(first)).toBeGreaterThanOrEqual(399);
+		expect(await liked(page)).toEqual([true, true]);
+		expect(sent.count).toBe(2);
 	},
 };
