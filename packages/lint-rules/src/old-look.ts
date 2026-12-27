@@ -30,7 +30,7 @@ export const FREE_VALUES: { files: string; reason: string }[] = [
 ];
 
 /** How many files {@link OLD_LOOK} holds. Lower it with each file that leaves; never raise it. */
-const OLD_LOOK_COUNT = 40;
+const OLD_LOOK_COUNT = 38;
 
 /**
  * Files written for the old look. The list only gets shorter: a file leaves it when it is converted or deleted.
@@ -67,8 +67,6 @@ export const OLD_LOOK = [
 	"experiments/read-your-own-writes/visualization.tsx",
 	"experiments/same-answer-less-cpu/route-compare.tsx",
 	"experiments/same-answer-less-cpu/visualization.tsx",
-	"experiments/score-first-check-later/swimlane.tsx",
-	"experiments/score-first-check-later/visualization.tsx",
 	"experiments/the-0-2-s-build/task-table.tsx",
 	"experiments/the-0-2-s-build/visualization.tsx",
 	"experiments/the-static-shell/swimlane.tsx",

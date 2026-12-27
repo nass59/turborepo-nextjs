@@ -4,5 +4,5 @@
 		"allowImportingTsExtensions": true
 	},
 	"include": ["**/*.ts", "**/*.tsx"],
-	"exclude": ["node_modules", "demo"]
+	"exclude": ["node_modules"]
 }

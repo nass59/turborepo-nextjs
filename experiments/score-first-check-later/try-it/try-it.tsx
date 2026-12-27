@@ -173,7 +173,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 
 	return (
 		<Stack gap={6}>
-			<div className="grid scroll-mt-6 grid-cols-2 gap-3 md:gap-6" ref={hearts}>
+			<div className="grid scroll-mt-6 grid-cols-2 gap-3 md:gap-6" data-thumbnail ref={hearts}>
 				<Half {...half("waits")} ref={waitsHeart} />
 				<Half {...half("guesses")} ref={guessesHeart} />
 			</div>

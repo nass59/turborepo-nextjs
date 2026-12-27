@@ -1,20 +1,23 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
-import { parseTrace, resolveSteps, type Trace, type TraceEvent } from "@workspace/trace";
+import { join, resolve } from "node:path";
+import { parseTrace, type TraceEvent } from "@workspace/trace";
 import { demoHash, testedOn } from "@workspace/trace/check";
 import { chromiumArgs } from "@workspace/trace/chromium";
 import { chromium, type Page } from "playwright";
-import { type BoardState, shotEvents } from "./board.ts";
 import experiment from "./experiment.ts";
+import { likeEvents } from "./try-it/events.ts";
 
-// Builds the Demo, serves it with `next start`, and opens it in headless Chromium. Two shots are
-// timed in the page itself: one the server accepts, then one it rejects as offside.
-// Usage: node record.ts [output file], defaults to reference-trace.json.
-const out = process.argv[2] ?? "reference-trace.json";
-const demo = join(import.meta.dirname, "demo");
-const port = 3214;
+// Serves the two like buttons of the site in a small Next.js app, presses both hearts in headless Chromium, and
+// writes the Trace the page measured itself.
+// Usage: node record.ts [output file] [--refuse], defaults to reference-trace.json.
+const args = process.argv.slice(2);
+const refuse = args.includes("--refuse");
+const file = args.find((arg) => !arg.startsWith("--"));
+const out = file ? resolve(file) : join(import.meta.dirname, "reference-trace.json");
+const app = join(import.meta.dirname, "recording");
+const port = 3219;
 const url = `http://localhost:${port}/`;
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
@@ -40,98 +43,46 @@ async function waitForServer(server: ChildProcess) {
 	throw new Error("next start did not answer");
 }
 
-/**
- * Runs in the browser: submits the form, then notes the time of each change to the scoreboard,
- * as the DOM changes, until `done` holds. Times are in ms from `start`.
- */
-function shoot(page: Page, start: number, offside: boolean) {
-	return page.evaluate(
-		({ start, offside }) =>
-			new Promise<BoardState[]>((resolve, reject) => {
-				const score = document.querySelector<HTMLOutputElement>("#score");
-				const call = document.querySelector("#call");
-				const form = document.querySelector("form");
-				const box = document.querySelector<HTMLInputElement>('input[name="offside"]');
+/** Opens the page, presses both hearts, and reads the Trace once both show what the server decided. */
+async function press(page: Page): Promise<TraceEvent[]> {
+	await page.goto(url, { waitUntil: "networkidle" });
 
-				if (!score || !call || !form || !box) {
-					reject(new Error("the Demo has no #score, #call, form or offside box"));
+	if (refuse) {
+		await page.getByRole("switch", { name: "The server refuses" }).click();
+	}
 
-					return;
-				}
-
-				const read = () => ({
-					t: Math.round((performance.now() - start) * 10) / 10,
-					score: score.textContent ?? "",
-					pending: score.dataset.pending === "true",
-					call: call.textContent ?? "",
-				});
-				const seen = [read()];
-				const before = seen[0]?.call;
-				const observer = new MutationObserver(() => {
-					const now = read();
-					const last = seen.at(-1);
-
-					if (now.score === last?.score && now.pending === last.pending && now.call === last.call) {
-						return;
-					}
-
-					seen.push(now);
-
-					// Settled: the server's call is on the page and nothing is pending.
-					if (!now.pending && now.call !== before) {
-						observer.disconnect();
-						resolve(seen);
-					}
-				});
-				observer.observe(form, {
-					subtree: true,
-					childList: true,
-					characterData: true,
-					attributes: true,
-				});
-				box.checked = offside;
-				seen[0] = read();
-				form.requestSubmit();
-				setTimeout(() => reject(new Error("the shot did not settle within 5 s")), 5000);
-			}),
-		{ start, offside },
+	await page.getByRole("button", { name: "Press both hearts" }).click();
+	await page.waitForFunction(
+		() => document.querySelector("#trace")?.textContent?.match(/"settled"/g)?.length === 2,
+		undefined,
+		{ timeout: 5000 },
 	);
+
+	return JSON.parse((await page.locator("#trace").textContent()) ?? "");
 }
 
-/** Two shots in a row: a good one, then an offside one. */
-async function match(page: Page): Promise<TraceEvent[]> {
-	await page.goto(url);
-	await page.waitForSelector("#score");
-	const start = await page.evaluate(() => performance.now());
-	const goal = await shoot(page, start, false);
-	const offside = await shoot(page, start, true);
-
-	return shotEvents(goal, offside);
-}
-
-execFileSync(process.execPath, [next, "build"], { cwd: demo, stdio: "inherit" });
+execFileSync(process.execPath, [next, "build"], { cwd: app, stdio: "inherit" });
 // The browser starts first: if it can't, no server is left holding the port.
 const browser = await chromium.launch({ args: chromiumArgs });
 const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
-	cwd: demo,
+	cwd: app,
 	stdio: "ignore",
 });
 
 try {
 	await waitForServer(server);
 	const page = await browser.newPage();
-	await match(page); // warm-up: the first shots pay one-off startup costs
-	const events = await match(page);
-	// Fails loudly on an event or a Step the Trace can't serve, before anything is written.
-	const trace: Trace = parseTrace(
+	await press(page); // warm-up: the first press pays one-off startup costs
+	const trace = parseTrace(
 		{
 			testedOn: testedOn(import.meta.dirname),
 			demoHash: demoHash(import.meta.dirname, experiment),
-			events,
+			events: await press(page),
 		},
 		experiment.vocabulary,
 	);
-	resolveSteps(experiment.steps, trace, experiment.vocabulary);
+	// Fails loudly on an event the timeline can't draw, before anything is written.
+	likeEvents(trace.events);
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, trace.events.map((e) => `${e.type} ${e.t}ms`).join(", "));
 } finally {

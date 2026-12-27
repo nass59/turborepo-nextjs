@@ -14,3 +14,7 @@ export const siteConfig = {
 		privacy: "/privacy",
 	},
 };
+
+/** The GitHub Discussions about an Experiment, found by its title. */
+export const discussUrl = (title: string) =>
+	`${siteConfig.links.discussions}?discussions_q=${encodeURIComponent(`"${title}"`)}`;
