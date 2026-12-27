@@ -15,7 +15,7 @@ Named by what they are for, never by how they look. Each has one value for light
 | `focus` | The keyboard focus ring |
 | `waiting`, `confirmed`, `refused` | The server hasn't answered, said yes, said no |
 
-A colour never says something alone: add a word or a shape. Waiting is drawn with hatching.
+A colour never says something alone: add a word or a shape. Waiting is drawn with hatching: the `hatched` class.
 
 The values are in `packages/design-system/src/styles/purpose.css`. A test checks that every text colour is readable on every background.
 
