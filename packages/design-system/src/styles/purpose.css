@@ -81,3 +81,14 @@
 	/* Goes a little past its end, then settles: for something the visitor just caused. */
 	--ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
 }
+
+/* For an animation that explains something: Slow time, in the bottom bar, sets --slow to 1, 5 or 20. */
+@utility duration-explain {
+	--tw-duration: calc(700ms * var(--slow, 1));
+	transition-duration: calc(700ms * var(--slow, 1));
+}
+
+/* What the keyboard reaches scrolls clear of the bottom bar, which floats over the page until its end. */
+:root:has([data-bottom-bar]) {
+	scroll-padding-bottom: 6rem;
+}

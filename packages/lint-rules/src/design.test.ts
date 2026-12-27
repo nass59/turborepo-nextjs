@@ -33,7 +33,7 @@ tester.run("closed-scale", plugin.rules["closed-scale"], {
 		// Sizes are free: a drawing or a column has the width it needs.
 		classes("w-72 size-11 h-5"),
 		classes("text-sm text-base/6 text-surface rounded-panel rounded-t-control rounded-full"),
-		classes("duration-150 ease-spring"),
+		classes("duration-150 duration-explain ease-spring"),
 		// `shadcn/no-arbitrary-values` reports these.
 		classes("p-[13px] m-(--gap)"),
 		'const step = "Step 5: the text-to-speech part";',
@@ -45,6 +45,8 @@ tester.run("closed-scale", plugin.rules["closed-scale"], {
 		{ code: classes("text-xs text-5xl/6"), errors: 2 },
 		{ code: classes("rounded rounded-lg rounded-t-2xl"), errors: 3 },
 		{ code: classes("duration-200 ease-linear"), errors: 2 },
+		// Would ignore Slow time.
+		{ code: classes("duration-700"), errors: 1 },
 		{ code: 'const BOX = "p-5";', errors: 1 },
 	],
 });
