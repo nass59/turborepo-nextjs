@@ -3,7 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { checkExperiment, demoPaths, isHandsOn, loadExperiment, previewDir } from "./check.ts";
+import {
+	checkExperiment,
+	demoPaths,
+	isHandsOn,
+	isLive,
+	loadExperiment,
+	previewDir,
+} from "./check.ts";
 import type { AnyExperiment, Experiment, HandsOnExperiment } from "./index.ts";
 
 const base = {
@@ -142,7 +149,7 @@ describe("The Demo of a Hands-on Experiment", () => {
 	});
 });
 
-describe("A preview beside a live Steps Experiment", () => {
+describe("A preview", () => {
 	/** A Steps package, with its recording and thumbnails, holding a Hands-on version in preview. */
 	function withPreview(preview: AnyExperiment) {
 		const dir = writePackage("instant", steps);
@@ -178,6 +185,23 @@ describe("A preview beside a live Steps Experiment", () => {
 	it("must use the Hands-on format", async () => {
 		expect(await checkExperiment(withPreview(steps))).toContain(
 			"Preview: only a Hands-on Experiment can be in preview (ADR 0019)",
+		);
+	});
+
+	it("can be all there is of a new Experiment, until it goes live", async () => {
+		const dir = writePackage("instant", handsOn);
+
+		for (const file of ["experiment.ts", "page.tsx", "buttons"]) {
+			rmSync(join(dir, file), { recursive: true });
+		}
+
+		write(join(dir, "preview"), handsOn);
+		expect(isLive(dir)).toBe(false);
+		expect(await checkExperiment(dir)).toEqual([]);
+
+		rmSync(join(dir, "preview/page.tsx"));
+		expect(await checkExperiment(dir)).toContain(
+			"Preview: page.tsx is missing: a Hands-on Experiment exports the page the site renders",
 		);
 	});
 

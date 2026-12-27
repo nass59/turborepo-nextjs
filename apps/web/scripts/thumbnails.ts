@@ -1,6 +1,6 @@
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { isHandsOn, loadExperiment, previewDir } from "@workspace/trace/check";
+import { isHandsOn, isLive, loadExperiment, previewDir } from "@workspace/trace/check";
 import { chromiumArgs } from "@workspace/trace/chromium";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
@@ -13,9 +13,9 @@ import { forgetServedPages, startServer } from "../tests/server.ts";
 const only = process.argv.slice(2);
 const root = join(import.meta.dirname, "../../../experiments");
 const slugs = readdirSync(root, { withFileTypes: true })
-	.filter((d) => d.isDirectory() && existsSync(join(root, d.name, "experiment.ts")))
+	.filter((d) => d.isDirectory())
 	.map((d) => d.name)
-	.filter((slug) => !only.length || only.includes(slug));
+	.filter((slug) => (only.length ? only.includes(slug) : isLive(join(root, slug))));
 forgetServedPages();
 const { origin, stop } = await startServer(3214);
 // One browser per colour scheme: in the factory's sandbox, a browser runs in one process and can hold one page only.
@@ -25,13 +25,21 @@ const darkBrowser = await chromium.launch({ args: chromiumArgs });
 /** Where to shoot an Experiment, and the folder its thumbnails go to. */
 type Target = { dir: string; path: string };
 
-/** An Experiment's live version, and the one in preview when the Experiment was asked for by name. */
+/** An Experiment's live version, if it has one, and the one in preview when the Experiment was asked for by name. */
 async function targetsOf(slug: string): Promise<Target[]> {
 	const dir = join(root, slug);
-	const live = { dir, path: isHandsOn(await loadExperiment(dir)) ? `/${slug}` : `/${slug}/1` };
 	const preview = only.length ? previewDir(dir) : undefined;
+	const targets: Target[] = [];
 
-	return preview ? [live, { dir: preview, path: `/preview/${slug}` }] : [live];
+	if (isLive(dir)) {
+		targets.push({ dir, path: isHandsOn(await loadExperiment(dir)) ? `/${slug}` : `/${slug}/1` });
+	}
+
+	if (preview) {
+		targets.push({ dir: preview, path: `/preview/${slug}` });
+	}
+
+	return targets;
 }
 
 /** Shoots one page in one colour scheme into the target's folder. */

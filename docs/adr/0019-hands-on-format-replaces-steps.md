@@ -19,7 +19,7 @@ A Hands-on Experiment is one page, in this order:
 
 ## How the site picks a format
 
-`experiment.ts` declares `format`. Without it, an Experiment uses Steps, so existing ones don't change. A Hands-on package also exports its own page, which the site renders at `/<slug>`, with no code that names a slug (ADR 0015). While it is being built, a new version lives in the package's `preview/` folder and is shown only at an unlisted `/preview/<slug>`, so the live page stays static and unchanged.
+`experiment.ts` declares `format`. Without it, an Experiment uses Steps, so existing ones don't change. A Hands-on package also exports its own page, which the site renders at `/<slug>`, with no code that names a slug (ADR 0015). While it is being built, a new version lives in the package's `preview/` folder and is shown only at an unlisted `/preview/<slug>`, so the live page stays static and unchanged. A new Experiment starts with only that folder: the site lists it once its files move up into the package.
 
 Hands-on pages have no header, side menu or footer. They sit in their own route group, so the site's chrome is never sent to them. The alternative, hiding it by path in the browser, would need a list of slugs there and could flash on load.
 
