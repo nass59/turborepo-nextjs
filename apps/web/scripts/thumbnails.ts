@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { isHandsOn, isLive, loadExperiment, previewDir } from "@workspace/trace/check";
+import { isHandsOn, hasVersion, loadExperiment, previewDir } from "@workspace/trace/check";
 import { chromiumArgs } from "@workspace/trace/chromium";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
@@ -15,7 +15,7 @@ const root = join(import.meta.dirname, "../../../experiments");
 const slugs = readdirSync(root, { withFileTypes: true })
 	.filter((d) => d.isDirectory())
 	.map((d) => d.name)
-	.filter((slug) => (only.length ? only.includes(slug) : isLive(join(root, slug))));
+	.filter((slug) => (only.length ? only.includes(slug) : hasVersion(join(root, slug))));
 forgetServedPages();
 const { origin, stop } = await startServer(3214);
 // One browser per colour scheme: in the factory's sandbox, a browser runs in one process and can hold one page only.
@@ -31,7 +31,7 @@ async function targetsOf(slug: string): Promise<Target[]> {
 	const preview = only.length ? previewDir(dir) : undefined;
 	const targets: Target[] = [];
 
-	if (isLive(dir)) {
+	if (hasVersion(dir)) {
 		targets.push({ dir, path: isHandsOn(await loadExperiment(dir)) ? `/${slug}` : `/${slug}/1` });
 	}
 
