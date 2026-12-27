@@ -1,8 +1,11 @@
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@workspace/design-system/lib/utils";
 import { HandsOnTools } from "@/components/hands-on-tools";
 import { RecordFinished } from "@/components/record-finished";
 import { experimentLink, type getHandsOn, listExperimentLinks } from "@/lib/experiments";
+import { PageEnd } from "./page-end";
+import { QUIET_BUTTON } from "./quiet-button";
 
 /** Draws the page a Hands-on Experiment's package exports, live or in preview, with the way back and the tools. */
 export function HandsOnPage({ entry }: { entry: NonNullable<ReturnType<typeof getHandsOn>> }) {
@@ -17,10 +20,7 @@ export function HandsOnPage({ entry }: { entry: NonNullable<ReturnType<typeof ge
 
 	return (
 		<HandsOnTools questions={questions}>
-			<Link
-				className="m-4 inline-flex min-h-11 items-center gap-2 self-start rounded-control border-2 border-quiet bg-surface px-4 font-semibold text-base text-text no-underline outline-none outline-focus transition duration-150 ease-out hover:border-on-action hover:bg-action hover:text-on-action focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid motion-safe:active:scale-98"
-				href="/"
-			>
+			<Link className={cn(QUIET_BUTTON, "m-4 self-start")} href="/">
 				<ArrowLeftIcon aria-hidden className="size-4" />
 				All questions
 			</Link>
@@ -31,6 +31,7 @@ export function HandsOnPage({ entry }: { entry: NonNullable<ReturnType<typeof ge
 				testedOn={testedOn}
 				trace={trace}
 			/>
+			<PageEnd slug={slug} sources={experiment.sources} title={experiment.title} />
 		</HandsOnTools>
 	);
 }

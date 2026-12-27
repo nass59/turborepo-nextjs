@@ -2,56 +2,52 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
-	"demoHash": "cbe19cd6da371c70",
+	"demoHash": "f6b95deba1b43f2d",
 	"events": [
 		{
-			"type": "shot",
+			"type": "pressed",
 			"t": 0,
 			"data": {
-				"offside": false
+				"side": "waits",
+				"liked": false
 			}
 		},
 		{
-			"type": "goal-shown",
-			"t": 2,
+			"type": "pressed",
+			"t": 0.1,
 			"data": {
-				"score": "1",
-				"pending": true,
-				"call": ""
+				"side": "guesses",
+				"liked": false
 			}
 		},
 		{
-			"type": "goal-confirmed",
-			"t": 609.8,
+			"type": "guess-shown",
+			"t": 0.6,
 			"data": {
-				"score": "1",
-				"pending": false,
-				"call": "Goal!"
+				"side": "guesses"
 			}
 		},
 		{
-			"type": "offside-shot",
-			"t": 611.4,
+			"type": "confirmed",
+			"t": 409.5,
 			"data": {
-				"offside": true
+				"sides": ["waits", "guesses"],
+				"slower": 1,
+				"exact": true
 			}
 		},
 		{
-			"type": "offside-shown",
-			"t": 612.1,
+			"type": "settled",
+			"t": 411.4,
 			"data": {
-				"score": "2",
-				"pending": true,
-				"call": "Goal!"
+				"side": "waits"
 			}
 		},
 		{
-			"type": "rolled-back",
-			"t": 1218.2,
+			"type": "settled",
+			"t": 411.4,
 			"data": {
-				"score": "1",
-				"pending": false,
-				"call": "Offside: no goal"
+				"side": "guesses"
 			}
 		}
 	]

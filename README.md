@@ -1,6 +1,6 @@
 # Turborepo Next.js
 
-A learning site where each topic from Next.js, Turborepo, Vercel and AI is explored step by step in an Experiment and demonstrated live on the site itself.
+A learning site where each topic from Next.js, Turborepo, Vercel and AI has an Experiment: a page where you use the real code, see what it did and when, then read why.
 
 **[turborepo-nextjs.vercel.app](https://turborepo-nextjs.vercel.app/)** · watch the Factory work at **[/factory](https://turborepo-nextjs.vercel.app/factory)**
 
@@ -8,14 +8,36 @@ The plan lives in [#126](https://github.com/nass59/turborepo-nextjs/issues/126),
 
 ## How it works
 
-Every Experiment explains one topic in numbered **Steps** over an animated **Visualization**. The Visualization draws a **Trace**: the ordered, timed events that a **Demo** emits when it runs, such as shell sent, cache hit or token received. The Demo is the real code the Experiment is about.
+Every Experiment is built on a **Demo**, the real code it is about, and a **Visualization**, which draws a **Trace**: the ordered, timed events the Demo emits when it runs, such as heart pressed, cache hit or token received. An Experiment uses one of two formats ([ADR 0019](docs/adr/0019-hands-on-format-replaces-steps.md)).
 
-- **Reference Trace.** When an Experiment is written, `record` runs its Demo and stores the Trace together with the exact framework versions it ran on (**Tested On**). The page shows this Trace by default.
+### Hands-on format
+
+One page where a visitor uses the Demo first and reads after. [Why do some like buttons feel instant?](https://turborepo-nextjs.vercel.app/score-first-check-later) is the first one. From top to bottom:
+
+1. **Try it.** The Demo runs in the page: press something, change a setting, compare.
+2. **Timeline.** The visitor's own press, with the times their browser measured. Until the first press, it shows a recorded one, and says so.
+3. **Prediction.** Guess what happens in the surprising case, then make it happen.
+4. **Code.** Before and after, read from the files that run.
+5. **Depth.** In plain words, Using it well, or Under the hood. Each has something to do, and none is locked.
+6. **Challenge.** Something broken to repair. Repairing it, or seeing the solution, marks the Experiment as Finished.
+
+A bar at the bottom slows time down, shows where each part runs (**X-ray**) and finds every other question.
+
+The package exports its own `page.tsx`, and `visits.ts` lists what a visitor does on it: the browser check plays each visit on the real build. A version that isn't live yet sits in the package's `preview/` folder and shows at `/preview/<slug>`.
+
+### Steps format
+
+The older format, which the other Experiments use until each is converted or removed: numbered **Steps** explain an animated Visualization.
+
 - **Run.** On a **Live Experiment**, a visitor can press Run. The site then executes the real Demo and streams each Trace event to the Visualization as it happens.
 - **Replay.** Past 10 Runs a day per visitor, or when the AI budget is used up, the Visualization replays the Reference Trace instead, and labels it as a Replay.
 - **Steps.** Each Step is anchored to a kind of event in the Trace, so the Steps stay correct when the Trace is re-recorded.
 
-<img src="docs/images/architecture.svg" alt="An Experiment package (Steps, Visualization, Demo, Reference Trace) feeds the site through registry.ts; a visitor reads the Steps on apps/web and starts a Run on /api/run, which runs the Demo and streams Trace events back, or a Replay past the quota." width="100%">
+<img src="docs/images/architecture.svg" alt="A package in the Steps format (Steps, Visualization, Demo, Reference Trace) feeds the site through registry.ts; a visitor reads the Steps on apps/web and starts a Run on /api/run, which runs the Demo and streams Trace events back, or a Replay past the quota." width="100%">
+
+### In both formats
+
+When an Experiment is written, `record` runs its Demo and stores the Trace with the exact framework versions it ran on (**Tested On**). This **Reference Trace** is what the page shows until the visitor runs the Demo.
 
 When you add an Experiment, you don't edit the web app. `registry.ts` finds every package under `experiments/` and generates the site's list of Experiments ([ADR 0015](docs/adr/0015-one-package-per-experiment.md)).
 
@@ -66,7 +88,7 @@ pnpm --filter @experiments/<slug> record   # Re-record an Experiment's Reference
 ```
 apps/web                    Next.js site: Experiments, the Run API, /factory
 apps/storybook              Component playground
-experiments/*               One package per Experiment: Steps, Demo, Visualization, Reference Trace
+experiments/*               One package per Experiment: Demo, Reference Trace, and its page or its Steps
 packages/trace              Trace contract: schema, Step resolution, the shared check
 packages/iso-kit            Isometric drawing kit the Visualizations are built on
 packages/design-system      Shared UI (shadcn components, ui-sdk styles)

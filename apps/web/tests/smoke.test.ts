@@ -278,6 +278,28 @@ describe.concurrent.each(handsOnPages)("$slug, Hands-on", ({ visits, finishes, .
 		expect(covered).toBe(false);
 	});
 
+	it("ends with its Sources, a link to discuss it and a bookmark that survives a reload", async () => {
+		const { page, errors } = await open(`${name}-end`);
+		await goto(page, path);
+		const end = page.getByRole("region", { name: "Sources" });
+		const bookmark = (pressed: boolean) => end.getByRole("button", { name: "Bookmark", pressed });
+		const sources = await end
+			.getByRole("listitem")
+			.getByRole("link")
+			.evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+		const discuss = await end.getByRole("link", { name: "Discuss on GitHub" }).getAttribute("href");
+
+		await bookmark(false).click();
+		await bookmark(true).waitFor();
+		await page.reload();
+		await bookmark(true).click();
+		await bookmark(false).waitFor();
+
+		expect(sources).toEqual(experiment.sources.map((source) => source.url));
+		expect(discuss).toMatch(/\/discussions\?/);
+		expect(errors).toEqual([]);
+	});
+
 	it.runIf(preview)("stays hidden while it is in preview", async () => {
 		const text = async (from: string) => (await fetch(origin + from)).text();
 

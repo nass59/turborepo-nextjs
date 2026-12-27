@@ -34,7 +34,7 @@ import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 import { Inline } from "@/components/inline";
-import { siteConfig } from "@/config/site";
+import { discussUrl, siteConfig } from "@/config/site";
 import { shippedLabel } from "@/lib/navigation";
 import { reachStep, toggleBookmark, updateVisitor, useVisitor } from "@/lib/visitor";
 import { type LiveRun, useLiveRun } from "./use-live-run";
@@ -259,7 +259,7 @@ export function ExperimentView(props: Props) {
 								<a
 									aria-label="Discuss on GitHub"
 									className={buttonVariants({ size: "icon", variant: "secondary" })}
-									href={`${siteConfig.links.discussions}?discussions_q=${encodeURIComponent(`"${title}"`)}`}
+									href={discussUrl(title)}
 									rel="noreferrer"
 									target="_blank"
 								>
