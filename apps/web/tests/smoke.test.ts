@@ -1,6 +1,8 @@
 import { type Browser, chromium, type Page } from "playwright";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
 	afterAll,
 	aroundEach,
@@ -172,7 +174,27 @@ describe.concurrent.each(listStepsExperiments())("$slug", ({ slug, experiment, l
 	});
 });
 
-describe.concurrent.each(handsOnRegistry)("$slug, Hands-on", (entry) => {
+type Visits = Record<string, (page: Page) => Promise<void>>;
+
+/** What a visitor does on a Hands-on page, from the `visits.ts` of its package. A page may have none yet. */
+async function visitsOf({ slug, preview }: { slug: string; preview: boolean }) {
+	const dir = join(import.meta.dirname, "../../../experiments", slug, preview ? "preview" : "");
+	const file = join(dir, "visits.ts");
+
+	if (!existsSync(file)) {
+		return [];
+	}
+
+	const { visits }: { visits: Visits } = await import(pathToFileURL(file).href);
+
+	return Object.entries(visits);
+}
+
+const handsOnPages = await Promise.all(
+	handsOnRegistry.map(async (entry) => ({ ...entry, visits: await visitsOf(entry) })),
+);
+
+describe.concurrent.each(handsOnPages)("$slug, Hands-on", ({ visits, ...entry }) => {
 	const { slug, preview, experiment } = entry;
 	const path = preview ? `/preview/${slug}` : experimentPath(entry);
 	const name = `${slug}-hands-on${preview ? "-preview" : ""}`;
@@ -205,6 +227,16 @@ describe.concurrent.each(handsOnRegistry)("$slug, Hands-on", (entry) => {
 
 		expect(listed).toBe(listExperimentLinks().length);
 		expect(errors).toEqual([]);
+	});
+
+	it.for(visits)("%s", async ([title, visit]) => {
+		const { page, errors } = await open(`${name}-${title.replaceAll(/\W+/g, "-")}`);
+		await goto(page, path);
+
+		await visit(page);
+
+		// A visit may cut the network: the browser logs that by itself.
+		expect(errors.filter((error) => !error.includes("net::ERR_FAILED"))).toEqual([]);
 	});
 
 	it("keeps its tools on the screen of a phone, and off the end of its content", async () => {

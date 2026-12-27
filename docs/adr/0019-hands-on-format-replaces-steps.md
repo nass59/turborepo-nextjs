@@ -29,6 +29,7 @@ An Experiment converted from Steps declares `formerSteps`, how many it had. Its 
 
 - **ADR 0013** still holds: the page draws a real Trace, never an illustration. The Trace now comes from the visitor's own press, in the page, and there are no Steps to anchor.
 - **ADR 0015** still holds: one package per Experiment. A Hands-on package holds its page instead of Steps and `visualization.tsx`.
+- **ADR 0016** still holds: one generic browser check. A Hands-on page is used, not only opened, so its package can export `visits`, what a visitor does on it, from `visits.ts`. The check plays each one on the real build, Server Action included.
 - **ADR 0017** applies only to the Steps format. A Hands-on Experiment has no isometric scene: its Visualization is the timeline.
 - **The Analogy becomes optional.** It is used only when it makes the idea quicker to grasp, as one short paragraph.
 - **ADR 0012's quota** and bot check don't cover a press that calls no paid service and stores nothing. Ten a day would be gone in a minute, and a check before each press could distort the times shown. The Demo's Server Action must then accept only listed values, and its wait must be short.

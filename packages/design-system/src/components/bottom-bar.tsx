@@ -2,6 +2,7 @@
 
 import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 import { Toggle } from "@ui-sdk/react/toggle";
+import { SLOW_TIMES } from "@workspace/design-system/lib/slow-time";
 import { cn } from "cn";
 import {
 	type CSSProperties,
@@ -19,11 +20,10 @@ import {
 export const BAR_BUTTON =
 	"inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-control border-0 bg-transparent font-semibold text-sm text-text outline-none outline-focus transition duration-150 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid motion-safe:active:scale-98 data-checked:bg-text data-checked:text-surface data-pressed:bg-text data-pressed:text-surface not-data-checked:not-data-pressed:hover:bg-action not-data-checked:not-data-pressed:hover:text-on-action md:text-base";
 
-const SPEEDS = [
-	{ slower: 1, name: "Real speed" },
-	{ slower: 5, name: "5 times slower" },
-	{ slower: 20, name: "20 times slower" },
-];
+const SPEEDS = SLOW_TIMES.map((slower) => ({
+	slower,
+	name: slower === 1 ? "Real speed" : `${slower} times slower`,
+}));
 
 const SlowTime = createContext(1);
 
