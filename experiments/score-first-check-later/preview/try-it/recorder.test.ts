@@ -6,9 +6,13 @@ import { createRecorder } from "./recorder";
 function record() {
 	const clock = { now: 1000 };
 	let events: LikeEvent[] = [];
+	let refusals = 0;
 	const recorder = createRecorder(
 		(published) => {
 			events = published;
+		},
+		() => {
+			refusals++;
 		},
 		() => clock.now,
 	);
@@ -19,6 +23,8 @@ function record() {
 			clock.now += ms;
 		},
 		events: () => events,
+		/** How many times the guess was taken back because the server refused. */
+		refusals: () => refusals,
 		/** The last Trace published, as "type side@time". */
 		trace: () =>
 			events.map(({ type, t, data }) =>
@@ -230,5 +236,65 @@ describe("createRecorder", () => {
 		run.recorder.shown("guesses", LIKED);
 
 		expect(run.trace()).toEqual(["pressed waits@0"]);
+	});
+});
+
+describe("createRecorder, counting refusals", () => {
+	/** Answers both hearts, then shows them as the server left them. */
+	function answerBoth(run: ReturnType<typeof record>, answer: "confirmed" | "refused" | "failed") {
+		const heart = answer === "confirmed" ? LIKED : NOT_LIKED;
+		run.recorder.answered(["waits", "guesses"], answer, 1);
+		run.recorder.shown("waits", heart);
+		run.recorder.shown("guesses", heart);
+		run.recorder.shown("guesses", heart);
+	}
+
+	it("counts a refusal once, when the guess leaves the heart and not when the server answers", () => {
+		const run = record();
+		pressBoth(run);
+
+		run.recorder.answered(["waits", "guesses"], "refused", 1);
+		run.recorder.shown("guesses", LIKED);
+		const before = run.refusals();
+		run.recorder.shown("guesses", NOT_LIKED);
+		run.recorder.shown("guesses", NOT_LIKED);
+
+		expect(before).toBe(0);
+		expect(run.refusals()).toBe(1);
+	});
+
+	it("counts each refusal, one press after the other", () => {
+		const run = record();
+
+		pressBoth(run);
+		answerBoth(run, "refused");
+		pressBoth(run);
+		answerBoth(run, "refused");
+
+		expect(run.refusals()).toBe(2);
+	});
+
+	it.each(["confirmed", "failed"] as const)("counts nothing when the request is %s", (answer) => {
+		const run = record();
+		pressBoth(run);
+
+		answerBoth(run, answer);
+
+		expect(run.refusals()).toBe(0);
+	});
+
+	it("counts a refusal whose heart left the Trace, because the other heart was pressed again", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.recorder.pressed("guesses", false);
+		run.recorder.shown("guesses", { liked: true, waiting: true });
+		run.recorder.answered(["waits"], "refused", 20);
+		run.recorder.shown("waits", NOT_LIKED);
+
+		run.recorder.pressed("waits", false);
+		run.recorder.answered(["guesses"], "refused", 20);
+		run.recorder.shown("guesses", NOT_LIKED);
+
+		expect(run.refusals()).toBe(1);
 	});
 });

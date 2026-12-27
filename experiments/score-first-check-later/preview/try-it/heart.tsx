@@ -8,7 +8,7 @@ export type LikeButtonProps = {
 	/** Asks the server. It never rejects: a request that fails answers `ok: false`, and the page says so. */
 	save: () => Promise<{ ok: boolean }>;
 	name: string;
-	/** The server hasn't answered this heart yet: it ignores another press. */
+	/** The server hasn't answered this heart yet, or the page is about to press it: it ignores another press. */
 	waiting: boolean;
 	/** Called just before the press. Not from `save`: in a transition, React would hold the update back. */
 	onStart: (liked: boolean) => void;

@@ -31,6 +31,13 @@ export type LikeEvent = PressedEvent | AnswerEvent | ScreenEvent;
 export const isAnswer = (event: LikeEvent): event is AnswerEvent =>
 	ANSWERS.some((answer) => answer === event.type);
 
+/** Whether a heart that was pressed doesn't show the server's decision yet. O(n²) in events; a Trace has at most 8. */
+export const isRunning = (events: LikeEvent[]) =>
+	events.some(
+		({ type, data }) =>
+			type === "pressed" && !events.some((e) => e.type === "settled" && e.data.side === data.side),
+	);
+
 const isSide = (value: unknown): value is Side => SIDES.some((side) => side === value);
 
 /** Reads a stored Trace, and throws on an event the timeline couldn't draw. */

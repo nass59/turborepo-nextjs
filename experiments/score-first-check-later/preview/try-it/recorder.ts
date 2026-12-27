@@ -3,6 +3,7 @@ import {
 	type Answer,
 	type AnswerEvent,
 	isAnswer,
+	isRunning,
 	type LikeEvent,
 	type PressedEvent,
 	type Side,
@@ -33,9 +34,11 @@ function atRealSpeed(t: number, pauses: Pause[]): number {
 /**
  * Turns presses into a Trace, and publishes it after each event. A press made while the other heart still waits
  * joins the same Trace: Next.js sends one Server Action at a time, and the shared axis shows the second one queue.
+ * `onRefusal`: the server refused, and the heart that shows a guess first has gone back.
  */
 export function createRecorder(
 	publish: (events: LikeEvent[]) => void,
+	onRefusal: () => void,
 	now = () => performance.now(),
 ) {
 	let start = 0;
@@ -44,6 +47,8 @@ export function createRecorder(
 	let pauses: Pause[] = [];
 	// Every request waits for the one before it, even one whose heart isn't in this Trace.
 	let exact = true;
+	// The guess the server hasn't settled yet. Apart from the events: a new Trace can start before it is.
+	let guess: { likedBefore: boolean; refused: boolean } | undefined;
 
 	const pressOf = (side: Side) =>
 		events.find((e): e is PressedEvent => e.type === "pressed" && e.data.side === side);
@@ -51,7 +56,6 @@ export function createRecorder(
 		events.find((e): e is AnswerEvent => isAnswer(e) && e.data.sides.includes(side));
 	const has = (type: "guess-shown" | "settled", side: Side) =>
 		events.some((e) => e.type === type && e.data.side === side);
-	const running = () => events.some((e) => e.type === "pressed" && !has("settled", e.data.side));
 
 	function add(event: LikeEvent) {
 		events = [...events, event];
@@ -67,11 +71,15 @@ export function createRecorder(
 	return {
 		/** `liked`: what the heart shows before this press. */
 		pressed(side: Side, liked: boolean) {
-			if (!running() || pressOf(side)) {
+			if (!isRunning(events) || pressOf(side)) {
 				start = now();
 				events = [];
 				pauses = [];
 				exact = true;
+			}
+
+			if (side === "guesses") {
+				guess = { likedBefore: liked, refused: false };
 			}
 
 			add({ type: "pressed", t: now() - start, data: { side, liked } });
@@ -79,6 +87,10 @@ export function createRecorder(
 
 		answered(sides: Side[], answer: Answer, slower: number) {
 			const t = now() - start;
+
+			if (guess && sides.includes("guesses")) {
+				guess.refused = answer === "refused";
+			}
 
 			// A request that failed may never have reached the server, so nothing says how long Slow time held it.
 			if (answer === "failed") {
@@ -97,6 +109,11 @@ export function createRecorder(
 
 		/** Call it each time the page changes: it keeps only the changes that mean something. */
 		shown(side: Side, { liked, waiting }: Shown) {
+			if (side === "guesses" && guess?.refused && !waiting && liked === guess.likedBefore) {
+				guess = undefined;
+				onRefusal();
+			}
+
 			const press = pressOf(side);
 			const answer = answerTo(side);
 
@@ -118,10 +135,13 @@ export function createRecorder(
 	};
 }
 
-/** A recorder for the two like buttons, and the Trace of the last press, if there was one. */
+/** A recorder for the two like buttons, the Trace of the last press, if any, and how many guesses were refused. */
 export function useRecorder() {
 	const [events, setEvents] = useState<LikeEvent[]>();
-	const [recorder] = useState(() => createRecorder(setEvents));
+	const [refusals, setRefusals] = useState(0);
+	const [recorder] = useState(() =>
+		createRecorder(setEvents, () => setRefusals((count) => count + 1)),
+	);
 
-	return { recorder, events };
+	return { recorder, events, refusals };
 }

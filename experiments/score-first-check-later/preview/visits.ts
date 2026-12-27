@@ -46,6 +46,22 @@ async function cutTheNetwork(page: Page) {
 const timeline = (page: Page) =>
 	page.locator("section").filter({ hasText: "What happened, and when" });
 
+const guess = (page: Page, text: string) => page.getByRole("radio", { name: text });
+const watch = (page: Page) => page.getByRole("button", { name: "Make it refuse, and watch" });
+
+/** The answer to the Prediction, where a screen reader hears it. */
+const answer = (page: Page) => note(page, "The heart changed at once, then went back");
+
+/** Makes a guess, watches the server refuse, and gives the answer the page shows. */
+async function guessAndWatch(page: Page, text: string) {
+	await guess(page, text).click();
+	await watch(page).click();
+	await note(page, "Refused. The heart went back").waitFor();
+	await answer(page).waitFor();
+
+	return answer(page).textContent();
+}
+
 export const visits: Record<string, (page: Page) => Promise<void>> = {
 	"shows one like at once and the other after the server's answer, with one request": async (
 		page,
@@ -143,5 +159,80 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		// The server really waited 2000 ms. Only the 1600 ms of Slow time are left out.
 		expect(times[0]).toBeGreaterThanOrEqual(399);
 		expect(times[0]).toBeLessThan(1600);
+	},
+
+	"answers a right guess only once the visitor has watched the server refuse": async (page) => {
+		await slowDown(page);
+		await guess(page, "It changes, then goes back").click();
+		const before = await answer(page).count();
+
+		await watch(page).click();
+		await note(page, "Nothing has changed yet").waitFor();
+		const during = await answer(page).count();
+		const heartsShow = await heart(page, GUESSES).evaluate((button) => {
+			const { top, bottom } = button.getBoundingClientRect();
+
+			return top >= 0 && bottom <= window.innerHeight;
+		});
+		await answer(page).waitFor();
+
+		expect([before, during]).toEqual([0, 0]);
+		expect(heartsShow).toBe(true);
+		expect(await answer(page).textContent()).toContain("You guessed right.");
+		expect(await liked(page)).toEqual([false, false]);
+	},
+
+	"says that staying changed is a wrong guess": async (page) => {
+		expect(await guessAndWatch(page, "It changes, and stays changed")).toContain("Not quite.");
+	},
+
+	"says that not changing is a wrong guess": async (page) => {
+		expect(await guessAndWatch(page, "It doesn't change at all")).toContain("Not quite.");
+	},
+
+	"shows the answer, without a verdict, to a visitor who skips the guess": async (page) => {
+		await page.getByRole("button", { name: "Skip the guess, and watch" }).click();
+		await answer(page).waitFor();
+
+		expect(await answer(page).textContent()).toMatch(/^The heart changed at once/);
+	},
+
+	"presses both hearts as promised, even if the visitor presses one just before": async (page) => {
+		await slowDown(page);
+		await guess(page, "It changes, then goes back").click();
+
+		await watch(page).click();
+		// Forced: Playwright would wait until the page stops scrolling.
+		await heart(page, WAITS).click({ force: true });
+		await answer(page).waitFor({ timeout: 8000 });
+
+		expect(await answer(page).textContent()).toContain("You guessed right.");
+	},
+
+	"keeps the answer back when the request fails, then gives it when tried again": async (page) => {
+		const reconnect = await cutTheNetwork(page);
+		await guess(page, "It changes, then goes back").click();
+
+		await watch(page).click();
+		await note(page, "nothing was saved").waitFor();
+		const failed = await answer(page).count();
+		await reconnect();
+		await page.getByRole("button", { name: "Try again" }).click();
+		await answer(page).waitFor();
+
+		expect(failed).toBe(0);
+	},
+
+	"asks again after a new guess, with the keyboard alone": async (page) => {
+		await guessAndWatch(page, "It changes, and stays changed");
+
+		await guess(page, "It changes, and stays changed").press("ArrowDown");
+		const changed = await answer(page).count();
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+		await answer(page).waitFor();
+
+		expect(changed).toBe(0);
+		expect(await answer(page).textContent()).toContain("You guessed right.");
 	},
 };
