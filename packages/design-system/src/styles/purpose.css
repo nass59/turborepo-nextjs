@@ -88,6 +88,11 @@
 	transition-duration: calc(700ms * var(--slow, 1));
 }
 
+/* Waiting, as a shape: for what the server hasn't answered yet. Text on it needs a background of its own. */
+@utility hatched {
+	background-image: repeating-linear-gradient(-45deg, var(--line) 0 2px, transparent 2px 8px);
+}
+
 /* What the keyboard reaches scrolls clear of the bottom bar, which floats over the page until its end. */
 :root:has([data-bottom-bar]) {
 	scroll-padding-bottom: 6rem;

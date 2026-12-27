@@ -42,6 +42,10 @@ async function cutTheNetwork(page: Page) {
 	return () => page.unroute("**/*");
 }
 
+/** The timeline's card. */
+const timeline = (page: Page) =>
+	page.locator("section").filter({ hasText: "What happened, and when" });
+
 export const visits: Record<string, (page: Page) => Promise<void>> = {
 	"shows one like at once and the other after the server's answer, with one request": async (
 		page,
@@ -119,5 +123,25 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		await note(page, `${GUESSES}: Saved`).waitFor();
 
 		expect(await liked(page)).toEqual([true, true]);
+	},
+
+	"shows the recorded press, then the visitor's own at real speed, whatever Slow time adds": async (
+		page,
+	) => {
+		await timeline(page).getByText("Recorded earlier, on Next.js").waitFor();
+		await slowDown(page);
+
+		await both(page).click();
+		await timeline(page).getByText("The server is still checking").waitFor();
+		await note(page, `${GUESSES}: Saved`).waitFor();
+		const words = await timeline(page).getByText("The server said yes at").allTextContents();
+		const times = words.map((text) => Number(/said yes at (\d+) ms/.exec(text)?.[1]));
+
+		expect(await timeline(page).getByText("Recorded earlier").count()).toBe(0);
+		expect(times).toHaveLength(2);
+		expect(times[0]).toBe(times[1]);
+		// The server really waited 2000 ms. Only the 1600 ms of Slow time are left out.
+		expect(times[0]).toBeGreaterThanOrEqual(399);
+		expect(times[0]).toBeLessThan(1600);
 	},
 };

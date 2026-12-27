@@ -1,0 +1,54 @@
+{
+	"testedOn": {
+		"next": "16.5.3"
+	},
+	"demoHash": "79c370f46d73de66",
+	"events": [
+		{
+			"type": "pressed",
+			"t": 0,
+			"data": {
+				"side": "waits",
+				"liked": false
+			}
+		},
+		{
+			"type": "pressed",
+			"t": 0,
+			"data": {
+				"side": "guesses",
+				"liked": false
+			}
+		},
+		{
+			"type": "guess-shown",
+			"t": 0.4,
+			"data": {
+				"side": "guesses"
+			}
+		},
+		{
+			"type": "refused",
+			"t": 410,
+			"data": {
+				"sides": ["waits", "guesses"],
+				"slower": 1,
+				"exact": true
+			}
+		},
+		{
+			"type": "settled",
+			"t": 411.3,
+			"data": {
+				"side": "waits"
+			}
+		},
+		{
+			"type": "settled",
+			"t": 412.8,
+			"data": {
+				"side": "guesses"
+			}
+		}
+	]
+}

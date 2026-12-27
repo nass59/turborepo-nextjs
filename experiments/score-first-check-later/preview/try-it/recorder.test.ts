@@ -1,0 +1,234 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { LikeEvent } from "./events";
+import { createRecorder } from "./recorder";
+
+/** A recorder with a clock the test moves by hand, in ms. */
+function record() {
+	const clock = { now: 1000 };
+	let events: LikeEvent[] = [];
+	const recorder = createRecorder(
+		(published) => {
+			events = published;
+		},
+		() => clock.now,
+	);
+
+	return {
+		recorder,
+		later: (ms: number) => {
+			clock.now += ms;
+		},
+		events: () => events,
+		/** The last Trace published, as "type side@time". */
+		trace: () =>
+			events.map(({ type, t, data }) =>
+				"side" in data ? `${type} ${data.side}@${t}` : `${type} ${data.sides.join("+")}@${t}`,
+			),
+	};
+}
+
+const LIKED = { liked: true, waiting: false };
+const NOT_LIKED = { liked: false, waiting: false };
+
+/** Presses both hearts at once, and shows the guess 2 ms later. */
+function pressBoth({ recorder, later }: ReturnType<typeof record>) {
+	recorder.pressed("waits", false);
+	recorder.pressed("guesses", false);
+	later(2);
+	recorder.shown("waits", { liked: false, waiting: true });
+	recorder.shown("guesses", { liked: true, waiting: true });
+}
+
+describe("createRecorder", () => {
+	it("records a press the server confirms", () => {
+		const run = record();
+		pressBoth(run);
+
+		run.later(400);
+		run.recorder.answered(["waits", "guesses"], "confirmed", 1);
+		run.later(1);
+		run.recorder.shown("waits", LIKED);
+		run.recorder.shown("guesses", LIKED);
+
+		expect(run.trace()).toEqual([
+			"pressed waits@0",
+			"pressed guesses@0",
+			"guess-shown guesses@2",
+			"confirmed waits+guesses@402",
+			"settled waits@403",
+			"settled guesses@403",
+		]);
+	});
+
+	it.each(["refused", "failed"] as const)("settles a %s guess once the heart is back", (answer) => {
+		const run = record();
+		run.recorder.pressed("guesses", false);
+		run.recorder.shown("guesses", { liked: true, waiting: true });
+
+		run.later(400);
+		run.recorder.answered(["guesses"], answer, 1);
+		run.recorder.shown("guesses", LIKED);
+		run.later(3);
+		run.recorder.shown("guesses", NOT_LIKED);
+
+		expect(run.trace().slice(2)).toEqual([`${answer} guesses@400`, "settled guesses@403"]);
+	});
+
+	it("records a like taken back the same way", () => {
+		const run = record();
+		run.recorder.pressed("guesses", true);
+
+		run.recorder.shown("guesses", { liked: false, waiting: true });
+		run.later(400);
+		run.recorder.answered(["guesses"], "confirmed", 1);
+		run.recorder.shown("guesses", NOT_LIKED);
+
+		expect(run.trace()).toEqual([
+			"pressed guesses@0",
+			"guess-shown guesses@0",
+			"confirmed guesses@400",
+			"settled guesses@400",
+		]);
+	});
+
+	it("keeps one event when the page changes again for another reason", () => {
+		const run = record();
+		pressBoth(run);
+		const before = run.trace();
+
+		run.later(50);
+		run.recorder.shown("guesses", { liked: true, waiting: true });
+
+		expect(run.trace()).toEqual(before);
+	});
+
+	it.each([
+		[5, 1600],
+		[20, 7600],
+	])("leaves out only the wait added when %i times slower", (slower, added) => {
+		const run = record();
+		pressBoth(run);
+
+		// 35 ms of network and browser, which Slow time doesn't stretch.
+		run.later(400 + added + 35);
+		run.recorder.answered(["waits", "guesses"], "confirmed", slower);
+		run.later(3);
+		run.recorder.shown("waits", LIKED);
+
+		expect(run.trace().slice(2)).toEqual([
+			"guess-shown guesses@2",
+			"confirmed waits+guesses@437",
+			"settled waits@440",
+		]);
+	});
+
+	it("doesn't guess what to leave out of a request that failed", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+
+		run.later(12);
+		run.recorder.answered(["waits"], "failed", 20);
+
+		expect(run.trace()).toEqual(["pressed waits@0", "failed waits@12"]);
+	});
+
+	it("puts a second heart, pressed while the first waits, on the same axis", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.later(100);
+		run.recorder.pressed("guesses", false);
+
+		run.later(300);
+		run.recorder.answered(["waits"], "confirmed", 1);
+		run.later(400);
+		run.recorder.answered(["guesses"], "confirmed", 1);
+
+		expect(run.trace()).toEqual([
+			"pressed waits@0",
+			"pressed guesses@100",
+			"confirmed waits@400",
+			"confirmed guesses@800",
+		]);
+	});
+
+	it("keeps the events in order when a heart is pressed during the wait Slow time added", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.later(1000);
+		run.recorder.pressed("guesses", false);
+
+		run.later(1000);
+		run.recorder.answered(["waits"], "confirmed", 5);
+		run.later(2000);
+		run.recorder.answered(["guesses"], "confirmed", 5);
+
+		expect(run.trace()).toEqual([
+			"pressed waits@0",
+			"pressed guesses@400",
+			"confirmed waits@400",
+			"confirmed guesses@800",
+		]);
+	});
+
+	it("places such a press late by the answer's trip back, and no more", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.later(1000);
+		run.recorder.pressed("guesses", false);
+
+		// The server answers at 2000, and the browser hears it 50 ms later.
+		run.later(1050);
+		run.recorder.answered(["waits"], "confirmed", 5);
+
+		expect(run.trace()).toEqual(["pressed waits@0", "pressed guesses@450", "confirmed waits@450"]);
+	});
+
+	it.each([
+		[1, true],
+		[5, false],
+	])("after a heart it left out fails %i times slower, exact is %s", (slower, exact) => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.recorder.pressed("guesses", false);
+		run.recorder.answered(["waits"], "confirmed", 1);
+		run.recorder.shown("waits", LIKED);
+		run.recorder.pressed("waits", true);
+
+		run.later(700);
+		run.recorder.answered(["guesses"], "failed", slower);
+		run.later(400);
+		run.recorder.answered(["waits"], "confirmed", 1);
+
+		expect(run.trace()).toEqual(["pressed waits@0", "confirmed waits@1100"]);
+		expect(run.events().at(-1)?.data).toMatchObject({ exact });
+	});
+
+	it("starts a new Trace at the next press", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.later(400);
+		run.recorder.answered(["waits"], "confirmed", 5);
+		run.recorder.shown("waits", LIKED);
+
+		run.later(900);
+		run.recorder.pressed("guesses", false);
+
+		expect(run.trace()).toEqual(["pressed guesses@0"]);
+	});
+
+	it("starts again when a heart is pressed twice, and ignores the answer to a heart it left out", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+		run.recorder.pressed("guesses", false);
+		run.later(400);
+		run.recorder.answered(["waits"], "confirmed", 1);
+		run.recorder.shown("waits", LIKED);
+
+		run.recorder.pressed("waits", true);
+		run.later(400);
+		run.recorder.answered(["guesses"], "confirmed", 1);
+		run.recorder.shown("guesses", LIKED);
+
+		expect(run.trace()).toEqual(["pressed waits@0"]);
+	});
+});

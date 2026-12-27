@@ -1,4 +1,5 @@
-import type { Ref } from "react";
+import { type Ref, useLayoutEffect } from "react";
+import type { Shown } from "./recorder";
 
 const LIKES = 128;
 
@@ -10,21 +11,25 @@ export type LikeButtonProps = {
 	/** The server hasn't answered this heart yet: it ignores another press. */
 	waiting: boolean;
 	/** Called just before the press. Not from `save`: in a transition, React would hold the update back. */
-	onStart: () => void;
+	onStart: (liked: boolean) => void;
+	/** Called each time React has changed the heart on the page, just before the browser paints it. */
+	onShown: (heart: Shown) => void;
 	ref: Ref<HTMLButtonElement>;
 };
 
 type HeartProps = Omit<LikeButtonProps, "save"> & { liked: boolean; onPress: () => void };
 
-export function Heart({ name, waiting, onStart, ref, liked, onPress }: HeartProps) {
+export function Heart({ name, waiting, onStart, onShown, ref, liked, onPress }: HeartProps) {
 	const likes = LIKES + (liked ? 1 : 0);
+
+	useLayoutEffect(() => onShown({ liked, waiting }));
 
 	function press() {
 		if (waiting) {
 			return;
 		}
 
-		onStart();
+		onStart(liked);
 		onPress();
 	}
 
@@ -37,17 +42,19 @@ export function Heart({ name, waiting, onStart, ref, liked, onPress }: HeartProp
 			ref={ref}
 			type="button"
 		>
-			<svg
-				aria-hidden
-				className="size-20 fill-none stroke-2 stroke-current group-aria-pressed:fill-current motion-safe:transition motion-safe:duration-300 motion-safe:ease-spring motion-safe:group-aria-pressed:scale-110 md:size-28"
-				viewBox="0 0 24 24"
-			>
-				<path
-					d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.1-8.5 11.2-8.5 11.2Z"
-					strokeLinejoin="round"
-				/>
-			</svg>
+			<HeartShape className="size-20 fill-none stroke-2 stroke-current group-aria-pressed:fill-current motion-safe:transition motion-safe:duration-300 motion-safe:ease-spring motion-safe:group-aria-pressed:scale-110 md:size-28" />
 			<span className="font-extrabold font-title text-2xl tabular-nums md:text-4xl">{likes}</span>
 		</button>
+	);
+}
+
+export function HeartShape({ className }: { className: string }) {
+	return (
+		<svg aria-hidden className={className} viewBox="0 0 24 24">
+			<path
+				d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.1-8.5 11.2-8.5 11.2Z"
+				strokeLinejoin="round"
+			/>
+		</svg>
 	);
 }

@@ -20,7 +20,14 @@ const experiment: HandsOnExperiment = {
 			url: "https://nextjs.org/docs/app/guides/server-actions",
 		},
 	],
-	vocabulary: {},
+	vocabulary: {
+		pressed: "You pressed the heart",
+		"guess-shown": "The heart showed the guess",
+		confirmed: "The server said yes",
+		refused: "The server said no",
+		failed: "The request failed",
+		settled: "The heart showed what the server decided",
+	},
 	code: { before: "try-it/waits.tsx", after: "try-it/guesses.tsx" },
 };
 

@@ -1,0 +1,127 @@
+import { useState } from "react";
+import {
+	type Answer,
+	type AnswerEvent,
+	isAnswer,
+	type LikeEvent,
+	type PressedEvent,
+	type Side,
+} from "./events";
+import { SERVER_WAIT } from "./server-wait";
+
+/**
+ * A stretch of the Trace that Slow time added, in ms since its first press. The browser only knows when the answer
+ * arrived, so the stretch ends there: a heart pressed meanwhile is placed late by the answer's trip back, at most.
+ */
+type Pause = { from: number; to: number };
+
+/** What a heart shows, each time React changes the page. */
+export type Shown = { liked: boolean; waiting: boolean };
+
+export type Recorder = ReturnType<typeof createRecorder>;
+
+/**
+ * Leaves out the wait Slow time added, as if the clock had stopped meanwhile. A measured time is never divided.
+ * Every time goes through here, so the events stay in order.
+ */
+function atRealSpeed(t: number, pauses: Pause[]): number {
+	const paused = pauses.map(({ from, to }) => Math.max(0, Math.min(t, to) - from));
+
+	return Math.round((t - paused.reduce((sum, wait) => sum + wait, 0)) * 10) / 10;
+}
+
+/**
+ * Turns presses into a Trace, and publishes it after each event. A press made while the other heart still waits
+ * joins the same Trace: Next.js sends one Server Action at a time, and the shared axis shows the second one queue.
+ */
+export function createRecorder(
+	publish: (events: LikeEvent[]) => void,
+	now = () => performance.now(),
+) {
+	let start = 0;
+	// Measured times: Slow time is left out only when publishing, once the answer says how long the pause was.
+	let events: LikeEvent[] = [];
+	let pauses: Pause[] = [];
+	// Every request waits for the one before it, even one whose heart isn't in this Trace.
+	let exact = true;
+
+	const pressOf = (side: Side) =>
+		events.find((e): e is PressedEvent => e.type === "pressed" && e.data.side === side);
+	const answerTo = (side: Side) =>
+		events.find((e): e is AnswerEvent => isAnswer(e) && e.data.sides.includes(side));
+	const has = (type: "guess-shown" | "settled", side: Side) =>
+		events.some((e) => e.type === type && e.data.side === side);
+	const running = () => events.some((e) => e.type === "pressed" && !has("settled", e.data.side));
+
+	function add(event: LikeEvent) {
+		events = [...events, event];
+		publish(events.map((e) => ({ ...e, t: atRealSpeed(e.t, pauses) })));
+	}
+
+	function addOnce(type: "guess-shown" | "settled", side: Side) {
+		if (!has(type, side)) {
+			add({ type, t: now() - start, data: { side } });
+		}
+	}
+
+	return {
+		/** `liked`: what the heart shows before this press. */
+		pressed(side: Side, liked: boolean) {
+			if (!running() || pressOf(side)) {
+				start = now();
+				events = [];
+				pauses = [];
+				exact = true;
+			}
+
+			add({ type: "pressed", t: now() - start, data: { side, liked } });
+		},
+
+		answered(sides: Side[], answer: Answer, slower: number) {
+			const t = now() - start;
+
+			// A request that failed may never have reached the server, so nothing says how long Slow time held it.
+			if (answer === "failed") {
+				exact = exact && slower === 1;
+			} else {
+				pauses = [...pauses, { from: Math.max(0, t - SERVER_WAIT * (slower - 1)), to: t }];
+			}
+
+			// The Trace may have started again since this request was sent, without the heart that sent it.
+			const drawn = sides.filter(pressOf);
+
+			if (drawn.length > 0) {
+				add({ type: answer, t, data: { sides: drawn, slower, exact } });
+			}
+		},
+
+		/** Call it each time the page changes: it keeps only the changes that mean something. */
+		shown(side: Side, { liked, waiting }: Shown) {
+			const press = pressOf(side);
+			const answer = answerTo(side);
+
+			if (!press) {
+				return;
+			}
+
+			const changed = liked !== press.data.liked;
+
+			if (!answer && changed) {
+				addOnce("guess-shown", side);
+			}
+
+			// React drops the guess a moment after the answer: until then, the heart isn't right yet.
+			if (answer && !waiting && changed === (answer.type === "confirmed")) {
+				addOnce("settled", side);
+			}
+		},
+	};
+}
+
+/** A recorder for the two like buttons, and the Trace of the last press, if there was one. */
+export function useRecorder() {
+	const [events, setEvents] = useState<LikeEvent[]>();
+	const [recorder] = useState(() => createRecorder(setEvents));
+
+	return { recorder, events };
+}

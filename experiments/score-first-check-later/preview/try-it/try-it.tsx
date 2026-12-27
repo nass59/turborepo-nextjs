@@ -6,35 +6,33 @@ import { Stack } from "@workspace/design-system/components/stack";
 import { SwitchField } from "@workspace/design-system/components/switch-field";
 import { Text } from "@workspace/design-system/components/text";
 import { type ComponentProps, useRef, useState } from "react";
+import { type Answer, NAMES, type Side } from "./events";
 import { LikeButton as GuessingButton } from "./guesses";
 import type { LikeButtonProps } from "./heart";
+import type { Recorder, Shown } from "./recorder";
 import { saveLike } from "./save-like";
 import { SERVER_WAIT } from "./server-wait";
 import { LikeButton as WaitingButton } from "./waits";
 
-type Side = "waits" | "guesses";
-type Answer = "saved" | "refused" | "failed";
 type Status = "ready" | "waiting" | Answer;
 
-const SIDES = {
+const HALVES = {
 	waits: {
-		name: "Waits for the server",
 		LikeButton: WaitingButton,
 		notes: {
 			ready: "Press the heart.",
 			waiting: "Waiting. Nothing has changed yet.",
-			saved: "Saved by the server.",
+			confirmed: "Saved by the server.",
 			refused: "Refused. Nothing changed.",
 			failed: "Not saved. Nothing changed.",
 		},
 	},
 	guesses: {
-		name: "Shows a guess first",
 		LikeButton: GuessingButton,
 		notes: {
 			ready: "Press the heart.",
 			waiting: "Changed at once. The server is still checking.",
-			saved: "Saved by the server.",
+			confirmed: "Saved by the server.",
 			refused: "Refused. The heart went back.",
 			failed: "Not saved. The heart went back.",
 		},
@@ -44,13 +42,13 @@ const SIDES = {
 const TONES = {
 	ready: "quiet",
 	waiting: "waiting",
-	saved: "confirmed",
+	confirmed: "confirmed",
 	refused: "refused",
 	failed: "refused",
 } as const;
 
-/** The two like buttons, side by side, and the server they both ask. */
-export function TryIt() {
+/** The two like buttons, side by side, and the server they both ask. Each press goes to the recorder. */
+export function TryIt({ recorder }: { recorder: Recorder }) {
 	const slower = useSlowTime();
 	const [refuse, setRefuse] = useState(false);
 	const [status, setStatus] = useState<Record<Side, Status>>({ waits: "ready", guesses: "ready" });
@@ -63,18 +61,33 @@ export function TryIt() {
 	const report = (side: Side, now: Status) => setStatus((all) => ({ ...all, [side]: now }));
 	const anyWaiting = status.waits === "waiting" || status.guesses === "waiting";
 
-	const ask = (): Promise<Answer> =>
-		saveLike(slower, refuse).then(
-			({ ok }) => (ok ? "saved" : "refused"),
-			() => "failed",
+	/** One request, for one heart or for both. */
+	async function ask(sides: Side[]): Promise<Answer> {
+		const answer = await saveLike(slower, refuse).then(
+			({ ok }) => (ok ? "confirmed" : "refused"),
+			() => "failed" as const,
 		);
+		recorder.answered(sides, answer, slower);
 
-	async function save(side: Side) {
-		const answer = await (sharedRequest.current ?? ask());
-		report(side, answer);
-
-		return { ok: answer === "saved" };
+		return answer;
 	}
+
+	/** What each half needs to press its heart and to say what happens to it. */
+	const half = (side: Side) => ({
+		side,
+		status: status[side],
+		onStart: (liked: boolean) => {
+			recorder.pressed(side, liked);
+			report(side, "waiting");
+		},
+		onShown: (heart: Shown) => recorder.shown(side, heart),
+		save: async () => {
+			const answer = await (sharedRequest.current ?? ask([side]));
+			report(side, answer);
+
+			return { ok: answer === "confirmed" };
+		},
+	});
 
 	function pressBoth() {
 		if (anyWaiting) {
@@ -82,7 +95,7 @@ export function TryIt() {
 		}
 
 		// One request: Next.js sends Server Actions one at a time, so a second one would wait for the first.
-		sharedRequest.current = ask();
+		sharedRequest.current = ask(["waits", "guesses"]);
 		waitsHeart.current?.click();
 		guessesHeart.current?.click();
 		sharedRequest.current = null;
@@ -101,20 +114,8 @@ export function TryIt() {
 	return (
 		<Stack gap={6}>
 			<div className="grid grid-cols-2 gap-3 md:gap-6">
-				<Half
-					onStart={() => report("waits", "waiting")}
-					ref={waitsHeart}
-					save={() => save("waits")}
-					side="waits"
-					status={status.waits}
-				/>
-				<Half
-					onStart={() => report("guesses", "waiting")}
-					ref={guessesHeart}
-					save={() => save("guesses")}
-					side="guesses"
-					status={status.guesses}
-				/>
+				<Half {...half("waits")} ref={waitsHeart} />
+				<Half {...half("guesses")} ref={guessesHeart} />
 			</div>
 			<Stack row>
 				<ActionButton aria-disabled={anyWaiting} onClick={pressBoth} ref={bothButton}>
@@ -130,11 +131,12 @@ export function TryIt() {
 	);
 }
 
-type HalfProps = Pick<LikeButtonProps, "save" | "onStart" | "ref"> & { side: Side; status: Status };
+type HalfProps = Omit<LikeButtonProps, "name" | "waiting"> & { side: Side; status: Status };
 
 /** One like button in its card, with a line that says what the server is doing. */
 function Half({ side, status, ...button }: HalfProps) {
-	const { name, LikeButton, notes } = SIDES[side];
+	const { LikeButton, notes } = HALVES[side];
+	const name = NAMES[side];
 
 	return (
 		<Card runs="In your browser">

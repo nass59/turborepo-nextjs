@@ -43,7 +43,7 @@
 		},
 		"record": {
 			"cache": false,
-			"outputs": ["reference-trace.json"]
+			"outputs": ["reference-trace.json", "preview/reference-trace.json"]
 		}
 	}
 }
