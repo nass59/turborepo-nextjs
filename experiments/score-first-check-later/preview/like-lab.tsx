@@ -2,6 +2,7 @@
 
 import { Stack } from "@workspace/design-system/components/stack";
 import { useRef } from "react";
+import { JumpLink } from "./jump-link";
 import { Prediction, usePrediction } from "./prediction/prediction";
 import { Timeline } from "./timeline/timeline";
 import { isRunning, type LikeEvent } from "./try-it/events";
@@ -26,14 +27,7 @@ export function LikeLab({ recorded }: { recorded: Recorded }) {
 		<Stack gap={8}>
 			<TryIt recorder={recorder} ref={tryIt}>
 				{/* The hearts and the answer don't fit on one screen. */}
-				{prediction.answered && (
-					<a
-						className="inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-base text-text underline outline-none outline-focus focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
-						href={`#${PREDICTION}`}
-					>
-						Read the answer
-					</a>
-				)}
+				{prediction.answered && <JumpLink to={PREDICTION}>Read the answer</JumpLink>}
 			</TryIt>
 			{events ? (
 				<Timeline events={events} />
