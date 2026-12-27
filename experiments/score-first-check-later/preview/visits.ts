@@ -1,0 +1,123 @@
+import type { Page } from "playwright";
+import { expect } from "vite-plus/test";
+
+// What a visitor does on the page. The site's browser check plays each one on the real build (ADR 0019).
+
+const WAITS = "Waits for the server";
+const GUESSES = "Shows a guess first";
+
+const heart = (page: Page, name: string) => page.getByRole("button", { name: `${name}: like` });
+const note = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
+const both = (page: Page) => page.getByRole("button", { name: "Press both hearts" });
+
+/** Both hearts, as a visitor sees them now: liked or not. */
+const liked = (page: Page) =>
+	Promise.all(
+		[WAITS, GUESSES].map(
+			async (name) => (await heart(page, name).getAttribute("aria-pressed")) === "true",
+		),
+	);
+
+/** Counts the requests to the Server Action. */
+function countRequests(page: Page) {
+	const sent = { count: 0 };
+	page.on("request", (request) => {
+		if (request.headers()["next-action"]) {
+			sent.count++;
+		}
+	});
+
+	return sent;
+}
+
+/** Long enough to look at the page while the server waits, however slow the machine. */
+const slowDown = (page: Page) => page.getByRole("radio", { name: "5 times slower" }).click();
+
+/** Makes the requests to the Server Action fail, until the function it returns is called. */
+async function cutTheNetwork(page: Page) {
+	await page.route("**/*", (route) =>
+		route.request().headers()["next-action"] ? route.abort() : route.continue(),
+	);
+
+	return () => page.unroute("**/*");
+}
+
+export const visits: Record<string, (page: Page) => Promise<void>> = {
+	"shows one like at once and the other after the server's answer, with one request": async (
+		page,
+	) => {
+		const sent = countRequests(page);
+		await slowDown(page);
+
+		await both(page).click();
+		await note(page, "Nothing has changed yet").waitFor();
+		const during = await liked(page);
+		await note(page, `${WAITS}: Saved`).waitFor();
+		await note(page, `${GUESSES}: Saved`).waitFor();
+
+		expect(during).toEqual([false, true]);
+		expect(await liked(page)).toEqual([true, true]);
+		expect(sent.count).toBe(1);
+	},
+
+	"takes the guess back when the server refuses": async (page) => {
+		await slowDown(page);
+		await page.getByRole("switch", { name: "The server refuses" }).click();
+
+		await both(page).click();
+		await note(page, "Nothing has changed yet").waitFor();
+		const during = await liked(page);
+		await note(page, "Refused. The heart went back").waitFor();
+
+		expect(during).toEqual([false, true]);
+		expect(await liked(page)).toEqual([false, false]);
+	},
+
+	"counts fast repeated presses as one": async (page) => {
+		const sent = countRequests(page);
+		await slowDown(page);
+
+		await heart(page, GUESSES).click({ clickCount: 5, delay: 10 });
+		await heart(page, WAITS).click({ clickCount: 5, delay: 10 });
+		// Forced: Playwright would wait until the button works again, and a visitor in a hurry doesn't.
+		await both(page).click({ force: true });
+		await note(page, `${GUESSES}: Saved`).waitFor();
+		await note(page, `${WAITS}: Saved`).waitFor();
+
+		expect(await liked(page)).toEqual([true, true]);
+		expect(sent.count).toBe(2);
+	},
+
+	"goes back when the request fails, then saves when tried again": async (page) => {
+		const sent = countRequests(page);
+		const reconnect = await cutTheNetwork(page);
+
+		await both(page).click();
+		await note(page, "nothing was saved").waitFor();
+		const failed = await liked(page);
+		await reconnect();
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+		await note(page, `${WAITS}: Saved`).waitFor();
+		await note(page, `${GUESSES}: Saved`).waitFor();
+
+		expect(failed).toEqual([false, false]);
+		expect(await liked(page)).toEqual([true, true]);
+		expect(sent.count).toBe(2);
+		expect(await both(page).evaluate((button) => button === document.activeElement)).toBe(true);
+	},
+
+	"tries only the failed heart again, and leaves the other one alone": async (page) => {
+		await heart(page, WAITS).click();
+		await note(page, `${WAITS}: Saved`).waitFor();
+		const reconnect = await cutTheNetwork(page);
+
+		await heart(page, GUESSES).press("Enter");
+		await note(page, "Not saved. The heart went back").waitFor();
+		await reconnect();
+		await page.getByRole("button", { name: "Try again" }).click();
+		await note(page, `${GUESSES}: Saved`).waitFor();
+
+		expect(await liked(page)).toEqual([true, true]);
+	},
+};

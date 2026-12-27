@@ -16,8 +16,8 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@ui-sdk/react/dialog";
-import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
 import { BAR_BUTTON } from "@workspace/design-system/components/bottom-bar";
+import { SwitchField } from "@workspace/design-system/components/switch-field";
 import { cn } from "cn";
 import { useState } from "react";
 
@@ -86,21 +86,12 @@ export function Find({ questions, onOpen, matches, dark, onDarkChange }: FindPro
 				</Command>
 				{/* Close comes last, so that the search field gets the focus when the list opens. */}
 				<div className="flex items-center justify-between gap-4 border-line border-t pt-4">
-					<label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
-						<Switch
-							checked={dark}
-							className="h-8 w-12 shrink-0 rounded-full border-2 border-text bg-surface p-1 outline-none outline-focus focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid data-checked:border-text data-checked:bg-text"
-							onCheckedChange={onDarkChange}
-						>
-							<SwitchThumb className="size-4 rounded-full bg-text data-checked:bg-surface" />
-						</Switch>
-						<span>
-							Dark theme
-							<span className="hidden text-quiet text-sm in-data-xray:block">
-								X-ray looks the same in both themes.
-							</span>
+					<SwitchField checked={dark} onCheckedChange={onDarkChange}>
+						Dark theme
+						<span className="hidden text-quiet text-sm in-data-xray:block">
+							X-ray looks the same in both themes.
 						</span>
-					</label>
+					</SwitchField>
 					<DialogClose className={cn(BAR_BUTTON, "px-4")}>Close</DialogClose>
 				</div>
 			</DialogContent>
