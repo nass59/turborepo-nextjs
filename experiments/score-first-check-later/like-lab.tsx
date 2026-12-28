@@ -31,6 +31,10 @@ type LikeLabProps = {
 	children: ReactNode;
 };
 
+/** The server's clock is not the browser's: of its work, only the length can be shown. */
+const timeOf = (event: LikeEvent) =>
+	event.type === "worked" ? `took ${ms(event.data.took)}` : ms(event.t);
+
 /**
  * The two like buttons and every part that follows their presses: the timeline, its events, the Prediction and Depth. The
  * timeline and the events show the Reference Trace until the visitor's first press.
@@ -73,11 +77,12 @@ export function LikeLab({ recorded, vocabulary, quotes, children }: LikeLabProps
 					codeOf={(event) => quoteOf(event, quotes)}
 					events={events ?? recorded.events}
 					recorded={!events}
-					time={({ t }) => ms(t)}
+					time={timeOf}
 					vocabulary={vocabulary}
 				>
 					<Text size="small" tone="quiet">
-						Times count from the first press. The wait added by Slow time is left out.
+						Times count from the first press. The wait added by Slow time is left out. The server
+						measured how long it worked.
 					</Text>
 				</EventList>
 				<div className="scroll-mt-6" id={PREDICTION}>

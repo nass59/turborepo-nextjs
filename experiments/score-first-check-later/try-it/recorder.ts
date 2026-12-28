@@ -4,6 +4,7 @@ import {
 	type AnswerEvent,
 	type IgnoredEvent,
 	isAnswer,
+	isDuration,
 	isRunning,
 	type LikeEvent,
 	type PressedEvent,
@@ -26,6 +27,8 @@ export type Shown = { liked: boolean; waiting: boolean };
 
 export type Recorder = ReturnType<typeof createRecorder>;
 
+const round = (t: number) => Math.round(t * 10) / 10;
+
 /**
  * Leaves out the wait Slow time added, as if the clock had stopped meanwhile. A measured time is never divided.
  * Every time goes through here, so the events stay in order.
@@ -33,7 +36,7 @@ export type Recorder = ReturnType<typeof createRecorder>;
 function atRealSpeed(t: number, pauses: Pause[]): number {
 	const paused = pauses.map(({ from, to }) => Math.max(0, Math.min(t, to) - from));
 
-	return Math.round((t - paused.reduce((sum, wait) => sum + wait, 0)) * 10) / 10;
+	return round(t - paused.reduce((sum, wait) => sum + wait, 0));
 }
 
 /**
@@ -62,8 +65,8 @@ export function createRecorder(
 	const has = (type: OnceEvent["type"], side: Side) =>
 		events.some((e) => e.type === type && e.data.side === side);
 
-	function add(event: LikeEvent) {
-		events = [...events, event];
+	function add(...added: LikeEvent[]) {
+		events = [...events, ...added];
 		publish(events.map((e) => ({ ...e, t: atRealSpeed(e.t, pauses) })));
 	}
 
@@ -98,8 +101,10 @@ export function createRecorder(
 			}
 		},
 
-		answered(sides: Side[], answer: Answer, slower: number) {
+		/** `worked`: how long the server says it worked. Another version of it, during a deployment, may not say. */
+		answered(sides: Side[], answer: Answer, slower: number, worked?: number) {
 			const t = now() - start;
+			const added = SERVER_WAIT * (slower - 1);
 
 			if (guess && sides.includes("guesses")) {
 				guess.refused = answer === "refused";
@@ -109,14 +114,23 @@ export function createRecorder(
 			if (answer === "failed") {
 				exact = exact && slower === 1;
 			} else {
-				pauses = [...pauses, { from: Math.max(0, t - SERVER_WAIT * (slower - 1)), to: t }];
+				pauses = [...pauses, { from: Math.max(0, t - added), to: t }];
 			}
 
 			// The Trace may have started again since this request was sent, without the heart that sent it.
 			const drawn = sides.filter(pressOf);
 
-			if (drawn.length > 0) {
-				add({ type: answer, t, data: { sides: drawn, slower, exact } });
+			if (drawn.length === 0) {
+				return;
+			}
+
+			const answerEvent: AnswerEvent = { type: answer, t, data: { sides: drawn, slower, exact } };
+
+			if (isDuration(worked)) {
+				const took = round(Math.max(0, worked - added));
+				add({ type: "worked", t, data: { sides: drawn, took } }, answerEvent);
+			} else {
+				add(answerEvent);
 			}
 		},
 

@@ -134,6 +134,8 @@ describe("likeEvents", () => {
 		{ type: "goal-shown", t: 0, data: {} },
 		{ type: "pressed", t: 0, data: { side: "left", liked: false } },
 		{ type: "confirmed", t: 0, data: { sides: ["waits"], slower: 1 } },
+		{ type: "worked", t: 0, data: { sides: ["waits"], took: -1 } },
+		{ type: "worked", t: 0, data: { sides: ["waits"] } },
 	])("throws on $type with $data", (event) => {
 		expect(() => likeEvents([event])).toThrow("Not an event of a like");
 	});

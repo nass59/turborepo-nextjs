@@ -20,14 +20,14 @@ describe("saveLike", () => {
 		expect(answered).not.toHaveBeenCalled();
 		await vi.advanceTimersByTimeAsync(1);
 
-		expect(answered).toHaveBeenCalledExactlyOnceWith({ ok: true });
+		expect(answered).toHaveBeenCalledExactlyOnceWith({ ok: true, worked: SERVER_WAIT * slower });
 	});
 
-	it("says no when asked to refuse", async () => {
+	it("says no when asked to refuse, and still how long it worked", async () => {
 		const answer = saveLike(1, true);
 		await vi.advanceTimersByTimeAsync(SERVER_WAIT);
 
-		expect(await answer).toEqual({ ok: false });
+		expect(await answer).toEqual({ ok: false, worked: SERVER_WAIT });
 	});
 
 	// What a visitor could send by hand: TypeScript isn't there to stop them.

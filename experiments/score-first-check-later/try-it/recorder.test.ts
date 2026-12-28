@@ -239,6 +239,73 @@ describe("createRecorder", () => {
 	});
 });
 
+describe("createRecorder, on how long the server worked", () => {
+	const workedIn = (events: LikeEvent[]) => events.filter((e) => e.type === "worked");
+
+	it.each(["confirmed", "refused"] as const)("lists it just before a %s answer", (answer) => {
+		const run = record();
+		pressBoth(run);
+
+		run.later(409);
+		run.recorder.answered(["waits", "guesses"], answer, 1, 401.26);
+
+		expect(run.trace().slice(3)).toEqual([
+			"worked waits+guesses@411",
+			`${answer} waits+guesses@411`,
+		]);
+		expect(workedIn(run.events())[0]?.data).toEqual({ sides: ["waits", "guesses"], took: 401.3 });
+	});
+
+	it.each([
+		[5, 2001.5, 401.5],
+		[20, 8000, 400],
+		// A clock that runs a little fast must not give a negative time.
+		[5, 1599.9, 0],
+	])("leaves out the wait added when %i times slower: %d ms take %d ms", (slower, worked, took) => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+
+		run.later(worked + 9);
+		run.recorder.answered(["waits"], "confirmed", slower, worked);
+
+		expect(workedIn(run.events()).map(({ data }) => data)).toEqual([{ sides: ["waits"], took }]);
+	});
+
+	it("lists it only for the hearts of this Trace", () => {
+		const run = record();
+		pressBoth(run);
+		run.recorder.pressed("waits", false);
+
+		run.recorder.answered(["waits", "guesses"], "confirmed", 1, 400);
+
+		expect(workedIn(run.events()).map(({ data }) => data)).toEqual([
+			{ sides: ["waits"], took: 400 },
+		]);
+	});
+
+	it("lists nothing for a request that failed", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+
+		run.recorder.answered(["waits"], "failed", 1, undefined);
+
+		expect(run.trace()).toEqual(["pressed waits@0", "failed waits@0"]);
+	});
+
+	// A page open during a deployment can get an answer from another version of the server.
+	it.each([undefined, Number.NaN, Number.POSITIVE_INFINITY, -1, "400"])(
+		"keeps the answer when the server's time is %s",
+		(worked) => {
+			const run = record();
+			run.recorder.pressed("waits", false);
+
+			run.recorder.answered(["waits"], "confirmed", 1, worked as number);
+
+			expect(run.trace()).toEqual(["pressed waits@0", "confirmed waits@0"]);
+		},
+	);
+});
+
 describe("createRecorder, on a press the heart ignores", () => {
 	it("records a fast double press as one press, and writes the ignored one once", () => {
 		const run = record();

@@ -21,6 +21,12 @@ describe("quoteOf", () => {
 		expect(linesOf(answer)).toEqual([expect.stringContaining('ok ? "confirmed" : "refused"')]);
 	});
 
+	it("gives the server's work the line where it waits", () => {
+		const worked = lineOf({ type: "worked", t: 409, data: { sides: ["waits"], took: 401 } });
+
+		expect(worked).toContain("SERVER_WAIT * slower");
+	});
+
 	it("gives each heart its own line when it shows the server's decision", () => {
 		const settled = (side: "waits" | "guesses") =>
 			lineOf({ type: "settled", t: 410, data: { side } });

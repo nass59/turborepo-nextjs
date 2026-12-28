@@ -26,9 +26,11 @@ export type AnswerEvent = Timed<Answer, { sides: Side[]; slower: number; exact: 
 export type ScreenEvent = Timed<"guess-shown" | "settled", { side: Side }>;
 /** The heart was pressed again while it waited, and did nothing. Written once, however many times it was pressed. */
 export type IgnoredEvent = Timed<"ignored", { side: Side }>;
+/** `took`: how long the server worked for this request, by its own clock and without Slow time. `t`: its answer's. */
+export type WorkedEvent = Timed<"worked", { sides: Side[]; took: number }>;
 
 /** One event of a press. `t` is in ms since the first press of the Trace, at real speed. */
-export type LikeEvent = PressedEvent | AnswerEvent | ScreenEvent | IgnoredEvent;
+export type LikeEvent = PressedEvent | AnswerEvent | ScreenEvent | IgnoredEvent | WorkedEvent;
 
 export const isAnswer = (event: LikeEvent): event is AnswerEvent =>
 	ANSWERS.some((answer) => answer === event.type);
@@ -42,10 +44,14 @@ export const isRunning = (events: LikeEvent[]) =>
 
 const isSide = (value: unknown): value is Side => SIDES.some((side) => side === value);
 
+/** A time in ms that can be shown. */
+export const isDuration = (value: unknown): value is number =>
+	typeof value === "number" && Number.isFinite(value) && value >= 0;
+
 /** Reads a stored Trace, and throws on an event the timeline couldn't draw. */
 export function likeEvents(events: TraceEvent[]): LikeEvent[] {
 	return events.map(({ type, t, data }) => {
-		const { side, sides, liked, slower, exact } = data;
+		const { side, sides, liked, slower, exact, took } = data;
 
 		if (type === "pressed" && isSide(side) && typeof liked === "boolean") {
 			return { type, t, data: { side, liked } };
@@ -53,6 +59,10 @@ export function likeEvents(events: TraceEvent[]): LikeEvent[] {
 
 		if ((type === "guess-shown" || type === "settled" || type === "ignored") && isSide(side)) {
 			return { type, t, data: { side } };
+		}
+
+		if (type === "worked" && Array.isArray(sides) && sides.every(isSide) && isDuration(took)) {
+			return { type, t, data: { sides, took } };
 		}
 
 		const answer = ANSWERS.find((listed) => listed === type);

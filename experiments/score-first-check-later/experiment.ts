@@ -28,6 +28,7 @@ const experiment: HandsOnExperiment = {
 	vocabulary: {
 		pressed: "You pressed the heart",
 		"guess-shown": "The heart showed the guess",
+		worked: "The server worked",
 		confirmed: "The server said yes",
 		refused: "The server said no",
 		failed: "The request failed",
@@ -38,8 +39,9 @@ const experiment: HandsOnExperiment = {
 	quotes: {
 		pressed: "onStart(liked);",
 		"guess-shown": "showGuess(!liked);",
-		answered: '({ ok }) => (ok ? "confirmed" : "refused"),',
-		failed: '() => "failed" as const,',
+		worked: "await new Promise((resolve) => setTimeout(resolve, SERVER_WAIT * slower));",
+		answered: '({ ok, worked }) => ({ answer: ok ? "confirmed" : "refused", worked }) as const,',
+		failed: '() => ({ answer: "failed", worked: undefined }) as const,',
 		ignored: "onIgnored();",
 		"settled-waits": "return <Heart {...heart} liked={liked} onPress={press} />;",
 		"settled-guesses": "const [shown, showGuess] = useOptimistic(liked);",
