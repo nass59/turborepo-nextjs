@@ -14,6 +14,8 @@ x-factory:
   allowedProfiles: [local]
   triggers: [manual, { type: label, all: [ready-for-agent, factory] }]
   trust: { labellers: [nass59] }
+  # A ticket nass59 wrote and gave this label is its own brief: it skips triage and the architect (ADR 0030 there).
+  briefLabel: brief
   # The same checks as CI, run by the factory after implement, never taken from the Run's word.
   checks: [lint, boundaries, typecheck, check:experiments, test, check-dependencies]
   # Spike #27's implement Run cost $4.01 on Opus.
