@@ -29,19 +29,21 @@ function keyName() {
 	return args.includes("--id") ? "The row's id" : "The index";
 }
 
+/** Whether anything answers on the port. Bounded, so a process that holds it but never answers can't stall the script. */
+function portAnswers() {
+	return fetch(url, { signal: AbortSignal.timeout(1000) }).then(
+		() => true,
+		() => false,
+	);
+}
+
 async function waitForServer(server: ChildProcess) {
 	for (let i = 0; i < 100; i++) {
 		if (server.exitCode !== null) {
 			throw new Error("next start exited");
 		}
 
-		// Bounded, so a process that holds the port but never answers can't stall the loop.
-		const ok = await fetch(url, { signal: AbortSignal.timeout(1000) }).then(
-			() => true,
-			() => false,
-		);
-
-		if (ok) {
+		if (await portAnswers()) {
 			return;
 		}
 
@@ -64,6 +66,12 @@ async function press(page: Page): Promise<TraceEvent[]> {
 }
 
 execFileSync(process.execPath, [next, "build"], { cwd: app, stdio: "inherit" });
+
+// Another server here, such as one left by a stopped `record`, would be measured in place of this build.
+if (await portAnswers()) {
+	throw new Error(`Port ${port} is already in use: stop what runs there, then record again`);
+}
+
 // The browser starts first: if it can't, no server is left holding the port.
 const browser = await chromium.launch({ args: chromiumArgs });
 const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
