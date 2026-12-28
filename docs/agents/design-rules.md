@@ -35,7 +35,17 @@ Widths and heights are free, from Tailwind's scale. For a value that comes from 
 
 ## Pages assemble components
 
-Before writing markup, look in `packages/design-system/src/components`:
+Build by composition: a page is made of components, and a component of smaller ones. Before writing markup, stop at the first that fits:
+
+1. **A component below**, or several nested in one another.
+2. **A change to one of them**, when every page that uses it gains from it.
+3. **A new one in the design system**, on the [ui-sdk](../../.claude/skills/ui-sdk/SKILL.md) component that has the behaviour. Never write a `role`, a focus or a keyboard rule that ui-sdk already ships, nor a bare `<button>`.
+
+What changes from page to page comes in as `children` or a prop. Prefer `children` to a list of options: a component that needs a prop for each page that uses it is two components.
+
+A Demo may write its own markup when that markup is what the visitor is there to read.
+
+Storybook shows each component with its props and its states: `pnpm --filter storybook dev`. The components, in `packages/design-system/src/components`:
 
 | Component | For |
 |---|---|
