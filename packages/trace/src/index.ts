@@ -88,6 +88,11 @@ export type HandsOnExperiment = ExperimentBase & {
 	 * visitor who had reached the last one still has it Finished.
 	 */
 	formerSteps?: number;
+	/**
+	 * The line of the Demo behind each event, shown with X-ray on (ADR 0021). The Experiment chooses the names. Each
+	 * value is one whole line, without its indentation: `check` fails unless the Demo has it exactly once.
+	 */
+	quotes?: Record<string, string>;
 	/** Never here: it belongs to the Steps format, so TypeScript rejects a mix of both. */
 	steps?: never;
 };

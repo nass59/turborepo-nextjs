@@ -91,11 +91,12 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 
 	/** One request, for one heart or for both. */
 	async function ask(sides: Side[]): Promise<Answer> {
-		const answer = await saveLike(slower, refuse).then(
-			({ ok }) => (ok ? "confirmed" : "refused"),
-			() => "failed" as const,
+		recorder.asked(sides);
+		const { answer, worked } = await saveLike(slower, refuse).then(
+			({ ok, worked }) => ({ answer: ok ? "confirmed" : "refused", worked }) as const,
+			() => ({ answer: "failed", worked: undefined }) as const,
 		);
-		recorder.answered(sides, answer, slower);
+		recorder.answered(sides, answer, slower, worked);
 
 		return answer;
 	}

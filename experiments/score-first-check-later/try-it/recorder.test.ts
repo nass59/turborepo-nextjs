@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { LikeEvent } from "./events";
+import type { LikeEvent, Side } from "./events";
 import { createRecorder } from "./recorder";
 
 /** A recorder with a clock the test moves by hand, in ms. */
@@ -22,6 +22,9 @@ function record() {
 		later: (ms: number) => {
 			clock.now += ms;
 		},
+		/** The browser's entry for a request, in ms on the test's clock: its start, then the first byte of its answer. */
+		departed: (startTime: number, responseStart: number) =>
+			recorder.departed({ startTime, requestStart: startTime + 1, responseStart }),
 		events: () => events,
 		/** How many times the guess was taken back because the server refused. */
 		refusals: () => refusals,
@@ -236,6 +239,257 @@ describe("createRecorder", () => {
 		run.recorder.shown("guesses", LIKED);
 
 		expect(run.trace()).toEqual(["pressed waits@0"]);
+	});
+});
+
+describe("createRecorder, on how long the server worked", () => {
+	const workedIn = (events: LikeEvent[]) => events.filter((e) => e.type === "worked");
+
+	it.each(["confirmed", "refused"] as const)("lists it just before a %s answer", (answer) => {
+		const run = record();
+		pressBoth(run);
+
+		run.later(409);
+		run.recorder.answered(["waits", "guesses"], answer, 1, 401.26);
+
+		expect(run.trace().slice(3)).toEqual([
+			"worked waits+guesses@411",
+			`${answer} waits+guesses@411`,
+		]);
+		expect(workedIn(run.events())[0]?.data).toEqual({ sides: ["waits", "guesses"], took: 401.3 });
+	});
+
+	it.each([
+		[5, 2001.5, 401.5],
+		[20, 8000, 400],
+		// A clock that runs a little fast must not give a negative time.
+		[5, 1599.9, 0],
+	])("leaves out the wait added when %i times slower: %d ms take %d ms", (slower, worked, took) => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+
+		run.later(worked + 9);
+		run.recorder.answered(["waits"], "confirmed", slower, worked);
+
+		expect(workedIn(run.events()).map(({ data }) => data)).toEqual([{ sides: ["waits"], took }]);
+	});
+
+	it("lists it only for the hearts of this Trace", () => {
+		const run = record();
+		pressBoth(run);
+		run.recorder.pressed("waits", false);
+
+		run.recorder.answered(["waits", "guesses"], "confirmed", 1, 400);
+
+		expect(workedIn(run.events()).map(({ data }) => data)).toEqual([
+			{ sides: ["waits"], took: 400 },
+		]);
+	});
+
+	it("lists nothing for a request that failed", () => {
+		const run = record();
+		run.recorder.pressed("waits", false);
+
+		run.recorder.answered(["waits"], "failed", 1, undefined);
+
+		expect(run.trace()).toEqual(["pressed waits@0", "failed waits@0"]);
+	});
+
+	// A page open during a deployment can get an answer from another version of the server.
+	it.each([undefined, Number.NaN, Number.POSITIVE_INFINITY, -1, "400"])(
+		"keeps the answer when the server's time is %s",
+		(worked) => {
+			const run = record();
+			run.recorder.pressed("waits", false);
+
+			run.recorder.answered(["waits"], "confirmed", 1, worked as number);
+
+			expect(run.trace()).toEqual(["pressed waits@0", "confirmed waits@0"]);
+		},
+	);
+});
+
+describe("createRecorder, on the requests", () => {
+	const requestsOf = (run: ReturnType<typeof record>) =>
+		run.trace().filter((event) => /^(waited|left)/.test(event));
+
+	/** Presses one heart, which asks the server at once. */
+	function press({ recorder }: ReturnType<typeof record>, side: Side) {
+		recorder.pressed(side, false);
+		recorder.asked([side]);
+	}
+
+	/** Two quick presses: the second request starts 0.5 ms before the page shows the first answer. */
+	function pressTwice(run: ReturnType<typeof record>) {
+		press(run, "waits");
+		run.later(100);
+		press(run, "guesses");
+		run.later(310);
+		run.recorder.answered(["waits"], "confirmed", 1);
+	}
+
+	it("lists when a request left once it is answered, not before", () => {
+		const run = record();
+		press(run, "waits");
+
+		run.departed(1002, 1405);
+		const before = requestsOf(run);
+		run.later(410);
+		run.recorder.answered(["waits"], "confirmed", 1);
+
+		expect(before).toEqual([]);
+		expect(run.trace()).toEqual(["pressed waits@0", "left waits@3", "confirmed waits@410"]);
+	});
+
+	it("lists it once, in its place, when the browser tells after the heart has settled", () => {
+		const run = record();
+		press(run, "waits");
+		run.later(410);
+		run.recorder.answered(["waits"], "confirmed", 1);
+		run.recorder.shown("waits", LIKED);
+
+		run.departed(1002, 1405);
+
+		expect(run.trace()).toEqual([
+			"pressed waits@0",
+			"left waits@3",
+			"confirmed waits@410",
+			"settled waits@410",
+		]);
+	});
+
+	it("lists one request for both hearts, asked just before they are pressed", () => {
+		const run = record();
+		run.recorder.asked(["waits", "guesses"]);
+		pressBoth(run);
+
+		run.later(400);
+		run.recorder.answered(["waits", "guesses"], "confirmed", 1);
+		run.departed(1002.5, 1400);
+
+		expect(requestsOf(run)).toEqual(["left waits+guesses@3.5"]);
+	});
+
+	it("gives each of two quick presses its own departure, and says that the second one waited", () => {
+		const run = record();
+		pressTwice(run);
+
+		run.departed(1002, 1405);
+		run.departed(1409.5, 1812);
+		run.later(410);
+		run.recorder.answered(["guesses"], "confirmed", 1);
+
+		expect(requestsOf(run)).toEqual(["left waits@3", "waited guesses@100", "left guesses@410.5"]);
+	});
+
+	it("corrects the departure of a like that waited behind the Challenge", () => {
+		const run = record();
+		press(run, "waits");
+		run.later(820);
+		run.recorder.answered(["waits"], "confirmed", 1);
+
+		// The Challenge's request was ahead in the queue, and has the same address.
+		run.departed(1002, 1405);
+		run.departed(1410, 1815);
+
+		expect(requestsOf(run)).toEqual(["left waits@411"]);
+	});
+
+	it("leaves out a request of the Challenge sent before the press, or after the answer", () => {
+		const run = record();
+		press(run, "waits");
+
+		run.departed(900, 1300);
+		run.later(820);
+		run.recorder.answered(["waits"], "confirmed", 1);
+		run.departed(1819, 2220);
+
+		expect(requestsOf(run)).toEqual([]);
+	});
+
+	it("says that a request waited behind one of the Trace before, and never when that one left", () => {
+		const run = record();
+		pressTwice(run);
+		run.recorder.shown("waits", LIKED);
+
+		press(run, "waits");
+		run.later(400);
+		run.recorder.answered(["guesses"], "confirmed", 1);
+		run.departed(1412, 1808);
+		run.recorder.shown("guesses", LIKED);
+		run.recorder.pressed("guesses", true);
+
+		expect(requestsOf(run)).toEqual(["waited waits@0"]);
+	});
+
+	it("never lists a request of the Trace before, even if its heart is pressed again before the answer", () => {
+		const run = record();
+		press(run, "guesses");
+		run.later(1);
+		press(run, "guesses");
+
+		run.later(410);
+		run.recorder.answered(["guesses"], "confirmed", 1);
+		run.departed(1003, 1405);
+
+		expect(requestsOf(run)).toEqual(["waited guesses@0"]);
+	});
+
+	it("forgets the requests already answered when a new Trace starts", () => {
+		const run = record();
+		press(run, "waits");
+		run.later(410);
+		run.recorder.answered(["waits"], "confirmed", 1);
+		run.recorder.shown("waits", LIKED);
+		run.later(1000);
+
+		press(run, "waits");
+		run.departed(1002, 1405);
+
+		expect(run.trace()).toEqual(["pressed waits@0"]);
+	});
+
+	it("lists no departure for a request that failed, and lets the next one go at once", () => {
+		const run = record();
+		press(run, "waits");
+		run.departed(1002, 1005);
+		run.later(10);
+		run.recorder.answered(["waits"], "failed", 1);
+		run.recorder.shown("waits", NOT_LIKED);
+
+		const failed = requestsOf(run);
+		press(run, "waits");
+
+		expect(failed).toEqual([]);
+		expect(requestsOf(run)).toEqual([]);
+	});
+
+	it("keeps the events in order in Slow time", () => {
+		const run = record();
+		press(run, "waits");
+		run.later(100);
+		press(run, "guesses");
+		run.later(1910);
+		run.recorder.answered(["waits"], "confirmed", 5, 2001);
+		run.departed(1002, 3005);
+		run.later(2010);
+		run.recorder.answered(["guesses"], "confirmed", 5, 2001);
+		run.departed(3009, 5015);
+
+		const times = run.events().map(({ t }) => t);
+
+		expect(times).toEqual([...times].sort((a, b) => a - b));
+		expect(run.trace()).toEqual([
+			"pressed waits@0",
+			"left waits@3",
+			"pressed guesses@100",
+			"waited guesses@100",
+			"worked waits@410",
+			"confirmed waits@410",
+			"left guesses@410",
+			"worked guesses@820",
+			"confirmed guesses@820",
+		]);
 	});
 });
 

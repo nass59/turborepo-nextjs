@@ -17,7 +17,7 @@ const out = file ? resolve(file) : join(import.meta.dirname, "reference-trace.js
 const app = join(import.meta.dirname, "recording");
 const port = 3219;
 
-/** Reloads the page, presses both hearts, and reads the Trace once both show what the server decided. */
+/** Reloads the page, presses both hearts, and reads the Trace once it has every event. */
 async function press(page: Page): Promise<TraceEvent[]> {
 	await page.reload({ waitUntil: "networkidle" });
 
@@ -27,7 +27,14 @@ async function press(page: Page): Promise<TraceEvent[]> {
 
 	await page.getByRole("button", { name: "Press both hearts" }).click();
 	await page.waitForFunction(
-		() => document.querySelector("#trace")?.textContent?.match(/"settled"/g)?.length === 2,
+		() => {
+			const trace = document.querySelector("#trace")?.textContent ?? "";
+
+			return (
+				trace.match(/"settled"/g)?.length === 2 &&
+				['"left"', '"worked"'].every((type) => trace.includes(type))
+			);
+		},
 		undefined,
 		{ timeout: 5000 },
 	);

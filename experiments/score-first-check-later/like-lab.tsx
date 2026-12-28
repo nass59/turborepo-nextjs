@@ -13,6 +13,7 @@ import { UnderTheHood } from "./depth/under-the-hood";
 import { UsingItWell } from "./depth/using-it-well";
 import { DEPTH, PREDICTION } from "./parts";
 import { Prediction, RIGHT } from "./prediction/prediction";
+import { quoteOf } from "./quote-of";
 import { ms } from "./timeline/read-timeline";
 import { Timeline } from "./timeline/timeline";
 import { isRunning, type LikeEvent } from "./try-it/events";
@@ -24,15 +25,21 @@ type LikeLabProps = {
 	recorded: { events: LikeEvent[]; on: string };
 	/** What each type of event means, in plain words. */
 	vocabulary: Record<string, string>;
+	/** The lines of the Demo that X-ray shows, by name. */
+	quotes?: Record<string, string>;
 	/** What the page shows between the Prediction and Depth. */
 	children: ReactNode;
 };
+
+/** The server's clock is not the browser's: of its work, only the length can be shown. */
+const timeOf = (event: LikeEvent) =>
+	event.type === "worked" ? `took ${ms(event.data.took)}` : ms(event.t);
 
 /**
  * The two like buttons and every part that follows their presses: the timeline, its events, the Prediction and Depth. The
  * timeline and the events show the Reference Trace until the visitor's first press.
  */
-export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
+export function LikeLab({ recorded, vocabulary, quotes, children }: LikeLabProps) {
 	const { recorder, events, refusals } = useRecorder();
 	const prediction = usePrediction(RIGHT, refusals);
 	// Whether the last press the page made for the visitor was asked from Depth.
@@ -67,13 +74,15 @@ export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 					<Timeline events={recorded.events} recordedOn={recorded.on} />
 				)}
 				<EventList
+					codeOf={(event) => quoteOf(event, quotes)}
 					events={events ?? recorded.events}
 					recorded={!events}
-					time={({ t }) => ms(t)}
+					time={timeOf}
 					vocabulary={vocabulary}
 				>
 					<Text size="small" tone="quiet">
-						Times count from the first press. The wait added by Slow time is left out.
+						Times count from the first press. The wait added by Slow time is left out. The server
+						measured how long it worked.
 					</Text>
 				</EventList>
 				<div className="scroll-mt-6" id={PREDICTION}>

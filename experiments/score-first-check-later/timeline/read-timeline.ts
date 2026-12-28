@@ -38,7 +38,7 @@ const RESULTS: Record<Side, Record<Answer, string>> = {
 	guesses: { confirmed: "Saved", refused: "Went back", failed: "Went back" },
 };
 
-/** The times of one heart, or undefined if it wasn't pressed. O(n) in events; a Trace has at most 10. */
+/** The times of one heart, or undefined if it wasn't pressed. O(n) in events; a Trace has at most 14. */
 function timesOf(events: LikeEvent[], side: Side) {
 	const pressed = events.find((e) => e.type === "pressed" && e.data.side === side);
 	const at = (type: "guess-shown" | "settled") =>

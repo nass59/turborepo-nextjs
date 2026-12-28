@@ -1,7 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { EventList } from "@workspace/design-system/components/event-list";
-import { expect, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fireEvent, within } from "storybook/test";
 import { inEveryLook } from "./looks";
+
+/** The line behind each type of event. The guess has none. */
+const LINES: Record<string, string> = {
+	pressed: "onStart(liked);",
+	confirmed: '({ ok }) => (ok ? "confirmed" : "refused"),',
+};
 
 const meta = {
 	title: "hands-on/EventList",
@@ -64,5 +72,67 @@ export const Recorded: Story = {
 		await expect(
 			xray.getByRole("heading", { name: "The events of a recorded press" }),
 		).toBeVisible();
+	},
+};
+
+export const WithCode: Story = {
+	args: { codeOf: ({ type }) => LINES[type] },
+	play: async ({ canvas, userEvent }) => {
+		const xray = within(canvas.getByRole("group", { name: "X-ray" }));
+		const pressed = xray.getByRole("button", { name: /You pressed the heart/ });
+		const confirmed = xray.getByRole("button", { name: /The server said yes/ });
+
+		await expect(xray.getAllByRole("button")).toHaveLength(2);
+		await expect(pressed).toHaveAttribute("aria-expanded", "false");
+
+		await userEvent.tab();
+		await expect(pressed).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(pressed).toHaveAttribute("aria-expanded", "true");
+		await expect(xray.getByText("onStart(liked);")).toBeVisible();
+
+		await userEvent.tab();
+		await expect(confirmed).toHaveFocus();
+		await userEvent.keyboard(" ");
+		await expect(confirmed).toHaveAttribute("aria-expanded", "true");
+		await expect(pressed).toHaveAttribute("aria-expanded", "false");
+		await expect(xray.queryByText("onStart(liked);")).toBeNull();
+		await expect(xray.getByText(/=> \(ok \?/)).toBeVisible();
+
+		const list = xray.getByRole("list");
+		await expect(list.scrollWidth).toBe(list.clientWidth);
+
+		await userEvent.keyboard("{Enter}");
+		await expect(confirmed).toHaveAttribute("aria-expanded", "false");
+		await expect(xray.queryByText(/=> \(ok \?/)).toBeNull();
+	},
+};
+
+/** An event can arrive late, above the one being read. */
+export const LateEvent: Story = {
+	args: { codeOf: ({ type }) => LINES[type] },
+	render: function WithLateEvent({ events, ...args }) {
+		const [late, setLate] = useState(false);
+
+		return (
+			<>
+				<EventList {...args} events={late ? events : events.filter((e) => e.type !== "pressed")} />
+				<ActionButton onClick={() => setLate(true)}>Add an event above</ActionButton>
+			</>
+		);
+	},
+	play: async ({ canvas, userEvent }) => {
+		const xray = within(canvas.getByRole("group", { name: "X-ray" }));
+		const confirmed = xray.getByRole("button", { name: /The server said yes/ });
+		await userEvent.click(confirmed);
+
+		// Not `userEvent`, which would move the focus to the button it presses.
+		await fireEvent.click(xray.getByRole("button", { name: "Add an event above" }));
+
+		await expect(xray.getAllByRole("listitem")).toHaveLength(3);
+		await expect(xray.getByRole("button", { name: /The server said yes/ })).toBe(confirmed);
+		await expect(confirmed).toHaveAttribute("aria-expanded", "true");
+		await expect(confirmed).toHaveFocus();
+		await expect(xray.getByText(/=> \(ok \?/)).toBeVisible();
 	},
 };

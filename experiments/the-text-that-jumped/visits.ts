@@ -461,6 +461,8 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		const before = await events(page).count();
 		await xray(page).click();
 		await events(page).getByRole("heading", { name: "The events of a recorded press" }).waitFor();
+		await events(page).getByRole("button", { name: "You added a row on top" }).press("Enter");
+		await events(page).getByText("return row ? [row, ...rows] : rows;").waitFor();
 
 		await key(page, "A random number").click();
 		await timeline(page).getByText("Key: a random number.").waitFor();
@@ -472,6 +474,9 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		expect(await events(page).getByText('pressed {"key":"random"}').count()).toBe(1);
 		expect(await eventsOf("React removed").count()).toBe(3);
 		expect(await eventsOf("React created").count()).toBe(4);
+
+		await eventsOf("React created").first().getByRole("button").click();
+		await eventsOf("React created").first().getByText("key={Math.random()}").waitFor();
 
 		await box(page, "Bruno").fill("Plays chess");
 		await xray(page).click();

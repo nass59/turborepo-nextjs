@@ -27,7 +27,10 @@ const experiment: HandsOnExperiment = {
 	],
 	vocabulary: {
 		pressed: "You pressed the heart",
+		waited: "The request waited behind another one",
+		left: "The request left",
 		"guess-shown": "The heart showed the guess",
+		worked: "The server worked",
 		confirmed: "The server said yes",
 		refused: "The server said no",
 		failed: "The request failed",
@@ -35,6 +38,17 @@ const experiment: HandsOnExperiment = {
 		settled: "The heart showed what the server decided",
 	},
 	code: { before: "try-it/waits.tsx", after: "try-it/guesses.tsx" },
+	quotes: {
+		pressed: "onStart(liked);",
+		"guess-shown": "showGuess(!liked);",
+		asked: "const { answer, worked } = await saveLike(slower, refuse).then(",
+		worked: "await new Promise((resolve) => setTimeout(resolve, SERVER_WAIT * slower));",
+		answered: '({ ok, worked }) => ({ answer: ok ? "confirmed" : "refused", worked }) as const,',
+		failed: '() => ({ answer: "failed", worked: undefined }) as const,',
+		ignored: "onIgnored();",
+		"settled-waits": "return <Heart {...heart} liked={liked} onPress={press} />;",
+		"settled-guesses": "const [shown, showGuess] = useOptimistic(liked);",
+	},
 	formerSteps: 5,
 };
 

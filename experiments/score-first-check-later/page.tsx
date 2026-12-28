@@ -20,6 +20,7 @@ export default function Page({ experiment, trace, code, testedOn, finished }: Ha
 			testedOn={`Next.js ${testedOn.next} and the React it includes`}
 		>
 			<LikeLab
+				quotes={experiment.quotes}
 				recorded={{ events: likeEvents(trace.events), on: testedOn.next }}
 				vocabulary={experiment.vocabulary}
 			>

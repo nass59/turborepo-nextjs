@@ -8,6 +8,7 @@ import {
 	demoHashProblems,
 	hashFiles,
 	prerequisiteProblems,
+	quoteProblems,
 	shippedProblems,
 	sourceProblems,
 	testedOnProblems,
@@ -132,6 +133,33 @@ describe("demoHashProblems", () => {
 
 	it("asks to re-record a Trace with no Demo hash", () => {
 		expect(demoHashProblems(undefined, "def")[0]).toMatch(/no Demo hash/);
+	});
+});
+
+describe("quoteProblems", () => {
+	const files = [
+		{ path: "try-it/heart.tsx", text: "function press() {\n\tonStart(liked);\n}\n" },
+		{ path: "try-it/save.ts", text: "\tsave(liked);\n\tsave(liked); // again\n}\n" },
+	];
+
+	it("passes a line found once, whatever its indentation", () => {
+		expect(quoteProblems({ pressed: "onStart(liked);", saved: "save(liked);" }, files)).toEqual([]);
+	});
+
+	it("names a quote that the Demo no longer has as a whole line", () => {
+		expect(quoteProblems({ pressed: "onStart(" }, files)).toEqual([
+			'Quote "pressed": no line of the Demo is `onStart(`',
+		]);
+	});
+
+	it("names a quote that could be one of several lines, and where they are", () => {
+		expect(quoteProblems({ end: "}" }, files)).toEqual([
+			'Quote "end": 2 lines of the Demo are `}`, in try-it/heart.tsx, try-it/save.ts',
+		]);
+	});
+
+	it("passes an Experiment without quotes", () => {
+		expect(quoteProblems(undefined, files)).toEqual([]);
 	});
 });
 
