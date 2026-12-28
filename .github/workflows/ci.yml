@@ -65,6 +65,13 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter web exec playwright install chromium
 
+      # A pull request plays the visits of the Experiments it can break. main then plays them all.
+      - name: Choose the visits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: git diff --name-only "origin/$BASE...HEAD" | node apps/web/scripts/smoke-visits.ts | tee -a "$GITHUB_ENV"
+
       - name: Test
         run: pnpm turbo run test --cache-dir=.turbo/cache
 

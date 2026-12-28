@@ -26,6 +26,7 @@
 		},
 		"test": {
 			"dependsOn": ["build"],
+			"env": ["SMOKE_VISITS"],
 			"inputs": ["$TURBO_DEFAULT$", "!.next/**"]
 		}
 	}
