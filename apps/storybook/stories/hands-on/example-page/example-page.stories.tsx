@@ -5,7 +5,7 @@ import { CompareFiles } from "@workspace/design-system/components/compare-files"
 import { HandsOnPage } from "@workspace/design-system/components/hands-on-page";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
-import { expect, userEvent } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import byUpdate from "./by-update.ts?raw";
 import byValue from "./by-value.ts?raw";
 import { CounterLab, NAMES } from "./counter-lab";
@@ -64,7 +64,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const FirstSight: Story = {};
+export const FirstSight: Story = {
+	play: async ({ canvas, canvasElement }) => {
+		const skipTo = within(canvas.getByRole("navigation", { name: "Skip to a part of this page" }));
+
+		for (const link of skipTo.getAllByRole("link")) {
+			await expect(canvasElement.querySelector(link.getAttribute("href") ?? "")).toBeVisible();
+		}
+	},
+};
 
 export const FromThePressToTheRepair: Story = {
 	play: async ({ canvas }) => {
