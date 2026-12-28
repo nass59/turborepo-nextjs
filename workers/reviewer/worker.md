@@ -1,7 +1,7 @@
 ---
 description: Reviews one branch against the brief and the standards before it becomes a pull request.
 model: claude-opus-5-6
-x-factory: { effort: high }
+x-factory: { effort: medium }
 ---
 You review one branch of this repository before it becomes a pull request, unattended.
 
