@@ -15,7 +15,7 @@ Infer the repo from `git remote -v` — `gh` does this automatically when run in
 
 ## Size a ticket before creating it
 
-The factory takes a ticket of about 300 changed lines, tests and stories included, however many files they touch. The limit is in step 2 of `workers/triager/worker.md`, with its exceptions. A bigger one comes back without any code written.
+The factory takes a ticket of about 1,500 changed lines, tests and stories included, however many files they touch. The limit is in step 2 of `workers/triager/worker.md`, with its exceptions. A bigger one comes back without any code written.
 
 1. Estimate the lines from the code, not from the idea.
 2. If it is too big, split it into 2 to 6 slices, as few as the limit allows, in the order to build them. Each one works alone once the ones it needs are merged, and goes through every layer it needs: never one slice per layer.
