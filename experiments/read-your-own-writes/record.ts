@@ -1,8 +1,7 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { parseTrace, type Trace } from "@workspace/trace";
 import { demoHash, testedOn } from "@workspace/trace/check";
+import { buildApp, withServer } from "@workspace/trace/record";
 import experiment from "./experiment.ts";
 import { run } from "./run.ts";
 
@@ -11,7 +10,6 @@ import { run } from "./run.ts";
 const out = process.argv[2] ?? "reference-trace.json";
 const port = 3211;
 const url = `http://localhost:${port}/`;
-const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
 async function measure(): Promise<Trace> {
 	const events: Trace["events"] = [];
@@ -31,36 +29,10 @@ async function measure(): Promise<Trace> {
 	);
 }
 
-async function waitForServer(server: ChildProcess) {
-	for (let i = 0; i < 100; i++) {
-		if (server.exitCode !== null) {
-			throw new Error("next start exited");
-		}
-
-		const ok = await fetch(url).then(
-			() => true,
-			() => false,
-		);
-
-		if (ok) {
-			return;
-		}
-
-		await new Promise((r) => setTimeout(r, 200));
-	}
-
-	throw new Error("next start did not answer");
-}
-
-execFileSync(process.execPath, [next, "build"], { stdio: "inherit" });
-const server = spawn(process.execPath, [next, "start", "-p", String(port)], { stdio: "ignore" });
-
-try {
-	await waitForServer(server);
+buildApp(import.meta.dirname);
+await withServer({ app: import.meta.dirname, port }, async () => {
 	await measure(); // warm-up: the first Run pays one-off startup costs and fills both sheets
 	const trace = await measure();
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, trace.events.map((e) => `${e.type} ${e.t}ms`).join(", "));
-} finally {
-	server.kill();
-}
+});

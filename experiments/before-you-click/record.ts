@@ -1,11 +1,11 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { parseTrace, type Trace } from "@workspace/trace";
 import { demoHash, testedOn } from "@workspace/trace/check";
 import { chromiumArgs } from "@workspace/trace/chromium";
+import { buildApp, withServer } from "@workspace/trace/record";
 import { chromium, type Page, type Request } from "playwright";
 import { code, STAGES, type Stage, type Visit, visitsEvents, vocabulary } from "./events.ts";
 
@@ -16,7 +16,6 @@ const out = process.argv[2] ?? "reference-trace.json";
 const demo = join(import.meta.dirname, "demo");
 const port = 3218;
 const url = `http://localhost:${port}`;
-const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const QUIET_MS = 2000; // longer than the Demo's two Stand-ins together
 const SETTLE_TIMEOUT_MS = 20_000;
 
@@ -40,28 +39,6 @@ declare global {
 		seen: Record<string, number>;
 		clickedAt?: number;
 	}
-}
-
-async function waitForServer(server: ChildProcess) {
-	for (let i = 0; i < 100; i++) {
-		if (server.exitCode !== null) {
-			throw new Error("next start exited");
-		}
-
-		// Bounded, so a process that holds the port but never answers can't stall the loop.
-		const ok = await fetch(url, { signal: AbortSignal.timeout(1000) }).then(
-			() => true,
-			() => false,
-		);
-
-		if (ok) {
-			return;
-		}
-
-		await new Promise((r) => setTimeout(r, 200));
-	}
-
-	throw new Error("next start did not answer");
 }
 
 /** Collects the line each cached function of the Demo logs when it really runs, not on a cache hit. */
@@ -255,15 +232,9 @@ async function visit(page: Page, link: Stage, renders: ServerRender[]): Promise<
 	};
 }
 
-execFileSync(process.execPath, [next, "build"], { cwd: demo, stdio: "inherit" });
-const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
-	cwd: demo,
-	stdio: ["ignore", "pipe", "inherit"],
-});
-
-try {
+buildApp(demo);
+await withServer({ app: demo, port, log: "pipe" }, async (server) => {
 	const renders = watchRenders(server);
-	await waitForServer(server);
 	await inFreshBrowser(warmUp);
 	const visits: Visit[] = [];
 
@@ -283,6 +254,4 @@ try {
 	);
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, JSON.stringify(trace.events));
-} finally {
-	server.kill();
-}
+});
