@@ -14,6 +14,7 @@ When a tool enforces a rule, the tool is the source of truth. This doc only name
 | A blank line before `return`, `if`, loops, `switch`, `try`, and after a block | `vp check` (`readable/blank-lines`, `packages/lint-rules`) |
 | Named colours and short scales for spacing, text, corners and motion ([design rules](design-rules.md)) | `vp check` (`design/*`, `packages/lint-rules`; `shadcn/*`) |
 | Dependencies point one way: `apps/*` → `experiments/*` → `packages/*` | `pnpm boundaries` (tags in each `turbo.json`) |
+| Every skill `CLAUDE.md` names is tracked by git | `pnpm lint` (`apps/web/scripts/skill-paths.ts`) |
 | Consistent dependency versions | `pnpm check-dependencies` (sherif) |
 | Zero lint and type warnings | CI |
 
