@@ -36,7 +36,7 @@ const ignorePatterns = [
 	"**/.source/**",
 	"**/storybook-static/**",
 	"packages/design-system/src/components/ui/**",
-	"packages/design-system/src/lib/**",
+	"packages/design-system/src/lib/utils.ts",
 	"pnpm-lock.yaml",
 	"**/*.md",
 	".claude/skills/experiment-visualization/**",

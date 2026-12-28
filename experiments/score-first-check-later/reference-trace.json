@@ -2,7 +2,7 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
-	"demoHash": "f6b95deba1b43f2d",
+	"demoHash": "28d5baeb86fd6282",
 	"events": [
 		{
 			"type": "pressed",
@@ -14,7 +14,7 @@
 		},
 		{
 			"type": "pressed",
-			"t": 0.1,
+			"t": 0,
 			"data": {
 				"side": "guesses",
 				"liked": false
@@ -22,14 +22,14 @@
 		},
 		{
 			"type": "guess-shown",
-			"t": 0.6,
+			"t": 0.7,
 			"data": {
 				"side": "guesses"
 			}
 		},
 		{
 			"type": "confirmed",
-			"t": 409.5,
+			"t": 409.2,
 			"data": {
 				"sides": ["waits", "guesses"],
 				"slower": 1,
@@ -38,14 +38,14 @@
 		},
 		{
 			"type": "settled",
-			"t": 411.4,
+			"t": 410.2,
 			"data": {
 				"side": "waits"
 			}
 		},
 		{
 			"type": "settled",
-			"t": 411.4,
+			"t": 410.2,
 			"data": {
 				"side": "guesses"
 			}

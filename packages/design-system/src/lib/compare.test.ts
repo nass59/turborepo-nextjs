@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { compare } from "./compare";
+import { compare } from "@workspace/design-system/lib/compare";
 
 const newLines = (before: string, after: string) =>
 	compare(before, after)

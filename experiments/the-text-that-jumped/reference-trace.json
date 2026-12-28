@@ -2,7 +2,7 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
-	"demoHash": "c457b27611a59cb4",
+	"demoHash": "c571525cc78c2147",
 	"events": [
 		{
 			"type": "pressed",
@@ -13,7 +13,7 @@
 		},
 		{
 			"type": "kept",
-			"t": 0.6,
+			"t": 0.5,
 			"data": {
 				"before": {
 					"name": "Ada",
@@ -27,7 +27,7 @@
 		},
 		{
 			"type": "kept",
-			"t": 0.6,
+			"t": 0.5,
 			"data": {
 				"before": {
 					"name": "Bruno",
@@ -41,7 +41,7 @@
 		},
 		{
 			"type": "kept",
-			"t": 0.6,
+			"t": 0.5,
 			"data": {
 				"before": {
 					"name": "Chloé",
@@ -55,7 +55,7 @@
 		},
 		{
 			"type": "created",
-			"t": 0.6,
+			"t": 0.5,
 			"data": {
 				"after": {
 					"name": "Chloé",

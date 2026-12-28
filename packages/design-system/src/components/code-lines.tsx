@@ -1,12 +1,18 @@
+import { type ComparedLine, compare } from "@workspace/design-system/lib/compare";
 import type { CSSProperties } from "react";
-import type { ComparedLine } from "./compare";
 
-/** Code, line by line, the new lines marked. A long line wraps, so that a phone never scrolls sideways. */
-export function CodeLines({ lines }: { lines: ComparedLine[] }) {
+type CodeLinesProps = {
+	code: string;
+	/** The code as it was: the lines it doesn't have are marked as new. Without it, no line is. */
+	changedFrom?: string;
+};
+
+/** Code, line by line. A long line wraps, so that a phone never scrolls sideways. */
+export function CodeLines({ code, changedFrom = code }: CodeLinesProps) {
 	return (
 		<pre>
 			<code className="block rounded-none bg-transparent p-0 font-mono text-sm leading-normal">
-				{lines.map((line, i) => (
+				{compare(changedFrom, code).map((line, i) => (
 					// A line has no state, so its place is enough to name it.
 					<Line {...line} key={i} />
 				))}

@@ -1,10 +1,10 @@
 "use client";
 
+import { JumpLink } from "@workspace/design-system/components/jump-link";
 import { Stack } from "@workspace/design-system/components/stack";
 import { type ReactNode, useRef, useState } from "react";
 import { Depth } from "./depth/depth";
 import { differenceIn } from "./depth/read-press";
-import { JumpLink } from "./jump-link";
 import { DEPTH, PREDICTION } from "./parts";
 import { Prediction, usePrediction } from "./prediction/prediction";
 import { Timeline } from "./timeline/timeline";

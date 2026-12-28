@@ -1,12 +1,12 @@
 "use client";
 
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { Card } from "@workspace/design-system/components/card";
 import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import { type Ref, useImperativeHandle, useState } from "react";
 import { flushSync } from "react-dom";
-import { ActionButton } from "../action-button";
 import { List as ById } from "./by-id";
 import { List as ByIndex } from "./by-index";
 import { List as ByRandom } from "./by-random";
@@ -83,7 +83,7 @@ export function TryIt({ recorder, ref }: TryItProps) {
 					<Stack>
 						<Text size="heading">Who owes me what</Text>
 						<Stack row>
-							<ActionButton aria-disabled={full} onClick={() => !full && add(choice)}>
+							<ActionButton disabled={full} onClick={() => add(choice)}>
 								Add a row on top
 							</ActionButton>
 							<ActionButton onClick={() => putBack(choice)} quiet>

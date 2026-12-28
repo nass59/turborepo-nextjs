@@ -1,15 +1,14 @@
 "use client";
 
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { useSlowTime } from "@workspace/design-system/components/bottom-bar";
 import { Card } from "@workspace/design-system/components/card";
 import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
+import { Code } from "@workspace/design-system/components/code";
+import { CodeLines } from "@workspace/design-system/components/code-lines";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import { type ReactNode, startTransition, useId, useState } from "react";
-import { ActionButton } from "../action-button";
-import { CodeLines } from "../code/code-lines";
-import { compare } from "../code/compare";
-import { Code } from "../inline-code";
 import { LikeButton as SavingButton } from "../try-it/guesses";
 import { saveLike } from "../try-it/save-like";
 import { LikeButton as BrokenButton } from "./buttons/broken";
@@ -200,7 +199,7 @@ function Press({ repair }: { repair: RepairId | null }) {
 			<Text as="h3">
 				<strong>What a press runs{repair && ", with your change"}</strong>
 			</Text>
-			<CodeLines lines={compare(BROKEN_PRESS, press)} />
+			<CodeLines changedFrom={BROKEN_PRESS} code={press} />
 		</Stack>
 	);
 }

@@ -1,12 +1,12 @@
 "use client";
 
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { Card } from "@workspace/design-system/components/card";
 import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
+import { JumpLink } from "@workspace/design-system/components/jump-link";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import { useId, useState } from "react";
-import { ActionButton } from "../action-button";
-import { JumpLink } from "../jump-link";
 import { TRY_IT } from "../parts";
 import { type Recorder, usePicked, useRandomPresses } from "../try-it/recorder";
 import { type Asked, GUESSES, type Guess, hasSeenAnswer, verdictOn } from "./guess";

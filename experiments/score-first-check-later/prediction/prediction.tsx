@@ -1,11 +1,11 @@
 "use client";
 
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { Card } from "@workspace/design-system/components/card";
 import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import { useId, useState } from "react";
-import { ActionButton } from "../action-button";
 import { NAMES } from "../try-it/events";
 import { GUESSES, type Guess, hasSeenAnswer, verdictOn } from "./guess";
 
@@ -33,10 +33,6 @@ export function Prediction({ id, guess, answered, ask, waiting, onWatch }: Predi
 	const question = useId();
 
 	function watch() {
-		if (waiting) {
-			return;
-		}
-
 		ask(guess);
 		onWatch();
 	}
@@ -64,7 +60,7 @@ export function Prediction({ id, guess, answered, ask, waiting, onWatch }: Predi
 						))}
 					</ChoiceGroup>
 					<Stack row>
-						<ActionButton aria-disabled={waiting} onClick={watch}>
+						<ActionButton disabled={waiting} onClick={watch}>
 							{guess ? "Make it refuse, and watch" : "Skip the guess, and watch"}
 						</ActionButton>
 					</Stack>
