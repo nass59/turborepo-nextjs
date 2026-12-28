@@ -17,6 +17,7 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 | [0017](0017-anatomy-house-style-for-visualizations.md) | Visualizations are drawn in the anatomy house style | ✅ Accepted | 2026-12-08 | High |
 | [0019](0019-hands-on-format-replaces-steps.md) | A hands-on format replaces Steps | ✅ Accepted | 2026-12-26 | High |
 | [0020](0020-few-design-choices-checked-by-lint.md) | Few design choices, checked by lint | ✅ Accepted | 2026-12-26 | High |
+| [0021](0021-hands-on-kit-not-engine.md) | Hands-on pages are built from a kit, not run by an engine | ✅ Accepted | 2026-12-28 | High |
 
 ## Archive
 
