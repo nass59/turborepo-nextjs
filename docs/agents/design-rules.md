@@ -53,13 +53,16 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | Component | For |
 |---|---|
 | `Card` | A panel on the page. `runs` says where it runs, such as "In your browser": X-ray shows it |
-| `Stack` | The same space between things, in a column or a `row` |
+| `Stack` | The same space between things, in a column or a `row`. `narrow` keeps it as wide as a column of text |
+| `HandsOnPage` | A Hands-on page's frame: its question, what the visitor will learn, and the links to skip to a part |
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ChoiceGroup`, `ChoiceButton` | A question with a few answers, one of which can be chosen |
 | `Question`, `Reply`, `Verdict` | A question with its choices, what the page answers with room kept for it, and the first words that judge the choice |
 | `Prediction`, `usePrediction` | The Prediction's card. The hook says when the visitor has seen the answer happen |
 | `UsingItWell` | Real cases to decide, from a list |
 | `Challenge`, `useChallenge` | The Challenge's frame, around the broken thing. The hook counts the attempts and says when it is Finished |
+| `Depth`, `DepthPart` | The Depth card with its three contents, which `#under-the-hood` opens, and one idea of a Depth under its title |
+| `EventList` | The events of a Trace, each with its time and its meaning |
 | `ActionButton` | What the visitor presses next, in yellow; `quiet` for what they don't need. `disabled` keeps the focus and ignores presses |
 | `JumpLink` | A link to another part of the page |
 | `Code` | A name from the code, inside a sentence |
@@ -68,6 +71,8 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `Tabs` | Two or three views of one thing, one shown at a time |
 | `SwitchField` | A setting that is on or off, with its label |
 | `WithBottomBar`, `Find` | Already around every Hands-on page: Slow time, X-ray and the list of questions. A Stand-in waits `useSlowTime()` times longer |
+
+The story `hands-on/Example page` puts them together as a small Experiment: start a new one from it.
 
 They take no `className`: if one doesn't fit, follow the steps above.
 

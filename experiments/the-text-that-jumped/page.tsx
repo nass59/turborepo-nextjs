@@ -1,11 +1,9 @@
-import { JumpLink } from "@workspace/design-system/components/jump-link";
+import { HandsOnPage } from "@workspace/design-system/components/hands-on-page";
 import { Stack } from "@workspace/design-system/components/stack";
-import { Text } from "@workspace/design-system/components/text";
 import type { HandsOnPageProps } from "@workspace/trace";
 import { Challenge } from "./challenge/challenge";
 import { ListFiles } from "./code";
 import { NoteLab } from "./note-lab";
-import { CHALLENGE, CODE, UNDER_THE_HOOD } from "./parts";
 import { boxEvents } from "./try-it/events";
 
 export default function Page({ experiment, trace, code, testedOn, finished }: HandsOnPageProps) {
@@ -14,49 +12,22 @@ export default function Page({ experiment, trace, code, testedOn, finished }: Ha
 	}
 
 	return (
-		<div className="mx-auto w-full max-w-7xl px-4 py-6 md:py-8">
-			<Stack gap={8}>
-				<div className="mx-auto w-full max-w-4xl">
-					<Stack gap={4}>
-						<Text size="small" tone="quiet">
-							{experiment.topic}
-						</Text>
-						<Text size="title">{experiment.title}</Text>
-						<Text size="lead">{experiment.intro}</Text>
-						<BeforeStarting next={testedOn.next} />
-					</Stack>
-				</div>
-				<NoteLab
-					recorded={{ trace: boxEvents(trace.events), on: testedOn.next }}
-					vocabulary={experiment.vocabulary}
-				>
-					<ListFiles code={code} experiment={experiment} />
-				</NoteLab>
-				<div className="mx-auto w-full max-w-4xl">
-					<Challenge finished={finished} id={CHALLENGE} />
-				</div>
+		<HandsOnPage
+			experiment={experiment}
+			goal="You will learn how React decides which row keeps what you typed."
+			minutes={4}
+			// Next.js brings its own React, so the version in package.json is not the one that runs.
+			testedOn={`Next.js ${testedOn.next} and the React it includes`}
+		>
+			<NoteLab
+				recorded={{ trace: boxEvents(trace.events), on: testedOn.next }}
+				vocabulary={experiment.vocabulary}
+			>
+				<ListFiles code={code} experiment={experiment} />
+			</NoteLab>
+			<Stack narrow>
+				<Challenge finished={finished} />
 			</Stack>
-		</div>
-	);
-}
-
-/** What a visitor learns and how long it takes, then the links for the ones who know the topic already. */
-function BeforeStarting({ next }: { next: string }) {
-	return (
-		<Stack gap={2}>
-			<Text>You will learn how React decides which row keeps what you typed.</Text>
-			{/* Next.js brings its own React, so the version in package.json is not the one that runs. */}
-			<Text size="small" tone="quiet">
-				About 4 minutes. Tested on Next.js {next} and the React it includes.
-			</Text>
-			<nav aria-label="Skip to a part of this page">
-				<Stack row>
-					<Text as="span">Skip to</Text>
-					<JumpLink to={CODE}>Code</JumpLink>
-					<JumpLink to={UNDER_THE_HOOD}>Under the hood</JumpLink>
-					<JumpLink to={CHALLENGE}>Challenge</JumpLink>
-				</Stack>
-			</nav>
-		</Stack>
+		</HandsOnPage>
 	);
 }

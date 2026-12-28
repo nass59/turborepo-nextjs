@@ -1,8 +1,11 @@
 "use client";
 
+import { Depth } from "@workspace/design-system/components/depth";
 import { Stack } from "@workspace/design-system/components/stack";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
-import { Depth } from "./depth/depth";
+import { PlainWords } from "./depth/plain-words";
+import { UnderTheHood } from "./depth/under-the-hood";
+import { UsingItWell } from "./depth/using-it-well";
 import { TRY_IT } from "./parts";
 import { Prediction } from "./prediction/prediction";
 import { Timeline, WaitingTimeline } from "./timeline/timeline";
@@ -31,24 +34,25 @@ export function NoteLab({ recorded, vocabulary, children }: NoteLabProps) {
 
 	return (
 		<Stack gap={8}>
-			<div className="mx-auto w-full max-w-4xl">
-				<Stack gap={8}>
-					<div className="scroll-mt-6" id={TRY_IT}>
-						<TryIt recorder={recorder} ref={tryIt} />
-					</div>
-					<LastPress recorded={recorded} recorder={recorder} />
-					<Prediction onPickRandom={() => tryIt.current?.choose("random")} recorder={recorder} />
-				</Stack>
-			</div>
+			<Stack gap={8} narrow>
+				<div className="scroll-mt-6" id={TRY_IT}>
+					<TryIt recorder={recorder} ref={tryIt} />
+				</div>
+				<LastPress recorded={recorded} recorder={recorder} />
+				<Prediction onPickRandom={() => tryIt.current?.choose("random")} recorder={recorder} />
+			</Stack>
 			{children}
-			<div className="mx-auto w-full max-w-4xl">
+			<Stack narrow>
 				<Depth
-					onAddWith={(key) => tryIt.current?.addWith(key)}
-					recorded={recorded.trace}
-					recorder={recorder}
-					vocabulary={vocabulary}
+					plainWords={
+						<PlainWords onAddWith={(key) => tryIt.current?.addWith(key)} recorder={recorder} />
+					}
+					underTheHood={
+						<UnderTheHood recorded={recorded.trace} recorder={recorder} vocabulary={vocabulary} />
+					}
+					usingItWell={<UsingItWell />}
 				/>
-			</div>
+			</Stack>
 		</Stack>
 	);
 }

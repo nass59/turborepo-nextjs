@@ -16,7 +16,6 @@ const meta = {
 	},
 	decorators: [inEveryLook],
 	args: {
-		id: "code",
 		title: "The code of both hearts",
 		children: (
 			<Text>

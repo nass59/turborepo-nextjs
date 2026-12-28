@@ -42,7 +42,7 @@ git switch -c draft/<n>-<slug>
 
 **New Experiment:** one page in the Hands-on format (CONTEXT.md: Hands-on format; ADR 0019), where the visitor uses the Demo first and reads after. It never has Steps or an isometric scene.
 
-The model is `experiments/score-first-check-later`. Read all of it first, then build yours in this order:
+The model is `experiments/score-first-check-later`. Read all of it first, then `apps/storybook/stories/hands-on/example-page`, a small page made of the Kit's parts. Build yours in this order:
 
 1. **The surprise.** Find the moment the triage named, and the one thing a visitor presses to make it happen themselves, within seconds of opening the page. No such moment, or a Demo that can't run from a page, such as a build: stop (step 6). Don't draft a dutiful tour of the change.
 2. **`experiment.ts`**, with `format: "hands-on"`.
@@ -58,8 +58,20 @@ The model is `experiments/score-first-check-later`. Read all of it first, then b
 ### The package
 
 - Copy the model's layout: one folder per part of the page, with the logic in small pure modules and their tests beside them. Leave out `formerSteps` and `formerTitle`, which are for a converted Experiment. The web app picks the new package up by itself (ADR 0015).
-- Copy the parts you need into your package and adapt them. Never import from another Experiment, and don't move shared code to `packages/`: list in the pull request what you copied unchanged, so the maintainer can decide.
-- Build the page with the design system's components, and give each `Card` its `runs` ("In your browser", "On the server"), which X-ray shows.
+- Build the page from the Kit (CONTEXT.md: Kit; ADR 0021), and write only what is about your subject: the Demo, its events, its timeline and its words. Its parts, each with a story in `apps/storybook/stories/hands-on`:
+
+  | Part of the page | From `packages/design-system` |
+  |---|---|
+  | The frame: topic, title, intro, "You will learn…", skip links | `HandsOnPage` |
+  | The Prediction | `Prediction`, `usePrediction` |
+  | The code, before and after | `CompareFiles` |
+  | Depth | `Depth`, `DepthPart`, `UsingItWell`, `EventList` |
+  | The Challenge | `Challenge`, `useChallenge` |
+  | A question of your own | `Question`, `Reply`, `Verdict` |
+
+  `docs/agents/design-rules.md` lists the smaller ones. The recording (building the small app, starting it, opening the browser) comes from `@workspace/trace/record`.
+- Never import from another Experiment, and never copy a part. When yours needs something another Experiment already has, move it to the Kit with its story and its tests, and use it in both. If a part doesn't fit, keep that piece in your package, and say so in the pull request.
+- Give each `Card` its `runs` ("In your browser", "On the server"), which X-ray shows.
 - `page.tsx` renders `finished` once the Challenge is solved or its solution shown. The site itself adds the Sources, Bookmark and Discuss at the end, and the bar at the bottom.
 
 ### `experiment.ts`
@@ -134,8 +146,8 @@ The paragraph and why it beats the plain idea, or "None" and why (new Experiment
 ## Reference Trace
 How it was recorded, on which versions, and its key numbers.
 
-## Copied from another Experiment
-Each file taken unchanged, and where from (new Experiment only).
+## Kit
+Each part added or changed, and any that didn't fit, or "None" (new Experiment only).
 
 ## Checks
 Every gate from step 5 that passed, and the `verify` report.

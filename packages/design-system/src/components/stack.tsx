@@ -16,14 +16,21 @@ type StackProps = FixedLook<ComponentProps<"div">> & {
 	gap?: keyof typeof GAPS;
 	/** Side by side, on several lines if there is no room. */
 	row?: boolean;
+	/** As wide as a column of text, in the middle of the page. */
+	narrow?: boolean;
 };
 
 /** Puts the same space between its children, so none of them needs a margin. */
-export function Stack({ gap = 4, row = false, ...props }: StackProps) {
+export function Stack({ gap = 4, row = false, narrow = false, ...props }: StackProps) {
 	return (
 		<div
 			{...props}
-			className={cn("flex", GAPS[gap], row ? "flex-row flex-wrap items-center" : "flex-col")}
+			className={cn(
+				"flex",
+				GAPS[gap],
+				row ? "flex-row flex-wrap items-center" : "flex-col",
+				narrow && "mx-auto w-full max-w-4xl",
+			)}
 		/>
 	);
 }

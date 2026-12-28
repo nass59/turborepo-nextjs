@@ -18,6 +18,7 @@ import {
 	START,
 	startAgain,
 } from "@workspace/design-system/lib/challenge";
+import { CHALLENGE } from "@workspace/design-system/lib/page-ids";
 import { type ReactNode, useId, useState } from "react";
 
 /** Where the visitor is, and what moves them on. `right`: the change that repairs the broken thing. */
@@ -43,8 +44,6 @@ type Outcome = { code: string; verdict: string; why: string };
 export type Repair<Id extends string = string> = Choice<Id> & Outcome;
 
 type ChallengeProps<Id extends string> = {
-	/** What a link to it leads to. */
-	id: string;
 	challenge: ReturnType<typeof useChallenge<Id>>;
 	title: string;
 	/** What is wrong, and what to do. */
@@ -67,12 +66,12 @@ type ChallengeProps<Id extends string> = {
 
 /** CONTEXT.md: Challenge. */
 export function Challenge<Id extends string>(props: ChallengeProps<Id>) {
-	const { id, challenge, title, task, children, note, question, broken, repairs } = props;
+	const { challenge, title, task, children, note, question, broken, repairs } = props;
 	const { codeTitle, hint, finished, runs } = props;
 	const chosen = repairs.find((repair) => repair.id === challenge.repair);
 
 	return (
-		<div className="scroll-mt-6" id={id}>
+		<div className="scroll-mt-6" id={CHALLENGE}>
 			<Card runs={runs}>
 				<Stack gap={6}>
 					<Stack gap={2}>

@@ -1,11 +1,14 @@
 "use client";
 
+import { Depth } from "@workspace/design-system/components/depth";
 import { JumpLink } from "@workspace/design-system/components/jump-link";
 import { usePrediction } from "@workspace/design-system/components/prediction";
 import { Stack } from "@workspace/design-system/components/stack";
 import { type ReactNode, useRef, useState } from "react";
-import { Depth } from "./depth/depth";
+import { PlainWords } from "./depth/plain-words";
 import { differenceIn } from "./depth/read-press";
+import { UnderTheHood } from "./depth/under-the-hood";
+import { UsingItWell } from "./depth/using-it-well";
 import { DEPTH, PREDICTION } from "./parts";
 import { Prediction, RIGHT } from "./prediction/prediction";
 import { Timeline } from "./timeline/timeline";
@@ -47,37 +50,43 @@ export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 
 	return (
 		<Stack gap={8}>
-			<div className="mx-auto w-full max-w-4xl">
-				<Stack gap={8}>
-					<TryIt recorder={recorder} ref={tryIt}>
-						{/* The hearts and the text that sent the visitor here don't fit on one screen. */}
-						{comparing && difference && <JumpLink to={DEPTH}>Read the difference</JumpLink>}
-						{!comparing && prediction.isAnswered && (
-							<JumpLink to={PREDICTION}>Read the answer</JumpLink>
-						)}
-					</TryIt>
-					{events ? (
-						<Timeline events={events} />
-					) : (
-						<Timeline events={recorded.events} recordedOn={recorded.on} />
+			<Stack gap={8} narrow>
+				<TryIt recorder={recorder} ref={tryIt}>
+					{/* The hearts and the text that sent the visitor here don't fit on one screen. */}
+					{comparing && difference && <JumpLink to={DEPTH}>Read the difference</JumpLink>}
+					{!comparing && prediction.isAnswered && (
+						<JumpLink to={PREDICTION}>Read the answer</JumpLink>
 					)}
-					<div className="scroll-mt-6" id={PREDICTION}>
-						<Prediction onWatch={watchRefusal} prediction={prediction} waiting={waiting} />
-					</div>
-				</Stack>
-			</div>
+				</TryIt>
+				{events ? (
+					<Timeline events={events} />
+				) : (
+					<Timeline events={recorded.events} recordedOn={recorded.on} />
+				)}
+				<div className="scroll-mt-6" id={PREDICTION}>
+					<Prediction onWatch={watchRefusal} prediction={prediction} waiting={waiting} />
+				</div>
+			</Stack>
 			{children}
-			<div className="mx-auto w-full max-w-4xl scroll-mt-6" id={DEPTH}>
-				<Depth
-					difference={difference}
-					events={events}
-					onCompare={compare}
-					onPressQuickly={(first, second) => tryIt.current?.pressQuickly(first, second)}
-					recorded={recorded.events}
-					vocabulary={vocabulary}
-					waiting={waiting}
-				/>
-			</div>
+			<Stack narrow>
+				<div className="scroll-mt-6" id={DEPTH}>
+					<Depth
+						plainWords={
+							<PlainWords difference={difference} onCompare={compare} waiting={waiting} />
+						}
+						underTheHood={
+							<UnderTheHood
+								events={events}
+								onPressQuickly={(first, second) => tryIt.current?.pressQuickly(first, second)}
+								recorded={recorded.events}
+								vocabulary={vocabulary}
+								waiting={waiting}
+							/>
+						}
+						usingItWell={<UsingItWell />}
+					/>
+				</div>
+			</Stack>
 		</Stack>
 	);
 }

@@ -1,26 +1,27 @@
 import { ActionButton } from "@workspace/design-system/components/action-button";
+import { DepthPart } from "@workspace/design-system/components/depth";
 import { JumpLink } from "@workspace/design-system/components/jump-link";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import { TRY_IT } from "../parts";
-import type { KeyChoice, PressTrace } from "../try-it/events";
-import { Part } from "./part";
+import type { KeyChoice } from "../try-it/events";
+import { type Recorder, useTrace } from "../try-it/recorder";
 import { noteIn } from "./read-press";
 
 type PlainWordsProps = {
-	/** The visitor's last press, once there is one. */
-	trace?: PressTrace;
+	recorder: Recorder;
 	/** Puts the list back with this key, then adds a row on top. */
 	onAddWith: (key: KeyChoice) => void;
 };
 
 /** CONTEXT.md: Depth. The idea, without the name of any function. */
-export function PlainWords({ trace, onAddWith }: PlainWordsProps) {
+export function PlainWords({ recorder, onAddWith }: PlainWordsProps) {
+	const trace = useTrace(recorder);
 	const words = trace && noteIn(trace);
 
 	return (
 		<Stack gap={6}>
-			<Part title="The idea">
+			<DepthPart title="The idea">
 				<Text>
 					When the list changes, React keeps the boxes it can recognise. It looks only at the key,
 					never at the name.
@@ -29,8 +30,8 @@ export function PlainWords({ trace, onAddWith }: PlainWordsProps) {
 					If the key is the row’s place, the first box stays first, whoever is beside it now. If the
 					key belongs to the row, the box follows its row.
 				</Text>
-			</Part>
-			<Part title="Compare the two">
+			</DepthPart>
+			<DepthPart title="Compare the two">
 				<Text>Each button puts back the list at the top of the page, then adds a row.</Text>
 				<Stack row>
 					<ActionButton onClick={() => onAddWith("index")}>Add a row with the index</ActionButton>
@@ -47,7 +48,7 @@ export function PlainWords({ trace, onAddWith }: PlainWordsProps) {
 				<div>
 					<JumpLink to={TRY_IT}>See the list</JumpLink>
 				</div>
-			</Part>
+			</DepthPart>
 		</Stack>
 	);
 }
