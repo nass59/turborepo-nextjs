@@ -1,0 +1,70 @@
+"use client";
+
+import { Stack } from "@workspace/design-system/components/stack";
+import { type ReactNode, useRef, useState } from "react";
+import { Depth } from "./depth/depth";
+import { TRY_IT } from "./parts";
+import { Prediction } from "./prediction/prediction";
+import { Timeline, WaitingTimeline } from "./timeline/timeline";
+import type { PressTrace } from "./try-it/events";
+import { createRecorder, type Recorder, usePicked, useTrace } from "./try-it/recorder";
+import { TryIt, type TryItHandle } from "./try-it/try-it";
+
+/** The Reference Trace, and the Next.js version it was recorded on. */
+type Recorded = { trace: PressTrace; on: string };
+
+type NoteLabProps = {
+	recorded: Recorded;
+	/** What each type of event means, in plain words. */
+	vocabulary: Record<string, string>;
+	/** What the page shows between the Prediction and Depth. */
+	children: ReactNode;
+};
+
+/**
+ * The list and every part that follows its presses: the timeline, the Prediction and Depth. Nothing here changes, so
+ * nothing here renders the list again: each part follows the recorder by itself.
+ */
+export function NoteLab({ recorded, vocabulary, children }: NoteLabProps) {
+	const [recorder] = useState(() => createRecorder());
+	const tryIt = useRef<TryItHandle>(null);
+
+	return (
+		<Stack gap={8}>
+			<div className="mx-auto w-full max-w-4xl">
+				<Stack gap={8}>
+					<div className="scroll-mt-6" id={TRY_IT}>
+						<TryIt recorder={recorder} ref={tryIt} />
+					</div>
+					<LastPress recorded={recorded} recorder={recorder} />
+					<Prediction onPickRandom={() => tryIt.current?.choose("random")} recorder={recorder} />
+				</Stack>
+			</div>
+			{children}
+			<div className="mx-auto w-full max-w-4xl">
+				<Depth
+					onAddWith={(key) => tryIt.current?.addWith(key)}
+					recorded={recorded.trace}
+					recorder={recorder}
+					vocabulary={vocabulary}
+				/>
+			</div>
+		</Stack>
+	);
+}
+
+/** The timeline: the Reference Trace at first, then the visitor's own press. A key with no press yet has nothing to draw. */
+function LastPress({ recorded, recorder }: { recorded: Recorded; recorder: Recorder }) {
+	const trace = useTrace(recorder);
+	const picked = usePicked(recorder);
+
+	if (trace) {
+		return <Timeline trace={trace} />;
+	}
+
+	if (picked) {
+		return <WaitingTimeline picked={picked} />;
+	}
+
+	return <Timeline recordedOn={recorded.on} trace={recorded.trace} />;
+}

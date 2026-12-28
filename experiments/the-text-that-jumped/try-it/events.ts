@@ -4,6 +4,13 @@ import type { TraceEvent } from "@workspace/trace";
 export const KEYS = ["index", "random", "id"] as const;
 export type KeyChoice = (typeof KEYS)[number];
 
+/** Each key, as the visitor chooses it. */
+export const KEY_NAMES: Record<KeyChoice, string> = {
+	index: "The index",
+	random: "A random number",
+	id: "The row's id",
+};
+
 /** What a visitor sees of an input box: the name beside it, and the note in it. */
 export type Shown = { name: string; note: string };
 

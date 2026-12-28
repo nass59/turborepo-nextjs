@@ -1,8 +1,9 @@
 import { Card } from "@workspace/design-system/components/card";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
-import type { PressTrace, Shown } from "../try-it/events";
-import { type Lane, readTimeline } from "./read-timeline";
+import type { ReactNode } from "react";
+import type { KeyChoice, PressTrace, Shown } from "../try-it/events";
+import { KEY_WORDS, type Lane, readTimeline } from "./read-timeline";
 
 /** Where each bar stands, before and after the press, and how it looks. Its name is written above it too. */
 const BARS: Record<Lane["state"], string> = {
@@ -22,31 +23,47 @@ export function Timeline({ trace, recordedOn }: TimelineProps) {
 	const { key, done, lanes } = readTimeline(trace);
 
 	return (
+		<TimelineCard
+			about={
+				recordedOn
+					? `Recorded earlier, on Next.js ${recordedOn}, with ${key} as the key. Add a row to see your own press.`
+					: `Your last press, measured in your browser, with ${key} as the key.`
+			}
+		>
+			<Chart lanes={lanes} />
+			{/* A long note without a space must not push the page sideways. */}
+			<div className="wrap-anywhere">
+				<Stack gap={2}>
+					{lanes.map(({ title, words }) => (
+						<Text key={title}>
+							<strong>{title}:</strong> {words}
+						</Text>
+					))}
+				</Stack>
+			</div>
+			<Text size="small" tone="quiet">
+				React changed the page in {done}. Nothing here waits for a server, so Slow time changes
+				nothing.
+			</Text>
+		</TimelineCard>
+	);
+}
+
+/** The timeline of a list that was put back: no row was added since, so there is nothing to draw. */
+export function WaitingTimeline({ picked }: { picked: KeyChoice }) {
+	return <TimelineCard about={`Key: ${KEY_WORDS[picked]}. Add a row to see what happens.`} />;
+}
+
+/** `about`: the press it shows, or the one it waits for. */
+function TimelineCard({ about, children }: { about: string; children?: ReactNode }) {
+	return (
 		<Card runs="Measured in the browser">
 			<Stack gap={6}>
 				<Stack gap={2}>
 					<Text size="heading">What happened to each box</Text>
-					<Text>
-						{recordedOn
-							? `Recorded earlier, on Next.js ${recordedOn}, with ${key} as the key. Add a row to see your own press.`
-							: `Your last press, measured in your browser, with ${key} as the key.`}
-					</Text>
+					<Text>{about}</Text>
 				</Stack>
-				<Chart lanes={lanes} />
-				{/* A long note without a space must not push the page sideways. */}
-				<div className="wrap-anywhere">
-					<Stack gap={2}>
-						{lanes.map(({ title, words }) => (
-							<Text key={title}>
-								<strong>{title}:</strong> {words}
-							</Text>
-						))}
-					</Stack>
-				</div>
-				<Text size="small" tone="quiet">
-					React changed the page in {done}. Nothing here waits for a server, so Slow time changes
-					nothing.
-				</Text>
+				{children}
 			</Stack>
 		</Card>
 	);

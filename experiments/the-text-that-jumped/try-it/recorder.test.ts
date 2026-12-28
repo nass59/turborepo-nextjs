@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { Box } from "./events";
+import type { Box, KeyChoice } from "./events";
 import { createRecorder } from "./recorder";
 
 /** A page with one box, and a clock that moves by 1.26 ms each time a row is added. */
@@ -13,7 +13,7 @@ function setUp() {
 		boxes = [{ node: boxes.length + 1, name: "Dina", note: "" }, ...boxes];
 	};
 
-	return { recorder, press: () => recorder.press("id", () => boxes, addDina) };
+	return { recorder, press: (key: KeyChoice = "id") => recorder.press(key, () => boxes, addDina) };
 }
 
 describe("createRecorder", () => {
@@ -39,7 +39,7 @@ describe("createRecorder", () => {
 		press();
 		press();
 		const last = recorder.trace();
-		recorder.forget();
+		recorder.forget("id");
 
 		expect(last?.map((event) => event.type)).toEqual(["pressed", "created", "kept", "kept"]);
 		expect(recorder.trace()).toBeUndefined();
@@ -53,10 +53,34 @@ describe("createRecorder", () => {
 		});
 
 		press();
-		recorder.forget();
+		recorder.forget("id");
 		leave();
 		press();
 
 		expect(calls).toBe(2);
+	});
+
+	it("remembers the key of a list that was put back, until the next press", () => {
+		const { recorder, press } = setUp();
+		const untouched = recorder.picked();
+
+		recorder.forget("random");
+		const waiting = recorder.picked();
+		press("random");
+
+		expect(untouched).toBeUndefined();
+		expect(waiting).toBe("random");
+		expect(recorder.picked()).toBeUndefined();
+	});
+
+	it("counts the presses with a random key, and never forgets them", () => {
+		const { recorder, press } = setUp();
+
+		press("random");
+		press("index");
+		press("random");
+		recorder.forget("id");
+
+		expect(recorder.randomPresses()).toBe(2);
 	});
 });

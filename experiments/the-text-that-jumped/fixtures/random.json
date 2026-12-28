@@ -2,7 +2,7 @@
 	"testedOn": {
 		"next": "16.5.3"
 	},
-	"demoHash": "dda493f9b5f18568",
+	"demoHash": "c457b27611a59cb4",
 	"events": [
 		{
 			"type": "pressed",
@@ -13,7 +13,7 @@
 		},
 		{
 			"type": "removed",
-			"t": 0.6,
+			"t": 0.8,
 			"data": {
 				"before": {
 					"name": "Ada",
@@ -23,7 +23,7 @@
 		},
 		{
 			"type": "removed",
-			"t": 0.6,
+			"t": 0.8,
 			"data": {
 				"before": {
 					"name": "Bruno",
@@ -33,7 +33,7 @@
 		},
 		{
 			"type": "removed",
-			"t": 0.6,
+			"t": 0.8,
 			"data": {
 				"before": {
 					"name": "Chloé",
@@ -43,7 +43,7 @@
 		},
 		{
 			"type": "created",
-			"t": 0.6,
+			"t": 0.8,
 			"data": {
 				"after": {
 					"name": "Dina",
@@ -53,7 +53,7 @@
 		},
 		{
 			"type": "created",
-			"t": 0.6,
+			"t": 0.8,
 			"data": {
 				"after": {
 					"name": "Ada",
@@ -63,7 +63,7 @@
 		},
 		{
 			"type": "created",
-			"t": 0.6,
+			"t": 0.8,
 			"data": {
 				"after": {
 					"name": "Bruno",
@@ -73,7 +73,7 @@
 		},
 		{
 			"type": "created",
-			"t": 0.6,
+			"t": 0.8,
 			"data": {
 				"after": {
 					"name": "Chloé",

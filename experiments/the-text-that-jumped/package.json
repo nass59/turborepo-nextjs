@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"record": "node preview/record.ts",
+		"record": "node record.ts",
 		"check": "node ../../packages/trace/src/check-cli.ts",
 		"test": "vp test",
 		"typecheck": "tsc --noEmit"
