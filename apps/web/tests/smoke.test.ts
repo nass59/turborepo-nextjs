@@ -12,6 +12,7 @@ import {
 	it,
 	type TestContext,
 } from "vite-plus/test";
+import { chromiumArgs } from "@workspace/trace/chromium";
 import { captionProblems } from "@workspace/trace/steps-writing";
 import { siteConfig } from "@/config/site";
 import { handsOnRegistry } from "@/generated/experiments";
@@ -36,7 +37,7 @@ let browser: Browser;
 
 beforeAll(async () => {
 	({ origin, stop } = await startServer(3213));
-	browser = await chromium.launch();
+	browser = await chromium.launch({ args: chromiumArgs });
 });
 
 afterAll(async () => {
@@ -48,6 +49,10 @@ afterAll(async () => {
 const running = new AsyncLocalStorage<TestContext>();
 aroundEach((runTest, context) => running.run(context, runTest));
 
+/** The browser for one page. In Claude Code's sandbox a browser can hold one page only, so each gets its own. */
+const browserForPage = () =>
+	chromiumArgs.length > 0 ? chromium.launch({ args: chromiumArgs }) : browser;
+
 /** Opens a page that records console errors and saves a screenshot if the test fails. Closed when its test ends. */
 async function open(name: string) {
 	const test = running.getStore();
@@ -56,7 +61,8 @@ async function open(name: string) {
 		throw new Error("open() must be called inside a test");
 	}
 
-	const page = await browser.newPage();
+	const own = await browserForPage();
+	const page = await own.newPage();
 	const errors: string[] = [];
 	page.on("console", (msg) => {
 		if (msg.type() === "error" && !isLocalNoise(origin, msg.location().url, msg.text())) {
@@ -71,7 +77,7 @@ async function open(name: string) {
 				await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
 			}
 		} finally {
-			await page.close();
+			await (own === browser ? page : own).close();
 		}
 	});
 

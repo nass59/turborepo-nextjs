@@ -9,14 +9,14 @@ describe("visitsFor", () => {
 			"experiments/two/preview/page.tsx",
 		];
 
-		expect(visitsFor(files)).toBe("one two");
+		expect(visitsFor(files)).toBe("one,two");
 	});
 
 	it.each(["apps/web/app/layout.tsx", "packages/design-system/src/card.tsx", "pnpm-lock.yaml"])(
 		"adds the newest Experiment when %s changes",
 		(file) => {
 			expect(visitsFor([file])).toBe("newest");
-			expect(visitsFor([file, "experiments/one/page.tsx"])).toBe("newest one");
+			expect(visitsFor([file, "experiments/one/page.tsx"])).toBe("newest,one");
 		},
 	);
 

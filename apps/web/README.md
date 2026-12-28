@@ -17,7 +17,7 @@ pnpm --filter web test
 - `app/api/run/[experiment]`: starts a Run and streams its Trace. `lib/run-handler.ts` holds the guards: BotID, then the daily quota in `lib/run-quota.ts`.
 - `app/(site)/demos/[experiment]`: the Demo pages a Run requests.
 - `app/(site)/factory` and `lib/factory*.ts`: the `/factory` page.
-- `tests/smoke.test.ts`: the one browser check of every Step and every Hands-on page (ADR 0016). It plays every visit, except on a pull request: `scripts/smoke-visits.ts` chooses there.
+- `tests/smoke.test.ts`: the one browser check of every Step and every Hands-on page (ADR 0016). It plays every visit, except on a pull request and in the factory (`pnpm test:changed`): `scripts/smoke-visits.ts` chooses there.
 
 ## Environment
 
