@@ -45,6 +45,6 @@ An Experiment converted from Steps declares `formerSteps`, how many it had. Its 
 ## Consequences
 
 - **Two formats to support for a while.** Steps-only code is kept apart, so that it can be deleted in one go. It gets fixes, but no new features beyond opening on the Technical view.
-- **No shared blocks yet.** The simulator, timeline, code comparison and Challenge stay inside the first Experiment. They are extracted once a second one shows what is really shared.
+- **Shared blocks came with the second Experiment.** The page's frame, the Prediction, the code comparison, Depth, the list of events, the Challenge and the recording are now the Kit (ADR 0021). The Demo, its events, the timeline and the words stay in each Experiment.
 - **Drafting changes.** An agent builds a page to use instead of a scene to watch. The `experiment-*` skills describe this only once the first Experiment is live; until then, new drafts wait.
 - **Revisit** if visitors don't use the first Hands-on Experiment more than its Steps version, before converting the others.

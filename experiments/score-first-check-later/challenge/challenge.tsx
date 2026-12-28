@@ -59,10 +59,8 @@ function usePress(attempt: number, setTested: (tested: boolean) => void) {
 	return { step, start, save };
 }
 
-type ChallengeProps = { id: string; finished: ReactNode };
-
 /** A like that disappears although the server said yes, and four changes to try on it. */
-export function Challenge({ id, finished }: ChallengeProps) {
+export function Challenge({ finished }: { finished: ReactNode }) {
 	const challenge = useChallenge<RepairId>(RIGHT);
 	const { attempt, repair, tested, setTested } = challenge;
 	const { step, start, save } = usePress(attempt, setTested);
@@ -81,7 +79,6 @@ export function Challenge({ id, finished }: ChallengeProps) {
 					broken button, what does <Code>liked</Code> say at that moment?
 				</>
 			}
-			id={id}
 			note={<Text tone={note.tone}>{note.text}</Text>}
 			question="What would you change?"
 			repairs={REPAIRS}

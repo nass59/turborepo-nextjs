@@ -10,7 +10,6 @@ import { expect, userEvent, within } from "storybook/test";
 import { inEveryLook } from "./looks";
 
 const TEXTS = {
-	id: "challenge",
 	title: "Can you repair this list?",
 	task: "Remove Ada, and Bruno’s note goes to Chloé. Choose another key, and remove Ada again.",
 	question: "Which key would you use?",
@@ -68,7 +67,7 @@ const meta = {
 	tags: ["autodocs"],
 	parameters: {
 		layout: "fullscreen",
-		// Only here: `inEveryLook` draws the part three times, so its `id` comes three times.
+		// Only here: `inEveryLook` draws the part three times, so its id comes three times.
 		a11y: { config: { rules: [{ id: "duplicate-id", enabled: false }] } },
 	},
 	decorators: [inEveryLook],

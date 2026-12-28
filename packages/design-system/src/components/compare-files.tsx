@@ -2,13 +2,12 @@ import { Card } from "@workspace/design-system/components/card";
 import { CodeLines } from "@workspace/design-system/components/code-lines";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
+import { CODE } from "@workspace/design-system/lib/page-ids";
 import type { ReactNode } from "react";
 
 type Both = { before: string; after: string };
 
 type CompareFilesProps = {
-	/** What a link to it leads to. */
-	id: string;
 	title: string;
 	/** What the visitor needs to know to read the code. */
 	children: ReactNode;
@@ -24,17 +23,15 @@ type CompareFilesProps = {
 
 /** Two files, side by side where there is room. The marked lines come from comparing them, so they can't go out of date. */
 export function CompareFiles(props: CompareFilesProps) {
-	const { id, title, children, names, files, code, runs } = props;
+	const { title, children, names, files, code, runs } = props;
 
 	return (
-		<div className="scroll-mt-6" id={id}>
+		<div className="scroll-mt-6" id={CODE}>
 			<Stack gap={6}>
-				<div className="mx-auto w-full max-w-4xl">
-					<Stack gap={2}>
-						<Text size="heading">{title}</Text>
-						{children}
-					</Stack>
-				</div>
+				<Stack gap={2} narrow>
+					<Text size="heading">{title}</Text>
+					{children}
+				</Stack>
 				<div className="grid gap-6 xl:grid-cols-2">
 					<File name={names.before} path={files.before} runs={runs}>
 						<CodeLines code={code.before} />

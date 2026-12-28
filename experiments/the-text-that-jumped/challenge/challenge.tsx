@@ -18,10 +18,8 @@ const LISTS = { random: ByRandom, "index-and-name": ByIndexAndName, id: ById };
 const BRUNOS_NOTE = "Lent me a book";
 const WITHOUT_ADA = FIRST_ROWS.filter(({ name }) => name !== "Ada");
 
-type ChallengeProps = { id: string; finished: ReactNode };
-
 /** A list where a note goes to someone else when a row is removed, and three keys to try. */
-export function Challenge({ id, finished }: ChallengeProps) {
+export function Challenge({ finished }: { finished: ReactNode }) {
 	const challenge = useChallenge<RepairId>(RIGHT);
 	const { attempt, repair, tested, startAgain, setTested } = challenge;
 	const list = useTypedNote("Bruno", BRUNOS_NOTE, attempt);
@@ -34,7 +32,6 @@ export function Challenge({ id, finished }: ChallengeProps) {
 			codeTitle="What draws the list"
 			finished={finished}
 			hint="What is the key of Bruno’s row before Ada leaves, and what is it after?"
-			id={id}
 			note={
 				!tested && <Text tone="quiet">The note is beside Bruno. Remove Ada to test the key.</Text>
 			}

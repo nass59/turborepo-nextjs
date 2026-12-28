@@ -4,6 +4,7 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-28: a Storybook test that follows a link to `#something` ends with "Browser connection was closed while running tests", with no word about the link. Stop the link's own move in the story's `beforeEach` (`event.preventDefault()` on `document`), and leave the real link to a check of the built site.
 - 2026-12-27: a global gitignore can hide `.claude/`: `git add -A` then skips new skill files without a word, while changes to tracked ones still show. After adding a file there, look for it in `git status`, and add it with `git add -f <file>`.
 - 2026-12-27: in a concurrent test, `expect.poll()` from the global `expect` can fail with "must be called inside a test". Take `expect` from the test's own context: `it("…", async ({ expect }) => …)`.
 - 2026-12-27: `pnpm install --prefer-offline` moved an unrelated package back a version in the lockfile. Restore `pnpm-lock.yaml`, run `pnpm install`, and read the lockfile's diff before committing.

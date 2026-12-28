@@ -4,11 +4,8 @@ import { Card } from "@workspace/design-system/components/card";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Tabs } from "@workspace/design-system/components/tabs";
 import { Text } from "@workspace/design-system/components/text";
-import { type ComponentProps, useEffect, useState } from "react";
-import { UNDER_THE_HOOD } from "../parts";
-import { PlainWords } from "./plain-words";
-import { UnderTheHood } from "./under-the-hood";
-import { UsingItWell } from "./using-it-well";
+import { UNDER_THE_HOOD } from "@workspace/design-system/lib/page-ids";
+import { type ReactNode, useEffect, useState } from "react";
 
 type DepthName = "plain-words" | "using-it-well" | "under-the-hood";
 
@@ -42,10 +39,11 @@ function useDepth() {
 	return [depth, setDepth] as const;
 }
 
-type DepthProps = ComponentProps<typeof PlainWords> & ComponentProps<typeof UnderTheHood>;
+/** Each one gives the visitor something to do. */
+type DepthProps = { plainWords: ReactNode; usingItWell: ReactNode; underTheHood: ReactNode };
 
-/** CONTEXT.md: Depth. Each one gives the visitor something to do, on the two hearts at the top of the page. */
-export function Depth({ difference, onCompare, waiting, ...press }: DepthProps) {
+/** CONTEXT.md: Depth. */
+export function Depth({ plainWords, usingItWell, underTheHood }: DepthProps) {
 	const [depth, setDepth] = useDepth();
 
 	return (
@@ -57,24 +55,26 @@ export function Depth({ difference, onCompare, waiting, ...press }: DepthProps) 
 						aria-label="Depth"
 						onValueChange={setDepth}
 						tabs={[
-							{
-								value: "plain-words",
-								name: "In plain words",
-								content: (
-									<PlainWords difference={difference} onCompare={onCompare} waiting={waiting} />
-								),
-							},
-							{ value: "using-it-well", name: "Using it well", content: <UsingItWell /> },
-							{
-								value: "under-the-hood",
-								name: "Under the hood",
-								content: <UnderTheHood {...press} waiting={waiting} />,
-							},
+							{ value: "plain-words", name: "In plain words", content: plainWords },
+							{ value: "using-it-well", name: "Using it well", content: usingItWell },
+							{ value: "under-the-hood", name: "Under the hood", content: underTheHood },
 						]}
 						value={depth}
 					/>
 				</Stack>
 			</Card>
 		</div>
+	);
+}
+
+/** One idea of a Depth, under its own title. */
+export function DepthPart({ title, children }: { title: string; children: ReactNode }) {
+	return (
+		<Stack gap={2}>
+			<Text as="h3" size="lead">
+				<strong>{title}</strong>
+			</Text>
+			{children}
+		</Stack>
 	);
 }
