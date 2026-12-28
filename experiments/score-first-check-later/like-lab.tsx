@@ -1,9 +1,11 @@
 "use client";
 
 import { Depth } from "@workspace/design-system/components/depth";
+import { EventList } from "@workspace/design-system/components/event-list";
 import { JumpLink } from "@workspace/design-system/components/jump-link";
 import { usePrediction } from "@workspace/design-system/components/prediction";
 import { Stack } from "@workspace/design-system/components/stack";
+import { Text } from "@workspace/design-system/components/text";
 import { type ReactNode, useRef, useState } from "react";
 import { PlainWords } from "./depth/plain-words";
 import { differenceIn } from "./depth/read-press";
@@ -11,6 +13,7 @@ import { UnderTheHood } from "./depth/under-the-hood";
 import { UsingItWell } from "./depth/using-it-well";
 import { DEPTH, PREDICTION } from "./parts";
 import { Prediction, RIGHT } from "./prediction/prediction";
+import { ms } from "./timeline/read-timeline";
 import { Timeline } from "./timeline/timeline";
 import { isRunning, type LikeEvent } from "./try-it/events";
 import { useRecorder } from "./try-it/recorder";
@@ -26,8 +29,8 @@ type LikeLabProps = {
 };
 
 /**
- * The two like buttons and every part that follows their presses: the timeline, the Prediction and Depth. The timeline
- * shows the Reference Trace until the visitor's first press.
+ * The two like buttons and every part that follows their presses: the timeline, its events, the Prediction and Depth. The
+ * timeline and the events show the Reference Trace until the visitor's first press.
  */
 export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 	const { recorder, events, refusals } = useRecorder();
@@ -63,6 +66,16 @@ export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 				) : (
 					<Timeline events={recorded.events} recordedOn={recorded.on} />
 				)}
+				<EventList
+					events={events ?? recorded.events}
+					recorded={!events}
+					time={({ t }) => ms(t)}
+					vocabulary={vocabulary}
+				>
+					<Text size="small" tone="quiet">
+						Times count from the first press. The wait added by Slow time is left out.
+					</Text>
+				</EventList>
 				<div className="scroll-mt-6" id={PREDICTION}>
 					<Prediction onWatch={watchRefusal} prediction={prediction} waiting={waiting} />
 				</div>
@@ -78,8 +91,6 @@ export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 							<UnderTheHood
 								events={events}
 								onPressQuickly={(first, second) => tryIt.current?.pressQuickly(first, second)}
-								recorded={recorded.events}
-								vocabulary={vocabulary}
 								waiting={waiting}
 							/>
 						}

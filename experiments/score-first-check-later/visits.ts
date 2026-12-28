@@ -55,6 +55,12 @@ function isOnScreen(element: Element) {
 const timeline = (page: Page) =>
 	page.locator("section").filter({ hasText: "What happened, and when" });
 
+const xray = (page: Page) => page.getByRole("button", { name: "X-ray" });
+
+/** The events' card. A query by role skips what CSS hides, so there is none while X-ray is off. */
+const eventsCard = (page: Page) =>
+	page.locator("section").filter({ has: page.getByRole("heading", { name: /^The events of/ }) });
+
 const guess = (page: Page, text: string) => page.getByRole("radio", { name: text });
 const watch = (page: Page) => page.getByRole("button", { name: "Make it refuse, and watch" });
 
@@ -384,16 +390,37 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 
 	"sends one request for a fast double press on the same heart": async (page) => {
 		const sent = countRequests(page);
+		const events = eventsCard(page);
+		await xray(page).click();
+		await events.getByRole("heading", { name: "The events of a recorded press" }).waitFor();
 		await tab(page, "Under the hood").click();
 		const hood = panel(page, "Under the hood");
-		await hood.getByRole("heading", { name: "The events of a recorded press" }).waitFor();
 
 		await hood.getByRole("button", { name: "The same heart twice" }).click();
 		await hood.getByText("Your other press sent nothing").waitFor();
+		await events.getByRole("heading", { name: "The events of your last press" }).waitFor();
 
-		expect(await hood.getByText('ignored {"side":"guesses"}').count()).toBe(1);
+		expect(await events.getByText('ignored {"side":"guesses"}').count()).toBe(1);
 		expect(await liked(page)).toEqual([false, true]);
 		expect(sent.count).toBe(1);
+	},
+
+	"shows the events only with X-ray on, and changes nothing else": async (page) => {
+		const refuses = page.getByRole("switch", { name: "The server refuses" });
+		await both(page).click();
+		await note(page, `${WAITS}: Saved`).waitFor();
+		await note(page, `${GUESSES}: Saved`).waitFor();
+		await refuses.click();
+		const before = await eventsCard(page).count();
+
+		await xray(page).click();
+		await eventsCard(page).waitFor();
+		await xray(page).click();
+		await eventsCard(page).waitFor({ state: "hidden" });
+
+		expect(before).toBe(0);
+		expect(await refuses.isChecked()).toBe(true);
+		expect(await liked(page)).toEqual([true, true]);
 	},
 
 	"sends the second heart's request only once the first one has ended": async (page) => {

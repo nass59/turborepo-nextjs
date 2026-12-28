@@ -9,14 +9,17 @@ const NOTE = "Owes me 5 €";
 const FULL_LIST = ["Farah", "Emil", "Dina", "Ada", "Bruno", "Chloé"];
 
 /** The card with this title. Names, boxes and keys come back in several of them, so each query stays in its card. */
-const card = (page: Page, title: string) =>
+const card = (page: Page, title: string | RegExp) =>
 	page.locator("section").filter({ has: page.getByRole("heading", { name: title }) });
 
 const list = (page: Page) => card(page, "Who owes me what");
 const timeline = (page: Page) => card(page, "What happened to each box");
+/** Only with X-ray on: a query by role skips what CSS hides. */
+const events = (page: Page) => card(page, /^The events of/);
 const prediction = (page: Page) => card(page, "What if the key is a random number?");
 const challenge = (page: Page) => card(page, "Can you repair this list?");
 
+const xray = (page: Page) => page.getByRole("button", { name: "X-ray" });
 const add = (page: Page) => page.getByRole("button", { name: "Add a row on top" });
 const putBack = (page: Page) => page.getByRole("button", { name: "Put the list back" });
 const key = (page: Page, name: string) =>
@@ -157,7 +160,7 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		await box(page, "Chloé").fill("Plays chess");
 
 		// The page's own tools render parts of the page again, but never the list.
-		await page.getByRole("button", { name: "X-ray" }).click();
+		await xray(page).click();
 		await page.getByRole("radio", { name: "5 times slower" }).click();
 		const during = await rows(page);
 		await add(page).click();
@@ -454,17 +457,27 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 	},
 
 	"shows the events of the recorded press, then of the visitor's own": async (page) => {
-		await tab(page, "Under the hood").click();
-		const hood = panel(page, "Under the hood");
-		await hood.getByRole("heading", { name: "The events of a recorded press" }).waitFor();
+		const eventsOf = (text: string) => events(page).getByRole("listitem").filter({ hasText: text });
+		const before = await events(page).count();
+		await xray(page).click();
+		await events(page).getByRole("heading", { name: "The events of a recorded press" }).waitFor();
 
 		await key(page, "A random number").click();
+		await timeline(page).getByText("Key: a random number.").waitFor();
+		const waiting = await events(page).count();
 		await add(page).click();
-		await hood.getByRole("heading", { name: "The events of your last press" }).waitFor();
+		await events(page).getByRole("heading", { name: "The events of your last press" }).waitFor();
 
-		expect(await hood.getByText('pressed {"key":"random"}').count()).toBe(1);
-		expect(await hood.getByRole("listitem").filter({ hasText: "React removed" }).count()).toBe(3);
-		expect(await hood.getByRole("listitem").filter({ hasText: "React created" }).count()).toBe(4);
+		expect([before, waiting]).toEqual([0, 0]);
+		expect(await events(page).getByText('pressed {"key":"random"}').count()).toBe(1);
+		expect(await eventsOf("React removed").count()).toBe(3);
+		expect(await eventsOf("React created").count()).toBe(4);
+
+		await box(page, "Bruno").fill("Plays chess");
+		await xray(page).click();
+		await events(page).waitFor({ state: "hidden" });
+
+		expect(await box(page, "Bruno").inputValue()).toBe("Plays chess");
 	},
 
 	"keeps every note in place when rows are added at the bottom, however fast": async (page) => {
@@ -546,6 +559,13 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 			if (await overflows(page)) {
 				wide.push(name);
 			}
+		}
+
+		await xray(page).click();
+		await events(page).waitFor();
+
+		if (await overflows(page)) {
+			wide.push("X-ray");
 		}
 
 		await change(page, "The index and the name together").click();

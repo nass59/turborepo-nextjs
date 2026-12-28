@@ -1,6 +1,7 @@
 "use client";
 
 import { Depth } from "@workspace/design-system/components/depth";
+import { EventList } from "@workspace/design-system/components/event-list";
 import { Stack } from "@workspace/design-system/components/stack";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { PlainWords } from "./depth/plain-words";
@@ -8,6 +9,7 @@ import { UnderTheHood } from "./depth/under-the-hood";
 import { UsingItWell } from "./depth/using-it-well";
 import { TRY_IT } from "./parts";
 import { Prediction } from "./prediction/prediction";
+import { duration } from "./timeline/read-timeline";
 import { Timeline, WaitingTimeline } from "./timeline/timeline";
 import type { PressTrace } from "./try-it/events";
 import { createRecorder, type Recorder, usePicked, useTrace } from "./try-it/recorder";
@@ -38,7 +40,7 @@ export function NoteLab({ recorded, vocabulary, children }: NoteLabProps) {
 				<div className="scroll-mt-6" id={TRY_IT}>
 					<TryIt recorder={recorder} ref={tryIt} />
 				</div>
-				<LastPress recorded={recorded} recorder={recorder} />
+				<LastPress recorded={recorded} recorder={recorder} vocabulary={vocabulary} />
 				<Prediction onPickRandom={() => tryIt.current?.choose("random")} recorder={recorder} />
 			</Stack>
 			{children}
@@ -47,9 +49,7 @@ export function NoteLab({ recorded, vocabulary, children }: NoteLabProps) {
 					plainWords={
 						<PlainWords onAddWith={(key) => tryIt.current?.addWith(key)} recorder={recorder} />
 					}
-					underTheHood={
-						<UnderTheHood recorded={recorded.trace} recorder={recorder} vocabulary={vocabulary} />
-					}
+					underTheHood={<UnderTheHood />}
 					usingItWell={<UsingItWell />}
 				/>
 			</Stack>
@@ -57,11 +57,17 @@ export function NoteLab({ recorded, vocabulary, children }: NoteLabProps) {
 	);
 }
 
+/** The press is where the time starts: only what follows it can take "less than 1 ms". */
+const timeOf = ({ type, t }: PressTrace[number]) => (type === "pressed" ? "0 ms" : duration(t));
+
+type LastPressProps = Pick<NoteLabProps, "recorded" | "vocabulary"> & { recorder: Recorder };
+
 /**
- * The timeline: the Reference Trace at first, then the visitor's own press. A key with no press yet has nothing to draw,
- * but its card stays as tall as the last timeline: a shorter one would pull the Prediction's button off the screen.
+ * The timeline and its events: the Reference Trace at first, then the visitor's own press. A key with no press yet has
+ * nothing to draw and no events, but the timeline's card, and only that one, stays as tall as the last timeline: a
+ * shorter one would pull the Prediction's button off the screen.
  */
-function LastPress({ recorded, recorder }: { recorded: Recorded; recorder: Recorder }) {
+function LastPress({ recorded, recorder, vocabulary }: LastPressProps) {
 	const trace = useTrace(recorder);
 	const picked = usePicked(recorder);
 	const card = useRef<HTMLDivElement>(null);
@@ -83,12 +89,20 @@ function LastPress({ recorded, recorder }: { recorded: Recorded; recorder: Recor
 	}
 
 	return (
-		<div ref={card}>
-			{trace ? (
-				<Timeline trace={trace} />
-			) : (
-				<Timeline recordedOn={recorded.on} trace={recorded.trace} />
-			)}
-		</div>
+		<>
+			<div ref={card}>
+				{trace ? (
+					<Timeline trace={trace} />
+				) : (
+					<Timeline recordedOn={recorded.on} trace={recorded.trace} />
+				)}
+			</div>
+			<EventList
+				events={trace ?? recorded.trace}
+				recorded={!trace}
+				time={timeOf}
+				vocabulary={vocabulary}
+			/>
+		</>
 	);
 }
