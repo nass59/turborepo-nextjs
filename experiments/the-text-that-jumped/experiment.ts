@@ -31,6 +31,12 @@ const experiment: HandsOnExperiment = {
 		created: "React created this box",
 	},
 	code: { before: "try-it/by-index.tsx", after: "try-it/by-id.tsx" },
+	quotes: {
+		pressed: "return row ? [row, ...rows] : rows;",
+		index: "return rows.map((row, index) => <NoteRow key={index} name={row.name} />);",
+		random: "return rows.map((row) => <NoteRow key={Math.random()} name={row.name} />);",
+		id: "return rows.map((row) => <NoteRow key={row.id} name={row.name} />);",
+	},
 };
 
 export default experiment;
