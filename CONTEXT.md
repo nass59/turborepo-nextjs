@@ -48,6 +48,14 @@ _Avoid_: Quiz, question, test
 How far the explanation on a Hands-on page goes, chosen by the visitor at any time: In plain words, Using it well, or Under the hood. Each one gives them something to do. It is not the Level, which is what to know before starting.
 _Avoid_: Level, difficulty, tab
 
+**Kit**:
+The shared parts a Hands-on page is put together from, such as a question with its choices or the frame of the Challenge. An Experiment brings only its Demo, its events, its timeline and its words.
+_Avoid_: Engine, framework, template
+
+**X-ray**:
+A switch on a Hands-on page that shows what the visitor's own Run did out of sight, such as a request leaving, the server working or React keeping an input box, and the code behind it. The page explains its topic fully without it. It never plays a Run again.
+_Avoid_: Debugger, developer mode, Technical view (that one belongs to the Steps format)
+
 **Challenge**:
 A broken version of the Demo at the end of a Hands-on page, which the visitor repairs by choosing a change and testing it; a hint and the solution are always available.
 _Avoid_: Exercise, quiz, puzzle

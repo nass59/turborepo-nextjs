@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-26
+**Amended by:** [ADR-0021](0021-hands-on-kit-not-engine.md): the shared blocks become a Kit, and the list of events moves from Under the hood to X-ray
 
 Visitors watch an Experiment instead of using it: they read numbered Steps beside a drawing, and can finish one without touching its Demo. A new format, the **Hands-on format**, puts the Demo first. A visitor can press something within seconds of opening the page, before reading.
 
