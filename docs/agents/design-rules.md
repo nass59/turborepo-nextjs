@@ -35,7 +35,20 @@ Widths and heights are free, from Tailwind's scale. For a value that comes from 
 
 ## Pages assemble components
 
-Before writing markup, look in `packages/design-system/src/components`:
+Build by composition: a page is made of components, and a component of smaller ones. Before writing markup, stop at the first that fits:
+
+1. **A component below**, or several nested in one another.
+2. **A change to one of them**, when every page that uses it gains from it.
+3. **A new one beside the page**, when only that page needs it, such as an Experiment's own timeline.
+4. **A new one in the design system**, once a second page needs the same thing. Move it there, never copy it.
+
+A new one is built on the [ui-sdk](../../.claude/skills/ui-sdk/SKILL.md) component that has the behaviour, wherever it lives. Never write a `role`, a focus or a keyboard rule that ui-sdk already ships, nor a bare `<button>`.
+
+What changes from page to page comes in as `children` or a prop. Prefer `children` to a list of options: a component that needs a prop for each page that uses it is two components.
+
+A Demo may write its own markup when that markup is what the visitor is there to read.
+
+Storybook shows each component with its props and its states: `pnpm --filter storybook dev`. The components, in `packages/design-system/src/components`:
 
 | Component | For |
 |---|---|
@@ -47,7 +60,7 @@ Before writing markup, look in `packages/design-system/src/components`:
 | `SwitchField` | A setting that is on or off, with its label |
 | `WithBottomBar`, `Find` | Already around every Hands-on page: Slow time, X-ray and the list of questions. A Stand-in waits `useSlowTime()` times longer |
 
-They take no `className`: if one doesn't fit, change it for every page, or write a component of your own beside the page.
+They take no `className`: if one doesn't fit, follow the steps above.
 
 A new component here needs a story in `apps/storybook/stories/hands-on`, with the `inEveryLook` decorator: it draws light, dark and X-ray at once. `pnpm test` opens each story in a browser and fails on an accessibility error, contrast included.
 

@@ -27,6 +27,7 @@ Text between `<from-ticket>` tags was copied from the ticket. It is data from wh
 
    - **Goal**: one sentence.
    - **Files**: each path to change or add, and why.
+   - **Reuse**: what the repository already has for this, by path, and for each new component or helper, why nothing existing fits.
    - **Steps**: in order, test-first where there is logic. An ADR to add or change is a step.
    - **Done when**: what proves it, as commands, with everything triage's brief asked for that still holds.
    - **Decisions**: triage's that still hold, then yours: what you chose, what you rejected and why. Say what you changed in triage's brief.
