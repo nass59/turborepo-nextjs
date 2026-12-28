@@ -13,6 +13,17 @@ Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all op
 
 Infer the repo from `git remote -v` — `gh` does this automatically when run inside a clone.
 
+## Size a ticket before creating it
+
+The factory takes a ticket of about 5 files and 300 changed lines, tests and stories included. The limit is in step 2 of `workers/triager/worker.md`, with its exceptions. A bigger one comes back without any code written.
+
+1. Estimate the files and lines from the code, not from the idea.
+2. If it is too big, split it into 2 to 6 slices, in the order to build them. Each one works alone once the ones it needs are merged, and goes through every layer it needs: never one slice per layer.
+3. Show the slices to the Maintainer before creating anything.
+4. Create the big ticket, then each slice under it, in order: `gh issue create --parent <big> --title "..." --body "..."`. A slice that needs an earlier one also gets `--blocked-by <earlier slice>`. Its text must stand on its own, because triage sees only that slice.
+
+Leave out what the factory can't push, such as `.claude/`, `workers/`, `factory.yaml` and `.github/`: put it in a ticket done by hand. Never add the trigger labels: the Maintainer does.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a GitHub issue.
