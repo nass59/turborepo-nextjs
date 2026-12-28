@@ -21,7 +21,7 @@ One page where a visitor uses the Demo first and reads after. [Why do some like 
 5. **Depth.** In plain words, Using it well, or Under the hood. Each has something to do, and none is locked.
 6. **Challenge.** Something broken to repair. Repairing it, or seeing the solution, marks the Experiment as Finished.
 
-A bar at the bottom slows time down, shows where each part runs (**X-ray**) and finds every other question.
+A bar at the bottom slows time down, shows where each part runs and the events of the last press (**X-ray**), and finds every other question.
 
 The package exports its own `page.tsx`, and `visits.ts` lists what a visitor does on it: the browser check plays each visit on the real build. A version that isn't live yet sits in the package's `preview/` folder and shows at `/preview/<slug>`.
 

@@ -1,4 +1,5 @@
 import { Card } from "@workspace/design-system/components/card";
+import { Code } from "@workspace/design-system/components/code";
 import { Depth, DepthPart } from "@workspace/design-system/components/depth";
 import { EventList } from "@workspace/design-system/components/event-list";
 import { Prediction, usePrediction } from "@workspace/design-system/components/prediction";
@@ -30,6 +31,12 @@ export function CounterLab({ children }: { children: ReactNode }) {
 					</Stack>
 				</Card>
 				<Timeline events={events} />
+				<EventList
+					events={events ?? RECORDED}
+					recorded={!events}
+					time={({ t }) => ms(t)}
+					vocabulary={VOCABULARY}
+				/>
 				<ThreeTimes />
 			</Stack>
 			{children}
@@ -41,12 +48,11 @@ export function CounterLab({ children }: { children: ReactNode }) {
 						</DepthPart>
 					}
 					underTheHood={
-						<DepthPart title={events ? "The events of your last press" : "A recorded press"}>
-							<EventList
-								events={events ?? RECORDED}
-								time={({ t }) => ms(t)}
-								vocabulary={VOCABULARY}
-							/>
+						<DepthPart title="Why it misses one">
+							<Text>
+								<Code>setCount(count + 1)</Code> starts from the count as it was when the page was
+								drawn.
+							</Text>
 						</DepthPart>
 					}
 					usingItWell={<Cases />}

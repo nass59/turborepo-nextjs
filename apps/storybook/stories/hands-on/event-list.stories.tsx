@@ -21,6 +21,8 @@ const meta = {
 			confirmed: "The server said yes",
 		},
 		time: ({ t }) => `${Math.round(t)} ms`,
+		recorded: false,
+		children: <p>Times count from the press.</p>,
 	},
 } satisfies Meta<typeof EventList>;
 
@@ -30,14 +32,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
 	play: async ({ canvas }) => {
-		const light = within(canvas.getByRole("group", { name: "Light" }));
-		const [, shown] = light.getAllByRole("listitem");
+		for (const name of ["Light", "Dark"]) {
+			const look = within(canvas.getByRole("group", { name }));
 
+			await expect(look.queryByRole("list")).toBeNull();
+			await expect(look.queryByRole("heading")).toBeNull();
+		}
+
+		const xray = within(canvas.getByRole("group", { name: "X-ray" }));
+		const [, shown] = xray.getAllByRole("listitem");
+
+		await expect(
+			xray.getByRole("heading", { name: "The events of your last press" }),
+		).toBeVisible();
+		await expect(xray.getByText("Times count from the press.")).toBeVisible();
 		await expect(shown).toHaveTextContent(
 			'4 msguess-shown {"side":"guesses"}The heart showed the guess',
 		);
 
-		const list = light.getByRole("list");
+		const list = xray.getByRole("list");
+		await expect(list).toBeVisible();
 		await expect(list.scrollWidth).toBe(list.clientWidth);
+	},
+};
+
+export const Recorded: Story = {
+	args: { recorded: true },
+	play: async ({ canvas }) => {
+		const xray = within(canvas.getByRole("group", { name: "X-ray" }));
+
+		await expect(
+			xray.getByRole("heading", { name: "The events of a recorded press" }),
+		).toBeVisible();
 	},
 };
