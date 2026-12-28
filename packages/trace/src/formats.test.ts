@@ -7,7 +7,7 @@ import {
 	checkExperiment,
 	demoPaths,
 	isHandsOn,
-	isLive,
+	hasVersion,
 	loadExperiment,
 	previewDir,
 } from "./check.ts";
@@ -196,7 +196,7 @@ describe("A preview", () => {
 		}
 
 		write(join(dir, "preview"), handsOn);
-		expect(isLive(dir)).toBe(false);
+		expect(hasVersion(dir)).toBe(false);
 		expect(await checkExperiment(dir)).toEqual([]);
 
 		rmSync(join(dir, "preview/page.tsx"));

@@ -51,14 +51,14 @@ export async function loadExperiment(dir: string): Promise<LoadedSteps | LoadedH
 	return { experiment, trace, code: read(experiment.code), testedOn: trace.testedOn ?? {} };
 }
 
-/** Whether the package has a version on the site. A new Experiment has only its preview until it goes live. */
-export const isLive = (dir: string) => existsSync(join(dir, "experiment.ts"));
+/** Whether `dir`, a package or its preview folder, holds a version of an Experiment. A new one starts with only a preview. */
+export const hasVersion = (dir: string) => existsSync(join(dir, "experiment.ts"));
 
 /** The folder of the package's unlisted new version, or undefined if it has none. */
 export function previewDir(dir: string): string | undefined {
 	const preview = join(dir, PREVIEW);
 
-	return isLive(preview) ? preview : undefined;
+	return hasVersion(preview) ? preview : undefined;
 }
 
 async function importExperiment(dir: string): Promise<AnyExperiment> {
@@ -377,7 +377,7 @@ async function versionProblems(dir: string, packageDir: string): Promise<string[
 export async function checkExperiment(dir: string): Promise<string[]> {
 	const preview = previewDir(dir);
 	const problems =
-		preview && !isLive(dir) ? [] : [...missingFiles(dir), ...(await versionProblems(dir, dir))];
+		preview && !hasVersion(dir) ? [] : [...missingFiles(dir), ...(await versionProblems(dir, dir))];
 
 	// Read before loading: a Steps version would fail on its missing files instead of saying why.
 	if (preview && (await importExperiment(preview)).format !== "hands-on") {

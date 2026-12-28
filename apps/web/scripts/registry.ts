@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { isHandsOn, isLive, loadExperiment, previewDir } from "@workspace/trace/check";
+import { isHandsOn, hasVersion, loadExperiment, previewDir } from "@workspace/trace/check";
 import { handsOnEntry, type HandsOnVersion, stepRedirects } from "./hands-on-entry.ts";
 
 // Finds every Experiment package and writes generated/experiments.ts, so adding
@@ -10,7 +10,7 @@ const slugs = readdirSync(root, { withFileTypes: true })
 	.filter((d) => d.isDirectory())
 	.map((d) => d.name)
 	// A folder with neither is a leftover from another branch (its untracked node_modules).
-	.filter((slug) => isLive(join(root, slug)) || previewDir(join(root, slug)))
+	.filter((slug) => hasVersion(join(root, slug)) || previewDir(join(root, slug)))
 	.sort();
 
 const imports: string[] = [];
@@ -41,7 +41,7 @@ for (const [i, slug] of slugs.entries()) {
 		});
 	}
 
-	if (!isLive(join(root, slug))) {
+	if (!hasVersion(join(root, slug))) {
 		continue;
 	}
 
