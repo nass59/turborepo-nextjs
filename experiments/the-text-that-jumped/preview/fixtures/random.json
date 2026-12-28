@@ -1,0 +1,85 @@
+{
+	"testedOn": {
+		"next": "16.5.3"
+	},
+	"demoHash": "1902659fa42ac1e7",
+	"events": [
+		{
+			"type": "pressed",
+			"t": 0,
+			"data": {
+				"key": "random"
+			}
+		},
+		{
+			"type": "removed",
+			"t": 0.5,
+			"data": {
+				"before": {
+					"name": "Ada",
+					"note": "Owes me 5 €"
+				}
+			}
+		},
+		{
+			"type": "removed",
+			"t": 0.5,
+			"data": {
+				"before": {
+					"name": "Bruno",
+					"note": ""
+				}
+			}
+		},
+		{
+			"type": "removed",
+			"t": 0.5,
+			"data": {
+				"before": {
+					"name": "Chloé",
+					"note": ""
+				}
+			}
+		},
+		{
+			"type": "created",
+			"t": 0.5,
+			"data": {
+				"after": {
+					"name": "Dina",
+					"note": ""
+				}
+			}
+		},
+		{
+			"type": "created",
+			"t": 0.5,
+			"data": {
+				"after": {
+					"name": "Ada",
+					"note": ""
+				}
+			}
+		},
+		{
+			"type": "created",
+			"t": 0.5,
+			"data": {
+				"after": {
+					"name": "Bruno",
+					"note": ""
+				}
+			}
+		},
+		{
+			"type": "created",
+			"t": 0.5,
+			"data": {
+				"after": {
+					"name": "Chloé",
+					"note": ""
+				}
+			}
+		}
+	]
+}
