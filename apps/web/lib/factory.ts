@@ -96,7 +96,7 @@ export const STOPS: Stop[] = [
 		cron: "0 7 * * *",
 		does: "Builds the Experiment from the brief, records its Trace and opens a pull request.",
 		tools: ["GitHub Actions", "Claude Code", "AI Gateway"],
-		brain: "Claude Opus 5.5",
+		brain: "Claude Opus 5.6",
 		skills: [
 			"experiment-draft",
 			"experiment-analogy",
