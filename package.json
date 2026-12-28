@@ -15,6 +15,7 @@
 		"debug:next": "NODE_OPTIONS='--inspect' pnpm --filter=web dev",
 		"debug:storybook": "NODE_OPTIONS='--inspect' pnpm --filter=storybook dev",
 		"test": "turbo run test",
+		"test:changed": "env $(git diff --name-only ${TURBO_SCM_BASE:-origin/main}...HEAD | node apps/web/scripts/smoke-visits.ts) turbo run test",
 		"check:experiments": "turbo run check"
 	},
 	"devDependencies": {

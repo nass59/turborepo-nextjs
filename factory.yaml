@@ -16,8 +16,9 @@ x-factory:
   trust: { labellers: [nass59] }
   # A ticket nass59 wrote and gave this label is its own brief: it skips triage and the architect (ADR 0030 there).
   briefLabel: brief
-  # The same checks as CI, run by the factory after implement, never taken from the Run's word.
-  checks: [lint, boundaries, typecheck, check:experiments, test, check-dependencies]
+  # The same checks as CI, run by the factory after implement, never taken from the Run's word. As on a pull request,
+  # test:changed plays only the visits the branch can break (ADR 0016).
+  checks: [lint, boundaries, typecheck, check:experiments, "test:changed", check-dependencies]
   # Spike #27's implement Run cost $4.01 on Opus.
   # deliveriesPerDay counts every project's Deliveries in ~/.factory, test runs included; dayUsd is the spending guard.
   caps: { runUsd: 6, deliveryUsd: 15, dayUsd: 30, deliveriesPerDay: 10 }
