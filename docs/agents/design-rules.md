@@ -62,7 +62,7 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `UsingItWell` | Real cases to decide, from a list |
 | `Challenge`, `useChallenge` | The Challenge's frame, around the broken thing. The hook counts the attempts and says when it is Finished |
 | `Depth`, `DepthPart` | The Depth card with its three contents, which `#under-the-hood` opens, and one idea of a Depth under its title |
-| `EventList` | The X-ray part under the timeline: the events of a Trace, each with its time and its meaning. It shows only with X-ray on |
+| `EventList` | The X-ray part under the timeline: the events of a Trace, each with its time and its meaning. With `codeOf`, an event opens to show the line of code behind it. It shows only with X-ray on |
 | `ActionButton` | What the visitor presses next, in yellow; `quiet` for what they don't need. `disabled` keeps the focus and ignores presses |
 | `JumpLink` | A link to another part of the page |
 | `Code` | A name from the code, inside a sentence |
