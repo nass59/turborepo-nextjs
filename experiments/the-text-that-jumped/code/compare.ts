@@ -3,7 +3,7 @@ export type ComparedLine = { text: string; isNew: boolean };
 
 /**
  * How many lines two files still have in common, in order, from each pair of lines to the end.
- * O(n × m) in lines, in time and space; a like button has about 20.
+ * O(n × m) in lines, in time and space; `by-index.tsx` and `by-id.tsx` have 9 each, a Challenge snippet has one.
  */
 function countCommon(before: string[], after: string[]): number[][] {
 	const common = Array.from({ length: before.length + 1 }, () =>
