@@ -19,7 +19,8 @@ export type Timeline = {
 	lanes: Lane[];
 };
 
-const KEY_WORDS: Record<KeyChoice, string> = {
+/** Each key, as it reads in a sentence. */
+export const KEY_WORDS: Record<KeyChoice, string> = {
 	index: "the index",
 	random: "a random number",
 	id: "the row's id",
@@ -34,7 +35,7 @@ export function duration(t: number): string {
 	return `${t < 1 ? t.toFixed(1) : Math.round(t)} ms`;
 }
 
-const quoted = (note: string) => `“${note}”`;
+export const quoted = (note: string) => `“${note}”`;
 
 function keptLane(before: Shown, after: Shown): Omit<Lane, "title"> {
 	const renamed = before.name !== after.name;

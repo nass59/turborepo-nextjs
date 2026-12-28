@@ -11,7 +11,7 @@ import { boxEvents } from "./try-it/events.ts";
 
 // Serves the list of the site in a small Next.js app, adds a row on top in headless Chromium, and writes the Trace the
 // page measured itself.
-// Usage: node preview/record.ts [output file] [--random | --id], defaults to the index and reference-trace.json.
+// Usage: node record.ts [output file] [--random | --id], defaults to the index and reference-trace.json.
 const args = process.argv.slice(2);
 const file = args.find((arg) => !arg.startsWith("--"));
 const out = file ? resolve(file) : join(import.meta.dirname, "reference-trace.json");
@@ -87,8 +87,7 @@ try {
 	await press(page); // warm-up: the first press pays one-off startup costs
 	const trace = parseTrace(
 		{
-			// The versions come from the package, the Demo from its preview.
-			testedOn: testedOn(join(import.meta.dirname, "..")),
+			testedOn: testedOn(import.meta.dirname),
 			demoHash: demoHash(import.meta.dirname, experiment),
 			events: await press(page),
 		},

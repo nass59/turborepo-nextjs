@@ -9,11 +9,11 @@ export type Recorder = ReturnType<typeof createRecorder>;
  */
 export function createRecorder(now = () => performance.now()) {
 	let trace: PressTrace | undefined;
+	let picked: KeyChoice | undefined;
+	let randomPresses = 0;
 	const subscribers = new Set<() => void>();
 
-	function publish(next: PressTrace | undefined) {
-		trace = next;
-
+	function publish() {
 		for (const notify of subscribers) {
 			notify();
 		}
@@ -27,13 +27,30 @@ export function createRecorder(now = () => performance.now()) {
 			commit();
 			const t = Math.round((now() - start) * 10) / 10;
 
-			publish([{ type: "pressed", t: 0, data: { key } }, ...compareBoxes(before, readBoxes(), t)]);
+			trace = [{ type: "pressed", t: 0, data: { key } }, ...compareBoxes(before, readBoxes(), t)];
+			picked = undefined;
+
+			if (key === "random") {
+				randomPresses++;
+			}
+
+			publish();
 		},
 
-		/** The list was put back: there is no last press any more. */
-		forget: () => publish(undefined),
+		/** The list was put back, with this key: there is no last press any more. */
+		forget(key: KeyChoice) {
+			trace = undefined;
+			picked = key;
+			publish();
+		},
 
 		trace: () => trace,
+
+		/** The key of a list that was put back, until a row is added to it. */
+		picked: () => picked,
+
+		/** How many rows were added with a random key, since the page opened. */
+		randomPresses: () => randomPresses,
 
 		subscribe(notify: () => void) {
 			subscribers.add(notify);
@@ -48,3 +65,11 @@ export function createRecorder(now = () => performance.now()) {
 /** The Trace of the visitor's last press, or undefined before the first one. */
 export const useTrace = (recorder: Recorder) =>
 	useSyncExternalStore(recorder.subscribe, recorder.trace, () => undefined);
+
+/** The key of a list that was put back and waits for a row, or undefined. */
+export const usePicked = (recorder: Recorder) =>
+	useSyncExternalStore(recorder.subscribe, recorder.picked, () => undefined);
+
+/** How many rows the visitor has added with a random key. */
+export const useRandomPresses = (recorder: Recorder) =>
+	useSyncExternalStore(recorder.subscribe, recorder.randomPresses, () => 0);

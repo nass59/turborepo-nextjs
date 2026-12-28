@@ -14,9 +14,23 @@ const ADDED_NAMES = ["Dina", "Emil", "Farah"];
 
 export const MAX_ROWS = FIRST_ROWS.length + ADDED_NAMES.length;
 
-/** The rows with a new one on top, or the same rows if the list is full. */
-export function addOnTop(rows: Row[]): Row[] {
+/** The next row to add, or undefined if the list is full. */
+function nextRow(rows: Row[]): Row | undefined {
 	const name = ADDED_NAMES[rows.length - FIRST_ROWS.length];
 
-	return name ? [{ id: rows.length + 1, name }, ...rows] : rows;
+	return name ? { id: rows.length + 1, name } : undefined;
+}
+
+/** The rows with a new one on top, or the same rows if the list is full. */
+export function addOnTop(rows: Row[]): Row[] {
+	const row = nextRow(rows);
+
+	return row ? [row, ...rows] : rows;
+}
+
+/** The rows with a new one at the bottom, or the same rows if the list is full. */
+export function addAtBottom(rows: Row[]): Row[] {
+	const row = nextRow(rows);
+
+	return row ? [...rows, row] : rows;
 }
