@@ -8,6 +8,8 @@ Logic is tested with Vitest (`vp test`). Browser behaviour is covered by **one**
 
 The registry is the only source of test cases, so adding an Experiment needs no test code (ADR 0015). The check is one of the machine checks in ADR 0014, so a human reviews the lesson instead of clicking through the page. Failing on any console error is deliberate: a Retest that brings in a hydration error has broken something, and ADR 0014 says it should open an issue rather than auto-merge.
 
+Since 2026-12-28, a pull request opens every page but plays the `visits` and `finishes` (ADR 0019) of only the Hands-on Experiments it changes, plus the newest one when it changes shared code. Every other run plays them all: each merge to `main`, the Retest, the factory and `pnpm test`. Visits are the slow part, and each new Experiment adds more. The trade-off: shared code that breaks another Experiment's visit is caught just after the merge, not before.
+
 ## Considered Options
 
 - **`@playwright/test` as a separate runner**: rejected. It adds a second runner, its own config, and a separate Turbo task and CI step, and the registry would have to be imported into its config. The trade-off: there's no Playwright trace viewer or HTML report. On failure, the spec saves a screenshot as a CI artifact.

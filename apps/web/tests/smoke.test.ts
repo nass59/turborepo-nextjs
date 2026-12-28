@@ -21,9 +21,11 @@ import {
 	experimentPath,
 	listExperimentLinks,
 	listStepsExperiments,
+	publicExperiments,
 } from "@/lib/experiments";
 import { pagesOf } from "@/lib/navigation";
 import { isFinished, KEY, parseVisitor } from "@/lib/visitor";
+import { playsVisits } from "../scripts/smoke-visits";
 import { isLocalNoise, startServer } from "./server";
 
 // ADR 0016: one generic browser check, built from the registry. Adding an Experiment needs no edit here.
@@ -197,7 +199,47 @@ const handsOnPages = await Promise.all(
 	handsOnRegistry.map(async (entry) => ({ ...entry, ...(await visitsOf(entry)) })),
 );
 
-describe.concurrent.each(handsOnPages)("$slug, Hands-on", ({ visits, finishes, ...entry }) => {
+// A pull request plays the visits of only some Experiments (scripts/smoke-visits.ts).
+const newestHandsOn = publicExperiments([], handsOnRegistry)[0]?.slug;
+// Vitest fails a suite without a test, and a page may have no visits yet.
+const played = handsOnPages.filter(
+	({ slug, visits, finishes }) =>
+		visits.length + finishes.length > 0 &&
+		playsVisits(slug, newestHandsOn, process.env.SMOKE_VISITS),
+);
+
+describe.concurrent.each(played)("$slug, visits", ({ visits, finishes, ...entry }) => {
+	const { slug, preview } = entry;
+	const path = preview ? `/preview/${slug}` : experimentPath(entry);
+	const name = `${slug}-hands-on${preview ? "-preview" : ""}`;
+
+	it.for(visits)("%s", async ([title, visit]) => {
+		const { page, errors } = await open(`${name}-${title.replaceAll(/\W+/g, "-")}`);
+		await goto(page, path);
+
+		await visit(page);
+
+		// A visit may cut the network: the browser logs that by itself.
+		expect(errors.filter((error) => !error.includes("net::ERR_FAILED"))).toEqual([]);
+	});
+
+	it.for(finishes)("is Finished after %s, and not before", async ([title, finish], { expect }) => {
+		const { page, errors } = await open(`${name}-${title.replaceAll(/\W+/g, "-")}`);
+		const link = experimentLink(entry);
+		const finished = async () =>
+			isFinished(parseVisitor(await page.evaluate((key) => localStorage.getItem(key), KEY)), link);
+		await goto(page, path);
+		const before = await finished();
+
+		await finish(page);
+
+		await expect.poll(finished).toBe(true);
+		expect(before).toBe(false);
+		expect(errors).toEqual([]);
+	});
+});
+
+describe.concurrent.each(handsOnPages)("$slug, Hands-on", (entry) => {
 	const { slug, preview, experiment } = entry;
 	const path = preview ? `/preview/${slug}` : experimentPath(entry);
 	const name = `${slug}-hands-on${preview ? "-preview" : ""}`;
@@ -229,31 +271,6 @@ describe.concurrent.each(handsOnPages)("$slug, Hands-on", ({ visits, finishes, .
 		await page.waitForURL(`${origin}/`);
 
 		expect(listed).toBe(listExperimentLinks().length);
-		expect(errors).toEqual([]);
-	});
-
-	it.for(visits)("%s", async ([title, visit]) => {
-		const { page, errors } = await open(`${name}-${title.replaceAll(/\W+/g, "-")}`);
-		await goto(page, path);
-
-		await visit(page);
-
-		// A visit may cut the network: the browser logs that by itself.
-		expect(errors.filter((error) => !error.includes("net::ERR_FAILED"))).toEqual([]);
-	});
-
-	it.for(finishes)("is Finished after %s, and not before", async ([title, finish], { expect }) => {
-		const { page, errors } = await open(`${name}-${title.replaceAll(/\W+/g, "-")}`);
-		const link = experimentLink(entry);
-		const finished = async () =>
-			isFinished(parseVisitor(await page.evaluate((key) => localStorage.getItem(key), KEY)), link);
-		await goto(page, path);
-		const before = await finished();
-
-		await finish(page);
-
-		await expect.poll(finished).toBe(true);
-		expect(before).toBe(false);
 		expect(errors).toEqual([]);
 	});
 
