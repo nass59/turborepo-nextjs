@@ -1,10 +1,9 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { parseTrace, resolveSteps, type Trace, type TraceEvent } from "@workspace/trace";
 import { demoHash, testedOn } from "@workspace/trace/check";
 import { chromiumArgs } from "@workspace/trace/chromium";
+import { buildApp, withServer } from "@workspace/trace/record";
 import { chromium, type Page } from "playwright";
 import experiment from "./experiment.ts";
 import { type Look, type Marks, rehearsalEvents } from "./rehearsal.ts";
@@ -16,31 +15,8 @@ const out = process.argv[2] ?? "reference-trace.json";
 const demo = join(import.meta.dirname, "demo");
 const port = 3216;
 const url = `http://localhost:${port}/`;
-const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const NOTE = "Juliet enters from the left";
 const AWAY_MS = 2000; // how long the cast list stays on screen before coming back
-
-async function waitForServer(server: ChildProcess) {
-	for (let i = 0; i < 100; i++) {
-		if (server.exitCode !== null) {
-			throw new Error("next start exited");
-		}
-
-		// Bounded, so a process that holds the port but never answers can't stall the loop.
-		const ok = await fetch(url, { signal: AbortSignal.timeout(1000) }).then(
-			() => true,
-			() => false,
-		);
-
-		if (ok) {
-			return;
-		}
-
-		await new Promise((r) => setTimeout(r, 200));
-	}
-
-	throw new Error("next start did not answer");
-}
 
 /** Runs in the browser: reads the notes page, visible or hidden, straight from the DOM. */
 function look(page: Page): Promise<Look> {
@@ -116,14 +92,8 @@ async function rehearse(): Promise<TraceEvent[]> {
 	}
 }
 
-execFileSync(process.execPath, [next, "build"], { cwd: demo, stdio: "inherit" });
-const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
-	cwd: demo,
-	stdio: "ignore",
-});
-
-try {
-	await waitForServer(server);
+buildApp(demo);
+await withServer({ app: demo, port }, async () => {
 	await rehearse(); // warm-up: the first visit pays one-off startup costs
 	const events = await rehearse();
 	// Fails loudly on an event or a Step the Trace can't serve, before anything is written.
@@ -138,6 +108,4 @@ try {
 	resolveSteps(experiment.steps, trace, experiment.vocabulary);
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, JSON.stringify(trace.events));
-} finally {
-	server.kill();
-}
+});

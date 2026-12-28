@@ -1,9 +1,9 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { basename, join } from "node:path";
 import type { Trace, TraceEvent } from "@workspace/trace";
 import { demoHash, testedOn } from "@workspace/trace/check";
+import { buildApp, withServer } from "@workspace/trace/record";
 import experiment from "./experiment.ts";
 import {
 	type Batch,
@@ -26,7 +26,6 @@ const paths = { ts: "/api/ts/report", go: "/api/go/report" };
 const REQUESTS = 200;
 // The first requests pay one-off costs (JIT warm-up, lazy loading) on both sides; skip them.
 const WARM_UP = 20;
-const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const ticksPerSecond = Number(execFileSync("getconf", ["CLK_TCK"], { encoding: "utf8" }));
 const t0 = Date.now();
 const now = () => Date.now() - t0;
@@ -69,28 +68,6 @@ async function get(path: string) {
 	}
 
 	return res.text();
-}
-
-async function waitForServer(server: ChildProcess) {
-	for (let i = 0; i < 100; i++) {
-		if (server.exitCode !== null) {
-			throw new Error("next start exited");
-		}
-
-		// Any answer will do, even a 404: the server is listening.
-		const ok = await fetch(base).then(
-			() => true,
-			() => false,
-		);
-
-		if (ok) {
-			return;
-		}
-
-		await new Promise((r) => setTimeout(r, 200));
-	}
-
-	throw new Error("next start did not answer");
 }
 
 /** The first answer of one route, timed, and the name of the process that computed it. */
@@ -150,22 +127,16 @@ function executable() {
 // A fresh build, so the Trace times the Go compile; Go's own build cache stays warm.
 rmSync(join(demo, ".next"), { recursive: true, force: true });
 const events: TraceEvent[] = [{ type: "build-started", t: 0, data: { command: "next build" } }];
-execFileSync(process.execPath, [next, "build"], { cwd: demo, stdio: "inherit" });
+buildApp(demo);
 events.push({ type: "go-compiled", t: now(), data: { ...executable(), buildMs: now() } });
 
-const server = spawn(process.execPath, [next, "start", "-p", String(port)], {
-	cwd: demo,
-	stdio: "ignore",
-});
-
-try {
+await withServer({ app: demo, port }, async (server) => {
 	const nodePid = server.pid;
 
 	if (nodePid === undefined) {
 		throw new Error("next start did not get a process id");
 	}
 
-	await waitForServer(server);
 	events.push({ type: "server-ready", t: now(), data: { port, process: processName(nodePid) } });
 	const ts = await answer("ts", nodePid);
 	events.push(ts.event);
@@ -199,6 +170,4 @@ try {
 	};
 	writeFileSync(out, `${JSON.stringify(trace, null, "\t")}\n`);
 	console.log(`Wrote ${out}:`, trace.events.map((e) => `${e.type} ${e.t}ms`).join(", "));
-} finally {
-	server.kill();
-}
+});

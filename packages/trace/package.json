@@ -7,6 +7,7 @@
 		".": "./src/index.ts",
 		"./check": "./src/check.ts",
 		"./chromium": "./src/chromium.ts",
+		"./record": "./src/record.ts",
 		"./steps-writing": "./src/steps-writing.ts"
 	},
 	"scripts": {
@@ -14,6 +15,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"playwright": "^1.65.2",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
