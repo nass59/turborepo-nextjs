@@ -80,8 +80,8 @@ export function TryIt({ recorder }: { recorder: Recorder }) {
 	}
 
 	return (
-		<Stack gap={6}>
-			<div data-thumbnail>
+		<div className="grid items-start gap-6 md:grid-cols-5">
+			<div className="md:col-span-3" data-thumbnail>
 				<Card runs="In your browser">
 					<Stack>
 						<Text size="heading">Who owes me what</Text>
@@ -104,8 +104,10 @@ export function TryIt({ recorder }: { recorder: Recorder }) {
 					</Stack>
 				</Card>
 			</div>
-			<KeyPicker choice={choice} onChoose={putBack} />
-		</Stack>
+			<div className="md:col-span-2">
+				<KeyPicker choice={choice} onChoose={putBack} />
+			</div>
+		</div>
 	);
 }
 
