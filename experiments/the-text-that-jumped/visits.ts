@@ -321,6 +321,34 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		expect(await answer(page).count()).toBe(0);
 	},
 
+	"keeps the Prediction's button on a phone's screen, without the browser's help": async (page) => {
+		await page.setViewportSize({ width: 360, height: 740 });
+		// Not every browser corrects the scroll when something above the screen shrinks.
+		await page.addStyleTag({ content: "* { overflow-anchor: none !important; }" });
+		const button = prediction(page).getByRole("button", { name: /and try$/ });
+		const heightOfTimeline = () =>
+			timeline(page).evaluate((element) => Math.round(element.getBoundingClientRect().height));
+
+		async function pressInMiddleOfScreen() {
+			await button.evaluate((element) => element.scrollIntoView({ block: "center" }));
+			const before = await heightOfTimeline();
+			await button.click();
+			await timeline(page).getByText("Key: a random number.").waitFor();
+
+			expect(await button.evaluate(isOnScreen)).toBe(true);
+			expect(await heightOfTimeline()).toBe(before);
+		}
+
+		// From the recorded press, then from a list that waits already.
+		await pressInMiddleOfScreen();
+		await pressInMiddleOfScreen();
+
+		// From the visitor's own press: a random key draws the longest timeline.
+		await add(page).click();
+		await timeline(page).getByText("Your last press").waitFor();
+		await pressInMiddleOfScreen();
+	},
+
 	"makes a guess and sees the answer with the keyboard alone": async (page) => {
 		await guess(page, "It stays beside the same name").focus();
 		await page.keyboard.press("ArrowDown");

@@ -1,7 +1,7 @@
 "use client";
 
 import { Stack } from "@workspace/design-system/components/stack";
-import { type ReactNode, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Depth } from "./depth/depth";
 import { TRY_IT } from "./parts";
 import { Prediction } from "./prediction/prediction";
@@ -53,18 +53,38 @@ export function NoteLab({ recorded, vocabulary, children }: NoteLabProps) {
 	);
 }
 
-/** The timeline: the Reference Trace at first, then the visitor's own press. A key with no press yet has nothing to draw. */
+/**
+ * The timeline: the Reference Trace at first, then the visitor's own press. A key with no press yet has nothing to draw,
+ * but its card stays as tall as the last timeline: a shorter one would pull the Prediction's button off the screen.
+ */
 function LastPress({ recorded, recorder }: { recorded: Recorded; recorder: Recorder }) {
 	const trace = useTrace(recorder);
 	const picked = usePicked(recorder);
+	const card = useRef<HTMLDivElement>(null);
+	const [height, setHeight] = useState(0);
 
-	if (trace) {
-		return <Timeline trace={trace} />;
-	}
+	// The recorder tells its subscribers before React changes this card, so this measures the one about to go.
+	useEffect(() => recorder.subscribe(() => setHeight(card.current?.offsetHeight ?? 0)), [recorder]);
 
 	if (picked) {
-		return <WaitingTimeline picked={picked} />;
+		return (
+			<div
+				className="grid min-h-(--last-height)"
+				ref={card}
+				style={{ "--last-height": `${height}px` } as CSSProperties}
+			>
+				<WaitingTimeline picked={picked} />
+			</div>
+		);
 	}
 
-	return <Timeline recordedOn={recorded.on} trace={recorded.trace} />;
+	return (
+		<div ref={card}>
+			{trace ? (
+				<Timeline trace={trace} />
+			) : (
+				<Timeline recordedOn={recorded.on} trace={recorded.trace} />
+			)}
+		</div>
+	);
 }
