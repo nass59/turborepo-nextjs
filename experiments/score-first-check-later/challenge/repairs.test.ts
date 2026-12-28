@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { BROKEN_PRESS, REPAIRS, type RepairId, RIGHT, repairOf } from "./repairs";
+import { BROKEN, REPAIRS, type RepairId, RIGHT } from "./repairs";
 
 const FILES: Record<RepairId, string> = {
 	longer: "buttons/longer.tsx",
@@ -20,21 +20,16 @@ function pressIn(file: string) {
 
 describe("the code of the Challenge", () => {
 	it("shows the broken press that runs", () => {
-		expect(BROKEN_PRESS).toBe(pressIn("buttons/broken.tsx"));
+		expect(BROKEN.code).toBe(pressIn("buttons/broken.tsx"));
 	});
 
-	it.each(REPAIRS)("shows the press that runs for “$text”", ({ id, press }) => {
-		expect(press).toBe(pressIn(FILES[id]));
+	it.each(REPAIRS)("shows the press that runs for “$text”", ({ id, code }) => {
+		expect(code).toBe(pressIn(FILES[id]));
 	});
 });
 
 describe("the repairs", () => {
 	it.each(REPAIRS)("says that “$text” repairs the button only if it does", ({ id, verdict }) => {
 		expect(verdict.startsWith("Repaired")).toBe(id === RIGHT);
-	});
-
-	it("finds a repair, and nothing before the visitor chooses", () => {
-		expect(repairOf(RIGHT)?.id).toBe(RIGHT);
-		expect(repairOf(null)).toBeUndefined();
 	});
 });

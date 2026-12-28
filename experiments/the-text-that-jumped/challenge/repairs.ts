@@ -1,14 +1,11 @@
-/** What the broken list draws, as its file has it: a test compares them. */
-export const BROKEN_CODE = "rows.map((row, index) => <NoteRow key={index} name={row.name} />);";
+import type { Repair } from "@workspace/design-system/components/challenge";
 
-type Repair = {
-	id: string;
-	text: string;
-	/** What the list draws, as its file has it: a test compares them. */
-	code: string;
-	/** What the visitor saw, and why. */
-	verdict: string;
-	why: string;
+// The code is what the list in each file draws: a test compares them.
+
+export const BROKEN = {
+	code: "rows.map((row, index) => <NoteRow key={index} name={row.name} />);",
+	verdict: "The note is beside Chloé now.",
+	why: "Which key keeps it beside Bruno?",
 };
 
 /** The keys the visitor can try on the broken list. */
@@ -39,5 +36,3 @@ export const REPAIRS = [
 export type RepairId = (typeof REPAIRS)[number]["id"];
 
 export const RIGHT: RepairId = "id";
-
-export const repairOf = (id: RepairId | null) => REPAIRS.find((repair) => repair.id === id);

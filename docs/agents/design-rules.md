@@ -56,6 +56,10 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `Stack` | The same space between things, in a column or a `row` |
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ChoiceGroup`, `ChoiceButton` | A question with a few answers, one of which can be chosen |
+| `Question`, `Reply`, `Verdict` | A question with its choices, what the page answers with room kept for it, and the first words that judge the choice |
+| `Prediction`, `usePrediction` | The Prediction's card. The hook says when the visitor has seen the answer happen |
+| `UsingItWell` | Real cases to decide, from a list |
+| `Challenge`, `useChallenge` | The Challenge's frame, around the broken thing. The hook counts the attempts and says when it is Finished |
 | `ActionButton` | What the visitor presses next, in yellow; `quiet` for what they don't need. `disabled` keeps the focus and ignores presses |
 | `JumpLink` | A link to another part of the page |
 | `Code` | A name from the code, inside a sentence |

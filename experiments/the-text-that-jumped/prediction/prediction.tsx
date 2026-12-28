@@ -1,15 +1,22 @@
 "use client";
 
 import { ActionButton } from "@workspace/design-system/components/action-button";
-import { Card } from "@workspace/design-system/components/card";
-import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
 import { JumpLink } from "@workspace/design-system/components/jump-link";
+import { Prediction as Frame, usePrediction } from "@workspace/design-system/components/prediction";
+import { Verdict } from "@workspace/design-system/components/question";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
-import { useId, useState } from "react";
 import { TRY_IT } from "../parts";
 import { type Recorder, usePicked, useRandomPresses } from "../try-it/recorder";
-import { type Asked, GUESSES, type Guess, hasSeenAnswer, verdictOn } from "./guess";
+
+/** What the note could do when a row is added and the key is a random number. */
+const GUESSES = [
+	{ id: "stays", text: "It stays beside the same name" },
+	{ id: "moves", text: "It moves to another name" },
+	{ id: "disappears", text: "It disappears" },
+] as const;
+
+type Guess = (typeof GUESSES)[number]["id"];
 
 type PredictionProps = {
 	recorder: Recorder;
@@ -18,56 +25,33 @@ type PredictionProps = {
 };
 
 /**
- * CONTEXT.md: Prediction. The answer comes only once the visitor has seen it happen on the list above. It follows the
- * recorder by itself: state in a parent of the list would render the list again, and lose its notes.
+ * The answer comes only once the visitor has seen it happen on the list above. It follows the recorder by itself: state
+ * in a parent of the list would render the list again, and lose its notes.
  */
 export function Prediction({ recorder, onPickRandom }: PredictionProps) {
-	const question = useId();
-	const presses = useRandomPresses(recorder);
+	const prediction = usePrediction<Guess>("disappears", useRandomPresses(recorder));
 	const isReady = usePicked(recorder) === "random";
-	const [asked, setAsked] = useState<Asked>();
-	const isAnswered = hasSeenAnswer(asked, presses);
-	const guess = asked?.guess ?? null;
-	const ask = (next: Guess | null) => setAsked({ guess: next, presses });
 
 	function tryIt() {
-		ask(guess);
+		prediction.ask();
 		onPickRandom();
 	}
 
 	return (
-		<Card>
-			<Stack gap={6}>
-				<Stack gap={2}>
-					<Text size="heading">What if the key is a random number?</Text>
-					<Text id={question}>
-						You type a note, then add a row on top. What happens to the note?
-					</Text>
-				</Stack>
-				<ChoiceGroup
-					aria-labelledby={question}
-					// as: the choices below only hold these values.
-					onValueChange={(value) => ask(value as Guess)}
-					value={guess}
-				>
-					{GUESSES.map(({ value, text }) => (
-						<ChoiceButton key={value} value={value}>
-							{text}
-						</ChoiceButton>
-					))}
-				</ChoiceGroup>
-				<Stack row>
-					<ActionButton onClick={tryIt}>
-						{guess ? "Choose a random number, and try" : "Skip the guess, and try"}
-					</ActionButton>
-				</Stack>
-				{/* Always there: a screen reader only hears a message that appears in a region it already knows. */}
-				<div role="status">
-					{isAnswered && <Answer guess={guess} />}
-					{asked && isReady && !isAnswered && <NowTry />}
-				</div>
-			</Stack>
-		</Card>
+		<Frame
+			action={
+				<ActionButton onClick={tryIt}>
+					{prediction.guess ? "Choose a random number, and try" : "Skip the guess, and try"}
+				</ActionButton>
+			}
+			guesses={GUESSES}
+			prediction={prediction}
+			question="You type a note, then add a row on top. What happens to the note?"
+			title="What if the key is a random number?"
+		>
+			{prediction.isAnswered && <Answer verdict={prediction.verdict} />}
+			{prediction.hasAsked && isReady && !prediction.isAnswered && <NowTry />}
+		</Frame>
 	);
 }
 
@@ -83,15 +67,10 @@ function NowTry() {
 	);
 }
 
-function Answer({ guess }: { guess: Guess | null }) {
-	const verdict = verdictOn(guess);
-
+function Answer({ verdict }: { verdict: string | undefined }) {
 	return (
 		<Stack gap={2}>
-			<Text>
-				{verdict && <strong>{verdict} </strong>}
-				The note disappeared, and so did every other one.
-			</Text>
+			<Verdict verdict={verdict}>The note disappeared, and so did every other one.</Verdict>
 			<Text>
 				Each time React draws the list, every row gets a new number. React finds none of the old
 				keys, so it removes every box and creates empty ones.

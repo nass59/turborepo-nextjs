@@ -1,90 +1,64 @@
 "use client";
 
 import { ActionButton } from "@workspace/design-system/components/action-button";
-import { Card } from "@workspace/design-system/components/card";
-import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
+import {
+	Prediction as Frame,
+	type usePrediction,
+} from "@workspace/design-system/components/prediction";
+import { Verdict } from "@workspace/design-system/components/question";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
-import { useId, useState } from "react";
 import { NAMES } from "../try-it/events";
-import { GUESSES, type Guess, hasSeenAnswer, verdictOn } from "./guess";
 
-/** What the visitor asked, and whether they have seen the answer happen. `refusals`: how many they saw so far. */
-export function usePrediction(refusals: number) {
-	const [asked, setAsked] = useState<Parameters<typeof hasSeenAnswer>[0]>();
+/** What the heart that shows a guess first could do when the server refuses. */
+const GUESSES = [
+	{ id: "stays", text: "It changes, and stays changed" },
+	{ id: "back", text: "It changes, then goes back" },
+	{ id: "never", text: "It doesn't change at all" },
+] as const;
 
-	return {
-		guess: asked?.guess ?? null,
-		answered: hasSeenAnswer(asked, refusals),
-		ask: (guess: Guess | null) => setAsked({ guess, refusals }),
-	};
-}
+type Guess = (typeof GUESSES)[number]["id"];
 
-type PredictionProps = ReturnType<typeof usePrediction> & {
-	id: string;
+export const RIGHT: Guess = "back";
+
+type PredictionProps = {
+	prediction: ReturnType<typeof usePrediction<Guess>>;
 	/** A heart still waits for the server: it can't be pressed yet. */
 	waiting: boolean;
 	/** Makes the server refuse, and presses both hearts. */
 	onWatch: () => void;
 };
 
-/** CONTEXT.md: Prediction. The answer comes only once the visitor has seen it happen on the hearts above. */
-export function Prediction({ id, guess, answered, ask, waiting, onWatch }: PredictionProps) {
-	const question = useId();
-
+/** The answer comes only once the visitor has seen it happen on the hearts above. */
+export function Prediction({ prediction, waiting, onWatch }: PredictionProps) {
 	function watch() {
-		ask(guess);
+		prediction.ask();
 		onWatch();
 	}
 
 	return (
-		<div className="scroll-mt-6" id={id}>
-			<Card>
-				<Stack gap={6}>
-					<Stack gap={2}>
-						<Text size="heading">What if the server refuses?</Text>
-						<Text id={question}>
-							You press both hearts, and the server says no. What does “{NAMES.guesses}” do?
-						</Text>
-					</Stack>
-					<ChoiceGroup
-						aria-labelledby={question}
-						// as: the choices below only hold these values.
-						onValueChange={(value) => ask(value as Guess)}
-						value={guess}
-					>
-						{GUESSES.map(({ value, text }) => (
-							<ChoiceButton key={value} value={value}>
-								{text}
-							</ChoiceButton>
-						))}
-					</ChoiceGroup>
-					<Stack row>
-						<ActionButton disabled={waiting} onClick={watch}>
-							{guess ? "Make it refuse, and watch" : "Skip the guess, and watch"}
-						</ActionButton>
-					</Stack>
-					{/* Always there: a screen reader only hears a message that appears in a region it already knows. */}
-					<div role="status">{answered && <Answer guess={guess} />}</div>
+		<Frame
+			action={
+				<ActionButton disabled={waiting} onClick={watch}>
+					{prediction.guess ? "Make it refuse, and watch" : "Skip the guess, and watch"}
+				</ActionButton>
+			}
+			guesses={GUESSES}
+			prediction={prediction}
+			question={`You press both hearts, and the server says no. What does “${NAMES.guesses}” do?`}
+			title="What if the server refuses?"
+		>
+			{prediction.isAnswered && (
+				<Stack gap={2}>
+					<Verdict verdict={prediction.verdict}>
+						The heart changed at once, then went back when the server refused.
+					</Verdict>
+					<Text>
+						React shows a guess only while the code that asks the server is running. The server said
+						no, so nothing was saved, and the heart shows the real state again.
+					</Text>
 				</Stack>
-			</Card>
-		</div>
-	);
-}
-
-function Answer({ guess }: { guess: Guess | null }) {
-	const verdict = verdictOn(guess);
-
-	return (
-		<Stack gap={2}>
-			<Text>
-				{verdict && <strong>{verdict} </strong>}
-				The heart changed at once, then went back when the server refused.
-			</Text>
-			<Text>
-				React shows a guess only while the code that asks the server is running. The server said no,
-				so nothing was saved, and the heart shows the real state again.
-			</Text>
-		</Stack>
+			)}
+		</Frame>
 	);
 }
