@@ -27,6 +27,8 @@ const experiment: HandsOnExperiment = {
 	],
 	vocabulary: {
 		pressed: "You pressed the heart",
+		waited: "The request waited behind another one",
+		left: "The request left",
 		"guess-shown": "The heart showed the guess",
 		worked: "The server worked",
 		confirmed: "The server said yes",
@@ -39,6 +41,7 @@ const experiment: HandsOnExperiment = {
 	quotes: {
 		pressed: "onStart(liked);",
 		"guess-shown": "showGuess(!liked);",
+		asked: "const { answer, worked } = await saveLike(slower, refuse).then(",
 		worked: "await new Promise((resolve) => setTimeout(resolve, SERVER_WAIT * slower));",
 		answered: '({ ok, worked }) => ({ answer: ok ? "confirmed" : "refused", worked }) as const,',
 		failed: '() => ({ answer: "failed", worked: undefined }) as const,',

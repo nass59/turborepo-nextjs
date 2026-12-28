@@ -425,8 +425,29 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		expect(await liked(page)).toEqual([true, true]);
 	},
 
+	"lists how long the server worked, without the wait that Slow time adds": async (page) => {
+		const events = eventsCard(page);
+		await xray(page).click();
+		await slowDown(page);
+
+		await heart(page, WAITS).click();
+		await events.getByRole("heading", { name: "The events of your last press" }).waitFor();
+		await events.getByText("The request left").waitFor();
+		const words = await events.getByText(/^took \d+ ms$/).allTextContents();
+		const times = words.map((text) => Number(/\d+/.exec(text)?.[0]));
+		await events.getByRole("button", { name: "The server worked" }).press("Enter");
+		await events.getByText("SERVER_WAIT * slower").waitFor();
+
+		expect(times).toHaveLength(1);
+		// The server really waited 2000 ms. A timer may end a little early.
+		expect(times[0]).toBeGreaterThanOrEqual(399);
+		expect(times[0]).toBeLessThan(1600);
+	},
+
 	"sends the second heart's request only once the first one has ended": async (page) => {
 		const sent = countRequests(page);
+		const events = eventsCard(page);
+		await xray(page).click();
 		await tab(page, "Under the hood").click();
 		const hood = panel(page, "Under the hood");
 
@@ -434,6 +455,12 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		const words = await hood.getByRole("status").filter({ hasText: "Two requests" }).textContent();
 		const [, first, second] = /ended at (\d+) ms, the second at (\d+) ms/.exec(words ?? "") ?? [];
 
+		// The second one is listed just after its heart changes, when the browser has told that it left.
+		await events.getByText('left {"sides":["guesses"]}').waitFor();
+
+		expect(await events.getByText('left {"sides":["waits"]}').count()).toBe(1);
+		expect(await events.getByText("The request left").count()).toBe(2);
+		expect(await events.getByText("The request waited behind another one").count()).toBe(1);
 		// The server waits 400 ms for each. Sent together, both would end at about the same time.
 		expect(Number(second) - Number(first)).toBeGreaterThanOrEqual(399);
 		expect(await liked(page)).toEqual([true, true]);

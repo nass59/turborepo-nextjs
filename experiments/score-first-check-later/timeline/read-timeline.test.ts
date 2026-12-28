@@ -101,6 +101,25 @@ describe("readTimeline", () => {
 		expect(lanes.guesses.words).toContain("Pressed at 100 ms.");
 	});
 
+	it("draws and says the same with the requests and the server's work listed", () => {
+		const press: LikeEvent[] = [
+			{ type: "pressed", t: 0, data: { side: "waits", liked: false } },
+			{ type: "pressed", t: 100, data: { side: "guesses", liked: false } },
+			{ type: "confirmed", t: 410, data: { sides: ["waits"], slower: 1, exact: true } },
+			{ type: "confirmed", t: 820, data: { sides: ["guesses"], slower: 1, exact: true } },
+		];
+		const requests: LikeEvent[] = [
+			{ type: "left", t: 3, data: { sides: ["waits"] } },
+			{ type: "waited", t: 100, data: { sides: ["guesses"] } },
+			{ type: "worked", t: 410, data: { sides: ["waits"], took: 401 } },
+			{ type: "left", t: 410, data: { sides: ["guesses"] } },
+			{ type: "worked", t: 820, data: { sides: ["guesses"], took: 401 } },
+		];
+		const all = [...press, ...requests].sort((a, b) => a.t - b.t);
+
+		expect(readTimeline(likeEvents(all))).toEqual(readTimeline(press));
+	});
+
 	it("says a time is approximate when the press came during the wait Slow time added", () => {
 		const { lanes } = readTimeline([
 			{ type: "pressed", t: 0, data: { side: "waits", liked: false } },
@@ -136,6 +155,8 @@ describe("likeEvents", () => {
 		{ type: "confirmed", t: 0, data: { sides: ["waits"], slower: 1 } },
 		{ type: "worked", t: 0, data: { sides: ["waits"], took: -1 } },
 		{ type: "worked", t: 0, data: { sides: ["waits"] } },
+		{ type: "left", t: 0, data: { side: "waits" } },
+		{ type: "waited", t: 0, data: { sides: ["left"] } },
 	])("throws on $type with $data", (event) => {
 		expect(() => likeEvents([event])).toThrow("Not an event of a like");
 	});

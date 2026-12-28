@@ -30,7 +30,10 @@ async function press(page: Page): Promise<TraceEvent[]> {
 		() => {
 			const trace = document.querySelector("#trace")?.textContent ?? "";
 
-			return trace.match(/"settled"/g)?.length === 2 && trace.includes('"worked"');
+			return (
+				trace.match(/"settled"/g)?.length === 2 &&
+				['"left"', '"worked"'].every((type) => trace.includes(type))
+			);
 		},
 		undefined,
 		{ timeout: 5000 },

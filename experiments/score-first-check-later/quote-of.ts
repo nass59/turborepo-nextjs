@@ -6,6 +6,9 @@ function quoteName(event: LikeEvent): string {
 		case "confirmed":
 		case "refused":
 			return "answered";
+		case "left":
+		case "waited":
+			return "asked";
 		case "settled":
 			return `settled-${event.data.side}`;
 		default:

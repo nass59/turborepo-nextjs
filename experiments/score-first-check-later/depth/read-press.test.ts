@@ -80,4 +80,26 @@ describe("requestsIn", () => {
 			/^Two requests: the first ended at 405 ms, the second at 810 ms\./,
 		);
 	});
+
+	it("says the same with the requests and the server's work listed", () => {
+		const events: LikeEvent[] = [
+			pressed("waits", 0),
+			{ type: "left", t: 3, data: { sides: ["waits"] } },
+			pressed("guesses", 100),
+			{ type: "waited", t: 100, data: { sides: ["guesses"] } },
+			{ type: "worked", t: 405, data: { sides: ["waits"], took: 401 } },
+			confirmed("waits", 405),
+			settled("waits", 406),
+			{ type: "left", t: 406, data: { sides: ["guesses"] } },
+			{ type: "worked", t: 810, data: { sides: ["guesses"], took: 401 } },
+			confirmed("guesses", 810),
+			settled("guesses", 811),
+		];
+		const withoutRequests = events.filter(
+			({ type }) => type !== "left" && type !== "waited" && type !== "worked",
+		);
+
+		expect(requestsIn(events)).toMatch(/^Two requests:/);
+		expect(requestsIn(events)).toBe(requestsIn(withoutRequests));
+	});
 });

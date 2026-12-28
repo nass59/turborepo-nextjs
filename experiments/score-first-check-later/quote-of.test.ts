@@ -27,6 +27,12 @@ describe("quoteOf", () => {
 		expect(worked).toContain("SERVER_WAIT * slower");
 	});
 
+	it.each(["left", "waited"] as const)("gives a request that %s the line that asks", (type) => {
+		expect(lineOf({ type, t: 3, data: { sides: ["waits"] } })).toContain(
+			"saveLike(slower, refuse)",
+		);
+	});
+
 	it("gives each heart its own line when it shows the server's decision", () => {
 		const settled = (side: "waits" | "guesses") =>
 			lineOf({ type: "settled", t: 410, data: { side } });
