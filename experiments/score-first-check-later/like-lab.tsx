@@ -1,12 +1,13 @@
 "use client";
 
 import { JumpLink } from "@workspace/design-system/components/jump-link";
+import { usePrediction } from "@workspace/design-system/components/prediction";
 import { Stack } from "@workspace/design-system/components/stack";
 import { type ReactNode, useRef, useState } from "react";
 import { Depth } from "./depth/depth";
 import { differenceIn } from "./depth/read-press";
 import { DEPTH, PREDICTION } from "./parts";
-import { Prediction, usePrediction } from "./prediction/prediction";
+import { Prediction, RIGHT } from "./prediction/prediction";
 import { Timeline } from "./timeline/timeline";
 import { isRunning, type LikeEvent } from "./try-it/events";
 import { useRecorder } from "./try-it/recorder";
@@ -27,7 +28,7 @@ type LikeLabProps = {
  */
 export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 	const { recorder, events, refusals } = useRecorder();
-	const prediction = usePrediction(refusals);
+	const prediction = usePrediction(RIGHT, refusals);
 	// Whether the last press the page made for the visitor was asked from Depth.
 	const [comparing, setComparing] = useState(false);
 	const tryIt = useRef<TryItHandle>(null);
@@ -51,7 +52,7 @@ export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 					<TryIt recorder={recorder} ref={tryIt}>
 						{/* The hearts and the text that sent the visitor here don't fit on one screen. */}
 						{comparing && difference && <JumpLink to={DEPTH}>Read the difference</JumpLink>}
-						{!comparing && prediction.answered && (
+						{!comparing && prediction.isAnswered && (
 							<JumpLink to={PREDICTION}>Read the answer</JumpLink>
 						)}
 					</TryIt>
@@ -60,7 +61,9 @@ export function LikeLab({ recorded, vocabulary, children }: LikeLabProps) {
 					) : (
 						<Timeline events={recorded.events} recordedOn={recorded.on} />
 					)}
-					<Prediction {...prediction} id={PREDICTION} onWatch={watchRefusal} waiting={waiting} />
+					<div className="scroll-mt-6" id={PREDICTION}>
+						<Prediction onWatch={watchRefusal} prediction={prediction} waiting={waiting} />
+					</div>
 				</Stack>
 			</div>
 			{children}

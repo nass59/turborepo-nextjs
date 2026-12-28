@@ -1,76 +1,44 @@
-"use client";
-
-import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
 import { Code } from "@workspace/design-system/components/code";
-import { Stack } from "@workspace/design-system/components/stack";
-import { Text } from "@workspace/design-system/components/text";
-import { useId, useState } from "react";
-import { allDecided, CASES, CHOICES, type Choice, type Decisions, verdictOn } from "./cases";
+import { type Case, UsingItWell as Frame } from "@workspace/design-system/components/using-it-well";
 
-/** CONTEXT.md: Depth. Four real cases, where the visitor decides whether to show a guess. */
+/** What a page can do while the server decides. */
+const choices = { first: "Show a guess", second: "Wait for the server" };
+
+/** Waiting where a guess was safe is slower, not wrong. */
+const GUESS = { choices, best: "first", otherwise: "It works, but it feels slower." } as const;
+const WAIT = { choices, best: "second", otherwise: "Risky." } as const;
+
+const CASES: Case[] = [
+	{
+		...GUESS,
+		text: "A visitor likes a post",
+		why: "The server nearly always says yes, and a heart that goes back harms nobody.",
+	},
+	{
+		...WAIT,
+		text: "A customer pays for an order",
+		why: "Someone who reads “Paid” may leave, and never learn that the bank said no.",
+	},
+	{
+		...GUESS,
+		text: "Someone renames a file of their own",
+		why: "It rarely fails, and the old name can come back without harm.",
+	},
+	{
+		...WAIT,
+		text: "A traveller books the last seat",
+		why: "Someone else may have taken it. A seat shown as theirs, then taken back, is a broken promise.",
+	},
+];
+
 export function UsingItWell() {
-	const [decisions, setDecisions] = useState<Decisions>({});
-
 	return (
-		<Stack gap={6}>
-			<Text>Four pages ask a server. While it decides, what should each one do?</Text>
-			<div className="grid gap-8 md:grid-cols-2">
-				{CASES.map((listed) => (
-					<Decision
-						choice={decisions[listed.id] ?? null}
-						key={listed.id}
-						listed={listed}
-						onChoose={(choice) => setDecisions((all) => ({ ...all, [listed.id]: choice }))}
-					/>
-				))}
-			</div>
-			<div role="status">
-				{allDecided(decisions) && (
-					<Text>
-						<strong>To sum up:</strong> show a guess when the server nearly always agrees and going
-						back harms nobody. Otherwise, show that the page is waiting: React’s{" "}
-						<Code>useActionState</Code> tells you while it is.
-					</Text>
-				)}
-			</div>
-		</Stack>
-	);
-}
-
-type DecisionProps = {
-	listed: (typeof CASES)[number];
-	choice: Choice | null;
-	onChoose: (choice: Choice) => void;
-};
-
-function Decision({ listed, choice, onChoose }: DecisionProps) {
-	const question = useId();
-
-	return (
-		<Stack gap={2}>
-			<Text as="h3" id={question}>
-				<strong>{listed.text}</strong>
-			</Text>
-			<ChoiceGroup
-				aria-labelledby={question}
-				// as: the choices below only hold these values.
-				onValueChange={(value) => onChoose(value as Choice)}
-				value={choice}
-			>
-				{CHOICES.map(({ value, text }) => (
-					<ChoiceButton key={value} value={value}>
-						{text}
-					</ChoiceButton>
-				))}
-			</ChoiceGroup>
-			{/* Room for the longest answer, so that the next case never moves under the pointer. */}
-			<div className="min-h-24" role="status">
-				{choice && (
-					<Text>
-						<strong>{verdictOn(listed, choice)}</strong> {listed.why}
-					</Text>
-				)}
-			</div>
-		</Stack>
+		<Frame
+			cases={CASES}
+			question="Four pages ask a server. While it decides, what should each one do?"
+		>
+			show a guess when the server nearly always agrees and going back harms nobody. Otherwise, show
+			that the page is waiting: React’s <Code>useActionState</Code> tells you while it is.
+		</Frame>
 	);
 }
