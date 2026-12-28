@@ -54,6 +54,9 @@ The model is `experiments/score-first-check-later`. Read all of it first, then `
 8. **The Challenge:** the Demo broken by the mistake people really make. The visitor chooses a change and tests it. A hint and the solution are always there.
 9. **The words,** with `experiment-writing`, over the whole page.
 10. **`visits.ts`:** what a visitor does on each part, a hurried press and a failed request included, and in `finishes` each way to finish the Challenge.
+    Each visit runs in a real browser, so keep it fast:
+    - Test simple logic, such as which answer is right, in a unit test. A visit checks what only a browser can show.
+    - Slow the Demo down ("5 times slower") only in a visit that looks at the page during the wait.
 
 ### The package
 
