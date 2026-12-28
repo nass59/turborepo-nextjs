@@ -60,8 +60,10 @@ jobs:
       - name: Check affected Experiments
         run: pnpm turbo run check --affected --cache-dir=.turbo/cache
 
+      # Without --with-deps: the runner already has the libraries Chromium needs, and the fonts it
+      # would add come from a mirror that can take over a minute.
       - name: Install Chromium
-        run: pnpm --filter web exec playwright install --with-deps chromium
+        run: pnpm --filter web exec playwright install chromium
 
       - name: Test
         run: pnpm turbo run test --cache-dir=.turbo/cache
