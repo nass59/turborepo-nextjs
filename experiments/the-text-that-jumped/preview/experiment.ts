@@ -7,7 +7,7 @@ const experiment: HandsOnExperiment = {
 	summary:
 		"Add a row on top of a list, and watch a note end up beside another name. Then change the key, and see whether the note stays, moves or disappears.",
 	intro:
-		"The note says that Ada owes you 5 €. Add a row on top, then look at who owes you money now.",
+		"The note says that Ada owes you 5\u00a0€. Add a row on top, then look at who owes you money now.",
 	published: "2026-12-28",
 	shipped: { release: "React 0.4", date: "2013-07-17" },
 	tags: ["react"],
