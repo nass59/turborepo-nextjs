@@ -63,7 +63,6 @@ export function Say({
 			<p
 				aria-hidden={!on}
 				className={`-translate-x-1/2 -translate-y-full absolute top-(--say-top) left-(--say-left) rounded-lg border bg-card px-2 py-1 text-center text-foreground text-xs shadow-md transition-opacity duration-300 max-[560px]:static max-[560px]:max-w-full max-[560px]:translate-none max-[560px]:whitespace-normal motion-reduce:transition-none ${wrap} ${moment}`}
-				data-say={Number.parseFloat(String(at.left))}
 				style={brief ? undefined : fade}
 			>
 				{children}
