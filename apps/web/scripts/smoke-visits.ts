@@ -20,20 +20,15 @@ export function visitsFor(files: string[]): string | undefined {
 	return names.length > 0 ? names.join(" ") : undefined;
 }
 
-type Entry = { slug: string; preview: boolean; experiment: { published: string } };
-
 /** Whether to play an Experiment's visits. Without `SMOKE_VISITS`, as on main and by hand, all are played. */
-export function playsVisits(entry: Entry, entries: Entry[], asked: string | undefined) {
+export function playsVisits(slug: string, newest: string | undefined, asked: string | undefined) {
 	if (asked === undefined) {
 		return true;
 	}
 
 	const names = asked.split(" ");
-	const [newest] = entries
-		.filter((e) => !e.preview)
-		.sort((a, b) => b.experiment.published.localeCompare(a.experiment.published));
 
-	return names.includes(entry.slug) || (names.includes(NEWEST) && entry === newest);
+	return names.includes(slug) || (names.includes(NEWEST) && slug === newest);
 }
 
 // Run by CI: reads the changed files, one per line, and writes the line for $GITHUB_ENV, or nothing.

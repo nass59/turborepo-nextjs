@@ -21,6 +21,7 @@ import {
 	experimentPath,
 	listExperimentLinks,
 	listStepsExperiments,
+	publicExperiments,
 } from "@/lib/experiments";
 import { pagesOf } from "@/lib/navigation";
 import { isFinished, KEY, parseVisitor } from "@/lib/visitor";
@@ -199,8 +200,12 @@ const handsOnPages = await Promise.all(
 );
 
 // A pull request plays the visits of only some Experiments (scripts/smoke-visits.ts).
-const played = handsOnPages.filter((entry) =>
-	playsVisits(entry, handsOnPages, process.env.SMOKE_VISITS),
+const newestHandsOn = publicExperiments([], handsOnRegistry)[0]?.slug;
+// Vitest fails a suite without a test, and a page may have no visits yet.
+const played = handsOnPages.filter(
+	({ slug, visits, finishes }) =>
+		visits.length + finishes.length > 0 &&
+		playsVisits(slug, newestHandsOn, process.env.SMOKE_VISITS),
 );
 
 describe.concurrent.each(played)("$slug, visits", ({ visits, finishes, ...entry }) => {

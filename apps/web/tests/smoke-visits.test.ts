@@ -26,27 +26,18 @@ describe("visitsFor", () => {
 });
 
 describe("playsVisits", () => {
-	const entry = (slug: string, published: string, preview = false) => ({
-		slug,
-		preview,
-		experiment: { published },
-	});
-	const old = entry("old", "2026-01-01");
-	const recent = entry("recent", "2026-02-01");
-	const draft = entry("draft", "2026-03-01", true);
-	const entries = [old, recent, draft];
 	const played = (asked?: string) =>
-		entries.filter((e) => playsVisits(e, entries, asked)).map((e) => e.slug);
+		["old", "recent"].filter((slug) => playsVisits(slug, "recent", asked));
 
 	it("plays every Experiment when nothing was asked", () => {
-		expect(played()).toEqual(["old", "recent", "draft"]);
+		expect(played()).toEqual(["old", "recent"]);
 	});
 
 	it("plays only the Experiments asked for", () => {
-		expect(played("draft old")).toEqual(["old", "draft"]);
+		expect(played("old")).toEqual(["old"]);
 	});
 
-	it("reads newest as the last one published, never one in preview", () => {
+	it("plays the newest one when asked for it, whatever its name", () => {
 		expect(played("newest")).toEqual(["recent"]);
 	});
 });
