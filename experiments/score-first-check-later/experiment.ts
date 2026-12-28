@@ -35,6 +35,15 @@ const experiment: HandsOnExperiment = {
 		settled: "The heart showed what the server decided",
 	},
 	code: { before: "try-it/waits.tsx", after: "try-it/guesses.tsx" },
+	quotes: {
+		pressed: "onStart(liked);",
+		"guess-shown": "showGuess(!liked);",
+		answered: '({ ok }) => (ok ? "confirmed" : "refused"),',
+		failed: '() => "failed" as const,',
+		ignored: "onIgnored();",
+		"settled-waits": "return <Heart {...heart} liked={liked} onPress={press} />;",
+		"settled-guesses": "const [shown, showGuess] = useOptimistic(liked);",
+	},
 	formerSteps: 5,
 };
 

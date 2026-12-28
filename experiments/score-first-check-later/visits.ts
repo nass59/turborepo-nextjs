@@ -401,6 +401,8 @@ export const visits: Record<string, (page: Page) => Promise<void>> = {
 		await events.getByRole("heading", { name: "The events of your last press" }).waitFor();
 
 		expect(await events.getByText('ignored {"side":"guesses"}').count()).toBe(1);
+		await events.getByRole("button", { name: "the heart did nothing" }).press("Enter");
+		await events.getByText("onIgnored();").waitFor();
 		expect(await liked(page)).toEqual([false, true]);
 		expect(sent.count).toBe(1);
 	},
