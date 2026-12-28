@@ -4,7 +4,7 @@
 	"scripts": {
 		"build": "turbo run build",
 		"dev": "turbo run dev",
-		"lint": "vp check",
+		"lint": "vp check && node apps/web/scripts/skill-paths.ts",
 		"format": "vp check --fix",
 		"typecheck": "turbo run typecheck",
 		"check-dependencies": "sherif",
