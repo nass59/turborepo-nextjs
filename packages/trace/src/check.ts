@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join, normalize } from "node:path";
+import { basename, dirname, join, normalize, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	type AnyExperiment,
@@ -278,6 +278,35 @@ function demoFiles(dir: string, experiment: DemoFiles): string[] {
 	return demoPaths(experiment).flatMap((path) => walk(join(dir, path)));
 }
 
+/**
+ * The quotes that don't name one line of the Demo: X-ray would show code that no longer runs, or could mean another
+ * line. Compares whole lines, without their indentation. O(quotes × lines); a Demo has a few hundred lines.
+ */
+export function quoteProblems(
+	quotes: Record<string, string> | undefined,
+	files: { path: string; text: string }[],
+): string[] {
+	const lines = files.flatMap(({ path, text }) =>
+		text.split("\n").map((line) => ({ path, text: line.trim() })),
+	);
+
+	return Object.entries(quotes ?? {}).flatMap(([name, quote]) => {
+		const found = lines.filter((line) => line.text === quote);
+
+		if (found.length === 1) {
+			return [];
+		}
+
+		if (found.length === 0) {
+			return [`Quote "${name}": no line of the Demo is \`${quote}\``];
+		}
+
+		const paths = [...new Set(found.map((line) => line.path))].join(", ");
+
+		return [`Quote "${name}": ${found.length} lines of the Demo are \`${quote}\`, in ${paths}`];
+	});
+}
+
 /** What only a Hands-on Experiment must have: a page the site can render, and two versions of the code. */
 export function handsOnProblems(dir: string, { experiment, code }: LoadedHandsOn): string[] {
 	const problems = sharedWritingProblems(experiment);
@@ -290,7 +319,11 @@ export function handsOnProblems(dir: string, { experiment, code }: LoadedHandsOn
 		problems.push("Code: `before` and `after` are the same, so there is nothing to compare");
 	}
 
-	return problems;
+	const demo = demoFiles(dir, experiment)
+		.filter((file) => !/\.test\.\w+$/.test(file))
+		.map((file) => ({ path: relative(dir, file), text: readFileSync(file, "utf8") }));
+
+	return [...problems, ...quoteProblems(experiment.quotes, demo)];
 }
 
 /** The files `record` and the thumbnails script write that are not there yet. */
