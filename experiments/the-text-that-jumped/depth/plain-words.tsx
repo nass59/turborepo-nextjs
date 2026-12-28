@@ -1,7 +1,7 @@
+import { ActionButton } from "@workspace/design-system/components/action-button";
+import { JumpLink } from "@workspace/design-system/components/jump-link";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
-import { ActionButton } from "../action-button";
-import { JumpLink } from "../jump-link";
 import { TRY_IT } from "../parts";
 import type { KeyChoice, PressTrace } from "../try-it/events";
 import { Part } from "./part";

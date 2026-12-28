@@ -1,9 +1,9 @@
 "use client";
 
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import { useState } from "react";
-import { ActionButton } from "../action-button";
 import { List } from "../try-it/by-index";
 import { addAtBottom, FIRST_ROWS, MAX_ROWS } from "../try-it/rows";
 import { ADAS_NOTE } from "../try-it/try-it";
@@ -18,7 +18,7 @@ export function BottomList() {
 	return (
 		<Stack>
 			<Stack row>
-				<ActionButton aria-disabled={isFull} onClick={() => setRows(addAtBottom)}>
+				<ActionButton disabled={isFull} onClick={() => setRows(addAtBottom)}>
 					Add a row at the bottom
 				</ActionButton>
 			</Stack>

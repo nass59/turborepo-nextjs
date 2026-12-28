@@ -1,7 +1,7 @@
+import { ActionButton } from "@workspace/design-system/components/action-button";
+import { Code } from "@workspace/design-system/components/code";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
-import { ActionButton } from "../action-button";
-import { Code } from "../inline-code";
 import { ms } from "../timeline/read-timeline";
 import type { LikeEvent, Side } from "../try-it/events";
 import { Part } from "./part";
@@ -21,17 +21,17 @@ type UnderTheHoodProps = {
 /** CONTEXT.md: Depth. The raw Trace of the visitor's press, and what two quick presses really do. */
 export function UnderTheHood(props: UnderTheHoodProps) {
 	const { events, recorded, vocabulary, waiting, onPressQuickly } = props;
-	const press = (first: Side, second: Side) => () => !waiting && onPressQuickly(first, second);
+	const press = (first: Side, second: Side) => () => onPressQuickly(first, second);
 
 	return (
 		<Stack gap={6}>
 			<Part title="Press twice, quickly">
 				<Text>These buttons press the hearts above, 0.1 s apart. Then read the events.</Text>
 				<Stack row>
-					<ActionButton aria-disabled={waiting} onClick={press("guesses", "guesses")}>
+					<ActionButton disabled={waiting} onClick={press("guesses", "guesses")}>
 						The same heart twice
 					</ActionButton>
-					<ActionButton aria-disabled={waiting} onClick={press("waits", "guesses")}>
+					<ActionButton disabled={waiting} onClick={press("waits", "guesses")}>
 						One heart, then the other
 					</ActionButton>
 				</Stack>

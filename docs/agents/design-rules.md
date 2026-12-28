@@ -56,6 +56,11 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `Stack` | The same space between things, in a column or a `row` |
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ChoiceGroup`, `ChoiceButton` | A question with a few answers, one of which can be chosen |
+| `ActionButton` | What the visitor presses next, in yellow; `quiet` for what they don't need. `disabled` keeps the focus and ignores presses |
+| `JumpLink` | A link to another part of the page |
+| `Code` | A name from the code, inside a sentence |
+| `CodeLines` | Code, line by line. `changedFrom` marks the new lines |
+| `CompareFiles` | A page's code part: two files, side by side, the new lines marked |
 | `Tabs` | Two or three views of one thing, one shown at a time |
 | `SwitchField` | A setting that is on or off, with its label |
 | `WithBottomBar`, `Find` | Already around every Hands-on page: Slow time, X-ray and the list of questions. A Stand-in waits `useSlowTime()` times longer |

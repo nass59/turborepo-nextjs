@@ -1,13 +1,12 @@
 "use client";
 
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { Card } from "@workspace/design-system/components/card";
 import { ChoiceButton, ChoiceGroup } from "@workspace/design-system/components/choice-button";
+import { CodeLines } from "@workspace/design-system/components/code-lines";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import { type ReactNode, useId, useState } from "react";
-import { ActionButton } from "../action-button";
-import { CodeLines } from "../code/code-lines";
-import { compare } from "../code/compare";
 import { List as ById } from "../try-it/by-id";
 import { List as ByIndex } from "../try-it/by-index";
 import { List as ByRandom } from "../try-it/by-random";
@@ -76,7 +75,7 @@ export function Challenge({ id, finished }: ChallengeProps) {
 					<div className="grid gap-6 md:grid-cols-2">
 						<Stack>
 							<Stack row>
-								<ActionButton aria-disabled={tested} onClick={() => !tested && removeAda()}>
+								<ActionButton disabled={tested} onClick={removeAda}>
 									Remove Ada
 								</ActionButton>
 								<ActionButton onClick={() => startAgain(repair)} quiet>
@@ -161,7 +160,7 @@ function ListCode({ repair }: { repair: RepairId | null }) {
 			<Text as="h3">
 				<strong>What draws the list{repair && ", with your change"}</strong>
 			</Text>
-			<CodeLines lines={compare(BROKEN_CODE, code)} />
+			<CodeLines changedFrom={BROKEN_CODE} code={code} />
 		</Stack>
 	);
 }

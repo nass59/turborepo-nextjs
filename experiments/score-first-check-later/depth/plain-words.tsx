@@ -1,6 +1,6 @@
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
-import { ActionButton } from "../action-button";
 import { Part } from "./part";
 
 type PlainWordsProps = {
@@ -30,7 +30,7 @@ export function PlainWords({ difference, waiting, onCompare }: PlainWordsProps) 
 				</Part>
 			</div>
 			<Stack row>
-				<ActionButton aria-disabled={waiting} onClick={() => !waiting && onCompare()}>
+				<ActionButton disabled={waiting} onClick={onCompare}>
 					Press both, and compare
 				</ActionButton>
 			</Stack>

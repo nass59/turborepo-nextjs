@@ -1,9 +1,9 @@
+import { JumpLink } from "@workspace/design-system/components/jump-link";
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import type { HandsOnPageProps } from "@workspace/trace";
 import { Challenge } from "./challenge/challenge";
-import { Comparison } from "./code/comparison";
-import { JumpLink } from "./jump-link";
+import { HeartFiles } from "./code";
 import { LikeLab } from "./like-lab";
 import { CHALLENGE, CODE, UNDER_THE_HOOD } from "./parts";
 import { likeEvents } from "./try-it/events";
@@ -30,7 +30,7 @@ export default function Page({ experiment, trace, code, testedOn, finished }: Ha
 					recorded={{ events: likeEvents(trace.events), on: testedOn.next }}
 					vocabulary={experiment.vocabulary}
 				>
-					<Comparison code={code} files={experiment.code} id={CODE} />
+					<HeartFiles code={code} experiment={experiment} />
 				</LikeLab>
 				<div className="mx-auto w-full max-w-4xl">
 					<Challenge finished={finished} id={CHALLENGE} />

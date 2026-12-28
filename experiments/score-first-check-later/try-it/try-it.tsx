@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@workspace/design-system/components/action-button";
 import { useSlowTime } from "@workspace/design-system/components/bottom-bar";
 import { Card } from "@workspace/design-system/components/card";
 import { Stack } from "@workspace/design-system/components/stack";
@@ -7,7 +8,6 @@ import { SwitchField } from "@workspace/design-system/components/switch-field";
 import { Text } from "@workspace/design-system/components/text";
 import { type ReactNode, type Ref, useImperativeHandle, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ActionButton } from "../action-button";
 import { type Answer, NAMES, type Side } from "./events";
 import { LikeButton as GuessingButton } from "./guesses";
 import type { LikeButtonProps } from "./heart";
@@ -120,10 +120,6 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 	});
 
 	function pressBoth() {
-		if (busy) {
-			return;
-		}
-
 		// One request: Next.js sends Server Actions one at a time, so a second one would wait for the first.
 		sharedRequest.current = ask(["waits", "guesses"]);
 		waitsHeart.current?.click();
@@ -178,7 +174,7 @@ export function TryIt({ recorder, ref, children }: TryItProps) {
 				<Half {...half("guesses")} ref={guessesHeart} />
 			</div>
 			<Stack row>
-				<ActionButton aria-disabled={busy} onClick={pressBoth} ref={bothButton}>
+				<ActionButton disabled={busy} onClick={pressBoth} ref={bothButton}>
 					Press both hearts
 				</ActionButton>
 				<Failure
