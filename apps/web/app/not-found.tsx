@@ -1,11 +1,20 @@
-import { SiteChrome } from "@/components/site-chrome";
-import NotFound from "./(site)/not-found";
+import { Stack } from "@workspace/design-system/components/stack";
+import { Text } from "@workspace/design-system/components/text";
+import type { Metadata } from "next";
+import { TextLink } from "@/components/text-link";
 
-/** The 404 of an address no route matches, or that a Hands-on route refuses: neither has the site's chrome yet. */
-export default function RootNotFound() {
+export const metadata: Metadata = { title: "Page not found" };
+
+export default function NotFound() {
 	return (
-		<SiteChrome>
-			<NotFound />
-		</SiteChrome>
+		<Stack gap={6}>
+			<Text size="title">Page not found</Text>
+			<Text size="lead" tone="quiet">
+				There is no page at this address.
+			</Text>
+			<Text>
+				<TextLink href="/">Go to the homepage</TextLink>
+			</Text>
+		</Stack>
 	);
 }

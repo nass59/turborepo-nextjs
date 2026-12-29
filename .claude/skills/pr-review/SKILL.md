@@ -24,7 +24,7 @@ Two kinds of finding:
 - **Bug** or **Security**, which block the merge. A bug is wrong output, a crash, lost data, a race or a broken edge case. A security issue is a leaked secret, an injection, a token or permission wider than it needs, or untrusted input reaching a shell, a prompt or a write. Report one only when you can name the concrete input or state that goes wrong.
 - **Nit**, which never blocks: a broken rule from `code-standards.md` or `CLAUDE.md`, a `CONTEXT.md` word used wrongly or one from its avoid-list, or non-trivial logic left without a test.
 
-Skip what CI already enforces: lint, format, types, sherif, boundaries and `check:experiments`. Skip matters of taste. Skip code the diff didn't change, unless the diff makes an existing bug worse.
+Skip what CI already enforces: lint, format, types, sherif and boundaries. Skip matters of taste. Skip code the diff didn't change, unless the diff makes an existing bug worse.
 
 Verify each finding against the code and drop what you can't confirm. One real finding is worth more than five guesses.
 

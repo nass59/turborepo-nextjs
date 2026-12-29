@@ -1,6 +1,6 @@
 import type { RuleTester } from "oxlint/plugins-dev";
 
-// The Hands-on look is made of few choices (ADR 0020). `@shadcn/lint` rejects a value written by hand, such as
+// The site's look is made of few choices (ADR 0020). `@shadcn/lint` rejects a value written by hand, such as
 // `p-[13px]`; these rules reject what Tailwind accepts and we don't. They read every string in a file, not only
 // `className`: a class kept in a constant is still a class.
 
@@ -106,7 +106,7 @@ export const SCALES: Scale[] = [
 			/^rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(none|xs|sm|md|lg|\d?xl|full|control|panel))?$/,
 		allowed: ["none", "control", "panel", "full"],
 	},
-	{ name: "duration", pattern: /^duration-(\d+|explain)$/, allowed: ["150", "300", "explain"] },
+	{ name: "duration", pattern: /^duration-(\d+)$/, allowed: ["150", "300"] },
 	{
 		name: "easing",
 		pattern: /^ease-(linear|in|out|in-out|initial|spring)$/,
@@ -132,67 +132,9 @@ function offScale({ utility }: Class): string | undefined {
 	return undefined;
 }
 
-/** The old look's colours, and the name that replaces each: they have no value for X-ray. */
-export const OLD_COLOURS = new Map<string, string | undefined>([
-	["accent", "soft"],
-	["accent-foreground", "text"],
-	["background", "page"],
-	["border", "line"],
-	["canvas", "soft"],
-	["card", "surface"],
-	["card-foreground", "text"],
-	["chart-1", undefined],
-	["chart-2", undefined],
-	["chart-3", undefined],
-	["chart-4", undefined],
-	["chart-5", undefined],
-	["destructive", "refused"],
-	["destructive-foreground", undefined],
-	["dots", "line"],
-	["foreground", "text"],
-	["input", "line"],
-	["logo", undefined],
-	["logo-edge", undefined],
-	["muted", "soft"],
-	["muted-foreground", "quiet"],
-	["popover", "surface"],
-	["popover-foreground", "text"],
-	["primary", "action"],
-	["primary-foreground", "on-action"],
-	["ring", "focus"],
-	["scrim", undefined],
-	["secondary", "soft"],
-	["secondary-foreground", "text"],
-	["sidebar", "surface"],
-	["sidebar-accent", "soft"],
-	["sidebar-accent-foreground", "text"],
-	["sidebar-border", "line"],
-	["sidebar-foreground", "text"],
-	["sidebar-primary", "action"],
-	["sidebar-primary-foreground", "on-action"],
-	["sidebar-ring", "focus"],
-	["trace-replay", undefined],
-	["trace-run", "confirmed"],
-]);
-
-const COLOUR =
-	/^(?:bg|text|fill|stroke|from|via|to|shadow|outline|decoration|divide|accent|caret|placeholder|(?:border|ring)(?:-(?:[xytrblse]|offset))?)-([a-z][a-z0-9-]*)(?:\/.+)?$/;
-
-function oldColour({ utility }: Class): string | undefined {
-	const name = COLOUR.exec(utility)?.[1];
-
-	if (!name || !OLD_COLOURS.has(name)) {
-		return undefined;
-	}
-
-	const replacement = OLD_COLOURS.get(name);
-
-	return `is a colour of the old look. Use ${replacement ? `\`${replacement}\`` : "a colour named by its purpose"}.`;
-}
-
 const plugin: {
 	meta: { name: string };
-	rules: Record<"no-theme-variant" | "closed-scale" | "purpose-colours", Rule>;
+	rules: Record<"no-theme-variant" | "closed-scale", Rule>;
 } = {
 	meta: { name: "design" },
 	rules: {
@@ -201,11 +143,10 @@ const plugin: {
 			({ variants, utility }) =>
 				// Nothing after the colon is a sentence, such as "dark: the theme".
 				utility && variants.some((variant) => THEME_VARIANTS.has(variant))
-					? "styles one theme only. A colour already has its value for light, dark and X-ray."
+					? "styles one theme only. A colour already has its value for light and dark."
 					: undefined,
 		),
 		"closed-scale": classRule("Spacing, text, corners and motion come from short lists", offScale),
-		"purpose-colours": classRule("New code names a colour by its purpose", oldColour),
 	},
 };
 

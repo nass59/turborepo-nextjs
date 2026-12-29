@@ -15,7 +15,7 @@ Stable, semantic hooks on the page's landmarks ([ADR 0011](adr/0011-adoption-of-
 | ----------- | -------------------------------------- | -------------------------------------- |
 | `app-root`  | `<body>`                               | `apps/web/app/layout.tsx`              |
 | `main`      | `<main id="main-content">`             | `apps/web/app/layout.tsx`              |
-| `skip-link` | The "Skip to main content" anchor      | `apps/web/components/a11y-skip-link.tsx` |
+| `skip-link` | The "Skip to main content" anchor      | `apps/web/app/layout.tsx`              |
 
 ### Adding a value
 

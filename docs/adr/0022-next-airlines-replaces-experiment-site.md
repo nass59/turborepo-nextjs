@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-29
-**Supersedes:** [0012](0012-experiment-site-replaces-app-builder.md), [0013](0013-trace-driven-visualization.md), [0014](0014-ai-drafted-human-merged.md), [0015](0015-one-package-per-experiment.md), [0017](0017-anatomy-house-style-for-visualizations.md), [0019](0019-hands-on-format-replaces-steps.md), [0021](0021-hands-on-kit-not-engine.md)
+**Supersedes:** [0012](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0012-experiment-site-replaces-app-builder.md), [0013](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0013-trace-driven-visualization.md), [0014](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0014-ai-drafted-human-merged.md), [0015](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0015-one-package-per-experiment.md), [0017](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0017-anatomy-house-style-for-visualizations.md), [0019](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0019-hands-on-format-replaces-steps.md), [0021](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0021-hands-on-kit-not-engine.md)
 **Amends:** [0016](0016-vitest-and-one-generic-smoke-check.md) and [0020](0020-few-design-choices-checked-by-lint.md)
 
 Each Experiment is a small product of its own, with its Demo, timeline, Prediction and Challenge. Little of that work serves the next one, and none of it is code a developer would reuse in a real project.

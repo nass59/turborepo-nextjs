@@ -1,15 +1,15 @@
 /*
  * Only our colours exist (ADR 0020): Tailwind's palette is gone, so `bg-emerald-500` makes no CSS. This comes before
- * every colour of ours, here and in globals.css: it also removes the ones declared above it.
+ * every colour of ours: it also removes the ones declared above it.
  */
 @theme {
 	--color-*: initial;
 }
 
 /*
- * The Hands-on look (ADR 0020): each colour is named by its purpose and has one value for light, dark and X-ray,
- * so a component never needs `dark:`. The rules are in docs/agents/design-rules.md.
- * `action` is yellow in all three and means one thing: you can press this.
+ * The site's look (ADR 0020): each colour is named by its purpose and has one value for light and one for dark, so a
+ * component never needs `dark:`. The rules are in docs/agents/design-rules.md.
+ * `action` is yellow in both and means one thing: you can press this.
  */
 :root {
 	--page: #f8f8f5;
@@ -41,24 +41,8 @@
 	--refused: #ff8a9c;
 }
 
-/* After .dark: X-ray looks the same in both themes. */
-[data-xray] {
-	--page: #1231d6;
-	--surface: #0d27b8;
-	--soft: #1b3ae0;
-	--text: #ffffff;
-	--quiet: #cdd6ff;
-	--line: #6f86ff;
-	--action: #f9f506;
-	--on-action: #181811;
-	--focus: #7df5e6;
-	--waiting: #cdd6ff;
-	--confirmed: #7df5e6;
-	--refused: #ffb3c1;
-}
-
 @theme inline {
-	/* Titles. The pages that use it load the font: apps/web/config/fonts.ts. */
+	/* Titles. The root layout loads the font: apps/web/config/fonts.ts. */
 	--font-title: var(--font-anybody), ui-sans-serif, system-ui, sans-serif;
 	--color-page: var(--page);
 	--color-surface: var(--surface);
@@ -75,25 +59,13 @@
 }
 
 @theme {
-	/* The old look's radii change between light and dark; these don't. */
 	--radius-control: 0.75rem;
 	--radius-panel: 1.25rem;
 	/* Goes a little past its end, then settles: for something the visitor just caused. */
 	--ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
-/* For an animation that explains something: Slow time, in the bottom bar, sets --slow to 1, 5 or 20. */
-@utility duration-explain {
-	--tw-duration: calc(700ms * var(--slow, 1));
-	transition-duration: calc(700ms * var(--slow, 1));
-}
-
 /* Waiting, as a shape: for what the server hasn't answered yet. Text on it needs a background of its own. */
 @utility hatched {
 	background-image: repeating-linear-gradient(-45deg, var(--line) 0 2px, transparent 2px 8px);
-}
-
-/* What the keyboard reaches scrolls clear of the bottom bar, which floats over the page until its end. */
-:root:has([data-bottom-bar]) {
-	scroll-padding-bottom: 6rem;
 }

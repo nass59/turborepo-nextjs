@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 
-// The Hands-on look's colours (ADR 0020), read from the CSS the site ships.
+// The site's colours (ADR 0020), read from the CSS the site ships.
 const css = readFileSync(
 	new URL("../../design-system/src/styles/purpose.css", import.meta.url),
 	"utf8",
@@ -39,7 +39,6 @@ const light = coloursOf(":root");
 describe.each([
 	{ look: "light", colours: light },
 	{ look: "dark", colours: coloursOf(".dark") },
-	{ look: "X-ray", colours: coloursOf("[data-xray]") },
 ])("the colours in $look", ({ colours }) => {
 	it("give every name a value", () => {
 		expect(Object.keys(colours)).toHaveLength(12);

@@ -3,8 +3,11 @@
 	"ui": "tui",
 	"boundaries": {
 		"tags": {
-			"experiment": { "dependencies": { "deny": ["app", "experiment"] } },
-			"package": { "dependencies": { "deny": ["app", "experiment"] } }
+			"package": {
+				"dependencies": {
+					"deny": ["app"]
+				}
+			}
 		}
 	},
 	"tasks": {
@@ -31,19 +34,10 @@
 		"//#clean": {
 			"cache": false
 		},
-		"check": {
-			"dependsOn": ["^typecheck"],
-			"inputs": ["$TURBO_DEFAULT$", "!.next/**"],
-			"outputs": []
-		},
 		"test": {
 			"dependsOn": ["^test"],
 			"inputs": ["$TURBO_DEFAULT$", "!.next/**"],
 			"outputs": []
-		},
-		"record": {
-			"cache": false,
-			"outputs": ["reference-trace.json", "preview/reference-trace.json"]
 		}
 	}
 }

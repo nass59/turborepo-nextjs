@@ -4,12 +4,12 @@ import { availableParallelism } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { chromiumArgs } from "@workspace/trace/chromium";
 import { type BrowserContextOptions, chromium, type Page } from "playwright";
+import { chromiumArgs } from "../tests/chromium.ts";
 import { forgetServedPages, isLocalNoise, startServer } from "../tests/server.ts";
 
 // Uses the given pages like a visitor, for the `verify` skill (.claude/skills/verify), which says when and how.
-//   node scripts/verify.ts /experiments "/before-you-click/2" [--do /abs/path/scenario.mjs]
+//   node scripts/verify.ts / /about [--do /abs/path/scenario.mjs]
 const PORT = 3215;
 const root = join(import.meta.dirname, "../../..");
 const out = join(import.meta.dirname, "../test-results/verify");
@@ -74,7 +74,7 @@ async function visit(
 		});
 
 		// The visitor comes from another page, so Back has somewhere wrong to go.
-		await page.goto(`${origin}${path === "/factory" ? "/" : "/factory"}`);
+		await page.goto(`${origin}/robots.txt`);
 		const res = await page.goto(origin + path, { waitUntil: "networkidle" });
 
 		if (!res?.ok()) {
@@ -203,52 +203,6 @@ const tabThrough: Scenario = async ({ page, shot, ok, broken }) => {
 	ok(`pressed Tab through ${stops} stops`);
 };
 
-const stepLinks = (page: Page) => page.getByRole("navigation", { name: "Steps" }).getByRole("link");
-
-/** On a Step, waits until the URL, the marked Step and the Step's text agree. False if they never do. */
-async function stepsAgree(page: Page) {
-	return page
-		.waitForFunction(
-			() => {
-				const link = document.querySelector('nav[aria-label="Steps"] a[aria-current="step"]');
-				const title = document.querySelector("#step-title")?.textContent;
-
-				return link?.getAttribute("href") === location.pathname && title
-					? link.textContent?.includes(title)
-					: false;
-			},
-			undefined,
-			{ timeout: 5000 },
-		)
-		.then(
-			() => true,
-			() => false,
-		);
-}
-
-const keyboard: Scenario = async (visited) => {
-	const { page, ok, broken } = visited;
-	const { pathname } = new URL(page.url());
-
-	if ((await stepLinks(page).count()) > 1) {
-		const [there, back] = pathname.endsWith("/1")
-			? ["ArrowRight", "ArrowLeft"]
-			: ["ArrowLeft", "ArrowRight"];
-		await page.keyboard.press(there);
-		await page.waitForURL((url) => url.pathname !== pathname, { timeout: 5000 });
-		await page.keyboard.press(back);
-		await page.waitForURL((url) => url.pathname === pathname, { timeout: 5000 });
-
-		if (!(await stepsAgree(page))) {
-			broken("after the arrow keys, the URL and the Step shown differ");
-		}
-
-		ok("moved between Steps with the arrow keys");
-	}
-
-	await tabThrough(visited);
-};
-
 /** With reduced motion, the page must come to rest: two pictures a second apart are the same. */
 async function stillness({ page, shot, ok, broken }: Visit, when: "at-first" | "after-scenario") {
 	await page.waitForTimeout(3000);
@@ -295,57 +249,8 @@ async function reload(page: Page) {
 	await page.waitForTimeout(500);
 }
 
-/** On a Step: Next clicked fast, then Back, then a reload in the middle of a move. */
-async function hurryThroughSteps({ page, shot, ok, broken }: Visit) {
-	const visited = [pathOf(page)];
-	page.on("framenavigated", (frame) => {
-		if (frame === page.mainFrame() && pathOf(page) !== visited.at(-1)) {
-			visited.push(pathOf(page));
-		}
-	});
-	// The last Step's button leads to the next Experiment instead: a visitor in a hurry clicks it all the same.
-	const next = page.getByRole("link", { name: /^Next(?: Experiment)?: / });
-
-	if ((await next.count()) === 0) {
-		broken(`${pathOf(page)} has no Next link: fast clicks, Back and reload weren't tried`);
-
-		return;
-	}
-
-	await next.click({ clickCount: 3, delay: 20 });
-	await page.waitForTimeout(1500);
-
-	if (visited.length === 1) {
-		broken("clicking Next fast did nothing");
-
-		return;
-	}
-
-	if (!(await stepsAgree(page))) {
-		broken(`after fast clicks on Next, ${pathOf(page)} shows another Step`);
-	}
-
-	ok(`clicked Next 3 times fast: ${visited.join(" → ")}`);
-	const arrived = await goBackTo(page, visited.at(-2) ?? "", broken);
-	await shot("after-back");
-	ok("went Back");
-
-	if (!arrived) {
-		return;
-	}
-
-	await next.click({ noWaitAfter: true });
-	await reload(page);
-
-	if (!(await stepsAgree(page))) {
-		broken(`after a reload in the middle of a move, ${pathOf(page)} shows another Step`);
-	}
-
-	ok("clicked Next and reloaded at once");
-}
-
-/** On any page: each button clicked 3 times fast, then a link double-clicked, Back, and a reload. */
-async function hurryAround({ page, path, shot, ok, broken }: Visit) {
+/** Each button clicked 3 times fast, then a link double-clicked, Back, and a reload. */
+const hurry: Scenario = async ({ page, path, shot, ok, broken }) => {
 	const buttons = await page.locator("button:visible:enabled").elementHandles();
 	let clicked = 0;
 
@@ -381,11 +286,6 @@ async function hurryAround({ page, path, shot, ok, broken }: Visit) {
 	}
 
 	ok("reloaded");
-}
-
-const hurry: Scenario = async (visited) => {
-	const onStep = (await stepLinks(visited.page).count()) > 0;
-	await (onStep ? hurryThroughSteps(visited) : hurryAround(visited));
 };
 
 /** Every round of one page, ready to start. */
@@ -406,7 +306,7 @@ function roundsOf(origin: string, path: string, scenario?: Scenario) {
 
 	return [
 		...Object.entries(looks).map(([view, options]) => round(view, options, lookThenPlay)),
-		round("keyboard", looks["desktop-light"], keyboard),
+		round("keyboard", looks["desktop-light"], tabThrough),
 		round("reduced-motion", still, async (visited) => {
 			await stillness(visited, "at-first");
 
@@ -476,18 +376,6 @@ async function checkPort() {
 	}
 }
 
-/** Serves the site so that fast clicks on Run live cost nothing: AI Demos play a Replay. */
-async function serve() {
-	forgetServedPages();
-
-	// Next.js lets a variable that is already set win over .env. The AI key is wrong, not empty: without a key, the
-	// AI client would use the Vercel login of a linked checkout, and the Run would be real and paid for.
-	process.env.AI_GATEWAY_API_KEY = "verify-never-pays";
-	process.env.KV_REST_API_URL = "";
-
-	return startServer(PORT);
-}
-
 /** Fails on a file without a scenario: skipped silently, it would look tried and found fine. */
 async function loadScenario(file: string): Promise<Scenario> {
 	const { default: scenario } = await import(pathToFileURL(resolve(file)).href);
@@ -517,7 +405,8 @@ build();
 // Before the server starts: startServer stops it on exit, and Ctrl+C or a kill must count as one.
 process.on("SIGINT", () => process.exit(130));
 process.on("SIGTERM", () => process.exit(143));
-const { origin } = await serve();
+forgetServedPages();
+const { origin } = await startServer(PORT);
 
 const results = await runAll(paths.flatMap((path) => roundsOf(origin, path, scenario)));
 

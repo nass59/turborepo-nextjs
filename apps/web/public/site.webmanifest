@@ -1,6 +1,6 @@
 {
-	"name": "TechShip",
-	"short_name": "TechShip",
+	"name": "Next Airlines",
+	"short_name": "Next Airlines",
 	"icons": [
 		{
 			"src": "/favicon/android-chrome-192x192.png",
@@ -13,7 +13,7 @@
 			"type": "image/png"
 		}
 	],
-	"theme_color": "#000000",
-	"background_color": "#000000",
+	"theme_color": "#f8f8f5",
+	"background_color": "#f8f8f5",
 	"display": "standalone"
 }

@@ -4,12 +4,18 @@ import { fileURLToPath } from "node:url";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react-swc";
-import { chromiumArgs } from "@workspace/trace/chromium";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
 const dirname =
 	typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+
+// On macOS, Claude Code's sandbox blocks the service Chromium's processes find each other with: there it runs in one
+// process. The same as apps/web/tests/chromium.ts, because an app can't import another one.
+const chromiumArgs =
+	process.platform === "darwin" && process.env.SANDBOX_RUNTIME
+		? ["--single-process", "--no-zygote"]
+		: [];
 
 // https://vitejs.dev/config/
 export default defineConfig({

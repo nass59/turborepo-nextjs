@@ -4,7 +4,7 @@
 **Date:** 2026-12-26
 **Amended by:** [ADR-0022](0022-next-airlines-replaces-experiment-site.md): the X-ray theme goes away
 
-Agents write most of this site's interface. With all of Tailwind available, each page can invent its own look: the current code has 109 values written by hand, such as `p-[13px]`, and names colours by where shadcn uses them. The Hands-on format ([ADR 0019](0019-hands-on-format-replaces-steps.md)) starts with a new look, and it adds a third theme beside light and dark: X-ray, which shows where each part runs.
+Agents write most of this site's interface. With all of Tailwind available, each page can invent its own look: the current code has 109 values written by hand, such as `p-[13px]`, and names colours by where shadcn uses them. The Hands-on format ([ADR 0019](https://github.com/nass59/turborepo-nextjs/blob/experiments-final/docs/adr/0019-hands-on-format-replaces-steps.md)) starts with a new look, and it adds a third theme beside light and dark: X-ray, which shows where each part runs.
 
 We stay on Tailwind v4 and `ui-sdk`, and we make the choices few enough for `pnpm lint` to check them all:
 

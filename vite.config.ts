@@ -1,23 +1,10 @@
 import { defineConfig } from "vite-plus";
-import {
-	exactly,
-	FREE_VALUES,
-	OLD_LOOK,
-	oldLookProblems,
-} from "./packages/lint-rules/src/old-look.ts";
 
-const problems = oldLookProblems(import.meta.dirname);
-
-if (problems.length > 0) {
-	throw new Error(`packages/lint-rules/src/old-look.ts:\n${problems.join("\n")}`);
-}
-
-// The Hands-on look (ADR 0020), explained in docs/agents/design-rules.md.
+// The design rules (ADR 0020), explained in docs/agents/design-rules.md.
 const NO_RAW_COLOURS = { "shadcn/no-raw-colors": "error" } as const;
 const DESIGN_RULES = {
 	"design/no-theme-variant": "error",
 	"design/closed-scale": "error",
-	"design/purpose-colours": "error",
 	"shadcn/no-arbitrary-values": "error",
 	"shadcn/no-inline-styles": "error",
 	"shadcn/no-unknown-classes": "error",
@@ -35,11 +22,9 @@ const ignorePatterns = [
 	"**/.vscode/**",
 	"**/.source/**",
 	"**/storybook-static/**",
-	"packages/design-system/src/components/ui/**",
 	"packages/design-system/src/lib/utils.ts",
 	"pnpm-lock.yaml",
 	"**/*.md",
-	".claude/skills/experiment-visualization/**",
 	// Installed third-party skills (skills-lock.json): kept byte for byte as published.
 	".agents/skills/**",
 ];
@@ -60,9 +45,9 @@ export default defineConfig({
 			...DESIGN_RULES,
 		},
 		overrides: [
-			{ files: OLD_LOOK.map(exactly), rules: off(DESIGN_RULES) },
 			{
-				files: FREE_VALUES.map(({ files }) => exactly(files)),
+				// The rules' own examples of what is wrong.
+				files: ["packages/lint-rules/src/**"],
 				rules: off({ ...NO_RAW_COLOURS, ...DESIGN_RULES }),
 			},
 		],

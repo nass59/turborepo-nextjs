@@ -18,12 +18,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## ui-sdk
 
-Before using ui-sdk, follow the `ui-sdk` skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt` (resolved from this file's directory). To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
+Before using ui-sdk, follow the `ui-sdk` skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt` in `packages/design-system`, the only package that imports it (ADR 0022). To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
 
 ## Design system components
 
-`packages/design-system` starts empty: add a component only when a feature needs it, with its Storybook story in `apps/storybook/stories/`.
+Add a component to `packages/design-system` only when a feature needs it, with its Storybook story in `apps/storybook/stories/`. Follow [the design rules](../../docs/agents/design-rules.md).
 
-- Add from this directory: `npx shadcn@latest add <name>`. `components.json` uses the `ui-sdk-nova` style, so the component is built on `@ui-sdk/react` and is written to `packages/design-system/src/components/ui/`.
-- The CLI does not install the component's dependencies in the monorepo: add what its imports need (e.g. `@ui-sdk/react`, `class-variance-authority`, `lucide-react`) to `packages/design-system/package.json` yourself.
-- Never run `shadcn init` again: in this monorepo it overwrites `lib/utils.ts`, points the aliases at `apps/web`, adds a second font and replaces the theme tokens.
+`npx shadcn@latest add <name>`, run from this directory, writes to `packages/design-system/src/components/ui/`. Use the result as a draft: it names shadcn's colours, which don't exist here, so rename them, and add what it imports to `packages/design-system/package.json`. Never run `shadcn init`: it overwrites `lib/utils.ts` and the theme.

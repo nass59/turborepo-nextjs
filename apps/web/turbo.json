@@ -4,29 +4,10 @@
 	"tags": ["app"],
 	"tasks": {
 		"build": {
-			"env": ["NEXT_PUBLIC_VERCEL_ENV"],
-			"inputs": [
-				"$TURBO_DEFAULT$",
-				".env*",
-				"$TURBO_ROOT$/experiments/**",
-				"$TURBO_ROOT$/packages/iso-kit/**",
-				"!$TURBO_ROOT$/experiments/*/.next/**",
-				"!$TURBO_ROOT$/{experiments,packages}/*/{.turbo,node_modules}/**"
-			],
-			"outputs": [".next/**", "!.next/cache/**", "generated/**"]
-		},
-		"typecheck": {
-			"inputs": [
-				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/experiments/**",
-				"$TURBO_ROOT$/packages/iso-kit/**",
-				"!$TURBO_ROOT$/experiments/*/.next/**",
-				"!$TURBO_ROOT$/{experiments,packages}/*/{.turbo,node_modules}/**"
-			]
+			"outputs": [".next/**", "!.next/cache/**"]
 		},
 		"test": {
 			"dependsOn": ["build"],
-			"env": ["SMOKE_VISITS"],
 			"inputs": ["$TURBO_DEFAULT$", "!.next/**"]
 		}
 	}

@@ -1,42 +1,44 @@
 import { cn } from "@workspace/design-system/lib/utils";
 import type { Metadata, Viewport } from "next";
-import { A11ySkipLink } from "@/components/a11y-skip-link";
+import type { ReactNode } from "react";
 import { RootProviders } from "@/components/providers/root-providers";
-import { jetbrainsMono, splineSans } from "@/config/fonts";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { anybody, splineSans } from "@/config/fonts";
 import { baseMetadata, baseViewport } from "@/config/metadata";
-import type { LayoutProps } from "@/types/common";
 
 import "@workspace/design-system/styles/globals.css";
 
-/**
- * Define the metadata for the site
- * @see https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadata-fields
- */
 export const metadata: Metadata = baseMetadata;
-
-/**
- * Define the viewport for the site
- * @see https://nextjs.org/docs/app/api-reference/functions/generate-viewport
- */
 export const viewport: Viewport = baseViewport;
 
-/**
- * Define the root layout for the site
- * Only the root layout can contain <html> and <body> tags.
- * @see https://nextjs.org/docs/app/api-reference/file-conventions/layout#root-layouts
- */
-export default function RootLayout({ children }: LayoutProps) {
+export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
 		<html
-			className={cn(splineSans.variable, jetbrainsMono.variable, "font-sans antialiased")}
+			className={cn(splineSans.variable, anybody.variable, "font-sans antialiased")}
 			lang="en"
 			suppressHydrationWarning
 		>
 			<body className="flex min-h-screen flex-col" data-a11y="app-root">
-				{/* Skip link placed as the first focusable element inside body for accessibility */}
-				<A11ySkipLink />
-				{/* Wrap the application in global providers */}
-				<RootProviders>{children}</RootProviders>
+				<a
+					className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2"
+					data-a11y="skip-link"
+					href="#main-content"
+				>
+					Skip to main content
+				</a>
+				<RootProviders>
+					<SiteHeader />
+					<main
+						className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 md:px-6"
+						data-a11y="main"
+						id="main-content"
+						tabIndex={-1}
+					>
+						{children}
+					</main>
+					<SiteFooter />
+				</RootProviders>
 			</body>
 		</html>
 	);
