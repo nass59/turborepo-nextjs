@@ -1,4 +1,4 @@
-import { type BrowserContextOptions, chromium } from "playwright";
+import { type BrowserContextOptions, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
 import { ISLANDS } from "@/lib/islands";
 import { chromiumArgs } from "./chromium";
@@ -7,6 +7,7 @@ import { isLocalNoise, startServer } from "./server";
 // The one browser check (ADR 0016). A new page gets a line in PAGES.
 const PAGES = [
 	{ path: "/", title: "Fly between the six islands of the Tamarinds" },
+	{ path: "/ticket", title: "One ticket, any two islands" },
 	...ISLANDS.map(({ slug, name }) => ({ path: `/islands/${slug}`, title: name })),
 ];
 
@@ -121,4 +122,68 @@ it("gives the map's title a poster's size", async () => {
 	expect(
 		await title.evaluate((h1) => Number.parseFloat(getComputedStyle(h1).fontSize)),
 	).toBeCloseTo(66.24, 1);
+});
+
+describe("the ticket", () => {
+	const myTrips = (page: Page) => page.getByRole("region", { name: "My trips" });
+
+	it("is filled in and torn with the keyboard, and its stub is kept until it is thrown away", async () => {
+		const { page, errors } = await open("/ticket", { reducedMotion: "reduce" });
+
+		await page.getByRole("combobox", { name: "From" }).focus();
+		await page.keyboard.press("Enter");
+		await page.getByRole("option", { name: "Maravelle" }).waitFor();
+		await page.keyboard.type("Isla");
+		await page.keyboard.press("Enter");
+		await page.getByRole("combobox", { name: "From" }).getByText("Isla Perdida").waitFor();
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Tab");
+		await page.keyboard.type("Ana");
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+
+		// Only Maravelle has a direct Flight from Isla Perdida.
+		const stub = myTrips(page).getByRole("listitem").filter({ hasText: "From PRD" });
+		await stub.getByRole("heading", { name: "Maravelle" }).waitFor();
+		await page.reload();
+		await stub.getByText("Ana").waitFor();
+		await stub.getByRole("button", { name: /^Throw away/ }).press("Enter");
+		await stub.waitFor({ state: "detached" });
+		expect(errors).toEqual([]);
+	});
+
+	it("tears by hand, once, when the stub is pulled far enough", async () => {
+		const { page } = await open("/ticket", {
+			viewport: { width: 1440, height: 900 },
+			reducedMotion: "reduce",
+		});
+		const stubs = myTrips(page).getByRole("listitem");
+		const pull = async (distance: number) => {
+			// The 3D stub, on the right of the ticket.
+			await page.mouse.move(1150, 600);
+			await page.mouse.down();
+			await page.mouse.move(1150 + distance, 600, { steps: 5 });
+			await page.mouse.up();
+		};
+
+		await page.locator("canvas.opacity-100").waitFor();
+		await pull(60);
+		expect(await stubs.count(), "a short pull lets the stub go back").toBe(0);
+
+		await pull(280);
+		await page.getByRole("button", { name: "Print another ticket" }).waitFor();
+		expect(await stubs.count()).toBe(1);
+	});
+
+	it("tears flat without WebGL, and a double click tears only one stub", async () => {
+		const browser = await chromium.launch({ args: [...chromiumArgs, "--disable-3d-apis"] });
+		onTestFinished(() => browser.close());
+		const page = await browser.newPage();
+		await page.goto(`${origin}/ticket`, { waitUntil: "networkidle" });
+
+		await page.getByRole("button", { name: "Tear off the stub" }).dblclick();
+
+		await page.getByRole("button", { name: "Print another ticket" }).waitFor();
+		expect(await myTrips(page).getByRole("listitem").count()).toBe(1);
+	});
 });

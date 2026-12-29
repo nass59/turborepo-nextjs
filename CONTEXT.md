@@ -34,6 +34,14 @@ _Avoid_: User, customer, client
 A Passenger's place on a Flight, found again with its booking reference and without an account.
 _Avoid_: Order, reservation, ticket
 
+**Ticket**:
+The paper a Passenger fills in on the site. It is a preview: it holds no Seat and makes no Booking.
+_Avoid_: Booking, boarding pass
+
+**Stub**:
+The end of a Ticket that the Passenger tears off to confirm. The torn ones are kept in the browser, under "My trips".
+_Avoid_: Receipt, coupon
+
 **Seat**:
 One numbered place on a Flight, held by at most one Booking.
 _Avoid_: Place, spot

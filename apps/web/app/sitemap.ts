@@ -5,6 +5,7 @@ import { ISLANDS } from "@/lib/islands";
 export default function sitemap(): MetadataRoute.Sitemap {
 	return [
 		{ url: siteConfig.url },
+		{ url: `${siteConfig.url}/ticket` },
 		...ISLANDS.map(({ slug }) => ({ url: `${siteConfig.url}/islands/${slug}` })),
 	];
 }

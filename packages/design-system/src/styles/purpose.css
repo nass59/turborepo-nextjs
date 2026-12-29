@@ -25,6 +25,8 @@
 	/* What floats over the map, the same by day and by night. */
 	--float: #fff8e7;
 	--on-float: #10333b;
+	/* The red print on a ticket, the same by day and by night. As text on `float`, only from 24 px, or 19 px in bold. */
+	--stamp: #e4513a;
 	--focus: #0b6b7c;
 	--waiting: #41606a;
 	--confirmed: #0b6b7c;
@@ -60,6 +62,7 @@
 	--on-action: #10333b;
 	--float: #fff8e7;
 	--on-float: #10333b;
+	--stamp: #e4513a;
 	--focus: #86e4d3;
 	--waiting: #b9c6e6;
 	--confirmed: #86e4d3;
@@ -95,6 +98,7 @@
 	--color-on-action: var(--on-action);
 	--color-float: var(--float);
 	--color-on-float: var(--on-float);
+	--color-stamp: var(--stamp);
 	--color-focus: var(--focus);
 	--color-waiting: var(--waiting);
 	--color-confirmed: var(--confirmed);

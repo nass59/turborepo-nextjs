@@ -11,6 +11,9 @@
 	/* The root layout loads the font: apps/web/config/fonts.ts. */
 	--font-title: var(--font-beranda), var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 	--font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+	/* On a ticket: what is printed, and what is filled in. Loaded by the pages that need it: ticket-fonts.ts. */
+	--font-ticket: var(--font-b612), ui-sans-serif, system-ui, sans-serif;
+	--font-typed: var(--font-b612-mono), ui-monospace, monospace;
 }
 
 @theme {

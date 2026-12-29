@@ -1,4 +1,4 @@
-/* The site's fonts, which Next.js loads there (apps/web/config/fonts.ts). */
+/* The site's fonts, which Next.js loads there (apps/web/config/fonts.ts and ticket-fonts.ts). */
 @font-face {
 	font-family: "Bricolage Grotesque";
 	font-weight: 200 800;
@@ -10,7 +10,27 @@
 	src: url("../../web/config/fonts/beranda.ttf") format("truetype");
 }
 
+@font-face {
+	font-family: "B612";
+	font-weight: 400;
+	src: url("../../web/config/fonts/b612-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "B612";
+	font-weight: 700;
+	src: url("../../web/config/fonts/b612-latin-700.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "B612 Mono";
+	font-weight: 700;
+	src: url("../../web/config/fonts/b612-mono-latin-700.woff2") format("woff2");
+}
+
 :root {
+	--font-b612: "B612";
+	--font-b612-mono: "B612 Mono";
 	--font-beranda: "Beranda";
 	--font-bricolage: "Bricolage Grotesque";
 }

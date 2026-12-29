@@ -4,6 +4,8 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-29: after a new `--font-*` in the design system's `globals.css`, a running `next dev` kept serving the old stylesheet: the new class was in the HTML with no rule behind it. The production build was right. Check there, or restart the dev server, before looking for a mistake in the CSS.
+- 2026-12-29: headless Chromium draws WebGL in software, so a heavy scene shows up as clicks that time out. Count the frames a second there and compare with the home page's map: a soft shadow was the cause (7 to 38 after halving its map and its samples).
 - 2026-12-28: a Storybook test that follows a link to `#something` ends with "Browser connection was closed while running tests", with no word about the link. Stop the link's own move in the story's `beforeEach` (`event.preventDefault()` on `document`), and leave the real link to a check of the built site.
 - 2026-12-27: a global gitignore can hide `.claude/`: `git add -A` then skips new skill files without a word, while changes to tracked ones still show. After adding a file there, look for it in `git status`, and add it with `git add -f <file>`.
 - 2026-12-27: in a concurrent test, `expect.poll()` from the global `expect` can fail with "must be called inside a test". Take `expect` from the test's own context: `it("…", async ({ expect }) => …)`.
