@@ -15,6 +15,7 @@ Named by what they are for, never by how they look. Each has one value for light
 | `line` | Borders and separators |
 | `action`, `on-action` | Something you can press, and the text on it. Nothing else is yellow |
 | `float`, `on-float` | What floats over the map, and the text on it. The same by day and by night |
+| `stamp` | The red print on a ticket, on `float`: as text, only from 24 px, or 19 px in bold. The same by day and by night |
 | `focus` | The keyboard focus ring |
 | `waiting`, `confirmed`, `refused` | The server hasn't answered, said yes, said no |
 | `field`, `on-field`, `disc` | The sea at the top of a page, the text on it, and the shallow water behind an Island's model |
@@ -34,7 +35,7 @@ The values are in `packages/design-system/src/styles/purpose.css`. A test checks
 | Duration | `150` (feedback) `300` (something moves) |
 | Easing | `out` `in-out` `spring` (something the visitor just caused) |
 
-Bricolage Grotesque for text, Beranda for titles, loaded in `apps/web/config/fonts.ts`.
+Bricolage Grotesque for text, Beranda for titles, loaded in `apps/web/config/fonts.ts`. On a ticket, B612 for what is printed (`font-ticket`) and B612 Mono for what is filled in (`font-typed`): a page that needs them loads `apps/web/config/ticket-fonts.ts`.
 
 Widths and heights are free, from Tailwind's scale. For a value that comes from data, such as a position on a timeline, set a CSS variable: `style={{ "--at": at }}`.
 
@@ -62,6 +63,7 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ActionButton` | What someone presses next, in yellow; `quiet` for what they don't need, `floating` for the same over the map. `disabled` keeps the focus and ignores presses |
 | `DaySlider` | The time of day, over the map |
+| `TicketText`, `TicketChoice` | A box to fill in on a ticket: write in it, or choose from a list |
 | `WindowSwitch` | Day or night, as a plane's window with a shade. The header has the only one |
 
 The Experiments had more, such as tabs and a view that compares two files. Look at the `experiments-final` tag before writing one of those again.

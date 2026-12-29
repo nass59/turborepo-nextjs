@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NightSwitch } from "@/components/night-switch";
+import { TextLink } from "@/components/text-link";
 import { siteConfig } from "@/config/site";
 
 /** It lies on top of the page, whose first part goes up behind it with `-mt-16`. */
@@ -13,7 +14,10 @@ export function SiteHeader() {
 				>
 					{siteConfig.name}
 				</Link>
-				<NightSwitch />
+				<div className="flex items-center gap-6">
+					<TextLink href="/ticket">Get a ticket</TextLink>
+					<NightSwitch />
+				</div>
 			</div>
 		</header>
 	);

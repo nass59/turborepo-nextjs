@@ -1,0 +1,336 @@
+import {
+	DirectionalLight,
+	HemisphereLight,
+	Mesh,
+	PerspectiveCamera,
+	PlaneGeometry,
+	Scene,
+	ShadowMaterial,
+	Vector2,
+	VSMShadowMap,
+	WebGLRenderer,
+} from "three";
+import type { Ticket } from "@/lib/tickets";
+import { ease } from "../../archipelago/flight";
+import { disposeAll } from "../../archipelago/scene/build";
+import { clamp, mix } from "../../archipelago/terrain";
+import { addPaper, stubShape, ticketShape } from "./paper";
+import { createPile } from "./pile";
+import { listenToHands } from "./hands";
+import { copyPrint, createSheet, CUT, type Inks, printBack, printFront, WIDTH } from "./sheet";
+import { fitCamera, type Rest } from "./view";
+
+type Options = {
+	canvas: HTMLCanvasElement;
+	context: WebGL2RenderingContext;
+	/** The part of the canvas that no words or fields cover: the ticket stays inside. */
+	room: HTMLElement;
+	/** No movement of its own, for a visitor who asked for less motion: each change shows at once. */
+	still: boolean;
+	inks: Inks;
+	/** The stub came off. */
+	onTorn: () => void;
+};
+
+export type TicketScene = ReturnType<typeof createTicketScene>;
+
+const LONGEST_FRAME = 0.05;
+/** Long enough for everything to reach its place in one step. */
+const AT_ONCE = 10;
+/** Let go before this and the stub goes back; after it, the paper gives way. */
+const GIVES_WAY = 0.6;
+
+/** What happens to the stub. */
+type Hold =
+	| { kind: "whole" }
+	| { kind: "pulled"; goal: number }
+	| { kind: "tearing" }
+	| { kind: "torn"; seconds: number };
+
+function addLights(scene: Scene) {
+	const lamp = new DirectionalLight("#fff6ea", 2.15);
+	lamp.position.set(-4.5, 5, 7);
+	lamp.castShadow = true;
+	lamp.shadow.mapSize.set(1024, 1024);
+	Object.assign(lamp.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6, near: 1, far: 22 });
+	lamp.shadow.radius = 5;
+	lamp.shadow.blurSamples = 8;
+	lamp.shadow.bias = -0.0006;
+	scene.add(new HemisphereLight("#ffffff", "#fff3dc", 1.8), lamp);
+}
+
+/** Invisible, so the page's own colour shows: it only receives the shadows. */
+function addTable(scene: Scene) {
+	const table = new Mesh(
+		new PlaneGeometry(60, 60),
+		new ShadowMaterial({ opacity: 0.35, color: "#06222b" }),
+	);
+	table.receiveShadow = true;
+	scene.add(table);
+}
+
+/** Draws the ticket in `canvas`, and moves it until `dispose`. Nothing is drawn before the first `show`. */
+export function createTicketScene({ canvas, context, room, still, inks, onTorn }: Options) {
+	const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true });
+	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = VSMShadowMap;
+	const scene = new Scene();
+	const camera = new PerspectiveCamera(28, 1, 0.1, 60);
+	addLights(scene);
+	addTable(scene);
+
+	const front = createSheet();
+	const back = createSheet();
+	// It is read once the ticket has turned over.
+	back.texture.flipY = false;
+	const newStub = () => addPaper(scene, CUT, WIDTH / 2, front.texture, back.texture);
+	const main = addPaper(scene, -WIDTH / 2, CUT, front.texture, back.texture);
+	let stub = newStub();
+	const pile = createPile();
+
+	let shown: { ticket: Ticket; sheet: number } | null = null;
+	let hold: Hold = { kind: "whole" };
+	/** Each goes from 0 to 1: the tear, the ticket sliding in, turning over, and rising from the table. */
+	let torn = 0;
+	let arrived = 0;
+	let turned = 0;
+	let lifted = 0;
+	/** The Passenger turned the torn ticket back to its front. */
+	let isFrontUp = false;
+	let time = 0;
+	const pointer = new Vector2();
+	const tilt = new Vector2();
+	let isTall = false;
+	let rest: Rest = {
+		ticket: { x: 0, y: 0, size: 1, turn: 0 },
+		torn: { x: 0, y: 0, size: 1 },
+		stubs: { x: 0, y: 0, size: 1 },
+	};
+
+	function finishTear() {
+		pile.add(stub, copyPrint(front));
+		hold = { kind: "torn", seconds: 0 };
+		onTorn();
+	}
+
+	/** Puts a whole ticket on the table. It slides in. */
+	function takeNewSheet() {
+		if (hold.kind === "torn") {
+			stub = newStub();
+		}
+
+		hold = { kind: "whole" };
+		torn = 0;
+		turned = 0;
+		arrived = 0;
+		isFrontUp = false;
+	}
+
+	/** The stub came off before there was a 3D ticket: this one starts turned over, with its stub on the table. */
+	function startTorn() {
+		torn = 1;
+		turned = 1;
+		arrived = 1;
+		place(stub);
+		pile.add(stub, copyPrint(front));
+		hold = { kind: "torn", seconds: AT_ONCE };
+	}
+
+	function moveTear(seconds: number) {
+		if (hold.kind === "tearing") {
+			torn += seconds * 1.15;
+		} else if (hold.kind === "pulled") {
+			torn = ease(torn, hold.goal, 14, seconds);
+		} else if (hold.kind === "whole") {
+			torn = ease(torn, 0, 8, seconds);
+		} else {
+			hold.seconds += seconds;
+		}
+
+		if (hold.kind !== "torn" && torn >= 0.985) {
+			finishTear();
+		}
+	}
+
+	function place({ group }: typeof main) {
+		const away = 1 - arrived;
+		const { ticket, torn: last } = rest;
+		group.scale.setScalar(mix(ticket.size, last.size, turned));
+		group.position.set(
+			mix(ticket.x, last.x, turned) - away * 9,
+			mix(ticket.y, last.y, turned) + away,
+			0.1 + lifted * 0.12 + Math.sin(turned * Math.PI) * 1.9 + away * 1.2,
+		);
+		group.rotation.set(
+			-tilt.y * 0.05 + turned * Math.PI,
+			tilt.x * 0.06,
+			ticket.turn * (1 - turned * 1.2) + away * 0.35,
+		);
+	}
+
+	function draw(seconds: number) {
+		time += seconds;
+		moveTear(seconds);
+		const since = hold.kind === "torn" ? hold.seconds : 0;
+		const breath = still ? 0 : Math.sin(time * 0.9) * 0.03;
+		arrived = ease(arrived, 1, 4.2, seconds);
+		turned = ease(turned, since > 0.5 && !isFrontUp ? 1 : 0, 4, seconds);
+		lifted = ease(lifted, hold.kind === "whole" ? 0 : 1, 6, seconds);
+		tilt.lerp(pointer, 1 - Math.exp(-3 * seconds));
+
+		main.bend(ticketShape(clamp(torn), clamp(since * 2), breath));
+		place(main);
+
+		if (hold.kind !== "torn") {
+			stub.bend(stubShape(clamp(torn), breath));
+			place(stub);
+		}
+
+		pile.draw(seconds, rest.stubs);
+		renderer.render(scene, camera);
+	}
+
+	let request = 0;
+	let last = 0;
+	let isInView = true;
+
+	function frame(now: number) {
+		draw(clamp((now - last) / 1000, 0, LONGEST_FRAME));
+		last = now;
+		request = requestAnimationFrame(frame);
+	}
+
+	/** Runs while the ticket is on the screen. When `still`, draws only the end of what just changed. */
+	function run() {
+		cancelAnimationFrame(request);
+
+		if (!shown) {
+			return;
+		}
+
+		if (still) {
+			// The tear first, then what follows from it.
+			draw(AT_ONCE);
+			draw(AT_ONCE);
+		} else if (isInView) {
+			last = performance.now();
+			request = requestAnimationFrame(frame);
+		}
+	}
+
+	/** The loop, if it runs, sees a change by itself. */
+	const redraw = () => still && run();
+
+	function print() {
+		if (shown) {
+			printFront(front, shown.ticket, inks, isTall);
+			printBack(back, shown.ticket, inks, isTall);
+		}
+	}
+
+	function resize() {
+		const { clientWidth, clientHeight } = canvas;
+
+		if (clientWidth === 0 || clientHeight === 0) {
+			return;
+		}
+
+		const wasTall = isTall;
+		({ isTall, rest } = fitCamera(camera, canvas, room));
+		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+		renderer.setSize(clientWidth, clientHeight, false);
+
+		if (wasTall !== isTall) {
+			print();
+		}
+
+		// Setting the size clears the canvas.
+		if (shown) {
+			draw(0);
+		}
+	}
+
+	const listening = new AbortController();
+	listenToHands({
+		canvas,
+		camera,
+		signal: listening.signal,
+		pullable: () => (hold.kind === "whole" || hold.kind === "pulled" ? stub : null),
+		// Not while the stub still falls: the paper turns over by itself then.
+		turnable: () => (hold.kind === "torn" && hold.seconds > 0.5 ? main : null),
+		onPull(share) {
+			if (hold.kind === "whole" || hold.kind === "pulled") {
+				hold = { kind: "pulled", goal: share };
+				redraw();
+			}
+		},
+		onLetGo() {
+			if (hold.kind === "pulled") {
+				hold = { kind: hold.goal >= GIVES_WAY ? "tearing" : "whole" };
+				redraw();
+			}
+		},
+		onTurn() {
+			isFrontUp = !isFrontUp;
+			redraw();
+		},
+		onLook(at) {
+			if (!still) {
+				pointer.copy(at);
+			}
+		},
+	});
+
+	const sizes = new ResizeObserver(resize);
+	const views = new IntersectionObserver(([entry]) => {
+		isInView = entry?.isIntersecting ?? true;
+		run();
+	});
+	resize();
+	sizes.observe(canvas);
+	sizes.observe(room);
+	views.observe(canvas);
+
+	return {
+		/**
+		 * Prints `ticket`. A new `sheet` number is another piece of paper. `isTorn` only matters the first time: later,
+		 * the scene is the one that tears.
+		 */
+		show(ticket: Ticket, sheet: number, isTorn: boolean) {
+			const isFirst = shown === null;
+
+			if (shown?.sheet !== sheet) {
+				takeNewSheet();
+			}
+
+			shown = { ticket, sheet };
+			print();
+
+			if (isFirst && isTorn) {
+				startTorn();
+			}
+
+			if (isFirst || still) {
+				run();
+			}
+		},
+		/** Tears the stub off by itself, for whoever pressed the button. */
+		tear() {
+			if (hold.kind !== "torn") {
+				hold = { kind: "tearing" };
+				redraw();
+			}
+		},
+		dispose() {
+			cancelAnimationFrame(request);
+			listening.abort();
+			sizes.disconnect();
+			views.disconnect();
+			pile.dispose();
+			front.texture.dispose();
+			back.texture.dispose();
+			disposeAll(scene);
+			renderer.dispose();
+		},
+	};
+}

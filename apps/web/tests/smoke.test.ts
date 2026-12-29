@@ -1,4 +1,4 @@
-import { type BrowserContextOptions, chromium } from "playwright";
+import { type BrowserContextOptions, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
 import { ISLANDS } from "@/lib/islands";
 import { chromiumArgs } from "./chromium";
@@ -7,6 +7,7 @@ import { isLocalNoise, startServer } from "./server";
 // The one browser check (ADR 0016). A new page gets a line in PAGES.
 const PAGES = [
 	{ path: "/", title: "Fly between the six islands of the Tamarinds" },
+	{ path: "/ticket", title: "One ticket, any two islands" },
 	...ISLANDS.map(({ slug, name }) => ({ path: `/islands/${slug}`, title: name })),
 ];
 
@@ -19,12 +20,17 @@ beforeAll(async () => {
 
 afterAll(() => stop());
 
-/** Opens a page in its own browser, closed when the test ends, and records its console errors. */
-async function open(path: string, options?: BrowserContextOptions) {
-	const browser = await chromium.launch({ args: chromiumArgs });
+/** An empty page in its own browser, closed when the test ends. */
+async function newPage(options?: BrowserContextOptions, args: string[] = []) {
+	const browser = await chromium.launch({ args: [...chromiumArgs, ...args] });
 	onTestFinished(() => browser.close());
 
-	const page = await browser.newPage(options);
+	return browser.newPage(options);
+}
+
+/** Opens a page in its own browser, and records its console errors. */
+async function open(path: string, options?: BrowserContextOptions, args?: string[]) {
+	const page = await newPage(options, args);
 	const errors: string[] = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	page.on("console", (msg) => {
@@ -121,4 +127,195 @@ it("gives the map's title a poster's size", async () => {
 	expect(
 		await title.evaluate((h1) => Number.parseFloat(getComputedStyle(h1).fontSize)),
 	).toBeCloseTo(66.24, 1);
+});
+
+describe("the ticket", () => {
+	const myTrips = (page: Page) => page.getByRole("region", { name: "My trips" });
+
+	it("is filled in and torn with the keyboard, and its stub is kept until it is thrown away", async () => {
+		const { page, errors } = await open("/ticket", { reducedMotion: "reduce" });
+
+		await page.getByRole("combobox", { name: "From" }).focus();
+		await page.keyboard.press("Enter");
+		await page.getByRole("option", { name: "Maravelle" }).waitFor();
+		await page.keyboard.type("Isla");
+		await page.keyboard.press("Enter");
+		await page.getByRole("combobox", { name: "From" }).getByText("Isla Perdida").waitFor();
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Tab");
+		await page.keyboard.type("Ana");
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+
+		// Only Maravelle has a direct Flight from Isla Perdida.
+		const stub = myTrips(page).getByRole("listitem").filter({ hasText: "From PRD" });
+		await stub.getByRole("heading", { name: "Maravelle" }).waitFor();
+		await page.reload();
+		await stub.getByText("Ana").waitFor();
+		await stub.getByRole("button", { name: /^Throw away/ }).press("Enter");
+		await stub.waitFor({ state: "detached" });
+		expect(errors).toEqual([]);
+	});
+
+	/** Drawn in software, so it is the same picture on every machine, with or without a graphics card. */
+	const IN_3D = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+	const STILL_DESKTOP = {
+		viewport: { width: 1440, height: 900 },
+		reducedMotion: "reduce",
+	} as const;
+	const stubs = (page: Page) => myTrips(page).getByRole("listitem");
+	/** Waits until the 3D ticket has faded in, or says what the browser answered. */
+	async function start3d(page: Page) {
+		// Safe: the server always sends the ticket's canvas.
+		const hasFadedIn = () => getComputedStyle(document.querySelector("canvas")!).opacity === "1";
+
+		await page.waitForFunction(hasFadedIn, undefined, { timeout: 15_000 }).catch(async () => {
+			const hasWebGl = await page.evaluate(
+				() => document.createElement("canvas").getContext("webgl2") !== null,
+			);
+			const said = (await page.consoleMessages()).map((message) => message.text());
+
+			throw new Error(`No 3D ticket. WebGL: ${hasWebGl}. Console: ${said.join(" | ")}`);
+		});
+	}
+
+	const seeTorn = (page: Page) =>
+		page.getByRole("button", { name: "Print another ticket" }).waitFor({ timeout: 10_000 });
+
+	/** The share of the pixels that clearly differ between two pictures of the same size, from 0 to 1. */
+	const difference = (page: Page, pictures: Buffer[]) =>
+		page.evaluate(
+			async (sources) => {
+				const [a, b] = await Promise.all(
+					sources.map(async (source) => {
+						const image = new Image();
+						image.src = `data:image/png;base64,${source}`;
+						await image.decode();
+						// Safe: a new canvas always gives its first 2D context.
+						const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+						pen.drawImage(image, 0, 0);
+
+						return pen.getImageData(0, 0, image.width, image.height).data;
+					}),
+				);
+				// O(n) in colour values, 1.8 million: a few milliseconds.
+				const changed = a?.reduce(
+					(sum, value, i) => sum + Number(Math.abs(value - (b?.[i] ?? 0)) > 24),
+					0,
+				);
+
+				return (changed ?? 0) / (a?.length ?? 1);
+			},
+			pictures.map((picture) => picture.toString("base64")),
+		);
+
+	/** Pulls the 3D stub, on the right of the ticket, to the right or to the left. */
+	async function pull(page: Page, distance: number) {
+		await page.mouse.move(1150, 600);
+		await page.mouse.down();
+		await page.mouse.move(1150 + distance, 600, { steps: 3 });
+		await page.mouse.up();
+	}
+
+	it("tears by hand, once, when the stub is pulled far enough", async () => {
+		const { page } = await open("/ticket", STILL_DESKTOP, IN_3D);
+		await start3d(page);
+
+		await pull(page, 60);
+		expect(await stubs(page).count(), "a short pull lets the stub go back").toBe(0);
+
+		await pull(page, 280);
+		await seeTorn(page);
+		expect(await stubs(page).count()).toBe(1);
+	});
+
+	it("doesn't tear when a second finger lands on the ticket", async () => {
+		const { page } = await open("/ticket", { ...STILL_DESKTOP, hasTouch: true }, IN_3D);
+		await start3d(page);
+		const touch = await page.context().newCDPSession(page);
+		const holding = { x: 1150, y: 600, id: 1 };
+		const send = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: (typeof holding)[]) =>
+			touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+
+		await send("touchStart", [holding]);
+		await send("touchStart", [holding, { x: 850, y: 600, id: 2 }]);
+		await send("touchMove", [holding, { x: 848, y: 600, id: 2 }]);
+		await send("touchEnd", []);
+
+		expect(await stubs(page).count()).toBe(0);
+
+		await send("touchStart", [holding]);
+		await send("touchMove", [{ ...holding, x: 1400 }]);
+		await send("touchEnd", []);
+		await seeTorn(page);
+		expect(await stubs(page).count(), "one finger still tears it").toBe(1);
+	});
+
+	it("shows the Island after a pull that ends over the ticket", async () => {
+		const { page } = await open("/ticket", STILL_DESKTOP, IN_3D);
+		const ticket = () => page.screenshot({ clip: { x: 200, y: 200, width: 800, height: 560 } });
+		await start3d(page);
+		await page.getByRole("button", { name: "Tear off the stub" }).click();
+		await seeTorn(page);
+		const island = await ticket();
+
+		await page.getByRole("button", { name: "Print another ticket" }).click();
+		await page.getByRole("button", { name: "Tear off the stub" }).waitFor();
+		await pull(page, -200);
+		await seeTorn(page);
+
+		// Not the exact same pixels: the edges of the paper can differ a little from one drawing to the next.
+		expect(await difference(page, [await ticket(), island])).toBeLessThan(0.01);
+
+		await page.mouse.click(600, 500);
+		expect(
+			await difference(page, [await ticket(), island]),
+			"a click turns it over",
+		).toBeGreaterThan(0.05);
+	});
+
+	it("stays torn when the 3D ticket starts after the tear", async () => {
+		const page = await newPage(STILL_DESKTOP, IN_3D);
+		let letThreeLoad = () => {};
+
+		const isTorn = new Promise<void>((resolve) => {
+			letThreeLoad = resolve;
+		});
+		await page.route("**/*.js", async (route) => {
+			const response = await route.fetch();
+
+			if ((await response.text()).includes("WebGLRenderer")) {
+				await isTorn;
+			}
+
+			await route.fulfill({ response });
+		});
+		await page.goto(`${origin}/ticket`);
+
+		await page.getByRole("button", { name: "Tear off the stub" }).click();
+		await seeTorn(page);
+		letThreeLoad();
+		await start3d(page);
+		await pull(page, 280);
+
+		expect(await stubs(page).count()).toBe(1);
+	});
+
+	it("starts in 3D even when its fonts don't load", async () => {
+		const page = await newPage(STILL_DESKTOP, IN_3D);
+		await page.route("**/*.woff2", (route) => route.abort());
+
+		await page.goto(`${origin}/ticket`);
+
+		await start3d(page);
+	});
+
+	it("tears flat without WebGL, and a double click tears only one stub", async () => {
+		const { page } = await open("/ticket", undefined, ["--disable-3d-apis"]);
+
+		await page.getByRole("button", { name: "Tear off the stub" }).dblclick();
+
+		await seeTorn(page);
+		expect(await stubs(page).count()).toBe(1);
+	});
 });
