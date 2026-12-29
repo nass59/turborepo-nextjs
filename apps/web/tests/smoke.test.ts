@@ -1,5 +1,6 @@
 import { type BrowserContextOptions, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
+import { OPENING_MS } from "@/components/archipelago/opening";
 import { ISLANDS } from "@/lib/islands";
 import { chromiumArgs } from "./chromium";
 import { isLocalNoise, startServer } from "./server";
@@ -44,6 +45,54 @@ async function open(path: string, options?: BrowserContextOptions, args?: string
 	return { page, errors, status: response?.status() };
 }
 
+/** Drawn in software, so it is the same picture on every machine, with or without a graphics card. */
+const IN_3D = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+
+/** Waits until the 3D drawing has faded in, or says what the browser answered. */
+async function start3d(page: Page) {
+	// Safe: the server always sends the page's canvas.
+	const hasFadedIn = () => getComputedStyle(document.querySelector("canvas")!).opacity === "1";
+
+	await page.waitForFunction(hasFadedIn, undefined, { timeout: 15_000 }).catch(async () => {
+		const hasWebGl = await page.evaluate(
+			() => document.createElement("canvas").getContext("webgl2") !== null,
+		);
+		const said = (await page.consoleMessages()).map((message) => message.text());
+
+		throw new Error(`No 3D. WebGL: ${hasWebGl}. Console: ${said.join(" | ")}`);
+	});
+}
+
+/** The share of the pixels that clearly differ between two pictures of the same size, from 0 to 1. */
+const difference = (page: Page, pictures: Buffer[]) =>
+	page.evaluate(
+		async (sources) => {
+			const [a, b] = await Promise.all(
+				sources.map(async (source) => {
+					const image = new Image();
+					image.src = `data:image/png;base64,${source}`;
+					await image.decode();
+					// Safe: a new canvas always gives its first 2D context.
+					const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+					pen.drawImage(image, 0, 0);
+
+					return pen.getImageData(0, 0, image.width, image.height).data;
+				}),
+			);
+			// O(n) in colour values, 1.8 million: a few milliseconds.
+			const changed = a?.reduce(
+				(sum, value, i) => sum + Number(Math.abs(value - (b?.[i] ?? 0)) > 24),
+				0,
+			);
+
+			return (changed ?? 0) / (a?.length ?? 1);
+		},
+		pictures.map((picture) => picture.toString("base64")),
+	);
+
+/** Without 3D, which is slow to draw in CI: for what the 3D changes nothing to. */
+const FLAT = ["--disable-3d-apis"];
+
 describe.each(PAGES)("$path", ({ path, title }) => {
 	it("shows its title without a console error", async () => {
 		const { page, errors, status } = await open(path);
@@ -66,7 +115,7 @@ it.each([
 	{ path: "/nope", expected: 404 },
 	{ path: "/islands/nope", expected: 200 },
 ])("says there is no page at $path, with a way back", async ({ path, expected }) => {
-	const { page, status } = await open(path);
+	const { page, status } = await open(path, undefined, FLAT);
 
 	expect(status).toBe(expected);
 	await page.getByRole("heading", { level: 1, name: "Page not found" }).waitFor();
@@ -76,7 +125,7 @@ it.each([
 });
 
 it("opens an Island from anywhere on its ticket", async () => {
-	const { page } = await open("/");
+	const { page } = await open("/", undefined, FLAT);
 
 	// The stub, far from the link's own text.
 	const stub = page.getByText("MTB", { exact: true });
@@ -88,7 +137,7 @@ it("opens an Island from anywhere on its ticket", async () => {
 });
 
 it("says that the airline is fictional", async () => {
-	const { page } = await open("/");
+	const { page } = await open("/", undefined, FLAT);
 
 	expect(await page.getByRole("contentinfo").textContent()).toContain("fictional");
 });
@@ -121,12 +170,64 @@ it("turns the site to night with the window's shade, and keeps it on the next vi
 });
 
 it("gives the map's title a poster's size", async () => {
-	const { page } = await open("/", { viewport: { width: 1440, height: 900 } });
+	const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, FLAT);
 	const title = page.getByRole("heading", { level: 1 });
 
 	expect(
 		await title.evaluate((h1) => Number.parseFloat(getComputedStyle(h1).fontSize)),
 	).toBeCloseTo(66.24, 1);
+});
+
+describe("the pool of a missing page", () => {
+	/** Small, because the pool is slow to draw without a graphics card, as in CI. */
+	const DESKTOP = { viewport: { width: 800, height: 640 } } as const;
+
+	it("rests with reduced motion", async () => {
+		const { page } = await open("/nope", { ...DESKTOP, reducedMotion: "reduce" }, IN_3D);
+		await start3d(page);
+		const first = await page.screenshot();
+
+		await page.waitForTimeout(700);
+
+		expect(await difference(page, [first, await page.screenshot()])).toBeLessThan(0.001);
+		expect(await page.getByText("throw a float").count()).toBe(0);
+	});
+
+	it("shows its title and the link without WebGL or JavaScript", async () => {
+		const flat = await open("/nope", undefined, FLAT);
+		const plain = await open("/nope", { javaScriptEnabled: false });
+
+		for (const { page } of [flat, plain]) {
+			expect(await page.getByRole("heading", { level: 1 }).isVisible()).toBe(true);
+			expect(await page.getByRole("link", { name: "Go to the homepage" }).isVisible()).toBe(true);
+		}
+	});
+});
+
+it("lets Escape stop a page opened from an Island's name, and gives the keyboard back to it", async () => {
+	const page = await newPage({ viewport: { width: 800, height: 640 } }, IN_3D);
+	// CI draws slowly: with the real half second, the page would open before Escape is pressed.
+	await page.addInitScript((opening) => {
+		const start = window.setTimeout.bind(window);
+		const slower = (run: () => void, delay?: number) =>
+			start(run, delay === opening ? 6000 : delay);
+		Object.assign(window, { setTimeout: slower });
+	}, OPENING_MS);
+	await page.goto(origin);
+	await start3d(page);
+	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
+	const name = map.getByRole("link", { name: "Montalba", exact: true });
+	await name.press("Enter");
+	const visit = map.getByRole("link", { name: "Visit Montalba" });
+	await visit.waitFor();
+	await name.press("Enter");
+	// The names hide while the page opens.
+	await name.waitFor({ state: "hidden" });
+
+	await page.keyboard.press("Escape");
+
+	await visit.waitFor({ state: "detached" });
+	expect(await name.evaluate((link) => link === document.activeElement)).toBe(true);
 });
 
 describe("the ticket", () => {
@@ -157,57 +258,13 @@ describe("the ticket", () => {
 		expect(errors).toEqual([]);
 	});
 
-	/** Drawn in software, so it is the same picture on every machine, with or without a graphics card. */
-	const IN_3D = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 	const STILL_DESKTOP = {
 		viewport: { width: 1440, height: 900 },
 		reducedMotion: "reduce",
 	} as const;
 	const stubs = (page: Page) => myTrips(page).getByRole("listitem");
-	/** Waits until the 3D ticket has faded in, or says what the browser answered. */
-	async function start3d(page: Page) {
-		// Safe: the server always sends the ticket's canvas.
-		const hasFadedIn = () => getComputedStyle(document.querySelector("canvas")!).opacity === "1";
-
-		await page.waitForFunction(hasFadedIn, undefined, { timeout: 15_000 }).catch(async () => {
-			const hasWebGl = await page.evaluate(
-				() => document.createElement("canvas").getContext("webgl2") !== null,
-			);
-			const said = (await page.consoleMessages()).map((message) => message.text());
-
-			throw new Error(`No 3D ticket. WebGL: ${hasWebGl}. Console: ${said.join(" | ")}`);
-		});
-	}
-
 	const seeTorn = (page: Page) =>
 		page.getByRole("button", { name: "Print another ticket" }).waitFor({ timeout: 10_000 });
-
-	/** The share of the pixels that clearly differ between two pictures of the same size, from 0 to 1. */
-	const difference = (page: Page, pictures: Buffer[]) =>
-		page.evaluate(
-			async (sources) => {
-				const [a, b] = await Promise.all(
-					sources.map(async (source) => {
-						const image = new Image();
-						image.src = `data:image/png;base64,${source}`;
-						await image.decode();
-						// Safe: a new canvas always gives its first 2D context.
-						const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
-						pen.drawImage(image, 0, 0);
-
-						return pen.getImageData(0, 0, image.width, image.height).data;
-					}),
-				);
-				// O(n) in colour values, 1.8 million: a few milliseconds.
-				const changed = a?.reduce(
-					(sum, value, i) => sum + Number(Math.abs(value - (b?.[i] ?? 0)) > 24),
-					0,
-				);
-
-				return (changed ?? 0) / (a?.length ?? 1);
-			},
-			pictures.map((picture) => picture.toString("base64")),
-		);
 
 	/** Pulls the 3D stub, on the right of the ticket, to the right or to the left. */
 	async function pull(page: Page, distance: number) {
@@ -311,7 +368,7 @@ describe("the ticket", () => {
 	});
 
 	it("tears flat without WebGL, and a double click tears only one stub", async () => {
-		const { page } = await open("/ticket", undefined, ["--disable-3d-apis"]);
+		const { page } = await open("/ticket", undefined, FLAT);
 
 		await page.getByRole("button", { name: "Tear off the stub" }).dblclick();
 

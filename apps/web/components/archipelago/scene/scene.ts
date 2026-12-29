@@ -1,7 +1,8 @@
-import { PerspectiveCamera, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
+import { Color, PerspectiveCamera, Plane, Raycaster, Scene, Vector3, WebGLRenderer } from "three";
 import { ISLANDS, type IslandSlug } from "@/lib/islands";
 import { type Course, ease, fly, type Flying } from "../flight";
 import { DAY, MORNING, NIGHT } from "../hours";
+import { AT_REST, openingAt, placeWhileOpening } from "../opening";
 import { clamp, SHAPES } from "../terrain";
 import { AT, namePoint, WHOLE_MAP, WIDE_FROM } from "../view";
 import { disposeAll } from "./build";
@@ -9,6 +10,7 @@ import { addDaylight } from "./daylight";
 import { addLand } from "./land";
 import { addLighthouse } from "./lighthouse";
 import { addPlane } from "./plane";
+import { pointerOn } from "./pointer";
 import { addSea } from "./sea";
 import { addBoats, addClouds } from "./traffic";
 
@@ -18,6 +20,8 @@ export type Watching = "map" | "plane" | IslandSlug;
 type Options = {
 	canvas: HTMLCanvasElement;
 	context: WebGL2RenderingContext;
+	/** The sea at the top of an Island's page, by day and by night: `--field` in purpose.css. */
+	field: { day: string; night: string };
 	/** One picture that doesn't move, for a visitor who asked for less motion. */
 	still: boolean;
 	/** Where an Island's name shows now, in the shares of `project`, or null when it is out of view. */
@@ -45,20 +49,27 @@ const islandAt = ({ x, z }: Vector3) =>
 	})?.slug;
 
 /** Draws the map in `canvas`, and moves it until `dispose`. Nothing is drawn before the first `setHour`. */
-export function createScene({ canvas, context, still, onName, onPick, onSteer }: Options) {
+export function createScene({ canvas, context, field, still, onName, onPick, onSteer }: Options) {
 	const renderer = new WebGLRenderer({ canvas, context, antialias: true });
 	renderer.shadowMap.enabled = true;
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(WHOLE_MAP.wide.angle, 1, 0.1, 220);
 	const sea = addSea(scene);
-	const { windows } = addLand(scene);
-	const { beam, light } = addLighthouse(scene);
+	const { windows, islands } = addLand(scene);
+	const { beam, light } = addLighthouse(
+		islands.find(({ slug }) => slug === "brisa-cay")?.group ?? scene,
+	);
 	const drift = addClouds(scene);
 	const sail = addBoats(scene);
 	const showPlane = addPlane(scene);
 	const daylight = addDaylight({ scene, sea, windows, beam: light });
 
+	const fieldNow = new Color();
+	const fieldAtNight = new Color(field.night);
+
 	let watching: Watching = "map";
+	/** The Island whose page is about to show, and for how long it has been coming forward. */
+	let opening: { slug: IslandSlug; milliseconds: number } | null = null;
 	let goal: { x: number; z: number } | null = null;
 	let plane: Flying = { x: 3, z: 4, heading: 2.2, turn: 0 };
 	let side: -1 | 0 | 1 = 0;
@@ -85,6 +96,32 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 		}
 
 		return watching === "map" ? { kind: "goal", x: 0, z: -1, circle: 7 } : { kind: "free" };
+	}
+
+	/** The chosen Island comes forward, the others make room, and the sea turns to the colour of the page. */
+	function open(seconds: number) {
+		if (opening) {
+			opening.milliseconds += seconds * 1000;
+		}
+
+		const share = opening ? openingAt(opening.milliseconds) : 0;
+
+		for (const [i, { slug, group }] of islands.entries()) {
+			const rest = AT_REST[i];
+			const place = opening ? placeWhileOpening(slug, opening.slug, share) : rest;
+
+			if (place) {
+				group.position.set(place.x, 0, place.z);
+				group.scale.setScalar(place.size);
+				sea.place(slug, place);
+			}
+		}
+
+		fieldNow.set(field.day).lerp(fieldAtNight, clamp(hour - DAY, 0, NIGHT - DAY) / (NIGHT - DAY));
+
+		for (const colour of [sea.deep.value, sea.pale.value, sea.haze.value]) {
+			colour.lerp(fieldNow, share);
+		}
 	}
 
 	const watchedIsland = () => (watching === "map" || watching === "plane" ? null : AT[watching]);
@@ -134,7 +171,7 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 			const isInTheWay =
 				watching !== "map" && (camera.position.distanceTo(point) > 40 || seen.y > 0.8);
 			const place = { x: (seen.x * camera.aspect) / 2, y: (1 - seen.y) / 2 };
-			onName(slug, isOut || isInTheWay ? null : place);
+			onName(slug, isOut || isInTheWay || opening ? null : place);
 		}
 	}
 
@@ -155,6 +192,7 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 		plane = fly(plane, course(), seconds, time);
 		hour = still ? (wantedHour ?? DAY) : ease(hour, wantedHour ?? DAY, 4, seconds);
 		daylight.setHour(clamp(hour, MORNING, NIGHT));
+		open(seconds);
 		sea.time.value = time;
 		showPlane(plane, watching !== "map", seconds, time);
 		drift(seconds, clearings());
@@ -236,12 +274,7 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 	const seaLevel = new Plane(new Vector3(0, 1, 0), 0);
 
 	function press(event: MouseEvent) {
-		const { left, top, width, height } = canvas.getBoundingClientRect();
-		const pointer = new Vector2(
-			((event.clientX - left) / width) * 2 - 1,
-			1 - ((event.clientY - top) / height) * 2,
-		);
-		ray.setFromCamera(pointer, camera);
+		ray.setFromCamera(pointerOn(canvas, event), camera);
 		const hit = ray.ray.intersectPlane(seaLevel, new Vector3());
 
 		if (!hit) {
@@ -323,6 +356,11 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 		watch(next: Watching) {
 			watching = next;
 			goal = null;
+			opening = null;
+		},
+		/** Brings an Island forward, for the OPENING_MS before its page shows. */
+		open(slug: IslandSlug) {
+			opening = { slug, milliseconds: 0 };
 		},
 		dispose() {
 			cancelAnimationFrame(request);

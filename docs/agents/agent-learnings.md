@@ -4,6 +4,7 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-29: `verify.ts` counts a 404 answer as a problem in every round, so it exits with 1 on the missing page even when all is well. Read its report for any other ✗.
 - 2026-12-29: `document.fonts.load()` with the whole `style.fontFamily` of a `next/font` rejects with "NetworkError" on a machine without Arial, such as the CI's: the "Fallback" family is `local("Arial")`. It never fails on macOS. Load the first family only.
 - 2026-12-29: when a browser test only fails in CI, make its error say what the page wrote in its console (`page.consoleMessages()`) before guessing at the cause: two guesses about WebGL cost two runs, and the console named the fonts.
 - 2026-12-29: after a new `--font-*` in the design system's `globals.css`, a running `next dev` kept serving the old stylesheet: the new class was in the HTML with no rule behind it. The production build was right. Check there, or restart the dev server, before looking for a mistake in the CSS.

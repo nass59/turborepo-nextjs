@@ -1,8 +1,7 @@
-import { type PerspectiveCamera, Raycaster, Vector2 } from "three";
+import { type PerspectiveCamera, Raycaster, type Vector2 } from "three";
+import { pointerOn, type Pointed } from "../../archipelago/scene/pointer";
 import { clamp } from "../../archipelago/terrain";
 import type { Paper } from "./paper";
-
-type Point = { clientX: number; clientY: number };
 
 type Options = {
 	canvas: HTMLCanvasElement;
@@ -25,18 +24,12 @@ export function listenToHands(options: Options) {
 	const { canvas, camera, signal, pullable, turnable, onPull, onLetGo, onTurn, onLook } = options;
 	const ray = new Raycaster();
 	/** Where the hand that holds the stub took it. Any other finger is ignored until it lets go. */
-	let held: (Point & { pointerId: number }) | null = null;
+	let held: (Pointed & { pointerId: number }) | null = null;
 	/** A pull ends with a click too, which must not turn the paper over. */
 	let wasPull = false;
 
-	function locate({ clientX, clientY }: Point) {
-		const { left, top, width, height } = canvas.getBoundingClientRect();
-
-		return new Vector2(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2);
-	}
-
-	function isOver(point: Point, paper: Paper | null) {
-		ray.setFromCamera(locate(point), camera);
+	function isOver(point: Pointed, paper: Paper | null) {
+		ray.setFromCamera(pointerOn(canvas, point), camera);
 
 		return paper !== null && ray.intersectObject(paper.group).length > 0;
 	}
@@ -65,7 +58,7 @@ export function listenToHands(options: Options) {
 			return;
 		}
 
-		onLook(locate(event));
+		onLook(pointerOn(canvas, event));
 
 		if (isOver(event, pullable())) {
 			canvas.style.cursor = "grab";

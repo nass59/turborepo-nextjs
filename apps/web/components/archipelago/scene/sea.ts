@@ -9,7 +9,8 @@ import {
 	Vector3,
 	Vector4,
 } from "three";
-import { ISLANDS } from "@/lib/islands";
+import { ISLANDS, type IslandSlug } from "@/lib/islands";
+import type { Placed } from "../opening";
 import { SHAPES } from "../terrain";
 import { AT } from "../view";
 
@@ -93,5 +94,18 @@ export function addSea(scene: Object3D) {
 	shadows.receiveShadow = true;
 	scene.add(shadows);
 
-	return uniforms;
+	const order = new Map<IslandSlug, number>(ISLANDS.map(({ slug }, i) => [slug, i]));
+
+	return {
+		...uniforms,
+		/** The shallow water and the reef follow their Island. */
+		place(slug: IslandSlug, { x, z, size }: Placed) {
+			const { rx, rz } = SHAPES[slug];
+			uniforms.land.value[order.get(slug) ?? 0]?.set(x, z, rx * size, rz * size);
+
+			if (slug === "isla-perdida") {
+				uniforms.reef.value.set(x, z);
+			}
+		},
+	};
 }
