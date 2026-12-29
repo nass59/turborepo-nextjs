@@ -20,7 +20,7 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 | [0021](0021-hands-on-kit-not-engine.md) | Hands-on pages are built from a kit, not run by an engine | ⛔ Superseded by 0022 | 2026-12-28 | High |
 | [0022](0022-next-airlines-replaces-experiment-site.md) | Next Airlines, a concrete starter, replaces the Experiment site | ✅ Accepted | 2026-12-29 | High |
 
-The ADRs superseded by 0022 move to the archive with the code they describe.
+The ADRs superseded by 0022, and the archive below, will be removed with the code they describe. They stay at the `experiments-final` tag. Numbers are never reused, so the list will have gaps.
 
 ## Archive
 

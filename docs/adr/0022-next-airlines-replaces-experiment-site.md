@@ -46,5 +46,5 @@ Real payment, passports, connecting flights and loyalty points stay out: they ar
 
 - The Experiments, the Factory, their packages, workflows and skills are removed on the `next-airlines` branch. The `experiments-final` tag keeps their last version.
 - ADR 0016 still sets the tools (Vitest and one browser check), but no longer builds its cases from Experiments. ADR 0020 still sets named colours and short scales, without X-ray.
-- The superseded ADRs move to `archive/` with the code they describe.
+- The superseded ADRs and the whole `archive/` folder are removed with the code they describe: a starter shouldn't explain code it no longer has. They stay at the `experiments-final` tag, and the remaining ADRs keep their numbers.
 - **Revisit** if a Chapter regularly needs more than two pull requests, or if the learning layer costs more than the features it explains.
