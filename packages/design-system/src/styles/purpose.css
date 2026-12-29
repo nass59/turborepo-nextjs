@@ -24,6 +24,14 @@
 	--waiting: #5d5c4c;
 	--confirmed: #00716b;
 	--refused: #c8102e;
+	/* For drawings only. */
+	--sky: #cdeef2;
+	--sea: #1a9aa8;
+	--sand: #f2dca6;
+	--land: #2f8f5b;
+	--leaf: #4bab6c;
+	--roof: #f0745a;
+	--foam: #ffffff;
 }
 
 .dark {
@@ -39,6 +47,14 @@
 	--waiting: #bdbca4;
 	--confirmed: #64ddd4;
 	--refused: #ff8a9c;
+	/* For drawings only. */
+	--sky: #17344a;
+	--sea: #0f6675;
+	--sand: #c9ae75;
+	--land: #23704a;
+	--leaf: #34875a;
+	--roof: #d9654e;
+	--foam: #dcebee;
 }
 
 @theme inline {
@@ -56,6 +72,13 @@
 	--color-waiting: var(--waiting);
 	--color-confirmed: var(--confirmed);
 	--color-refused: var(--refused);
+	--color-sky: var(--sky);
+	--color-sea: var(--sea);
+	--color-sand: var(--sand);
+	--color-land: var(--land);
+	--color-leaf: var(--leaf);
+	--color-roof: var(--roof);
+	--color-foam: var(--foam);
 }
 
 @theme {

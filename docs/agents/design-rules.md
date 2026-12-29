@@ -14,6 +14,7 @@ Named by what they are for, never by how they look. Each has one value for light
 | `action`, `on-action` | Something you can press, and the text on it. Nothing else is yellow |
 | `focus` | The keyboard focus ring |
 | `waiting`, `confirmed`, `refused` | The server hasn't answered, said yes, said no |
+| `sky`, `sea`, `sand`, `land`, `leaf`, `roof`, `foam` | Drawings only, never text or controls |
 
 A colour never says something alone: add a word or a shape. Waiting is drawn with hatching: the `hatched` class.
 

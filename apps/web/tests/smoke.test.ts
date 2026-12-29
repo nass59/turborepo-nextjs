@@ -1,10 +1,14 @@
 import { type BrowserContextOptions, chromium } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
+import { ISLANDS } from "@/lib/islands";
 import { chromiumArgs } from "./chromium";
 import { isLocalNoise, startServer } from "./server";
 
 // The one browser check (ADR 0016). A new page gets a line in PAGES.
-const PAGES = [{ path: "/", title: "Small planes between small islands" }];
+const PAGES = [
+	{ path: "/", title: "Small planes between small islands" },
+	...ISLANDS.map(({ slug, name }) => ({ path: `/islands/${slug}`, title: name })),
+];
 
 let origin = "";
 let stop = () => {};
@@ -50,10 +54,17 @@ describe.each(PAGES)("$path", ({ path, title }) => {
 	});
 });
 
-it("answers 404 at an unknown address, with a way back", async () => {
-	const { page, status } = await open("/nope");
+// An unknown Island keeps the status 200, because Next.js has already started to send the page. `noindex` is what
+// keeps it out of search results.
+it.each([
+	{ path: "/nope", expected: 404 },
+	{ path: "/islands/nope", expected: 200 },
+])("says there is no page at $path, with a way back", async ({ path, expected }) => {
+	const { page, status } = await open(path);
 
-	expect(status).toBe(404);
+	expect(status).toBe(expected);
+	await page.getByRole("heading", { level: 1, name: "Page not found" }).waitFor();
+	expect(await page.locator('meta[name="robots"][content="noindex"]').count()).toBeGreaterThan(0);
 	await page.getByRole("link", { name: "Go to the homepage" }).click();
 	await page.waitForURL(`${origin}/`);
 });

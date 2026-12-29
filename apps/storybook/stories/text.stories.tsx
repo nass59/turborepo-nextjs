@@ -19,7 +19,7 @@ export const Sizes: Story = {
 	render: () => (
 		<Stack>
 			<Text size="title">Small planes between small islands</Text>
-			<Text size="lead">Next Airlines flies turboprops across the Skerries.</Text>
+			<Text size="lead">Next Airlines flies turboprops across the Tamarinds.</Text>
 			<Text size="heading">What can I take on board?</Text>
 			<Text>One bag in the cabin and one in the hold.</Text>
 			<Text size="small">Weights are per passenger.</Text>

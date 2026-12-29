@@ -10,12 +10,12 @@ Until its first version is online, the live site still shows the Experiments. Th
 The fictional company whose website this is. It is not affiliated with Next.js or Vercel.
 _Avoid_: Next Isle, Next Air
 
-**The Skerries**:
+**The Tamarinds**:
 The invented archipelago where Next Airlines flies. All of it is in one time zone.
 _Avoid_: The network, the region
 
 **Island**:
-A place in the Skerries that Next Airlines flies to and from.
+A place in the Tamarinds that Next Airlines flies to and from.
 _Avoid_: Destination, airport, city
 
 **Air route**:
