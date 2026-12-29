@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-/** The skills a text names, as `.claude/skills/<name>`, that have no tracked file. A tracked link counts as one. */
+/**
+ * The skills a text names, as `.claude/skills/<name>`, that have no tracked file. A tracked link counts as one.
+ * O(skills × tracked files): about ten skills and fifty files; look names up in a Set if that grows to thousands.
+ */
 export function untrackedSkills(text: string, tracked: string[]): string[] {
 	const named = new Set(text.match(/\.claude\/skills\/[\w-]+/g));
 

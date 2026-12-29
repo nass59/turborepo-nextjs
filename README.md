@@ -74,7 +74,7 @@ pnpm dev   # web on localhost:3000, Storybook on localhost:6006
 pnpm dev                  # Start the web app and Storybook
 pnpm build                # Build every app and package
 pnpm typecheck            # Type check the workspace
-pnpm lint                 # Lint and format check with Vite+ (vp check)
+pnpm lint                 # Lint and format check with Vite+ (vp check), then the skills CLAUDE.md names
 pnpm format               # Fix formatting with Vite+
 pnpm check-dependencies   # Validate the workspace with Sherif
 pnpm boundaries           # Check that packages import only what they declare

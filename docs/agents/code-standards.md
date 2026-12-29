@@ -18,7 +18,7 @@ When a tool enforces a rule, the tool is the source of truth. This doc only name
 | Consistent dependency versions | `pnpm check-dependencies` (sherif) |
 | Zero lint and type warnings | CI |
 
-`pnpm lint` runs `vp check`; there is no `pnpm check`. Run `pnpm typecheck`, not only the web app's `tsc`: each Experiment is type-checked on its own with an ES2022 lib, so code that passes in `apps/web` can fail there (`findLast`). `apps/web/generated/experiments.ts` is generated and gitignored. `dev`, `build` and `typecheck` rebuild it; after editing an Experiment's data or Demo otherwise, run `node scripts/registry.ts` in `apps/web`.
+`pnpm lint` runs `vp check`, then `apps/web/scripts/skill-paths.ts`; there is no `pnpm check`. Run `pnpm typecheck`, not only the web app's `tsc`: each Experiment is type-checked on its own with an ES2022 lib, so code that passes in `apps/web` can fail there (`findLast`). `apps/web/generated/experiments.ts` is generated and gitignored. `dev`, `build` and `typecheck` rebuild it; after editing an Experiment's data or Demo otherwise, run `node scripts/registry.ts` in `apps/web`.
 
 `pnpm format` fixes the formatting rules. Run it twice if a new block appears: the blank line after it comes on the second pass.
 
