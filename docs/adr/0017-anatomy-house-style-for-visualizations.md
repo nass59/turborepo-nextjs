@@ -1,6 +1,6 @@
 # 0017: Visualizations are drawn in the anatomy house style
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0022](0022-next-airlines-replaces-experiment-site.md)
 **Date:** 2026-12-08
 **Amended by:** [ADR-0019](0019-hands-on-format-replaces-steps.md): this style applies only to the Steps format
 

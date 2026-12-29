@@ -1,6 +1,6 @@
 # 0019: A hands-on format replaces Steps
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0022](0022-next-airlines-replaces-experiment-site.md)
 **Date:** 2026-12-26
 **Amended by:** [ADR-0021](0021-hands-on-kit-not-engine.md): the shared blocks become a Kit, and the list of events moves from Under the hood to X-ray
 

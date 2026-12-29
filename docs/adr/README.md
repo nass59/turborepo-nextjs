@@ -9,15 +9,18 @@ This directory contains Architecture Decision Records for the turborepo-nextjs p
 | [0001](0001-typescript-strict-mode.md) | Use TypeScript with Strict Mode | ✅ Accepted | 2025-01-25 | High |
 | [0002](0002-turborepo-monorepo-management.md) | Use Turborepo for Monorepo Management | ✅ Accepted | 2025-01-25 | High |
 | [0011](0011-adoption-of-data-a11y-attributes.md) | Adoption of `data-a11y` Attributes | ✅ Accepted | 2025-08-29 | Medium |
-| [0012](0012-experiment-site-replaces-app-builder.md) | Replace the AI App Builder with a static Experiment site | ✅ Accepted | 2026-12-05 | High |
-| [0013](0013-trace-driven-visualization.md) | Visualizations are driven by real Traces | ✅ Accepted | 2026-12-05 | High |
-| [0014](0014-ai-drafted-human-merged.md) | AI drafts Experiments, a human merges them | ✅ Accepted | 2026-12-05 | High |
-| [0015](0015-one-package-per-experiment.md) | One Turborepo package per Experiment | ✅ Accepted | 2026-12-05 | High |
+| [0012](0012-experiment-site-replaces-app-builder.md) | Replace the AI App Builder with a static Experiment site | ⛔ Superseded by 0022 | 2026-12-05 | High |
+| [0013](0013-trace-driven-visualization.md) | Visualizations are driven by real Traces | ⛔ Superseded by 0022 | 2026-12-05 | High |
+| [0014](0014-ai-drafted-human-merged.md) | AI drafts Experiments, a human merges them | ⛔ Superseded by 0022 | 2026-12-05 | High |
+| [0015](0015-one-package-per-experiment.md) | One Turborepo package per Experiment | ⛔ Superseded by 0022 | 2026-12-05 | High |
 | [0016](0016-vitest-and-one-generic-smoke-check.md) | Vitest for everything, one generic browser smoke check | ✅ Accepted | 2026-12-06 | Medium |
-| [0017](0017-anatomy-house-style-for-visualizations.md) | Visualizations are drawn in the anatomy house style | ✅ Accepted | 2026-12-08 | High |
-| [0019](0019-hands-on-format-replaces-steps.md) | A hands-on format replaces Steps | ✅ Accepted | 2026-12-26 | High |
+| [0017](0017-anatomy-house-style-for-visualizations.md) | Visualizations are drawn in the anatomy house style | ⛔ Superseded by 0022 | 2026-12-08 | High |
+| [0019](0019-hands-on-format-replaces-steps.md) | A hands-on format replaces Steps | ⛔ Superseded by 0022 | 2026-12-26 | High |
 | [0020](0020-few-design-choices-checked-by-lint.md) | Few design choices, checked by lint | ✅ Accepted | 2026-12-26 | High |
-| [0021](0021-hands-on-kit-not-engine.md) | Hands-on pages are built from a kit, not run by an engine | ✅ Accepted | 2026-12-28 | High |
+| [0021](0021-hands-on-kit-not-engine.md) | Hands-on pages are built from a kit, not run by an engine | ⛔ Superseded by 0022 | 2026-12-28 | High |
+| [0022](0022-next-airlines-replaces-experiment-site.md) | Next Airlines, a concrete starter, replaces the Experiment site | ✅ Accepted | 2026-12-29 | High |
+
+The ADRs superseded by 0022, and the archive below, will be removed with the code they describe. They stay at the `experiments-final` tag. Numbers are never reused, so the list will have gaps.
 
 ## Archive
 

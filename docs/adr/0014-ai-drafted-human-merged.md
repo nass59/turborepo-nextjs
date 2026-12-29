@@ -1,6 +1,6 @@
 # 0014: AI drafts Experiments, a human merges them
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0022](0022-next-airlines-replaces-experiment-site.md)
 **Date:** 2026-12-05
 
 A daily scheduled agent reads the Next.js blog, Turborepo blog and Vercel changelog feeds and opens a GitHub issue (`needs-triage`) for each new Source. Posts on X are added as issues by hand, because the X API is paid and scraping breaks its terms. From issues marked `ready-for-agent`, the agent drafts **at most one** new Experiment a day as a pull request. New Experiments are always merged by a human. Only Retest pull requests auto-merge: refreshed Reference Trace and Tested On after a framework bump. These are checked by machine and aren't editorial. A wrong, unreviewed lesson on the site's own domain costs more than a slower pace.

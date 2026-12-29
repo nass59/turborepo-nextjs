@@ -1,6 +1,6 @@
 # 0021: Hands-on pages are built from a kit, not run by an engine
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0022](0022-next-airlines-replaces-experiment-site.md)
 **Date:** 2026-12-28
 
 A new Hands-on Experiment must be quick to write, and hold only what is about its subject. Today each one copies the page around it: about 1,340 of the 2,960 lines of `the-text-that-jumped` are the same as in `score-first-check-later`.
