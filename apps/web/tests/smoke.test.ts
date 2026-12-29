@@ -166,6 +166,7 @@ describe("the ticket", () => {
 	const stubs = (page: Page) => myTrips(page).getByRole("listitem");
 	/** Waits until the 3D ticket has faded in, or says what the browser answered. */
 	async function start3d(page: Page) {
+		// Safe: the server always sends the ticket's canvas.
 		const hasFadedIn = () => getComputedStyle(document.querySelector("canvas")!).opacity === "1";
 
 		await page.waitForFunction(hasFadedIn, undefined, { timeout: 15_000 }).catch(async () => {
@@ -180,6 +181,33 @@ describe("the ticket", () => {
 
 	const seeTorn = (page: Page) =>
 		page.getByRole("button", { name: "Print another ticket" }).waitFor({ timeout: 10_000 });
+
+	/** The share of the pixels that clearly differ between two pictures of the same size, from 0 to 1. */
+	const difference = (page: Page, pictures: Buffer[]) =>
+		page.evaluate(
+			async (sources) => {
+				const [a, b] = await Promise.all(
+					sources.map(async (source) => {
+						const image = new Image();
+						image.src = `data:image/png;base64,${source}`;
+						await image.decode();
+						// Safe: a new canvas always gives its first 2D context.
+						const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+						pen.drawImage(image, 0, 0);
+
+						return pen.getImageData(0, 0, image.width, image.height).data;
+					}),
+				);
+				// O(n) in colour values, 1.8 million: a few milliseconds.
+				const changed = a?.reduce(
+					(sum, value, i) => sum + Number(Math.abs(value - (b?.[i] ?? 0)) > 24),
+					0,
+				);
+
+				return (changed ?? 0) / (a?.length ?? 1);
+			},
+			pictures.map((picture) => picture.toString("base64")),
+		);
 
 	/** Pulls the 3D stub, on the right of the ticket, to the right or to the left. */
 	async function pull(page: Page, distance: number) {
@@ -236,7 +264,14 @@ describe("the ticket", () => {
 		await pull(page, -200);
 		await seeTorn(page);
 
-		expect((await ticket()).equals(island)).toBe(true);
+		// Not the exact same pixels: the edges of the paper can differ a little from one drawing to the next.
+		expect(await difference(page, [await ticket(), island])).toBeLessThan(0.01);
+
+		await page.mouse.click(600, 500);
+		expect(
+			await difference(page, [await ticket(), island]),
+			"a click turns it over",
+		).toBeGreaterThan(0.05);
 	});
 
 	it("stays torn when the 3D ticket starts after the tear", async () => {
