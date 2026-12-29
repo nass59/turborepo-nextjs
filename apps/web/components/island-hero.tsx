@@ -1,5 +1,6 @@
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
+import { ViewTransition } from "react";
 import type { IslandSlug } from "@/lib/islands";
 import { Container } from "./container";
 import { IslandModel } from "./island-model";
@@ -17,9 +18,12 @@ export function IslandHero({ island, label, title, lead }: IslandHeroProps) {
 							<Text size="small" tone="on-field">
 								{label}
 							</Text>
-							<Text size="poster" tone="on-field">
-								{title}
-							</Text>
+							{/* On the map, it is the title of the Island's card. */}
+							<ViewTransition default="none" name={`island-${island}`} share="auto">
+								<Text size="poster" tone="on-field">
+									{title}
+								</Text>
+							</ViewTransition>
 							<Text size="lead" tone="on-field">
 								{lead}
 							</Text>

@@ -14,12 +14,17 @@ import {
 	useEffectEvent,
 	useRef,
 	useState,
+	ViewTransition,
 } from "react";
 import { directFrom, findIsland, flightMinutes, ISLANDS, type IslandSlug } from "@/lib/islands";
 import styles from "./archipelago.module.css";
 import { HOUR_NAMES, isDark, shownHour } from "./hours";
+import { OPENING_MS } from "./opening";
 import type { MapScene, Watching } from "./scene/scene";
 import { namePoint, outline, project, WHOLE_MAP } from "./view";
+
+/** `--field` in the design system's purpose.css. Both are needed at once: the map mixes them at sunset. */
+const FIELD = { day: "#35b6c6", night: "#142a66" };
 
 type Place = { x: number; y: number; width?: number; height?: number };
 
@@ -63,7 +68,33 @@ export function Archipelago({ title }: { title: string }) {
 	const hour = shownHour(pickedHour, isNight);
 	const chosen = findIsland(watching);
 
+	const opening = useRef<number | undefined>(undefined);
+
+	function stopOpening() {
+		clearTimeout(opening.current);
+		opening.current = undefined;
+	}
+
+	/** Goes to an Island's page once the map has brought it forward. */
+	function visit(slug: IslandSlug) {
+		const isHurried = opening.current !== undefined;
+		stopOpening();
+
+		if (!scene || scene.still || isHurried) {
+			router.push(`/islands/${slug}`);
+
+			return;
+		}
+
+		scene.open(slug);
+		opening.current = window.setTimeout(() => {
+			opening.current = undefined;
+			router.push(`/islands/${slug}`);
+		}, OPENING_MS);
+	}
+
 	function watch(next: Watching) {
+		stopOpening();
 		scene?.watch(next);
 		setWatching(next);
 	}
@@ -84,21 +115,26 @@ export function Archipelago({ title }: { title: string }) {
 		watch("map");
 	}
 
-	function pressName(event: MouseEvent, slug: IslandSlug) {
+	function pressLink(event: MouseEvent, slug: IslandSlug) {
 		const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 
-		// Without the 3D map, or when we are already there, it is a link like any other.
-		if (!scene || scene.still || slug === watching || opensElsewhere) {
+		// Without the 3D map, it is a link like any other.
+		if (!scene || scene.still || opensElsewhere) {
 			return;
 		}
 
 		event.preventDefault();
-		watch(slug);
+
+		if (slug === watching) {
+			visit(slug);
+		} else {
+			watch(slug);
+		}
 	}
 
 	const pressIsland = useEffectEvent((slug: IslandSlug) => {
 		if (scene?.still || slug === watching) {
-			router.push(`/islands/${slug}`);
+			visit(slug);
 		} else {
 			watch(slug);
 		}
@@ -143,6 +179,7 @@ export function Archipelago({ title }: { title: string }) {
 				created = createScene({
 					canvas: element,
 					context,
+					field: FIELD,
 					still: matchMedia("(prefers-reduced-motion: reduce)").matches,
 					onName: (slug, place) => placeName(slug, place),
 					onPick: (slug) => pressIsland(slug),
@@ -156,6 +193,8 @@ export function Archipelago({ title }: { title: string }) {
 			});
 
 		return () => {
+			clearTimeout(opening.current);
+			opening.current = undefined;
 			hasLeft = true;
 			created?.dispose();
 			setScene(null);
@@ -224,7 +263,7 @@ export function Archipelago({ title }: { title: string }) {
 								slug === watching ? "bg-action text-on-action" : "bg-float text-on-float",
 							)}
 							href={`/islands/${slug}`}
-							onClick={(event) => pressName(event, slug)}
+							onClick={(event) => pressLink(event, slug)}
 							ref={(link) => {
 								if (link) {
 									names.current.set(slug, link);
@@ -250,9 +289,12 @@ export function Archipelago({ title }: { title: string }) {
 						)}
 						key={chosen.slug}
 					>
-						<Text size="card" tone="on-float">
-							{chosen.name}
-						</Text>
+						{/* It becomes the title of the Island's page. */}
+						<ViewTransition default="none" name={`island-${chosen.slug}`} share="auto">
+							<Text size="card" tone="on-float">
+								{chosen.name}
+							</Text>
+						</ViewTransition>
 						<Text tone="on-float">{chosen.description}</Text>
 						{/* A phone keeps its room for the Island itself. */}
 						<ul className="hidden font-semibold md:block">
@@ -271,6 +313,7 @@ export function Archipelago({ title }: { title: string }) {
 							<Link
 								className="rounded-control font-bold underline underline-offset-4 outline-none outline-on-float focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
 								href={`/islands/${chosen.slug}`}
+								onClick={(event) => pressLink(event, chosen.slug)}
 							>
 								Visit {chosen.name}
 							</Link>

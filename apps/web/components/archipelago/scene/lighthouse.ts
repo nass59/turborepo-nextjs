@@ -9,7 +9,6 @@ import {
 	MeshBasicMaterial,
 	type Object3D,
 } from "three";
-import { AT } from "../view";
 import { matte, solid } from "./build";
 
 /** A cone of light, bright at the lamp and gone at the far end. */
@@ -31,12 +30,11 @@ function lightBeam() {
 	return cone;
 }
 
-/** Brisa Cay's lighthouse. */
-export function addLighthouse(scene: Object3D) {
+/** Brisa Cay's lighthouse, on its Island. */
+export function addLighthouse(island: Object3D) {
 	const tower = new Group();
-	const { x, z } = AT["brisa-cay"];
-	tower.position.set(x + 0.25, 0.4, z - 0.25);
-	scene.add(tower);
+	tower.position.set(0.25, 0.4, -0.25);
+	island.add(tower);
 
 	for (let i = 0; i < 5; i++) {
 		const ring = new CylinderGeometry(0.2 - i * 0.02, 0.22 - i * 0.02, 0.3, 12);

@@ -2,6 +2,12 @@ import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vite-plus/test";
 import { type Course, fly, type Flying } from "@/components/archipelago/flight";
 import { DAY, NIGHT, shownHour } from "@/components/archipelago/hours";
+import {
+	AT_REST,
+	OPENING_MS,
+	openingAt,
+	placeWhileOpening,
+} from "@/components/archipelago/opening";
 import { groundHeight, SHAPES } from "@/components/archipelago/terrain";
 import { AT, namePoint, project, WHOLE_MAP } from "@/components/archipelago/view";
 import { ISLANDS } from "@/lib/islands";
@@ -42,6 +48,34 @@ describe("groundHeight", () => {
 
 		expect(groundHeight(slug, 0, 0)).toBeGreaterThan(0);
 		expect(groundHeight(slug, rx * 1.35, 0)).toBeLessThan(0);
+	});
+});
+
+describe("opening an Island's page", () => {
+	const places = (share: number) =>
+		ISLANDS.map(({ slug }) => placeWhileOpening(slug, "montalba", share));
+
+	it("starts from the map as it is, and is over when the page shows", () => {
+		expect(openingAt(0)).toBe(0);
+		expect(openingAt(OPENING_MS)).toBe(1);
+		expect(places(0)).toEqual(AT_REST);
+	});
+
+	it("brings the chosen Island forward, and moves the others away from it", () => {
+		const { x, z } = AT.montalba;
+
+		for (const [i, { slug }] of ISLANDS.entries()) {
+			const before = places(0)[i]!;
+			const after = places(1)[i]!;
+			const moved = Math.hypot(after.x - x, after.z - z) - Math.hypot(before.x - x, before.z - z);
+
+			if (slug === "montalba") {
+				expect(after).toEqual({ x, z, size: expect.any(Number) });
+				expect(after.size).toBeGreaterThan(1);
+			} else {
+				expect(moved, slug).toBeGreaterThan(5);
+			}
+		}
 	});
 });
 

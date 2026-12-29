@@ -7,6 +7,7 @@ import {
 	CylinderGeometry,
 	DoubleSide,
 	Float32BufferAttribute,
+	Group,
 	IcosahedronGeometry,
 	MeshBasicMaterial,
 	type Object3D,
@@ -21,7 +22,7 @@ const PAINTS = ["#ff8a73", "#ffd166", "#7ed8c3", "#fff3dc", "#f7a1c4", "#8fc7f2"
 const ROOFS = ["#d9523c", "#c9462f", "#e76f51"];
 const BUSHES = ["#3f9d5a", "#2f8650", "#6cc069"];
 
-/** Everything that stands on the ground, collected from all the Islands so each shape is drawn once. */
+/** Everything that stands on one Island, from its middle, collected so each shape is drawn once. */
 type Standing = Record<"trunks" | "palms" | "bushes" | "walls" | "roofs" | "windows", Copy[]>;
 
 type Spot = { x: number; z: number; y: number };
@@ -109,7 +110,6 @@ function ground(slug: IslandSlug) {
 
 /** Puts houses, palms and bushes on one Island. O(tries × houses), at most 900 × 200, once per visit. */
 function settle(slug: IslandSlug, standing: Standing, random: () => number) {
-	const { x: east, z: south } = AT[slug];
 	const { rx, rz } = SHAPES[slug];
 	const houses: Spot[] = [];
 	const isFree = (spot: Spot, room: number) =>
@@ -137,8 +137,7 @@ function settle(slug: IslandSlug, standing: Standing, random: () => number) {
 		houses.push(spot);
 		const tall = town.tall ?? 0.3 + random() * 0.3;
 		const turn = Math.round(random() * 3) * 0.4;
-		const x = east + spot.x;
-		const z = south + spot.z;
+		const { x, z } = spot;
 		const y = spot.y + tall * 0.55 - 0.05;
 		standing.walls.push({
 			x,
@@ -168,7 +167,7 @@ function settle(slug: IslandSlug, standing: Standing, random: () => number) {
 		}
 
 		const size = 0.75 + random() * 0.5;
-		const at = { x: east + spot.x, z: south + spot.z, size };
+		const at = { x: spot.x, z: spot.z, size };
 		standing.trunks.push({ ...at, y: spot.y, turn: random() * 6 });
 		standing.palms.push({ ...at, y: spot.y + 0.62 * size, turn: random() * 6 });
 	});
@@ -181,9 +180,9 @@ function settle(slug: IslandSlug, standing: Standing, random: () => number) {
 		}
 
 		standing.bushes.push({
-			x: east + spot.x,
+			x: spot.x,
 			y: spot.y + 0.05,
-			z: south + spot.z,
+			z: spot.z,
 			size: 0.13 + random() * 0.13,
 			turn: random() * 6,
 			color: pick(BUSHES),
@@ -214,33 +213,45 @@ function palmLeaves() {
 	return leaves;
 }
 
-/** The six Islands with all that stands on them. `windows` is the material to light at night. */
+/** The six Islands, each in a group with all that stands on it. `windows` is the material to light at night. */
 export function addLand(scene: Object3D) {
 	const random = makeRandom(7);
-	const standing: Standing = {
-		trunks: [],
-		palms: [],
-		bushes: [],
-		walls: [],
-		roofs: [],
-		windows: [],
-	};
-
-	for (const { slug } of ISLANDS) {
-		const land = solid(ground(slug), matte("#ffffff", { vertexColors: true }), scene);
-		land.position.set(AT[slug].x, 0, AT[slug].z);
-		settle(slug, standing, random);
-	}
-
-	const box = () => new BoxGeometry(1, 1, 1);
+	const box = new BoxGeometry(1, 1, 1);
 	const trunk = new CylinderGeometry(0.022, 0.04, 0.66, 5).translate(0, 0.32, 0);
-	copies(trunk, matte("#b07c4f"), standing.trunks, scene);
-	copies(palmLeaves(), matte("#39a85b", { side: DoubleSide }), standing.palms, scene);
-	copies(new IcosahedronGeometry(1, 0), matte("#ffffff"), standing.bushes, scene);
-	copies(box(), matte("#ffffff"), standing.walls, scene);
-	copies(new ConeGeometry(0.25, 0.17, 4), matte("#ffffff"), standing.roofs, scene);
+	const leaves = palmLeaves();
+	const bush = new IcosahedronGeometry(1, 0);
+	const roof = new ConeGeometry(0.25, 0.17, 4);
+	const earth = matte("#ffffff", { vertexColors: true });
+	const wood = matte("#b07c4f");
+	const palm = matte("#39a85b", { side: DoubleSide });
+	const painted = matte("#ffffff");
 	const windows = new MeshBasicMaterial();
-	copies(box(), windows, standing.windows, scene).castShadow = false;
 
-	return { windows };
+	const islands = ISLANDS.map(({ slug }) => {
+		const group = new Group();
+		const { x, z } = AT[slug];
+		group.position.set(x, 0, z);
+		scene.add(group);
+
+		const standing: Standing = {
+			trunks: [],
+			palms: [],
+			bushes: [],
+			walls: [],
+			roofs: [],
+			windows: [],
+		};
+		solid(ground(slug), earth, group);
+		settle(slug, standing, random);
+		copies(trunk, wood, standing.trunks, group);
+		copies(leaves, palm, standing.palms, group);
+		copies(bush, painted, standing.bushes, group);
+		copies(box, painted, standing.walls, group);
+		copies(roof, painted, standing.roofs, group);
+		copies(box, windows, standing.windows, group).castShadow = false;
+
+		return { slug, group };
+	});
+
+	return { windows, islands };
 }
