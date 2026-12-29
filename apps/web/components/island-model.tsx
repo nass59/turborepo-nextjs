@@ -142,7 +142,7 @@ type IslandModelProps = {
 /** A model of an Island on its slab of sea, in front of the sun. Decorative: the text beside it says the same. */
 export function IslandModel({ island, plane = false }: IslandModelProps) {
 	return (
-		<svg aria-hidden className="block w-full" data-island={island} viewBox="0 0 600 480">
+		<svg aria-hidden className="block w-full" viewBox="0 0 600 480">
 			<circle className="fill-disc" cx="300" cy="230" r="222" />
 			<path className="fill-earth" d={EDGE} transform="translate(0 44)" />
 			<path className="fill-sand" d={EDGE} transform="translate(0 32)" />

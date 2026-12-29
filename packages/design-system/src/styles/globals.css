@@ -8,7 +8,8 @@
 @import "./purpose.css";
 
 @theme inline {
-	--font-sans: var(--font-spline-sans), ui-sans-serif, system-ui, sans-serif;
+	/* The root layout loads the font: apps/web/config/fonts.ts. */
+	--font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
@@ -36,5 +37,13 @@
 		[data-pending]
 	) {
 		transition-delay: 0s;
+	}
+}
+
+/* ui-sdk underlines every link in a colour of its own, which is too dark at night. A link in a text asks for its line. */
+@layer components {
+	a {
+		color: inherit;
+		text-decoration: none;
 	}
 }

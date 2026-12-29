@@ -6,7 +6,7 @@ import { isLocalNoise, startServer } from "./server";
 
 // The one browser check (ADR 0016). A new page gets a line in PAGES.
 const PAGES = [
-	{ path: "/", title: "Small planes between small islands" },
+	{ path: "/", title: "Fly between the six islands of the Tamarinds" },
 	...ISLANDS.map(({ slug, name }) => ({ path: `/islands/${slug}`, title: name })),
 ];
 
@@ -85,4 +85,31 @@ it("says that the airline is fictional", async () => {
 	const { page } = await open("/");
 
 	expect(await page.getByRole("contentinfo").textContent()).toContain("fictional");
+});
+
+it("links every Island from the map without JavaScript", async () => {
+	const { page } = await open("/", { javaScriptEnabled: false });
+	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
+
+	for (const { slug, name } of ISLANDS) {
+		const link = map.getByRole("link", { name, exact: true });
+
+		expect(await link.isVisible(), name).toBe(true);
+		expect(await link.getAttribute("href")).toBe(`/islands/${slug}`);
+	}
+});
+
+it("turns the site to night with the window's shade, and keeps it on the next visit", async () => {
+	const { page } = await open("/islands/soleya", { colorScheme: "light" });
+
+	await page.getByRole("switch", { name: "Night", checked: false }).click();
+
+	await page.getByRole("switch", { name: "Night", checked: true }).waitFor();
+	await page.reload();
+	await page.getByRole("switch", { name: "Night", checked: true }).waitFor();
+	expect(await page.locator("html").getAttribute("class")).toContain("dark");
+	const colours = await page.evaluate(() =>
+		["header a", "body"].map((part) => getComputedStyle(document.querySelector(part)!).color),
+	);
+	expect(new Set(colours).size, "the airline's name has the text's colour").toBe(1);
 });

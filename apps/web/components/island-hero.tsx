@@ -6,10 +6,10 @@ import { IslandModel } from "./island-model";
 
 type IslandHeroProps = { island: IslandSlug; label: string; title: string; lead: string };
 
-/** The top of a page, in an Island's own colour: words on one side, its model on the other. */
+/** The top of a page, on the colour of the sea: words on one side, its model on the other. */
 export function IslandHero({ island, label, title, lead }: IslandHeroProps) {
 	return (
-		<div className="overflow-hidden bg-field" data-island={island}>
+		<div className="-mt-16 overflow-hidden bg-field pt-16">
 			<Container>
 				<div className="grid items-center gap-8 py-8 lg:grid-cols-5">
 					<div className="lg:col-span-2">

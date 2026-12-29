@@ -10,76 +10,76 @@
  * The site's look (ADR 0020): each colour is named by its purpose and has one value for light and one for dark, so a
  * component never needs `dark:`. The rules are in docs/agents/design-rules.md.
  * `action` is yellow in both and means one thing: you can press this.
+ * They all come from the map on the home page: its sea, sand, sun and night (its own shades are in the web app's
+ * components/archipelago/scene/daylight.ts).
  */
 :root {
-	--page: #f8f8f5;
+	--page: #fff8e7;
 	--surface: #ffffff;
-	--soft: #f1f1ea;
-	--text: #181811;
-	--quiet: #5d5c4c;
-	--line: #d9d9cd;
-	--action: #f7cb4d;
-	--on-action: #181811;
-	--focus: #00716b;
-	--waiting: #5d5c4c;
-	--confirmed: #00716b;
-	--refused: #c8102e;
-	/* Behind an Island's model, and the text on it. The rest is for drawings only. */
-	--on-field: #fff6e6;
-	--field: #b94a32;
-	--disc: #dd7a58;
-	--sea: #4db4cb;
-	--depth: #2b7f9e;
-	--foam: #f4fbf6;
-	--sand: #f0d9a4;
-	--earth: #b98a52;
-	--land: #4c9a5b;
-	--shade: #35774a;
-	--leaf: #6db860;
-	--wall: #fff5e4;
-	--dusk: #dccbb4;
-	--coral: #ee8466;
-	--sun: #f3c04f;
-	--mint: #8fd0bd;
-	--window: #2f5d7c;
+	--soft: #f6ecd2;
+	--text: #10333b;
+	--quiet: #41606a;
+	--line: #dccfae;
+	--action: #ffc93c;
+	--on-action: #10333b;
+	--focus: #0b6b7c;
+	--waiting: #41606a;
+	--confirmed: #0b6b7c;
+	--refused: #b5331f;
+	/* The sea at the top of a page, and the text on it. The rest is for drawings only. */
+	--on-field: #10333b;
+	--field: #35b6c6;
+	--disc: #86e4d3;
+	--sea: #1fa3ba;
+	--depth: #147a92;
+	--foam: #ffffff;
+	--sand: #ffe3a6;
+	--earth: #b07c4f;
+	--land: #58b368;
+	--shade: #2e8b57;
+	--leaf: #6cc069;
+	--wall: #fff8e7;
+	--dusk: #e3cfa6;
+	--coral: #e4513a;
+	--sun: #ffc93c;
+	--mint: #86e4d3;
+	--window: #24505a;
 }
 
 .dark {
-	--page: #181811;
-	--surface: #2b2b24;
-	--soft: #38382f;
-	--text: #f5f5f0;
-	--quiet: #bdbca4;
-	--line: #4a4a3e;
-	--action: #f7cb4d;
-	--on-action: #181811;
-	--focus: #64ddd4;
-	--waiting: #bdbca4;
-	--confirmed: #64ddd4;
-	--refused: #ff8a9c;
-	/* Behind an Island's model, and the text on it. The rest is for drawings only. */
-	--on-field: #fff6e6;
-	--field: #14265c;
-	--disc: #24408a;
-	--sea: #1f5c93;
-	--depth: #123a6b;
-	--foam: #9fe0e4;
-	--sand: #8d86a0;
+	--page: #101d4d;
+	--surface: #142a66;
+	--soft: #1d3a80;
+	--text: #fff8e7;
+	--quiet: #b9c6e6;
+	--line: #34508f;
+	--action: #ffc93c;
+	--on-action: #10333b;
+	--focus: #86e4d3;
+	--waiting: #b9c6e6;
+	--confirmed: #86e4d3;
+	--refused: #ff9c8a;
+	/* The sea at the top of a page, and the text on it. The rest is for drawings only. */
+	--on-field: #fff8e7;
+	--field: #142a66;
+	--disc: #285a94;
+	--sea: #1c3f7d;
+	--depth: #0c1840;
+	--foam: #8fd0e8;
+	--sand: #8f88a6;
 	--earth: #4b466c;
-	--land: #2a5a68;
-	--shade: #1c4356;
-	--leaf: #357468;
-	--wall: #a9a6d6;
+	--land: #2a5f6e;
+	--shade: #1c4659;
+	--leaf: #35776f;
+	--wall: #b3b4dc;
 	--dusk: #7270a8;
-	--coral: #a06a94;
-	--sun: #a58c96;
-	--mint: #6d97b8;
-	--window: #ffdf8a;
+	--coral: #b0607a;
+	--sun: #ffe9a8;
+	--mint: #5f95b8;
+	--window: #ffdb70;
 }
 
 @theme inline {
-	/* Titles. The root layout loads the font: apps/web/config/fonts.ts. */
-	--font-title: var(--font-anybody), ui-sans-serif, system-ui, sans-serif;
 	--color-page: var(--page);
 	--color-surface: var(--surface);
 	--color-soft: var(--soft);

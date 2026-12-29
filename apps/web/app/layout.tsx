@@ -4,11 +4,10 @@ import type { ReactNode } from "react";
 import { RootProviders } from "@/components/providers/root-providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { anybody, splineSans } from "@/config/fonts";
+import { bricolage } from "@/config/fonts";
 import { baseMetadata, baseViewport } from "@/config/metadata";
 
 import "@workspace/design-system/styles/globals.css";
-import "./islands.css";
 
 export const metadata: Metadata = baseMetadata;
 export const viewport: Viewport = baseViewport;
@@ -16,7 +15,7 @@ export const viewport: Viewport = baseViewport;
 export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
 		<html
-			className={cn(splineSans.variable, anybody.variable, "font-sans antialiased")}
+			className={cn(bricolage.variable, "font-sans antialiased")}
 			lang="en"
 			suppressHydrationWarning
 		>

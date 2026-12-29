@@ -19,8 +19,8 @@ export const baseMetadata: Metadata = {
 /** The browser's own bars take the page's colour: `--page` in the design system's purpose.css. */
 export const baseViewport: Viewport = {
 	themeColor: [
-		{ media: "(prefers-color-scheme: light)", color: "#f8f8f5" },
-		{ media: "(prefers-color-scheme: dark)", color: "#181811" },
+		{ media: "(prefers-color-scheme: light)", color: "#fff8e7" },
+		{ media: "(prefers-color-scheme: dark)", color: "#101d4d" },
 	],
 	colorScheme: "dark light",
 };

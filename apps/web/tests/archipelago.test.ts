@@ -1,0 +1,81 @@
+import { PerspectiveCamera, Vector3 } from "three";
+import { describe, expect, it } from "vite-plus/test";
+import { type Course, fly, type Flying } from "@/components/archipelago/flight";
+import { groundHeight, SHAPES } from "@/components/archipelago/terrain";
+import { AT, namePoint, project, WHOLE_MAP } from "@/components/archipelago/view";
+import { ISLANDS } from "@/lib/islands";
+
+const VIEWS = Object.entries(WHOLE_MAP).map(([name, view]) => ({ name, view }));
+
+describe.each(VIEWS)("the $name view", ({ view }) => {
+	it("puts each name where the 3D camera sees it", () => {
+		const aspect = 1.6;
+		const camera = new PerspectiveCamera(view.angle, aspect, 0.1, 220);
+		camera.position.copy(view.eye);
+		camera.lookAt(view.look.x, view.look.y, view.look.z);
+		camera.updateMatrixWorld();
+
+		for (const { slug } of ISLANDS) {
+			const { x, y, z } = namePoint(slug);
+			const seen = new Vector3(x, y, z).project(camera);
+			const place = project(view, { x, y, z });
+
+			expect(place.x).toBeCloseTo((seen.x * aspect) / 2);
+			expect(place.y).toBeCloseTo((1 - seen.y) / 2);
+		}
+	});
+
+	it("shows every Island between the top and the bottom", () => {
+		for (const { slug } of ISLANDS) {
+			const { y } = project(view, namePoint(slug));
+
+			expect(y, slug).toBeGreaterThan(0.1);
+			expect(y, slug).toBeLessThan(0.9);
+		}
+	});
+});
+
+describe("groundHeight", () => {
+	it.each(ISLANDS)("puts $name above the sea, and the sea around it", ({ slug }) => {
+		const { rx } = SHAPES[slug];
+
+		expect(groundHeight(slug, 0, 0)).toBeGreaterThan(0);
+		expect(groundHeight(slug, rx * 1.35, 0)).toBeLessThan(0);
+	});
+});
+
+describe("fly", () => {
+	const start: Flying = { x: 3, z: 4, heading: 2.2, turn: 0 };
+
+	/** Every position of the plane, 60 a second. */
+	function path(course: Course, seconds: number) {
+		const planes = [start];
+
+		for (let i = 0; i < seconds * 60; i++) {
+			planes.push(fly(planes.at(-1) ?? start, course, 1 / 60, i / 60));
+		}
+
+		return planes;
+	}
+
+	it.each(ISLANDS)("reaches $name in 15 seconds and stays around it", ({ slug }) => {
+		const goal = AT[slug];
+
+		const planes = path({ kind: "goal", ...goal, circle: 4.6 }, 60);
+
+		for (const { x, z } of planes.slice(15 * 60)) {
+			expect(Math.hypot(x - goal.x, z - goal.z)).toBeLessThan(4.6 * 2);
+		}
+	});
+
+	it("turns to the side the visitor steers to", () => {
+		expect(path({ kind: "steered", side: 1 }, 1).at(-1)?.heading).toBeGreaterThan(start.heading);
+		expect(path({ kind: "steered", side: -1 }, 1).at(-1)?.heading).toBeLessThan(start.heading);
+	});
+
+	it("stays near the map when left alone", () => {
+		for (const { x, z } of path({ kind: "free" }, 180)) {
+			expect(Math.hypot(x, z)).toBeLessThan(32);
+		}
+	});
+});

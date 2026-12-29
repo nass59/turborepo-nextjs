@@ -67,20 +67,3 @@ describe.each([
 		expect(new Set([waiting, confirmed, refused, action]).size).toBe(4);
 	});
 });
-
-describe("each Island's own colour", () => {
-	const islands = readFileSync(
-		new URL("../../../apps/web/app/islands.css", import.meta.url),
-		"utf8",
-	);
-
-	it("is readable under text", () => {
-		const fields = [...islands.matchAll(/--field: (#[0-9a-f]{6});/g)].map((match) => match[1]);
-
-		expect(fields.length).toBeGreaterThan(0);
-
-		for (const field of fields) {
-			expect(contrast(light["on-field"], field), field).toBeGreaterThanOrEqual(4.5);
-		}
-	});
-});

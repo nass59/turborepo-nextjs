@@ -23,7 +23,7 @@ function Ticket({ island }: { island: ListedIsland }) {
 
 	return (
 		<li className="relative flex overflow-hidden rounded-panel bg-surface transition-transform duration-150 ease-out hover:-translate-y-1 has-focus-visible:outline-3 has-focus-visible:outline-focus has-focus-visible:outline-offset-2">
-			<div className="hidden w-48 shrink-0 items-center bg-field p-2 sm:flex" data-island={slug}>
+			<div className="hidden w-48 shrink-0 items-center bg-field p-2 sm:flex">
 				<IslandModel island={slug} />
 			</div>
 			<div className="flex flex-1 flex-col gap-2 p-4">
@@ -47,7 +47,7 @@ function Ticket({ island }: { island: ListedIsland }) {
 			<div className="relative flex w-24 shrink-0 items-center justify-center border-on-action border-l-2 border-dashed bg-action text-on-action">
 				<span aria-hidden className={`${NOTCH} -top-3`} />
 				<span aria-hidden className={`${NOTCH} -bottom-3`} />
-				<span className="font-extrabold font-stretch-60% font-title text-4xl">{code}</span>
+				<span className="font-extrabold text-2xl">{code}</span>
 			</div>
 		</li>
 	);

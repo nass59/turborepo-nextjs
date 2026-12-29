@@ -1,0 +1,48 @@
+/*
+ * The map as wide and as tall as its section. Places come as shares of the map's height (`project` in view.ts), so
+ * `cqh` turns them into lengths, and the server's places fit any screen.
+ */
+.map {
+	container-type: size;
+}
+
+/* The same limit as WIDE_FROM in view.ts. */
+.placed {
+	--x: var(--tall-x);
+	--y: var(--tall-y);
+	--width: var(--tall-width);
+	--height: var(--tall-height);
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+@container (min-aspect-ratio: 5 / 4) {
+	.placed {
+		--x: var(--wide-x);
+		--y: var(--wide-y);
+		--width: var(--wide-width);
+		--height: var(--wide-height);
+	}
+}
+
+/* Its bottom middle is on its point; near an edge, it stays whole. The 3D map moves it with --now-x and --now-y. */
+.name {
+	transform: translate(
+			clamp(3.75rem, 50cqw + var(--now-x, var(--x)) * 100cqh, 100cqw - 3.75rem),
+			calc(var(--now-y, var(--y)) * 100cqh)
+		)
+		translate(-50%, -100%);
+}
+
+/* An Island before the 3D map is there, or without it: sand around green, in shallow water. */
+.flat {
+	width: calc(var(--width) * 100cqh);
+	height: calc(var(--height) * 100cqh);
+	transform: translate(calc(50cqw + var(--x) * 100cqh), calc(var(--y) * 100cqh))
+		translate(-50%, -50%);
+	border: 0.9cqh solid var(--sand);
+	border-radius: 50%;
+	background: var(--land);
+	box-shadow: 0 0 2cqh 2.5cqh var(--disc);
+}

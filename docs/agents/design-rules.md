@@ -4,6 +4,8 @@ For any interface code: pages and components. `pnpm lint` checks these rules and
 
 ## Colours
 
+They come from the map on the home page: its sea, sand, sun and night. No page brings a palette of its own.
+
 Named by what they are for, never by how they look. Each has one value for light and one for dark, so never write `dark:`.
 
 | Name | For |
@@ -14,7 +16,7 @@ Named by what they are for, never by how they look. Each has one value for light
 | `action`, `on-action` | Something you can press, and the text on it. Nothing else is yellow |
 | `focus` | The keyboard focus ring |
 | `waiting`, `confirmed`, `refused` | The server hasn't answered, said yes, said no |
-| `field`, `on-field`, `disc` | An Island's own colour, the text on it, and the sun behind its model |
+| `field`, `on-field`, `disc` | The sea at the top of a page, the text on it, and the shallow water behind an Island's model |
 | `sea`, `sand`, `wall` and the others under them in `purpose.css` | Drawings only, never text or controls |
 
 A colour never says something alone: add a word or a shape. Waiting is drawn with hatching: the `hatched` class.
@@ -30,6 +32,8 @@ The values are in `packages/design-system/src/styles/purpose.css`. A test checks
 | Corners | `none` `control` (a button or a field) `panel` (a card) `full` |
 | Duration | `150` (feedback) `300` (something moves) |
 | Easing | `out` `in-out` `spring` (something the visitor just caused) |
+
+One font for all text, Bricolage Grotesque, loaded in `apps/web/config/fonts.ts`.
 
 Widths and heights are free, from Tailwind's scale. For a value that comes from data, such as a position on a timeline, set a CSS variable: `style={{ "--at": at }}`.
 
@@ -56,6 +60,7 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `Stack` | The same space between things, in a column or a `row`. `narrow` keeps it as wide as a column of text |
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ActionButton` | What someone presses next, in yellow; `quiet` for what they don't need. `disabled` keeps the focus and ignores presses |
+| `WindowSwitch` | Day or night, as a plane's window with a shade. The header has the only one |
 
 The Experiments had more, such as tabs and a view that compares two files. Look at the `experiments-final` tag before writing one of those again.
 
