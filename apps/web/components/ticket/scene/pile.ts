@@ -1,16 +1,16 @@
 import type { Texture, Vector3 } from "three";
 import { clamp, mix } from "../../archipelago/terrain";
 import { type Paper, stubShape } from "./paper";
-import { CUT, HEIGHT, WIDTH } from "./sheet";
+import type { Rest } from "./view";
+import { CUT, WIDTH } from "./sheet";
 
 /** The stubs torn during this visit stay on the table, up to this many. "My trips" has them all. */
 const MOST = 8;
 const FALLING = 0.9;
+/** From one stub to the next: more than a landed stub still curls, or they would cut into each other. */
+const GAP = 0.025;
 /** A stub turns about its own middle, not the sheet's. */
 const MIDDLE = (CUT + WIDTH / 2) / 2;
-
-/** What the camera shows: the table is `edge` wide on each side of its middle. */
-export type Table = { isTall: boolean; edge: number };
 
 type Fallen = {
 	paper: Paper;
@@ -25,24 +25,21 @@ export function createPile() {
 	const stubs: Fallen[] = [];
 	let count = 0;
 
-	function place(stub: Fallen, { isTall, edge }: Table) {
+	function place(stub: Fallen, goal: Rest["stubs"], height: number) {
 		const { from, order, paper } = stub;
 		const t = 1 - (1 - clamp(stub.seconds / FALLING)) ** 3;
 		const aside = { x: ((order * 31) % 9) * 0.05, y: ((order * 53) % 7) * 0.05 };
-		const goal = isTall
-			? { x: 0.75 - aside.x, y: -1.85 + aside.y }
-			: { x: Math.min(4.2, edge) - aside.x, y: 1.35 - aside.y };
-		const lean = ((order * 47) % 34) * 0.02 - 0.3 + (isTall ? -1.3 : 0.1);
-		const size = mix(from.size, isTall ? 0.7 : 0.8, t);
+		const lean = ((order * 47) % 34) * 0.02 - 0.2;
+		const size = mix(from.size, goal.size, t);
 		const turn = mix(from.turn, lean, t);
 		const shift = MIDDLE * size * t;
 
 		paper.group.scale.setScalar(size);
 		paper.group.rotation.set(0, 0, turn);
 		paper.group.position.set(
-			mix(from.at.x, goal.x, t) - Math.cos(turn) * shift,
-			mix(from.at.y, goal.y, t) - Math.sin(turn) * shift,
-			mix(from.at.z, 0.02 + (order % 40) * 0.012, t) + Math.sin(t * Math.PI) * 0.9,
+			mix(from.at.x, goal.x - aside.x, t) - Math.cos(turn) * shift,
+			mix(from.at.y, goal.y - aside.y, t) - Math.sin(turn) * shift,
+			mix(from.at.z, height, t) + Math.sin(t * Math.PI) * 0.9,
 		);
 		paper.group.renderOrder = order;
 
@@ -68,17 +65,17 @@ export function createPile() {
 				oldest?.print.dispose();
 			}
 		},
-		draw(seconds: number, table: Table) {
-			for (const stub of stubs) {
+		draw(seconds: number, goal: Rest["stubs"]) {
+			for (const [i, stub] of stubs.entries()) {
 				const isLanded = stub.seconds > FALLING;
 				stub.seconds += seconds;
-				const t = place(stub, table);
+				const t = place(stub, goal, 0.02 + i * GAP);
 
 				if (!isLanded) {
 					const rolled = stubShape(1, 0);
 					stub.paper.bend((x, y) => {
 						const [dx, dy, dz] = rolled(x, y);
-						const flat = 0.02 + 0.08 * (x - MIDDLE) ** 2 + (0.03 * y * y) / HEIGHT;
+						const flat = 0.02 * (x - MIDDLE) ** 2 + 0.005 * y * y;
 
 						return [mix(dx, 0, t), mix(dy, 0, t), mix(dz, flat, t)];
 					});

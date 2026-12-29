@@ -145,34 +145,49 @@ function printPlane(pen: CanvasRenderingContext2D, x: number, y: number, color: 
 	pen.restore();
 }
 
-/** The framed row of what was filled in. */
-function printCells(pen: CanvasRenderingContext2D, ticket: Ticket, inks: Inks) {
+/** The framed row of what was filled in. `large` keeps the three that matter, bigger. */
+function printCells(pen: CanvasRenderingContext2D, ticket: Ticket, inks: Inks, large: boolean) {
 	const wide = CUT_AT - MARGIN * 2;
-	const cells = [
+	const all = [
 		{ label: "Passenger", value: ticket.passenger, share: 0.36 },
 		{ label: "Flight", value: ticket.flight, share: 0.17 },
 		{ label: "Date", value: ticket.date, share: 0.19 },
 		{ label: "Minutes", value: String(ticket.minutes), share: 0.14 },
 		{ label: "Seat", value: ticket.seat, share: 0.14 },
 	];
+	const few = [
+		{ label: "Passenger", value: ticket.passenger, share: 0.5 },
+		{ label: "Date", value: ticket.date, share: 0.32 },
+		{ label: "Seat", value: ticket.seat, share: 0.18 },
+	];
+	const cells = large ? few : all;
+	const look = large
+		? { height: 330, label: 64, labelAt: 82, value: 110, small: 76, valueAt: 230 }
+		: { height: 210, label: 32, labelAt: 46, value: 66, small: 48, valueAt: 152 };
+	const top = 660;
 	let x = MARGIN;
 	pen.strokeStyle = inks.stamp;
-	pen.lineWidth = 5;
-	pen.strokeRect(MARGIN, 660, wide, 210);
+	pen.lineWidth = large ? 8 : 5;
+	pen.strokeRect(MARGIN, top, wide, look.height);
 
 	for (const { label, value, share } of cells) {
 		if (x > MARGIN) {
 			pen.beginPath();
-			pen.moveTo(x, 660);
-			pen.lineTo(x, 870);
+			pen.moveTo(x, top);
+			pen.lineTo(x, top + look.height);
 			pen.stroke();
 		}
 
-		const size = value.length > 12 ? 48 : 66;
-		write(pen, label, { x: x + 20, y: 706, font: `400 32px ${inks.print}`, color: inks.ink });
+		const size = value.length > 12 ? look.small : look.value;
+		write(pen, label, {
+			x: x + 24,
+			y: top + look.labelAt,
+			font: `400 ${look.label}px ${inks.print}`,
+			color: inks.ink,
+		});
 		write(pen, value.toUpperCase(), {
-			x: x + 20,
-			y: 812,
+			x: x + 24,
+			y: top + look.valueAt,
 			font: `700 ${size}px ${inks.typed}`,
 			color: inks.ink,
 		});
@@ -181,7 +196,7 @@ function printCells(pen: CanvasRenderingContext2D, ticket: Ticket, inks: Inks) {
 }
 
 /** Bars that follow from the Flight's number. No machine reads them. */
-function printBarcode(pen: CanvasRenderingContext2D, flight: string, { ink }: Inks) {
+function printBarcode(pen: CanvasRenderingContext2D, flight: string, { ink }: Inks, top: number) {
 	const seed = flight.charCodeAt(3);
 	let x = CUT_AT + 60;
 	pen.fillStyle = ink;
@@ -190,15 +205,16 @@ function printBarcode(pen: CanvasRenderingContext2D, flight: string, { ink }: In
 		const width = 5 + ((bar * 7 + seed * bar) % 5) * 5;
 
 		if (bar % 2 === 0) {
-			pen.fillRect(x, 770, width, 190);
+			pen.fillRect(x, top, width, 960 - top);
 		}
 
 		x += width;
 	}
 }
 
-function printStub(pen: CanvasRenderingContext2D, ticket: Ticket, inks: Inks) {
-	const typed = { x: CUT_AT + 60, font: `700 56px ${inks.typed}`, color: inks.ink };
+function printStub(pen: CanvasRenderingContext2D, ticket: Ticket, inks: Inks, large: boolean) {
+	const [size, line] = large ? [88, 104] : [56, 82];
+	const typed = { x: CUT_AT + 60, font: `700 ${size}px ${inks.typed}`, color: inks.ink };
 	write(pen, "Stub", {
 		x: CUT_AT + 60,
 		y: 106,
@@ -213,12 +229,13 @@ function printStub(pen: CanvasRenderingContext2D, ticket: Ticket, inks: Inks) {
 		spacing: -14,
 	});
 	write(pen, `FROM ${ticket.from.code}`, { ...typed, y: 530 });
-	write(pen, ticket.flight, { ...typed, y: 612 });
-	write(pen, `SEAT ${ticket.seat}`, { ...typed, y: 694 });
-	printBarcode(pen, ticket.flight, inks);
+	write(pen, ticket.flight, { ...typed, y: 530 + line });
+	write(pen, `SEAT ${ticket.seat}`, { ...typed, y: 530 + line * 2 });
+	printBarcode(pen, ticket.flight, inks, large ? 800 : 770);
 }
 
-export function printFront({ pen, texture }: Sheet, ticket: Ticket, inks: Inks) {
+/** `large` is for a phone, where the paper is small: bigger words, and fewer. The page itself says the rest. */
+export function printFront({ pen, texture }: Sheet, ticket: Ticket, inks: Inks, large: boolean) {
 	const { paper, stamp, ink, print, typed } = inks;
 	const code = { y: 560, font: `700 370px ${print}`, color: stamp, spacing: -22 };
 	clear(pen, paper);
@@ -242,21 +259,25 @@ export function printFront({ pen, texture }: Sheet, ticket: Ticket, inks: Inks) 
 	write(pen, ticket.from.code, { ...code, x: 60 });
 	write(pen, ticket.to.code, { ...code, x: CUT_AT - 70, align: "right" });
 	printPlane(pen, CUT_AT / 2 + 4, 432, stamp);
-	printCells(pen, ticket, inks);
-	write(pen, `${ticket.from.name} to ${ticket.to.name}`.toUpperCase(), {
-		x: 70,
-		y: 962,
-		font: `700 46px ${typed}`,
-		color: ink,
-	});
-	write(pen, "A preview, not a booking", {
-		x: CUT_AT - 66,
-		y: 960,
-		font: `400 34px ${print}`,
-		color: ink,
-		align: "right",
-	});
-	printStub(pen, ticket, inks);
+	printCells(pen, ticket, inks, large);
+
+	if (!large) {
+		write(pen, `${ticket.from.name} to ${ticket.to.name}`.toUpperCase(), {
+			x: 70,
+			y: 962,
+			font: `700 46px ${typed}`,
+			color: ink,
+		});
+		write(pen, "A preview, not a booking", {
+			x: CUT_AT - 66,
+			y: 960,
+			font: `400 34px ${print}`,
+			color: ink,
+			align: "right",
+		});
+	}
+
+	printStub(pen, ticket, inks, large);
 	cutEdges(pen);
 	texture.needsUpdate = true;
 }
@@ -280,7 +301,7 @@ function breakLines(pen: CanvasRenderingContext2D, text: string, wide: number) {
 	return [...lines, line];
 }
 
-/** What waits at the arrival. `large` is for a phone, where the paper is small: bigger words, and fewer. */
+/** What waits at the arrival. `large` is for a phone, as on the front. */
 export function printBack({ pen, texture }: Sheet, { to }: Ticket, inks: Inks, large: boolean) {
 	const wide = CUT_AT - 140;
 	const size = large ? 82 : 60;

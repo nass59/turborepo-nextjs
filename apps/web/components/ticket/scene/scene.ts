@@ -101,7 +101,11 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 	const pointer = new Vector2();
 	const tilt = new Vector2();
 	let isTall = false;
-	let rest: Rest = { x: 0, y: 0, size: 1, turn: 0 };
+	let rest: Rest = {
+		ticket: { x: 0, y: 0, size: 1, turn: 0 },
+		torn: { x: 0, y: 0, size: 1 },
+		stubs: { x: 0, y: 0, size: 1 },
+	};
 
 	function finishTear() {
 		pile.add(stub, copyPrint(front));
@@ -127,7 +131,7 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 		torn = 1;
 		turned = 1;
 		arrived = 1;
-		(isTall ? placeTall : placeWide)(stub);
+		place(stub);
 		pile.add(stub, copyPrint(front));
 		hold = { kind: "torn", seconds: AT_ONCE };
 	}
@@ -148,33 +152,20 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 		}
 	}
 
-	function placeWide({ group }: typeof main) {
+	function place({ group }: typeof main) {
 		const away = 1 - arrived;
-		group.scale.setScalar(rest.size);
+		const { ticket, torn: last } = rest;
+		group.scale.setScalar(mix(ticket.size, last.size, turned));
 		group.position.set(
-			rest.x - away * 9,
-			rest.y + away,
+			mix(ticket.x, last.x, turned) - away * 9,
+			mix(ticket.y, last.y, turned) + away,
 			0.1 + lifted * 0.12 + Math.sin(turned * Math.PI) * 1.9 + away * 1.2,
 		);
 		group.rotation.set(
 			-tilt.y * 0.05 + turned * Math.PI,
 			tilt.x * 0.06,
-			rest.turn * (1 - turned * 1.2) + away * 0.35,
+			ticket.turn * (1 - turned * 1.2) + away * 0.35,
 		);
-	}
-
-	/** Once torn, it also turns a quarter to be read. */
-	function placeTall({ group }: typeof main) {
-		const away = 1 - arrived;
-		group.scale.setScalar(mix(rest.size, 0.86, turned));
-		group.position.set(
-			rest.x + turned * 0.53,
-			rest.y + away * 9 + turned * 0.75,
-			0.1 + lifted * 0.12 + Math.sin(turned * Math.PI) * 1.9 + away * 1.2,
-		);
-		group.rotation.set(0, 0, 0);
-		group.rotateZ(rest.turn * (1 - turned) + away * 0.35);
-		group.rotateX(turned * Math.PI);
 	}
 
 	function draw(seconds: number) {
@@ -187,7 +178,6 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 		lifted = ease(lifted, hold.kind === "whole" ? 0 : 1, 6, seconds);
 		tilt.lerp(pointer, 1 - Math.exp(-3 * seconds));
 
-		const place = isTall ? placeTall : placeWide;
 		main.bend(ticketShape(clamp(torn), clamp(since * 2), breath));
 		place(main);
 
@@ -196,7 +186,7 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 			place(stub);
 		}
 
-		pile.draw(seconds, { isTall, edge: (camera.aspect * 2.02) / camera.zoom });
+		pile.draw(seconds, rest.stubs);
 		renderer.render(scene, camera);
 	}
 
@@ -233,7 +223,7 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 
 	function print() {
 		if (shown) {
-			printFront(front, shown.ticket, inks);
+			printFront(front, shown.ticket, inks, isTall);
 			printBack(back, shown.ticket, inks, isTall);
 		}
 	}

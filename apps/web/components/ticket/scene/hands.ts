@@ -59,7 +59,7 @@ export function listenToHands(options: Options) {
 		if (held) {
 			if (event.pointerId === held.pointerId) {
 				const distance = Math.hypot(event.clientX - held.clientX, event.clientY - held.clientY);
-				onPull(clamp(distance / Math.min(300, canvas.clientWidth / 2)));
+				onPull(clamp(distance / Math.min(300, canvas.clientWidth / 3)));
 			}
 
 			return;
