@@ -237,23 +237,27 @@ it("opens an Island's page from the 3D map once, even when pressed twice", async
 	expect(errors).toEqual([]);
 });
 
-it("gives the keyboard back to the Island's name when Escape stops its page from opening", async () => {
-	const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, IN_3D);
-	await start3d(page);
-	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
-	const name = map.getByRole("link", { name: "Montalba", exact: true });
-	await name.press("Enter");
-	const visit = map.getByRole("link", { name: "Visit Montalba" });
-	await visit.press("Enter");
-	// The names hide while the page opens.
-	await name.waitFor({ state: "hidden" });
+it.each(["Visit Montalba", "Montalba"])(
+	"lets Escape stop a page opened from “%s”, and gives the keyboard back to the Island's name",
+	async (pressed) => {
+		const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, IN_3D);
+		await start3d(page);
+		const map = page.getByRole("region", { name: "Map of the Tamarinds" });
+		const name = map.getByRole("link", { name: "Montalba", exact: true });
+		await name.press("Enter");
+		const visit = map.getByRole("link", { name: "Visit Montalba" });
+		await visit.waitFor();
+		await map.getByRole("link", { name: pressed, exact: true }).press("Enter");
+		// The names hide while the page opens.
+		await name.waitFor({ state: "hidden" });
 
-	await page.keyboard.press("Escape");
+		await page.keyboard.press("Escape");
 
-	await visit.waitFor({ state: "detached" });
-	expect(await name.evaluate((link) => link === document.activeElement)).toBe(true);
-	expect(new URL(page.url()).pathname).toBe("/");
-});
+		await visit.waitFor({ state: "detached" });
+		expect(await name.evaluate((link) => link === document.activeElement)).toBe(true);
+		expect(new URL(page.url()).pathname).toBe("/");
+	},
+);
 
 describe("the ticket", () => {
 	const myTrips = (page: Page) => page.getByRole("region", { name: "My trips" });

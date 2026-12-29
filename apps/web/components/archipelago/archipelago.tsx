@@ -86,6 +86,8 @@ export function Archipelago({ title }: { title: string }) {
 			return;
 		}
 
+		// The pressed name hides, and the map itself takes no focus: Escape must still be heard here.
+		visitLink.current?.querySelector("a")?.focus({ preventScroll: true });
 		scene.open(slug);
 		opening.current = window.setTimeout(() => {
 			opening.current = undefined;
