@@ -57,6 +57,7 @@ describe("parseStubs", () => {
 			{ ...stub, from: "isla-perdida" },
 			{ ...stub, passenger: 4 },
 			{ ...stub, tornAt: "today" },
+			{ ...stub, tornAt: 1e300 },
 		];
 
 		expect(parseStubs(JSON.stringify([...damaged, stub]))).toEqual([stub]);

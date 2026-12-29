@@ -158,19 +158,26 @@ describe("the ticket", () => {
 	});
 
 	/** A machine without a graphics card, such as the CI's, only draws in 3D when it is told to do it in software. */
-	const IN_3D = ["--enable-unsafe-swiftshader"];
+	const IN_3D = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 	const STILL_DESKTOP = {
 		viewport: { width: 1440, height: 900 },
 		reducedMotion: "reduce",
 	} as const;
 	const stubs = (page: Page) => myTrips(page).getByRole("listitem");
-	/** Waits until the 3D ticket has faded in. */
-	const start3d = (page: Page) =>
-		page.waitForFunction(
-			() => getComputedStyle(document.querySelector("canvas")!).opacity === "1",
-			undefined,
-			{ timeout: 15_000 },
-		);
+	/** Waits until the 3D ticket has faded in, or says what the browser answered. */
+	async function start3d(page: Page) {
+		const hasFadedIn = () => getComputedStyle(document.querySelector("canvas")!).opacity === "1";
+
+		await page.waitForFunction(hasFadedIn, undefined, { timeout: 15_000 }).catch(async () => {
+			const hasWebGl = await page.evaluate(
+				() => document.createElement("canvas").getContext("webgl2") !== null,
+			);
+			const said = (await page.consoleMessages()).map((message) => message.text());
+
+			throw new Error(`No 3D ticket. WebGL: ${hasWebGl}. Console: ${said.join(" | ")}`);
+		});
+	}
+
 	const seeTorn = (page: Page) =>
 		page.getByRole("button", { name: "Print another ticket" }).waitFor({ timeout: 10_000 });
 
@@ -192,6 +199,28 @@ describe("the ticket", () => {
 		await pull(page, 280);
 		await seeTorn(page);
 		expect(await stubs(page).count()).toBe(1);
+	});
+
+	it("doesn't tear when a second finger lands on the ticket", async () => {
+		const { page } = await open("/ticket", { ...STILL_DESKTOP, hasTouch: true }, IN_3D);
+		await start3d(page);
+		const touch = await page.context().newCDPSession(page);
+		const holding = { x: 1150, y: 600, id: 1 };
+		const send = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: (typeof holding)[]) =>
+			touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+
+		await send("touchStart", [holding]);
+		await send("touchStart", [holding, { x: 850, y: 600, id: 2 }]);
+		await send("touchMove", [holding, { x: 848, y: 600, id: 2 }]);
+		await send("touchEnd", []);
+
+		expect(await stubs(page).count()).toBe(0);
+
+		await send("touchStart", [holding]);
+		await send("touchMove", [{ ...holding, x: 1400 }]);
+		await send("touchEnd", []);
+		await seeTorn(page);
+		expect(await stubs(page).count(), "one finger still tears it").toBe(1);
 	});
 
 	it("shows the Island after a pull that ends over the ticket", async () => {

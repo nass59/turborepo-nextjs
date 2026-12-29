@@ -78,7 +78,8 @@ function isStub(value: unknown): value is Stub {
 		directFrom(departure.slug).some(({ slug }) => slug === to) &&
 		typeof passenger === "string" &&
 		typeof tornAt === "number" &&
-		Number.isFinite(tornAt)
+		// `Date` can't hold every number, and printing one it can't hold throws.
+		!Number.isNaN(new Date(tornAt).getTime())
 	);
 }
 

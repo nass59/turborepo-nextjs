@@ -24,7 +24,8 @@ type Options = {
 export function listenToHands(options: Options) {
 	const { canvas, camera, signal, pullable, turnable, onPull, onLetGo, onTurn, onLook } = options;
 	const ray = new Raycaster();
-	let from: Point | null = null;
+	/** Where the hand that holds the stub took it. Any other finger is ignored until it lets go. */
+	let held: (Point & { pointerId: number }) | null = null;
 	/** A pull ends with a click too, which must not turn the paper over. */
 	let wasPull = false;
 
@@ -41,19 +42,25 @@ export function listenToHands(options: Options) {
 	}
 
 	function grab(event: PointerEvent) {
+		if (held) {
+			return;
+		}
+
 		wasPull = event.button === 0 && isOver(event, pullable());
 
 		if (wasPull) {
-			from = event;
+			held = event;
 			canvas.setPointerCapture(event.pointerId);
 			onPull(0);
 		}
 	}
 
 	function move(event: PointerEvent) {
-		if (from) {
-			const distance = Math.hypot(event.clientX - from.clientX, event.clientY - from.clientY);
-			onPull(clamp(distance / Math.min(300, canvas.clientWidth / 2)));
+		if (held) {
+			if (event.pointerId === held.pointerId) {
+				const distance = Math.hypot(event.clientX - held.clientX, event.clientY - held.clientY);
+				onPull(clamp(distance / Math.min(300, canvas.clientWidth / 2)));
+			}
 
 			return;
 		}
@@ -67,9 +74,9 @@ export function listenToHands(options: Options) {
 		}
 	}
 
-	function letGo() {
-		if (from) {
-			from = null;
+	function letGo(event: PointerEvent) {
+		if (event.pointerId === held?.pointerId) {
+			held = null;
 			onLetGo();
 		}
 	}
