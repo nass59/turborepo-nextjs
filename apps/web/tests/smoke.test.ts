@@ -1,5 +1,6 @@
 import { type BrowserContextOptions, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
+import { OPENING_MS } from "@/components/archipelago/opening";
 import { ISLANDS } from "@/lib/islands";
 import { chromiumArgs } from "./chromium";
 import { isLocalNoise, startServer } from "./server";
@@ -187,7 +188,7 @@ describe("the pool of a missing page", () => {
 		// The red 4, pulled down to the empty water.
 		await page.mouse.move(275, 340);
 		await page.mouse.down();
-		await page.mouse.move(285, 510, { steps: 8 });
+		await page.mouse.move(285, 510, { steps: 2 });
 		await expect
 			.poll(async () => difference(page, [before, await page.screenshot(water)]), {
 				timeout: 15_000,
@@ -240,7 +241,15 @@ it("opens an Island's page from the 3D map once, even when pressed twice", async
 it.each(["Visit Montalba", "Montalba"])(
 	"lets Escape stop a page opened from “%s”, and gives the keyboard back to the Island's name",
 	async (pressed) => {
-		const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, IN_3D);
+		const page = await newPage({ viewport: { width: 800, height: 640 } }, IN_3D);
+		// CI draws slowly: with the real half second, the page would open before Escape is pressed.
+		await page.addInitScript((opening) => {
+			const start = window.setTimeout.bind(window);
+			const slower = (run: () => void, delay?: number) =>
+				start(run, delay === opening ? 6000 : delay);
+			Object.assign(window, { setTimeout: slower });
+		}, OPENING_MS);
+		await page.goto(origin);
 		await start3d(page);
 		const map = page.getByRole("region", { name: "Map of the Tamarinds" });
 		const name = map.getByRole("link", { name: "Montalba", exact: true });
@@ -255,6 +264,7 @@ it.each(["Visit Montalba", "Montalba"])(
 
 		await visit.waitFor({ state: "detached" });
 		expect(await name.evaluate((link) => link === document.activeElement)).toBe(true);
+		await page.waitForTimeout(6000);
 		expect(new URL(page.url()).pathname).toBe("/");
 	},
 );

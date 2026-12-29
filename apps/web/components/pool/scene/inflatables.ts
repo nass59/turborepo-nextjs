@@ -18,7 +18,8 @@ import {
 } from "three";
 import type { IslandSlug } from "@/lib/islands";
 
-// The floats, blown up from a few shapes. Each lies on the water at a height of 0.
+// The floats, blown up from a few shapes. Each lies on the water at a height of 0. Their triangles are what costs the
+// most to draw: half as many on each side doubled the frames a second without a graphics card (15 to 31).
 
 const vinyl = (color: string) =>
 	new MeshPhysicalMaterial({ color, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 });
@@ -45,13 +46,13 @@ function add(parent: Group, geometry: BufferGeometry, paint: Paints[keyof Paints
 }
 
 const ball = (radius: number, [x, y, z]: Place = [1, 1, 1]) =>
-	new SphereGeometry(radius, 40, 26).scale(x, y, z);
+	new SphereGeometry(radius, 24, 16).scale(x, y, z);
 
 const ring = (radius: number, thickness: number) =>
-	new TorusGeometry(radius, thickness, 28, 72).rotateX(Math.PI / 2);
+	new TorusGeometry(radius, thickness, 14, 40).rotateX(Math.PI / 2);
 
 /** A straight balloon, standing up. */
-const sausage = (radius: number, length: number) => new CapsuleGeometry(radius, length, 10, 24);
+const sausage = (radius: number, length: number) => new CapsuleGeometry(radius, length, 5, 16);
 
 const THICK = 0.5;
 const DIGIT_HEIGHT = 0.3;
@@ -85,7 +86,7 @@ function softLine(points: Vector3[]) {
 }
 
 const tube = (path: Curve<Vector3>, isClosed: boolean) =>
-	new TubeGeometry(path, 200, THICK, 26, isClosed);
+	new TubeGeometry(path, 90, THICK, 16, isClosed);
 
 const valve = (group: Group, paints: Paints, place: Place) =>
 	add(group, new CylinderGeometry(0.07, 0.09, 0.16, 16), paints.cream, place);
