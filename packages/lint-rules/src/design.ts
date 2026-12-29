@@ -98,7 +98,7 @@ export const SCALES: Scale[] = [
 	{
 		name: "text size",
 		pattern: /^text-(xs|sm|base|lg|\d?xl)(?:\/.+)?$/,
-		allowed: ["sm", "base", "lg", "xl", "2xl", "4xl", "6xl"],
+		allowed: ["sm", "base", "lg", "xl", "2xl", "4xl", "6xl", "8xl"],
 	},
 	{
 		name: "corner",

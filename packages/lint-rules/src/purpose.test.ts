@@ -41,7 +41,7 @@ describe.each([
 	{ look: "dark", colours: coloursOf(".dark") },
 ])("the colours in $look", ({ colours }) => {
 	it("give every name a value", () => {
-		expect(Object.keys(colours)).toHaveLength(19);
+		expect(Object.keys(colours)).toHaveLength(29);
 		expect(Object.keys(colours)).toEqual(Object.keys(light));
 	});
 
@@ -53,6 +53,10 @@ describe.each([
 		expect(contrast(colours.focus, colours[background]), "focus").toBeGreaterThanOrEqual(3);
 	});
 
+	it("are readable on an Island's own colour", () => {
+		expect(contrast(colours["on-field"], colours.field)).toBeGreaterThanOrEqual(4.5);
+	});
+
 	it("are readable on what can be pressed", () => {
 		expect(contrast(colours["on-action"], colours.action)).toBeGreaterThanOrEqual(4.5);
 	});
@@ -61,5 +65,22 @@ describe.each([
 		const { waiting, confirmed, refused, action } = colours;
 
 		expect(new Set([waiting, confirmed, refused, action]).size).toBe(4);
+	});
+});
+
+describe("each Island's own colour", () => {
+	const islands = readFileSync(
+		new URL("../../../apps/web/app/islands.css", import.meta.url),
+		"utf8",
+	);
+
+	it("is readable under text", () => {
+		const fields = [...islands.matchAll(/--field: (#[0-9a-f]{6});/g)].map((match) => match[1]);
+
+		expect(fields.length).toBeGreaterThan(0);
+
+		for (const field of fields) {
+			expect(contrast(light["on-field"], field), field).toBeGreaterThanOrEqual(4.5);
+		}
 	});
 });

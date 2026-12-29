@@ -1,6 +1,8 @@
 export type Island = {
 	slug: string;
 	name: string;
+	/** Three letters, as on a ticket. */
+	code: string;
 	/** One line, for a list. */
 	summary: string;
 	/** What it is like, for its own page. */
@@ -14,6 +16,7 @@ export const ISLANDS = [
 	{
 		slug: "maravelle",
 		name: "Maravelle",
+		code: "MVL",
 		summary: "The main town, painted houses and music at night.",
 		description:
 			"The largest island, and home to the airline. Its town climbs from the harbour in rows of painted houses.",
@@ -22,6 +25,7 @@ export const ISLANDS = [
 	{
 		slug: "soleya",
 		name: "Soleya",
+		code: "SOL",
 		summary: "Long, flat and ringed with white sand.",
 		description:
 			"No hills, no hurry. Soleya is one long strip of sand, and the water stays shallow a long way out.",
@@ -30,6 +34,7 @@ export const ISLANDS = [
 	{
 		slug: "montalba",
 		name: "Montalba",
+		code: "MTB",
 		summary: "A green volcano with waterfalls and hot springs.",
 		description:
 			"A sleeping volcano, green to the rim. Paths climb through the forest, past waterfalls, to a crater you can walk around.",
@@ -42,6 +47,7 @@ export const ISLANDS = [
 	{
 		slug: "brisa-cay",
 		name: "Brisa Cay",
+		code: "BRC",
 		summary: "Eighty people, one lighthouse and a steady breeze.",
 		description:
 			"The smallest island we fly to. Eighty people live here, and everyone knows when the plane lands.",
@@ -50,6 +56,7 @@ export const ISLANDS = [
 	{
 		slug: "cocorane",
 		name: "Cocorane",
+		code: "CCR",
 		summary: "Hills of cocoa and spices, and the best food.",
 		description:
 			"Cocoa grows on every hill, with nutmeg and vanilla in its shade. The rest of the Tamarinds comes here to eat.",
@@ -58,6 +65,7 @@ export const ISLANDS = [
 	{
 		slug: "isla-perdida",
 		name: "Isla Perdida",
+		code: "PRD",
 		summary: "The furthest out, inside a ring of reef.",
 		description:
 			"The last stop before open sea. A reef circles the whole island, and at night there is no light but the stars.",

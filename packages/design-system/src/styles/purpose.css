@@ -18,20 +18,30 @@
 	--text: #181811;
 	--quiet: #5d5c4c;
 	--line: #d9d9cd;
-	--action: #f9f506;
+	--action: #f7cb4d;
 	--on-action: #181811;
 	--focus: #00716b;
 	--waiting: #5d5c4c;
 	--confirmed: #00716b;
 	--refused: #c8102e;
-	/* For drawings only. */
-	--sky: #cdeef2;
-	--sea: #1a9aa8;
-	--sand: #f2dca6;
-	--land: #2f8f5b;
-	--leaf: #4bab6c;
-	--roof: #f0745a;
-	--foam: #ffffff;
+	/* Behind an Island's model, and the text on it. The rest is for drawings only. */
+	--on-field: #fff6e6;
+	--field: #b94a32;
+	--disc: #dd7a58;
+	--sea: #4db4cb;
+	--depth: #2b7f9e;
+	--foam: #f4fbf6;
+	--sand: #f0d9a4;
+	--earth: #b98a52;
+	--land: #4c9a5b;
+	--shade: #35774a;
+	--leaf: #6db860;
+	--wall: #fff5e4;
+	--dusk: #dccbb4;
+	--coral: #ee8466;
+	--sun: #f3c04f;
+	--mint: #8fd0bd;
+	--window: #2f5d7c;
 }
 
 .dark {
@@ -41,20 +51,30 @@
 	--text: #f5f5f0;
 	--quiet: #bdbca4;
 	--line: #4a4a3e;
-	--action: #f9f506;
+	--action: #f7cb4d;
 	--on-action: #181811;
 	--focus: #64ddd4;
 	--waiting: #bdbca4;
 	--confirmed: #64ddd4;
 	--refused: #ff8a9c;
-	/* For drawings only. */
-	--sky: #17344a;
-	--sea: #0f6675;
-	--sand: #c9ae75;
-	--land: #23704a;
-	--leaf: #34875a;
-	--roof: #d9654e;
-	--foam: #dcebee;
+	/* Behind an Island's model, and the text on it. The rest is for drawings only. */
+	--on-field: #fff6e6;
+	--field: #14265c;
+	--disc: #24408a;
+	--sea: #1f5c93;
+	--depth: #123a6b;
+	--foam: #9fe0e4;
+	--sand: #8d86a0;
+	--earth: #4b466c;
+	--land: #2a5a68;
+	--shade: #1c4356;
+	--leaf: #357468;
+	--wall: #a9a6d6;
+	--dusk: #7270a8;
+	--coral: #a06a94;
+	--sun: #a58c96;
+	--mint: #6d97b8;
+	--window: #ffdf8a;
 }
 
 @theme inline {
@@ -72,13 +92,23 @@
 	--color-waiting: var(--waiting);
 	--color-confirmed: var(--confirmed);
 	--color-refused: var(--refused);
-	--color-sky: var(--sky);
+	--color-on-field: var(--on-field);
+	--color-field: var(--field);
+	--color-disc: var(--disc);
 	--color-sea: var(--sea);
-	--color-sand: var(--sand);
-	--color-land: var(--land);
-	--color-leaf: var(--leaf);
-	--color-roof: var(--roof);
+	--color-depth: var(--depth);
 	--color-foam: var(--foam);
+	--color-sand: var(--sand);
+	--color-earth: var(--earth);
+	--color-land: var(--land);
+	--color-shade: var(--shade);
+	--color-leaf: var(--leaf);
+	--color-wall: var(--wall);
+	--color-dusk: var(--dusk);
+	--color-coral: var(--coral);
+	--color-sun: var(--sun);
+	--color-mint: var(--mint);
+	--color-window: var(--window);
 }
 
 @theme {

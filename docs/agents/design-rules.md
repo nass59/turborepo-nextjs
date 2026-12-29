@@ -14,7 +14,8 @@ Named by what they are for, never by how they look. Each has one value for light
 | `action`, `on-action` | Something you can press, and the text on it. Nothing else is yellow |
 | `focus` | The keyboard focus ring |
 | `waiting`, `confirmed`, `refused` | The server hasn't answered, said yes, said no |
-| `sky`, `sea`, `sand`, `land`, `leaf`, `roof`, `foam` | Drawings only, never text or controls |
+| `field`, `on-field`, `disc` | An Island's own colour, the text on it, and the sun behind its model |
+| `sea`, `sand`, `wall` and the others under them in `purpose.css` | Drawings only, never text or controls |
 
 A colour never says something alone: add a word or a shape. Waiting is drawn with hatching: the `hatched` class.
 
@@ -25,7 +26,7 @@ The values are in `packages/design-system/src/styles/purpose.css`. A test checks
 | Scale | Values |
 |---|---|
 | Spacing (padding, margin, gap, position) | `0` `1` `2` `3` `4` `6` `8` `12` `16` `24` |
-| Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `6xl` |
+| Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `6xl` `8xl` (a poster title) |
 | Corners | `none` `control` (a button or a field) `panel` (a card) `full` |
 | Duration | `150` (feedback) `300` (something moves) |
 | Easing | `out` `in-out` `spring` (something the visitor just caused) |

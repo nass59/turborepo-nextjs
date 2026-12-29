@@ -2,8 +2,9 @@ import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { IslandList } from "@/components/island-list";
-import { IslandScene } from "@/components/island-scene";
+import { Container } from "@/components/container";
+import { IslandHero } from "@/components/island-hero";
+import { IslandTickets } from "@/components/island-tickets";
 import { directFrom, findIsland, ISLANDS } from "@/lib/islands";
 
 type Props = PageProps<"/islands/[slug]">;
@@ -25,23 +26,30 @@ export default async function IslandPage({ params }: Props) {
 
 	return (
 		<Stack gap={12}>
-			<IslandScene island={island.slug} />
-			<Stack>
-				<Text size="title">{island.name}</Text>
-				<Text size="lead">{island.description}</Text>
-			</Stack>
-			<Stack>
-				<Text size="heading">What to go for</Text>
-				<ul className="flex list-disc flex-col gap-2 pl-6">
-					{island.highlights.map((highlight) => (
-						<li key={highlight}>{highlight}</li>
-					))}
-				</ul>
-			</Stack>
-			<Stack gap={6}>
-				<Text size="heading">Direct from {island.name}</Text>
-				<IslandList islands={directFrom(island.slug)} />
-			</Stack>
+			<IslandHero
+				island={island.slug}
+				label={`The Tamarinds, ${island.code}`}
+				lead={island.description}
+				title={island.name}
+			/>
+			<Container>
+				<Stack gap={12}>
+					<Stack>
+						<Text size="heading">What to go for</Text>
+						<ul className="grid gap-4 md:grid-cols-3">
+							{island.highlights.map((highlight) => (
+								<li className="border-text border-t-2 pt-3 text-lg" key={highlight}>
+									{highlight}
+								</li>
+							))}
+						</ul>
+					</Stack>
+					<Stack gap={6}>
+						<Text size="heading">Direct from {island.name}</Text>
+						<IslandTickets islands={directFrom(island.slug)} />
+					</Stack>
+				</Stack>
+			</Container>
 		</Stack>
 	);
 }

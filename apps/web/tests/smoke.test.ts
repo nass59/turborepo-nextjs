@@ -69,6 +69,18 @@ it.each([
 	await page.waitForURL(`${origin}/`);
 });
 
+it("opens an Island from anywhere on its ticket", async () => {
+	const { page } = await open("/");
+
+	// The stub, far from the link's own text.
+	const stub = page.getByText("MTB", { exact: true });
+	await stub.scrollIntoViewIfNeeded();
+	const box = await stub.boundingBox();
+	await page.mouse.click((box?.x ?? 0) + 5, (box?.y ?? 0) + 5);
+
+	await page.waitForURL(`${origin}/islands/montalba`, { timeout: 5000 });
+});
+
 it("says that the airline is fictional", async () => {
 	const { page } = await open("/");
 

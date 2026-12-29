@@ -8,6 +8,7 @@ import { anybody, splineSans } from "@/config/fonts";
 import { baseMetadata, baseViewport } from "@/config/metadata";
 
 import "@workspace/design-system/styles/globals.css";
+import "./islands.css";
 
 export const metadata: Metadata = baseMetadata;
 export const viewport: Viewport = baseViewport;
@@ -29,12 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 				</a>
 				<RootProviders>
 					<SiteHeader />
-					<main
-						className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 md:px-6"
-						data-a11y="main"
-						id="main-content"
-						tabIndex={-1}
-					>
+					<main className="w-full flex-1 pb-16" data-a11y="main" id="main-content" tabIndex={-1}>
 						{children}
 					</main>
 					<SiteFooter />
