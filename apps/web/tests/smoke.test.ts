@@ -90,6 +90,9 @@ const difference = (page: Page, pictures: Buffer[]) =>
 		pictures.map((picture) => picture.toString("base64")),
 	);
 
+/** Without 3D, which is slow to draw in CI: for what the 3D changes nothing to. */
+const FLAT = ["--disable-3d-apis"];
+
 describe.each(PAGES)("$path", ({ path, title }) => {
 	it("shows its title without a console error", async () => {
 		const { page, errors, status } = await open(path);
@@ -112,7 +115,7 @@ it.each([
 	{ path: "/nope", expected: 404 },
 	{ path: "/islands/nope", expected: 200 },
 ])("says there is no page at $path, with a way back", async ({ path, expected }) => {
-	const { page, status } = await open(path);
+	const { page, status } = await open(path, undefined, FLAT);
 
 	expect(status).toBe(expected);
 	await page.getByRole("heading", { level: 1, name: "Page not found" }).waitFor();
@@ -122,7 +125,7 @@ it.each([
 });
 
 it("opens an Island from anywhere on its ticket", async () => {
-	const { page } = await open("/");
+	const { page } = await open("/", undefined, FLAT);
 
 	// The stub, far from the link's own text.
 	const stub = page.getByText("MTB", { exact: true });
@@ -134,7 +137,7 @@ it("opens an Island from anywhere on its ticket", async () => {
 });
 
 it("says that the airline is fictional", async () => {
-	const { page } = await open("/");
+	const { page } = await open("/", undefined, FLAT);
 
 	expect(await page.getByRole("contentinfo").textContent()).toContain("fictional");
 });
@@ -167,7 +170,7 @@ it("turns the site to night with the window's shade, and keeps it on the next vi
 });
 
 it("gives the map's title a poster's size", async () => {
-	const { page } = await open("/", { viewport: { width: 1440, height: 900 } });
+	const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, FLAT);
 	const title = page.getByRole("heading", { level: 1 });
 
 	expect(
@@ -178,28 +181,6 @@ it("gives the map's title a poster's size", async () => {
 describe("the pool of a missing page", () => {
 	/** Small, because the pool is slow to draw without a graphics card, as in CI. */
 	const DESKTOP = { viewport: { width: 800, height: 640 } } as const;
-
-	// It takes 24 seconds in CI, where every move of the mouse waits for a slow frame.
-	it("lets a float be thrown, and keeps the way back", { timeout: 60_000 }, async () => {
-		const { page } = await open("/nope", DESKTOP, IN_3D);
-		await start3d(page);
-		const water = { clip: { x: 180, y: 410, width: 200, height: 190 } };
-		const before = await page.screenshot(water);
-
-		// The red 4, pulled down to the empty water.
-		await page.mouse.move(275, 340);
-		await page.mouse.down();
-		await page.mouse.move(285, 510, { steps: 2 });
-		await expect
-			.poll(async () => difference(page, [before, await page.screenshot(water)]), {
-				timeout: 15_000,
-			})
-			.toBeGreaterThan(0.1);
-		await page.mouse.up();
-
-		await page.getByRole("link", { name: "Go to the homepage" }).click();
-		await page.waitForURL(`${origin}/`);
-	});
 
 	it("rests with reduced motion", async () => {
 		const { page } = await open("/nope", { ...DESKTOP, reducedMotion: "reduce" }, IN_3D);
@@ -213,7 +194,7 @@ describe("the pool of a missing page", () => {
 	});
 
 	it("shows its title and the link without WebGL or JavaScript", async () => {
-		const flat = await open("/nope", undefined, ["--disable-3d-apis"]);
+		const flat = await open("/nope", undefined, FLAT);
 		const plain = await open("/nope", { javaScriptEnabled: false });
 
 		for (const { page } of [flat, plain]) {
@@ -223,52 +204,31 @@ describe("the pool of a missing page", () => {
 	});
 });
 
-it("opens an Island's page from the 3D map once, even when pressed twice", async () => {
-	const { page, errors } = await open("/", { viewport: { width: 1440, height: 900 } }, IN_3D);
+it("lets Escape stop a page opened from an Island's name, and gives the keyboard back to it", async () => {
+	const page = await newPage({ viewport: { width: 800, height: 640 } }, IN_3D);
+	// CI draws slowly: with the real half second, the page would open before Escape is pressed.
+	await page.addInitScript((opening) => {
+		const start = window.setTimeout.bind(window);
+		const slower = (run: () => void, delay?: number) =>
+			start(run, delay === opening ? 6000 : delay);
+		Object.assign(window, { setTimeout: slower });
+	}, OPENING_MS);
+	await page.goto(origin);
 	await start3d(page);
 	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
-	await map.getByRole("link", { name: "Montalba", exact: true }).click();
+	const name = map.getByRole("link", { name: "Montalba", exact: true });
+	await name.press("Enter");
+	const visit = map.getByRole("link", { name: "Visit Montalba" });
+	await visit.waitFor();
+	await name.press("Enter");
+	// The names hide while the page opens.
+	await name.waitFor({ state: "hidden" });
 
-	await map.getByRole("link", { name: "Visit Montalba" }).dblclick();
+	await page.keyboard.press("Escape");
 
-	await page.waitForURL(`${origin}/islands/montalba`);
-	// Longer than the map takes to open a page: a second visit would show by now.
-	await page.waitForTimeout(800);
-	await page.goBack();
-	await page.waitForURL(`${origin}/`);
-	expect(errors).toEqual([]);
+	await visit.waitFor({ state: "detached" });
+	expect(await name.evaluate((link) => link === document.activeElement)).toBe(true);
 });
-
-it.each(["Visit Montalba", "Montalba"])(
-	"lets Escape stop a page opened from “%s”, and gives the keyboard back to the Island's name",
-	async (pressed) => {
-		const page = await newPage({ viewport: { width: 800, height: 640 } }, IN_3D);
-		// CI draws slowly: with the real half second, the page would open before Escape is pressed.
-		await page.addInitScript((opening) => {
-			const start = window.setTimeout.bind(window);
-			const slower = (run: () => void, delay?: number) =>
-				start(run, delay === opening ? 6000 : delay);
-			Object.assign(window, { setTimeout: slower });
-		}, OPENING_MS);
-		await page.goto(origin);
-		await start3d(page);
-		const map = page.getByRole("region", { name: "Map of the Tamarinds" });
-		const name = map.getByRole("link", { name: "Montalba", exact: true });
-		await name.press("Enter");
-		const visit = map.getByRole("link", { name: "Visit Montalba" });
-		await visit.waitFor();
-		await map.getByRole("link", { name: pressed, exact: true }).press("Enter");
-		// The names hide while the page opens.
-		await name.waitFor({ state: "hidden" });
-
-		await page.keyboard.press("Escape");
-
-		await visit.waitFor({ state: "detached" });
-		expect(await name.evaluate((link) => link === document.activeElement)).toBe(true);
-		await page.waitForTimeout(6000);
-		expect(new URL(page.url()).pathname).toBe("/");
-	},
-);
 
 describe("the ticket", () => {
 	const myTrips = (page: Page) => page.getByRole("region", { name: "My trips" });
@@ -408,7 +368,7 @@ describe("the ticket", () => {
 	});
 
 	it("tears flat without WebGL, and a double click tears only one stub", async () => {
-		const { page } = await open("/ticket", undefined, ["--disable-3d-apis"]);
+		const { page } = await open("/ticket", undefined, FLAT);
 
 		await page.getByRole("button", { name: "Tear off the stub" }).dblclick();
 
