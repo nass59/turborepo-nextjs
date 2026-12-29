@@ -1,6 +1,6 @@
 # 0015: One Turborepo package per Experiment
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0022](0022-next-airlines-replaces-experiment-site.md)
 **Date:** 2026-12-05
 **Amended by:** [ADR-0019](0019-hands-on-format-replaces-steps.md): a Hands-on package declares `format` and exports its own page, instead of Steps and a Visualization file
 

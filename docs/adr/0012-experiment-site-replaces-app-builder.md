@@ -1,6 +1,6 @@
 # 0012: Replace the AI App Builder with a static Experiment site
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0022](0022-next-airlines-replaces-experiment-site.md)
 **Date:** 2026-12-05
 **Amended by:** [ADR-0019](0019-hands-on-format-replaces-steps.md): a press that calls no paid service and stores nothing has no quota or bot check
 
