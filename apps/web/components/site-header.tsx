@@ -6,9 +6,9 @@ import { siteConfig } from "@/config/site";
 export function SiteHeader() {
 	return (
 		<header className="relative z-10 h-16">
-			<div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between px-4 md:px-6">
+			<div className="flex h-full items-center justify-between px-4 md:px-12">
 				<Link
-					className="rounded-control font-bold text-lg outline-none outline-focus focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+					className="rounded-control font-bold text-xl outline-none outline-focus focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
 					href="/"
 				>
 					{siteConfig.name}

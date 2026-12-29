@@ -14,6 +14,7 @@ Named by what they are for, never by how they look. Each has one value for light
 | `text`, `quiet` | Text, and text that matters less |
 | `line` | Borders and separators |
 | `action`, `on-action` | Something you can press, and the text on it. Nothing else is yellow |
+| `float`, `on-float` | What floats over the map, and the text on it. The same by day and by night |
 | `focus` | The keyboard focus ring |
 | `waiting`, `confirmed`, `refused` | The server hasn't answered, said yes, said no |
 | `field`, `on-field`, `disc` | The sea at the top of a page, the text on it, and the shallow water behind an Island's model |
@@ -28,8 +29,8 @@ The values are in `packages/design-system/src/styles/purpose.css`. A test checks
 | Scale | Values |
 |---|---|
 | Spacing (padding, margin, gap, position) | `0` `1` `2` `3` `4` `6` `8` `12` `16` `24` |
-| Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `6xl` `8xl` (a poster title) |
-| Corners | `none` `control` (a button or a field) `panel` (a card) `full` |
+| Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `5xl` (a card over the map) `6xl` `8xl` (a poster title). The title over the map grows with the screen: the `hero-title` class |
+| Corners | `none` `control` (a button or a field) `panel` (a card) `float` (a card over the map) `full` |
 | Duration | `150` (feedback) `300` (something moves) |
 | Easing | `out` `in-out` `spring` (something the visitor just caused) |
 
@@ -59,7 +60,8 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `Card` | A panel on the page |
 | `Stack` | The same space between things, in a column or a `row`. `narrow` keeps it as wide as a column of text |
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
-| `ActionButton` | What someone presses next, in yellow; `quiet` for what they don't need. `disabled` keeps the focus and ignores presses |
+| `ActionButton` | What someone presses next, in yellow; `quiet` for what they don't need, `floating` for the same over the map. `disabled` keeps the focus and ignores presses |
+| `DaySlider` | The time of day, over the map |
 | `WindowSwitch` | Day or night, as a plane's window with a shade. The header has the only one |
 
 The Experiments had more, such as tabs and a view that compares two files. Look at the `experiments-final` tag before writing one of those again.

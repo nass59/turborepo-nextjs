@@ -41,7 +41,7 @@ tester.run("closed-scale", plugin.rules["closed-scale"], {
 		{ code: classes("p-3.25"), errors: 1 },
 		{ code: classes("p-5 -mt-7 md:hover:gap-x-9"), errors: 3 },
 		{ code: classes("p-px p-5! data-[state=open]:p-5"), errors: 3 },
-		{ code: classes("text-xs text-5xl/6"), errors: 2 },
+		{ code: classes("text-xs text-7xl/6"), errors: 2 },
 		{ code: classes("rounded rounded-lg rounded-t-2xl"), errors: 3 },
 		{ code: classes("duration-200 ease-linear"), errors: 2 },
 		{ code: classes("duration-700"), errors: 1 },

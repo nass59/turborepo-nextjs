@@ -1,6 +1,7 @@
 "use client";
 
 import { ActionButton } from "@workspace/design-system/components/action-button";
+import { DaySlider } from "@workspace/design-system/components/day-slider";
 import { Text } from "@workspace/design-system/components/text";
 import { cn } from "@workspace/design-system/lib/utils";
 import { useTheme } from "next-themes";
@@ -14,9 +15,9 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { TextLink } from "@/components/text-link";
-import { directFrom, findIsland, ISLANDS, type IslandSlug } from "@/lib/islands";
+import { directFrom, findIsland, flightMinutes, ISLANDS, type IslandSlug } from "@/lib/islands";
 import styles from "./archipelago.module.css";
+import { HOUR_NAMES, isDark, shownHour } from "./hours";
 import type { MapScene, Watching } from "./scene/scene";
 import { namePoint, outline, project, WHOLE_MAP } from "./view";
 
@@ -56,12 +57,23 @@ export function Archipelago({ title }: { title: string }) {
 	const [scene, setScene] = useState<MapScene | null>(null);
 	const [watching, setWatching] = useState<Watching>("map");
 	const router = useRouter();
-	const isNight = useTheme().resolvedTheme === "dark";
+	const { resolvedTheme, setTheme } = useTheme();
+	const [pickedHour, setPickedHour] = useState<number | null>(null);
+	const isNight = resolvedTheme === "dark";
+	const hour = shownHour(pickedHour, isNight);
 	const chosen = findIsland(watching);
 
 	function watch(next: Watching) {
 		scene?.watch(next);
 		setWatching(next);
+	}
+
+	function pickHour(next: number) {
+		setPickedHour(next);
+
+		if (isDark(next) !== isNight) {
+			setTheme(isDark(next) ? "dark" : "light");
+		}
 	}
 
 	function seeWholeMap() {
@@ -157,7 +169,7 @@ export function Archipelago({ title }: { title: string }) {
 		};
 	}, []);
 
-	useEffect(() => scene?.setNight(isNight), [scene, isNight]);
+	useEffect(() => scene?.setHour(hour), [scene, hour]);
 
 	// The keyboard goes on to the page of the Island it chose.
 	useEffect(() => {
@@ -187,13 +199,19 @@ export function Archipelago({ title }: { title: string }) {
 			/>
 			<div
 				className={cn(
-					"pointer-events-none relative mx-auto max-w-6xl px-4 pt-16 transition-opacity duration-300 ease-out md:px-6",
-					watching === "map" ? "opacity-100" : "opacity-0",
+					styles.words,
+					"pointer-events-none relative mx-4 pt-16 transition duration-300 ease-out md:mx-12",
+					watching === "map" ? "opacity-100" : "-translate-y-6 opacity-0",
 				)}
 			>
-				<div className="max-w-xl">
-					<Text size="title">{title}</Text>
-				</div>
+				<Text size="hero">{title}</Text>
+				<p className="pt-4 text-base md:text-lg">
+					Pick an island
+					{scene && !scene.still && (
+						<span className="hidden md:inline">, or steer with the arrow keys</span>
+					)}
+					.
+				</p>
 			</div>
 			<ul>
 				{NAMES.map(({ slug, name, style }) => (
@@ -202,8 +220,8 @@ export function Archipelago({ title }: { title: string }) {
 							className={cn(
 								styles.placed,
 								styles.name,
-								"whitespace-nowrap rounded-full px-3 py-2 font-semibold text-sm shadow-md outline-none outline-focus transition-colors duration-150 ease-out hover:bg-action hover:text-on-action focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid md:text-base",
-								slug === watching ? "bg-action text-on-action" : "bg-surface text-text",
+								"whitespace-nowrap rounded-full px-3 py-2 font-bold text-sm outline-none outline-text transition-colors duration-150 ease-out hover:bg-action hover:text-on-action focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid md:text-base",
+								slug === watching ? "bg-action text-on-action" : "bg-float text-on-float",
 							)}
 							href={`/islands/${slug}`}
 							onClick={(event) => pressName(event, slug)}
@@ -223,36 +241,62 @@ export function Archipelago({ title }: { title: string }) {
 					</li>
 				))}
 			</ul>
-			<div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex max-w-6xl flex-col items-start gap-3 px-4 pb-6 md:px-6">
+			<div className="pointer-events-none absolute inset-x-4 bottom-6 flex flex-col gap-6 md:inset-x-12">
 				{chosen && (
-					<div className="pointer-events-auto flex w-full max-w-sm flex-col gap-3 rounded-panel bg-surface p-6 shadow-lg">
-						<Text size="heading">{chosen.name}</Text>
-						<Text>{chosen.description}</Text>
-						<Text size="small" tone="quiet">
-							Direct from{" "}
+					<div
+						className={cn(
+							styles.card,
+							"pointer-events-auto flex w-full max-w-100 flex-col gap-3 rounded-float bg-float p-6 text-on-float",
+						)}
+						key={chosen.slug}
+					>
+						<Text size="card" tone="on-float">
+							{chosen.name}
+						</Text>
+						<Text tone="on-float">{chosen.description}</Text>
+						{/* A phone keeps its room for the Island itself. */}
+						<ul className="hidden font-semibold md:block">
+							{chosen.highlights.map((highlight) => (
+								<li className="border-on-float/15 border-t-2 py-2" key={highlight}>
+									{highlight}
+								</li>
+							))}
+						</ul>
+						<Text size="small" tone="on-float">
 							{directFrom(chosen.slug)
-								.map(({ name }) => name)
+								.map(({ slug, name }) => `${name} ${flightMinutes(chosen.slug, slug)} min`)
 								.join(", ")}
 						</Text>
 						<div ref={visitLink}>
-							<TextLink href={`/islands/${chosen.slug}`}>Visit {chosen.name}</TextLink>
+							<Link
+								className="rounded-control font-bold underline underline-offset-4 outline-none outline-on-float focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+								href={`/islands/${chosen.slug}`}
+							>
+								Visit {chosen.name}
+							</Link>
 						</div>
 					</div>
 				)}
-				{watching === "map" ? (
-					<p className="rounded-full bg-surface px-4 py-2 text-sm">
-						Pick an island
-						{scene && !scene.still && (
-							<span className="hidden md:inline">, or steer with the left and right arrows</span>
-						)}
-					</p>
-				) : (
+				<div className="flex min-h-13 flex-wrap items-center justify-between gap-3">
 					<div className="pointer-events-auto">
-						<ActionButton onClick={seeWholeMap} quiet>
-							See the whole map
-						</ActionButton>
+						{watching !== "map" && (
+							<ActionButton floating onClick={seeWholeMap}>
+								<span className="hidden md:inline">See the whole map</span>
+								<span className="md:hidden">Whole map</span>
+							</ActionButton>
+						)}
 					</div>
-				)}
+					{scene && (
+						<div className="pointer-events-auto ml-auto">
+							<DaySlider
+								label="Time of day"
+								names={HOUR_NAMES}
+								onValueChange={pickHour}
+								value={hour}
+							/>
+						</div>
+					)}
+				</div>
 			</div>
 		</section>
 	);

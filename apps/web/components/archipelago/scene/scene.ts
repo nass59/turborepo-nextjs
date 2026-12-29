@@ -1,10 +1,11 @@
 import { PerspectiveCamera, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
 import { ISLANDS, type IslandSlug } from "@/lib/islands";
 import { type Course, ease, fly, type Flying } from "../flight";
+import { DAY, MORNING, NIGHT } from "../hours";
 import { clamp, SHAPES } from "../terrain";
 import { AT, namePoint, WHOLE_MAP, WIDE_FROM } from "../view";
 import { disposeAll } from "./build";
-import { addDaylight, DAY, NIGHT } from "./daylight";
+import { addDaylight } from "./daylight";
 import { addLand } from "./land";
 import { addLighthouse } from "./lighthouse";
 import { addPlane } from "./plane";
@@ -43,7 +44,7 @@ const islandAt = ({ x, z }: Vector3) =>
 		return Math.hypot((x - AT[slug].x) / rx, (z - AT[slug].z) / rz) < 1.2;
 	})?.slug;
 
-/** Draws the map in `canvas`, and moves it until `dispose`. Nothing is drawn before the first `setNight`. */
+/** Draws the map in `canvas`, and moves it until `dispose`. Nothing is drawn before the first `setHour`. */
 export function createScene({ canvas, context, still, onName, onPick, onSteer }: Options) {
 	const renderer = new WebGLRenderer({ canvas, context, antialias: true });
 	renderer.shadowMap.enabled = true;
@@ -62,7 +63,7 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 	let plane: Flying = { x: 3, z: 4, heading: 2.2, turn: 0 };
 	let side: -1 | 0 | 1 = 0;
 	let wantedHour: number | null = null;
-	let hour = DAY;
+	let hour: number = DAY;
 	let time = 0;
 	let isWide = true;
 	const eye = new Vector3();
@@ -152,8 +153,8 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 	function draw(seconds: number) {
 		time += seconds;
 		plane = fly(plane, course(), seconds, time);
-		hour = still ? (wantedHour ?? DAY) : ease(hour, wantedHour ?? DAY, 2.5, seconds);
-		daylight.setHour(clamp(hour, DAY, NIGHT));
+		hour = still ? (wantedHour ?? DAY) : ease(hour, wantedHour ?? DAY, 4, seconds);
+		daylight.setHour(clamp(hour, MORNING, NIGHT));
 		sea.time.value = time;
 		showPlane(plane, watching !== "map", seconds, time);
 		drift(seconds, clearings());
@@ -305,16 +306,19 @@ export function createScene({ canvas, context, still, onName, onPick, onSteer }:
 
 	return {
 		still,
-		/** The first call sets the light at once; the next ones go through sunset. */
-		setNight(isNight: boolean) {
+		/** The first call sets the light at once; the next ones go through the hours between. */
+		setHour(next: number) {
 			const isFirst = wantedHour === null;
-			wantedHour = isNight ? NIGHT : DAY;
+			wantedHour = next;
 
 			if (isFirst) {
 				hour = wantedHour;
 			}
 
-			run();
+			// The loop, if it runs, sees the new hour by itself.
+			if (isFirst || still) {
+				run();
+			}
 		},
 		watch(next: Watching) {
 			watching = next;

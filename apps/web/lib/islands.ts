@@ -102,3 +102,17 @@ export function directFrom(slug: IslandSlug) {
 
 	return ISLANDS.filter((island) => island.slug !== slug && reached.includes(island.slug));
 }
+
+const BASE: Island["place"] = { east: 0, south: 0 };
+const PLACES = new Map<IslandSlug, Island["place"]>(
+	ISLANDS.map(({ slug, place }) => [slug, place]),
+);
+
+/** How long a direct Flight takes, to the nearest 5 minutes: 360 km/h, plus 8 minutes to take off and land. */
+export function flightMinutes(from: IslandSlug, to: IslandSlug) {
+	const a = PLACES.get(from) ?? BASE;
+	const b = PLACES.get(to) ?? BASE;
+	const km = Math.hypot(a.east - b.east, a.south - b.south);
+
+	return Math.round((km / 6 + 8) / 5) * 5;
+}

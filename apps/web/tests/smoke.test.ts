@@ -113,3 +113,12 @@ it("turns the site to night with the window's shade, and keeps it on the next vi
 	);
 	expect(new Set(colours).size, "the airline's name has the text's colour").toBe(1);
 });
+
+it("gives the map's title a poster's size", async () => {
+	const { page } = await open("/", { viewport: { width: 1440, height: 900 } });
+	const title = page.getByRole("heading", { level: 1 });
+
+	expect(
+		await title.evaluate((h1) => Number.parseFloat(getComputedStyle(h1).fontSize)),
+	).toBeCloseTo(66.24, 1);
+});

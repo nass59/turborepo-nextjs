@@ -8,10 +8,23 @@ import {
 	Vector3,
 } from "three";
 import { clamp, mix } from "../terrain";
+import { MORNING, NIGHT } from "../hours";
 import type { addSea } from "./sea";
 
-/** The light from day, through sunset, to night. The site's own colours, in purpose.css, come from day and night. */
+/** The light from morning, through day and sunset, to night. The site's own colours, in purpose.css, come from day and night. */
 const HOURS = [
+	{
+		sky: "#ffd9bd",
+		deep: "#4db5bd",
+		pale: "#a9e6d2",
+		foam: "#fff7ea",
+		sun: "#ffc79a",
+		ground: "#c99a8a",
+		sunPower: 2.4,
+		skyPower: 1.5,
+		sunAt: new Vector3(-26, 14, 10),
+		lamps: 0.25,
+	},
 	{
 		sky: "#9fe3ee",
 		deep: "#1fa3ba",
@@ -50,9 +63,6 @@ const HOURS = [
 	},
 ] as const;
 
-export const DAY = 0;
-export const NIGHT = HOURS.length - 1;
-
 type Lit = {
 	scene: Scene;
 	sea: ReturnType<typeof addSea>;
@@ -82,9 +92,9 @@ export function addDaylight({ scene, sea, windows, beam }: Lit) {
 	scene.add(fromSky, sun, sun.target);
 	const sunAt = new Vector3();
 
-	/** `hour` goes from DAY to NIGHT. */
+	/** `hour` goes from MORNING to NIGHT. */
 	function setHour(hour: number) {
-		const before = Math.min(Math.floor(hour), NIGHT - 1);
+		const before = clamp(Math.floor(hour), MORNING, NIGHT - 1);
 		const t = hour - before;
 		// Safe: `before` is never the last hour.
 		const a = HOURS[before]!;

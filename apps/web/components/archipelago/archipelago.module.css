@@ -6,6 +6,28 @@
 	container-type: size;
 }
 
+/* The title breaks into three lines, like on a poster: 9.2 times its own size (`hero-title`). */
+.words {
+	max-width: clamp(19.5rem, 42.3vw, 41.4rem);
+}
+
+.card {
+	animation: arrive 0.5s var(--ease-out);
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(1.5rem);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card {
+		animation: none;
+	}
+}
+
 /* The same limit as WIDE_FROM in view.ts. */
 .placed {
 	--x: var(--tall-x);
@@ -33,6 +55,7 @@
 			calc(var(--now-y, var(--y)) * 100cqh)
 		)
 		translate(-50%, -100%);
+	box-shadow: 0 3px 0 rgb(16 51 59 / 19%);
 }
 
 /* An Island before the 3D map is there, or without it: sand around green, in shallow water. */

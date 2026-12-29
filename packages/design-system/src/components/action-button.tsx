@@ -10,6 +10,8 @@ const SHARED =
 const LOOKS = {
 	action:
 		"border-on-action bg-action text-on-action aria-disabled:cursor-default aria-disabled:border-line aria-disabled:bg-soft aria-disabled:text-quiet",
+	floating:
+		"whitespace-nowrap rounded-full border-on-float px-4 text-sm md:px-6 md:text-base bg-on-float text-float outline-text hover:border-on-action hover:bg-action hover:text-on-action",
 	quiet:
 		"border-quiet bg-surface text-text hover:border-on-action hover:bg-action hover:text-on-action",
 };
@@ -19,17 +21,21 @@ type ActionButtonProps = FixedLook<
 > & {
 	/** For something the visitor may press, but doesn't need: yellow only under the pointer. */
 	quiet?: boolean;
+	/** The same, over the map. */
+	floating?: boolean;
 };
 
 /**
  * The yellow button: what the page asks the visitor to press next. While `disabled`, it ignores presses and keeps the
  * keyboard's place.
  */
-export function ActionButton({ quiet = false, ...props }: ActionButtonProps) {
+export function ActionButton({ quiet = false, floating = false, ...props }: ActionButtonProps) {
+	const calm = floating ? LOOKS.floating : LOOKS.quiet;
+
 	return (
 		<Button
 			{...props}
-			className={cn(SHARED, quiet ? LOOKS.quiet : LOOKS.action)}
+			className={cn(SHARED, quiet || floating ? calm : LOOKS.action)}
 			focusableWhenDisabled
 		/>
 	);

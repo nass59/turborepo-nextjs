@@ -1,6 +1,7 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vite-plus/test";
 import { type Course, fly, type Flying } from "@/components/archipelago/flight";
+import { DAY, NIGHT, shownHour } from "@/components/archipelago/hours";
 import { groundHeight, SHAPES } from "@/components/archipelago/terrain";
 import { AT, namePoint, project, WHOLE_MAP } from "@/components/archipelago/view";
 import { ISLANDS } from "@/lib/islands";
@@ -77,5 +78,22 @@ describe("fly", () => {
 		for (const { x, z } of path({ kind: "free" }, 180)) {
 			expect(Math.hypot(x, z)).toBeLessThan(32);
 		}
+	});
+});
+
+describe("shownHour", () => {
+	const SUNSET = 2;
+
+	it("follows the site's look until the visitor picks an hour", () => {
+		expect(shownHour(null, false)).toBe(DAY);
+		expect(shownHour(null, true)).toBe(NIGHT);
+	});
+
+	it("keeps the visitor's hour while the look agrees", () => {
+		expect(shownHour(SUNSET, false)).toBe(SUNSET);
+	});
+
+	it("goes to night when the cabin window turns the site dark", () => {
+		expect(shownHour(SUNSET, true)).toBe(NIGHT);
 	});
 });

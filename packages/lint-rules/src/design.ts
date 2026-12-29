@@ -98,13 +98,13 @@ export const SCALES: Scale[] = [
 	{
 		name: "text size",
 		pattern: /^text-(xs|sm|base|lg|\d?xl)(?:\/.+)?$/,
-		allowed: ["sm", "base", "lg", "xl", "2xl", "4xl", "6xl", "8xl"],
+		allowed: ["sm", "base", "lg", "xl", "2xl", "4xl", "5xl", "6xl", "8xl"],
 	},
 	{
 		name: "corner",
 		pattern:
-			/^rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(none|xs|sm|md|lg|\d?xl|full|control|panel))?$/,
-		allowed: ["none", "control", "panel", "full"],
+			/^rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(none|xs|sm|md|lg|\d?xl|full|control|panel|float))?$/,
+		allowed: ["none", "control", "panel", "float", "full"],
 	},
 	{ name: "duration", pattern: /^duration-(\d+)$/, allowed: ["150", "300"] },
 	{

@@ -41,7 +41,7 @@ describe.each([
 	{ look: "dark", colours: coloursOf(".dark") },
 ])("the colours in $look", ({ colours }) => {
 	it("give every name a value", () => {
-		expect(Object.keys(colours)).toHaveLength(29);
+		expect(Object.keys(colours)).toHaveLength(31);
 		expect(Object.keys(colours)).toEqual(Object.keys(light));
 	});
 
@@ -55,6 +55,10 @@ describe.each([
 
 	it("are readable on an Island's own colour", () => {
 		expect(contrast(colours["on-field"], colours.field)).toBeGreaterThanOrEqual(4.5);
+	});
+
+	it("are readable on what floats over the map", () => {
+		expect(contrast(colours["on-float"], colours.float)).toBeGreaterThanOrEqual(4.5);
 	});
 
 	it("are readable on what can be pressed", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { AIR_ROUTES, directFrom, ISLANDS } from "@/lib/islands";
+import { AIR_ROUTES, directFrom, flightMinutes, ISLANDS } from "@/lib/islands";
 
 const names = (slug: Parameters<typeof directFrom>[0]) => directFrom(slug).map(({ name }) => name);
 
@@ -23,5 +23,18 @@ describe("AIR_ROUTES", () => {
 		const pairs = AIR_ROUTES.map((pair) => [...pair].sort().join());
 
 		expect(new Set(pairs).size).toBe(pairs.length);
+	});
+});
+
+describe("flightMinutes", () => {
+	it("is the same in both directions", () => {
+		for (const [from, to] of AIR_ROUTES) {
+			expect(flightMinutes(from, to)).toBe(flightMinutes(to, from));
+		}
+	});
+
+	it("takes longer to go further", () => {
+		expect(flightMinutes("maravelle", "brisa-cay")).toBe(20);
+		expect(flightMinutes("maravelle", "isla-perdida")).toBe(30);
 	});
 });

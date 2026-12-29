@@ -22,6 +22,9 @@
 	--line: #dccfae;
 	--action: #ffc93c;
 	--on-action: #10333b;
+	/* What floats over the map, the same by day and by night. */
+	--float: #fff8e7;
+	--on-float: #10333b;
 	--focus: #0b6b7c;
 	--waiting: #41606a;
 	--confirmed: #0b6b7c;
@@ -55,6 +58,8 @@
 	--line: #34508f;
 	--action: #ffc93c;
 	--on-action: #10333b;
+	--float: #fff8e7;
+	--on-float: #10333b;
 	--focus: #86e4d3;
 	--waiting: #b9c6e6;
 	--confirmed: #86e4d3;
@@ -88,6 +93,8 @@
 	--color-line: var(--line);
 	--color-action: var(--action);
 	--color-on-action: var(--on-action);
+	--color-float: var(--float);
+	--color-on-float: var(--on-float);
 	--color-focus: var(--focus);
 	--color-waiting: var(--waiting);
 	--color-confirmed: var(--confirmed);
@@ -114,6 +121,7 @@
 @theme {
 	--radius-control: 0.75rem;
 	--radius-panel: 1.25rem;
+	--radius-float: 1.625rem;
 	/* Goes a little past its end, then settles: for something the visitor just caused. */
 	--ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -121,4 +129,15 @@
 /* Waiting, as a shape: for what the server hasn't answered yet. Text on it needs a background of its own. */
 @utility hatched {
 	background-image: repeating-linear-gradient(-45deg, var(--line) 0 2px, transparent 2px 8px);
+}
+
+/* The title over the map: it grows with the screen. */
+@utility hero-title {
+	font-size: clamp(2.125rem, 4.6vw, 4.5rem);
+	line-height: 0.94;
+}
+
+/* The light of a whole day, from morning to night, as the map shows it. */
+@utility daytime {
+	background-image: linear-gradient(90deg, #ffb59c, #6fd3e6 33%, #ff7d54 66%, #14265c);
 }
