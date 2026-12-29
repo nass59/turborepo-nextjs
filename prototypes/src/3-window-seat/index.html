@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>3 Window seat, Next Airlines</title>
+		<link rel="stylesheet" href="3-window-seat.css" />
+	</head>
+	<body>
+		<canvas class="stage" aria-hidden="true"></canvas>
+		<main>
+			<p class="brand">Next Airlines</p>
+			<div id="words" aria-live="polite"></div>
+			<nav aria-label="Islands" id="stops"></nav>
+		</main>
+		<label class="shade"
+			><span class="sr">Window shade</span
+			><input id="shade" type="range" min="0" max="100" value="0"
+		/></label>
+		<p id="hint">Pull the shade down, then up again. The hour changes behind it.</p>
+		<script src="3-window-seat.js"></script>
+	</body>
+</html>

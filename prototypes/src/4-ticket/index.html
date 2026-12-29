@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>4 The ticket, Next Airlines</title>
+		<link rel="stylesheet" href="4-ticket.css" />
+	</head>
+	<body>
+		<canvas class="stage" aria-hidden="true"></canvas>
+		<header>
+			<p class="brand">Next Airlines</p>
+			<h1>One ticket, any two islands</h1>
+		</header>
+		<form id="desk">
+			<label>From<select id="from"></select></label><label>To<select id="to"></select></label
+			><label class="who"
+				>Passenger<input
+					id="who"
+					maxlength="18"
+					placeholder="Your name"
+					autocomplete="off" /></label
+			><button id="tear" type="button">Tear off the stub</button>
+		</form>
+		<p class="sr" id="said" aria-live="polite"></p>
+		<script src="4-ticket.js"></script>
+	</body>
+</html>

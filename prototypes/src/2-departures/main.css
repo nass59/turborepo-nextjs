@@ -1,0 +1,16 @@
+@import "@fontsource/barlow-condensed/latin-600.css";
+body {
+	background: #0b0b0a;
+	color: #f5efdf;
+	font-family: "Barlow Condensed", sans-serif;
+}
+#keys button {
+	position: fixed;
+}
+#keys button:focus-visible {
+	outline: 3px solid #ffc21a;
+	outline-offset: 1px;
+}
+.sound {
+	font-size: 1px;
+}

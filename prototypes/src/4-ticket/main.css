@@ -1,0 +1,115 @@
+@import "@fontsource/b612/latin-400.css";
+@import "@fontsource/b612/latin-700.css";
+@import "@fontsource/b612-mono/latin-400.css";
+@import "@fontsource/b612-mono/latin-700.css";
+:root {
+	--green: #0d4a38;
+	--pink: #f6c9cb;
+	--red: #d3252f;
+}
+body {
+	background: var(--green);
+	color: var(--pink);
+	font-family: "B612", sans-serif;
+}
+header {
+	position: fixed;
+	left: clamp(20px, 3.4vw, 50px);
+	top: clamp(18px, 3.4vw, 44px);
+	pointer-events: none;
+}
+.brand {
+	font-weight: 700;
+	font-size: 18px;
+	margin-bottom: 14px;
+}
+h1 {
+	font-size: clamp(30px, 4vw, 60px);
+	line-height: 1.02;
+	letter-spacing: -0.045em;
+	font-weight: 700;
+}
+#desk {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: grid;
+	grid-template-columns: 1fr 1fr 1.2fr auto;
+	background: var(--pink);
+	color: var(--red);
+}
+#desk label {
+	display: block;
+	padding: 16px clamp(16px, 2vw, 30px) 14px;
+	border-right: 2px dashed #d3252f66;
+	font-size: 15px;
+}
+#desk select,
+#desk input {
+	display: block;
+	width: 100%;
+	margin-top: 4px;
+	height: 36px;
+	border: 0;
+	background: none;
+	color: #1f1a1c;
+	font:
+		700 clamp(18px, 1.7vw, 24px)/1 "B612 Mono",
+		monospace;
+	border-radius: 0;
+	appearance: none;
+	outline: none;
+}
+#desk input::placeholder {
+	color: #1f1a1c80;
+}
+#desk label:focus-within {
+	background: #fbdfe0;
+	box-shadow: inset 0 -4px var(--red);
+}
+#tear {
+	background: var(--red);
+	color: #fff;
+	font-weight: 700;
+	font-size: 18px;
+	padding: 0 clamp(22px, 3vw, 46px);
+	transition: background 0.15s;
+}
+#tear:hover {
+	background: #b31a24;
+}
+#tear:active {
+	background: #8f121b;
+}
+#tear:focus-visible {
+	outline: 3px solid #1f1a1c;
+	outline-offset: -7px;
+}
+@media (max-width: 760px) {
+	#desk {
+		grid-template-columns: 1fr 1fr;
+	}
+	#desk label {
+		padding: 10px 16px 6px;
+	}
+	.who,
+	#tear {
+		border-top: 2px dashed #d3252f66;
+	}
+	#tear {
+		font-size: 16px;
+	}
+	.brand {
+		margin-bottom: 8px;
+	}
+	header {
+		right: 0;
+		padding-top: 0;
+	}
+	h1 {
+		margin-top: 22px;
+		font-size: 25px;
+		white-space: nowrap;
+	}
+}

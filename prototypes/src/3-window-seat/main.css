@@ -1,0 +1,131 @@
+@import "@fontsource-variable/newsreader/opsz.css";
+body {
+	background: #d9d3c8;
+	color: #2b2a2e;
+	font-family: "Newsreader Variable", serif;
+	transition: color 1.2s;
+}
+body.night {
+	color: #e8dfd2;
+}
+main {
+	position: fixed;
+	left: clamp(24px, 6vw, 96px);
+	top: 0;
+	bottom: 0;
+	width: min(43vw, 600px);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: clamp(28px, 5vh, 52px) 0;
+	pointer-events: none;
+}
+main > * {
+	pointer-events: auto;
+}
+.brand {
+	font-size: 22px;
+}
+#words {
+	min-height: 330px;
+}
+#words > * {
+	animation: in 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#words p {
+	animation-delay: 0.12s;
+}
+@keyframes in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+}
+h1 {
+	font-weight: 330;
+	font-size: clamp(40px, 5.3vw, 84px);
+	line-height: 0.98;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+#words p {
+	margin-top: 24px;
+	font-size: 21px;
+	line-height: 1.42;
+	max-width: 25em;
+}
+#stops {
+	display: grid;
+	grid-template-columns: repeat(3, auto);
+	justify-content: start;
+	gap: 2px 34px;
+}
+#stops button {
+	font-size: 21px;
+	text-align: left;
+	min-height: 44px;
+}
+#stops button span {
+	background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+	transition: background-size 0.35s;
+	padding-bottom: 3px;
+}
+#stops button:hover span,
+#stops [aria-pressed="true"] span {
+	background-size: 100% 1px;
+}
+.shade input {
+	position: fixed;
+	opacity: 0;
+	pointer-events: none;
+}
+#hint {
+	position: fixed;
+	right: 3vw;
+	bottom: 22px;
+	font-size: 16px;
+	width: 36vw;
+	text-align: center;
+	transition: opacity 0.6s;
+}
+.used #hint {
+	opacity: 0;
+}
+:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 5px;
+}
+@media (max-width: 760px) {
+	main {
+		left: 24px;
+		right: 24px;
+		width: auto;
+		top: 58svh;
+		padding: 0 0 18px;
+	}
+	.brand {
+		position: fixed;
+		top: 22px;
+		left: 24px;
+	}
+	#words {
+		min-height: 0;
+	}
+	h1 {
+		font-size: 34px;
+	}
+	#words p {
+		font-size: 17px;
+		margin-top: 10px;
+		line-height: 1.35;
+	}
+	#stops {
+		gap: 0 24px;
+	}
+	#stops button {
+		font-size: 18px;
+	}
+	#hint {
+		display: none;
+	}
+}

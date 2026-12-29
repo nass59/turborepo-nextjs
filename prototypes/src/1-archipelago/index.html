@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>1 Archipelago, Next Airlines</title>
+		<link rel="stylesheet" href="1-archipelago.css" />
+	</head>
+	<body>
+		<canvas class="stage" aria-hidden="true"></canvas>
+		<div id="labels"></div>
+		<header>
+			<p class="brand">Next Airlines</p>
+			<h1>Fly between the six islands of the Tamarinds</h1>
+			<p class="hint">Pick an island<span class="keys">, or steer with the arrow keys</span>.</p>
+		</header>
+		<section id="card" aria-live="polite" hidden></section>
+		<footer>
+			<button id="map" type="button">See the whole map</button
+			><label
+				>Time of day<input id="time" type="range" min="0" max="3" step="0.01" value="1"
+			/></label>
+		</footer>
+		<script src="1-archipelago.js"></script>
+	</body>
+</html>

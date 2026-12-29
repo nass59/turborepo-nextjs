@@ -1,0 +1,135 @@
+@import "@fontsource/titan-one/latin-400.css";
+@import "@fontsource-variable/rubik/index.css";
+:root {
+	--pink: #ff3f8e;
+	--lemon: #ffe14a;
+	--navy: #0b2a6b;
+}
+body {
+	background: #17b9d6;
+	color: var(--navy);
+	font-family: "Rubik Variable", sans-serif;
+}
+header {
+	position: fixed;
+	left: clamp(20px, 2.6vw, 38px);
+	top: clamp(16px, 2.4vw, 32px);
+	pointer-events: none;
+}
+h1 {
+	font:
+		600 clamp(17px, 1.6vw, 23px)/1.25 "Rubik Variable",
+		sans-serif;
+	color: #fff;
+	max-width: 13em;
+	text-shadow: 0 1px 8px #0367a066;
+}
+#stops {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 26px;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	padding: 0 16px;
+	pointer-events: none;
+}
+#stops button {
+	pointer-events: auto;
+	font:
+		400 20px/1 "Titan One",
+		sans-serif;
+	color: var(--navy);
+	background: #fff;
+	height: 52px;
+	padding: 0 22px 2px;
+	border-radius: 99px;
+	box-shadow: 0 5px 0 #0367a0;
+	transition:
+		transform 0.12s,
+		box-shadow 0.12s,
+		background 0.15s;
+}
+#stops button:hover {
+	background: var(--lemon);
+	transform: translateY(-2px);
+	box-shadow: 0 7px 0 #0367a0;
+}
+#stops button:active,
+#stops [aria-pressed="true"] {
+	transform: translateY(4px);
+	box-shadow: 0 1px 0 #0367a0;
+}
+#stops button[aria-pressed="true"] {
+	background: #c4005a;
+	color: #fff;
+}
+:focus-visible {
+	outline: 4px solid var(--navy);
+	outline-offset: 3px;
+}
+#card {
+	position: fixed;
+	left: clamp(20px, 6vw, 90px);
+	top: 50%;
+	translate: 0 -56%;
+	width: min(41vw, 560px);
+	color: #fff;
+	pointer-events: none;
+	animation: pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes pop {
+	from {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+}
+#card h2 {
+	font:
+		400 clamp(48px, 7.4vw, 116px)/0.9 "Titan One",
+		sans-serif;
+	color: #fff;
+	text-shadow: 0 6px 0 var(--pink);
+}
+#card p {
+	font-size: clamp(17px, 1.5vw, 22px);
+	line-height: 1.4;
+	font-weight: 500;
+	margin: 28px 0 0;
+	text-shadow: 0 1px 8px #04506f;
+}
+@media (max-width: 700px) {
+	h1 {
+		max-width: 10.5em;
+		font-size: 16px;
+	}
+	#stops {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 12px 8px;
+		bottom: 20px;
+		padding: 0 12px;
+	}
+	#stops button {
+		font-size: 15px;
+		height: 44px;
+		padding: 0 4px 1px;
+		white-space: nowrap;
+	}
+	#card {
+		left: 20px;
+		right: 20px;
+		width: auto;
+		top: auto;
+		bottom: 142px;
+		translate: none;
+	}
+	#card p {
+		margin-top: 14px;
+	}
+	#card h2 {
+		text-shadow: 0 4px 0 var(--pink);
+	}
+}
