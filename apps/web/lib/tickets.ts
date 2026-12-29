@@ -69,6 +69,7 @@ function isStub(value: unknown): value is Stub {
 		return false;
 	}
 
+	// Safe: any object may lack these fields, and each stays `unknown` until it is checked below.
 	const { from, to, passenger, tornAt } = value as Partial<Record<keyof Stub, unknown>>;
 	const departure = ISLANDS.find(({ slug }) => slug === from);
 

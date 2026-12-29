@@ -153,7 +153,7 @@ export function TicketDesk({ title }: { title: string }) {
 		};
 	}, []);
 
-	const showTicket = useEffectEvent((on: TicketScene) => on.show(ticket, sheet));
+	const showTicket = useEffectEvent((on: TicketScene) => on.show(ticket, sheet, isTorn));
 	const { from, to, passenger } = request;
 
 	useEffect(() => {

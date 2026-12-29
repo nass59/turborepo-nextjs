@@ -4,7 +4,6 @@ import {
 	Mesh,
 	PerspectiveCamera,
 	PlaneGeometry,
-	Raycaster,
 	Scene,
 	ShadowMaterial,
 	Vector2,
@@ -17,7 +16,9 @@ import { disposeAll } from "../../archipelago/scene/build";
 import { clamp, mix } from "../../archipelago/terrain";
 import { addPaper, stubShape, ticketShape } from "./paper";
 import { createPile } from "./pile";
+import { listenToHands } from "./hands";
 import { copyPrint, createSheet, CUT, type Inks, printBack, printFront, WIDTH } from "./sheet";
+import { fitCamera, type Rest } from "./view";
 
 type Options = {
 	canvas: HTMLCanvasElement;
@@ -36,15 +37,13 @@ export type TicketScene = ReturnType<typeof createTicketScene>;
 const LONGEST_FRAME = 0.05;
 /** Long enough for everything to reach its place in one step. */
 const AT_ONCE = 10;
-/** What the ticket takes of the canvas's height, with its shadow, and where its middle is. */
-const TAKES = { wide: { share: 0.64, middle: 0.5 }, tall: { share: 0.68, middle: 0.48 } };
 /** Let go before this and the stub goes back; after it, the paper gives way. */
 const GIVES_WAY = 0.6;
 
 /** What happens to the stub. */
 type Hold =
 	| { kind: "whole" }
-	| { kind: "pulled"; x: number; y: number; goal: number }
+	| { kind: "pulled"; goal: number }
 	| { kind: "tearing" }
 	| { kind: "torn"; seconds: number };
 
@@ -101,14 +100,36 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 	let time = 0;
 	const pointer = new Vector2();
 	const tilt = new Vector2();
-	/** Where the ticket lies. On a phone it stands on its end, as you would hold it. */
 	let isTall = false;
-	let rest = { x: 0, y: 0, size: 1, turn: 0 };
+	let rest: Rest = { x: 0, y: 0, size: 1, turn: 0 };
 
 	function finishTear() {
 		pile.add(stub, copyPrint(front));
 		hold = { kind: "torn", seconds: 0 };
 		onTorn();
+	}
+
+	/** Puts a whole ticket on the table. It slides in. */
+	function takeNewSheet() {
+		if (hold.kind === "torn") {
+			stub = newStub();
+		}
+
+		hold = { kind: "whole" };
+		torn = 0;
+		turned = 0;
+		arrived = 0;
+		isFrontUp = false;
+	}
+
+	/** The stub came off before there was a 3D ticket: this one starts turned over, with its stub on the table. */
+	function startTorn() {
+		torn = 1;
+		turned = 1;
+		arrived = 1;
+		(isTall ? placeTall : placeWide)(stub);
+		pile.add(stub, copyPrint(front));
+		hold = { kind: "torn", seconds: AT_ONCE };
 	}
 
 	function moveTear(seconds: number) {
@@ -217,15 +238,6 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 		}
 	}
 
-	/** Moves the picture to the middle of the room, and makes it smaller when the room is low. */
-	function fitRoom(width: number, height: number) {
-		const { share, middle } = isTall ? TAKES.tall : TAKES.wide;
-		camera.zoom = Math.min(1, room.offsetHeight / (height * share));
-		const ticketMiddle = height * (0.5 + (middle - 0.5) * camera.zoom);
-		const roomMiddle = room.offsetTop + room.offsetHeight / 2;
-		camera.setViewOffset(width, height, 0, ticketMiddle - roomMiddle, width, height);
-	}
-
 	function resize() {
 		const { clientWidth, clientHeight } = canvas;
 
@@ -234,16 +246,9 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 		}
 
 		const wasTall = isTall;
-		camera.aspect = clientWidth / clientHeight;
-		isTall = camera.aspect < 0.9;
-		camera.position.set(0, isTall ? -2 : -2.6, isTall ? 15 : 10.6);
-		camera.lookAt(0, isTall ? -0.2 : -0.1, 0);
-		fitRoom(clientWidth, clientHeight);
+		({ isTall, rest } = fitCamera(camera, canvas, room));
 		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 		renderer.setSize(clientWidth, clientHeight, false);
-		rest = isTall
-			? { x: 0, y: -0.05, size: 0.9, turn: -Math.PI / 2 + 0.05 }
-			: { x: 0.1, y: -0.2, size: Math.min(1.3, camera.aspect * 0.8), turn: -0.06 };
 
 		if (wasTall !== isTall) {
 			print();
@@ -255,86 +260,36 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 		}
 	}
 
-	const ray = new Raycaster();
-
-	function isOver(event: { clientX: number; clientY: number }, paper: typeof main) {
-		const { left, top, width, height } = canvas.getBoundingClientRect();
-		const at = new Vector2(
-			((event.clientX - left) / width) * 2 - 1,
-			1 - ((event.clientY - top) / height) * 2,
-		);
-		ray.setFromCamera(at, camera);
-
-		return ray.intersectObject(paper.group).length > 0;
-	}
-
-	const canPull = (event: { clientX: number; clientY: number }) =>
-		(hold.kind === "whole" || hold.kind === "pulled") && isOver(event, stub);
-
-	function grab(event: PointerEvent) {
-		if (event.button === 0 && canPull(event)) {
-			hold = { kind: "pulled", x: event.clientX, y: event.clientY, goal: 0 };
-			canvas.setPointerCapture(event.pointerId);
-		}
-	}
-
-	function pull(event: PointerEvent) {
-		if (hold.kind === "pulled") {
-			const distance = Math.hypot(event.clientX - hold.x, event.clientY - hold.y);
-			hold.goal = clamp(distance / Math.min(300, canvas.clientWidth / 2));
-			redraw();
-
-			return;
-		}
-
-		const { left, top, width, height } = canvas.getBoundingClientRect();
-
-		if (!still) {
-			pointer.set(
-				((event.clientX - left) / width) * 2 - 1,
-				1 - ((event.clientY - top) / height) * 2,
-			);
-		}
-
-		if (hold.kind === "torn") {
-			canvas.style.cursor = isOver(event, main) ? "pointer" : "";
-		} else {
-			canvas.style.cursor = canPull(event) ? "grab" : "";
-		}
-	}
-
-	function letGo() {
-		if (hold.kind === "pulled") {
-			hold = hold.goal >= GIVES_WAY ? { kind: "tearing" } : { kind: "whole" };
-			redraw();
-		}
-	}
-
-	function turnOver(event: MouseEvent) {
-		// Not the click that ends the pull itself.
-		if (hold.kind === "torn" && hold.seconds > 0.5 && isOver(event, main)) {
+	const listening = new AbortController();
+	listenToHands({
+		canvas,
+		camera,
+		signal: listening.signal,
+		pullable: () => (hold.kind === "whole" || hold.kind === "pulled" ? stub : null),
+		// Not while the stub still falls: the paper turns over by itself then.
+		turnable: () => (hold.kind === "torn" && hold.seconds > 0.5 ? main : null),
+		onPull(share) {
+			if (hold.kind === "whole" || hold.kind === "pulled") {
+				hold = { kind: "pulled", goal: share };
+				redraw();
+			}
+		},
+		onLetGo() {
+			if (hold.kind === "pulled") {
+				hold = { kind: hold.goal >= GIVES_WAY ? "tearing" : "whole" };
+				redraw();
+			}
+		},
+		onTurn() {
 			isFrontUp = !isFrontUp;
 			redraw();
-		}
-	}
-
-	/** A finger on the stub pulls it; anywhere else, it scrolls the page. */
-	function keepFinger(event: TouchEvent) {
-		const finger = event.touches[0];
-
-		if (finger && event.touches.length === 1 && canPull(finger)) {
-			event.preventDefault();
-		}
-	}
-
-	const listening = new AbortController();
-	const { signal } = listening;
-	canvas.addEventListener("pointerdown", grab, { signal });
-	canvas.addEventListener("pointermove", pull, { signal });
-	canvas.addEventListener("pointerup", letGo, { signal });
-	canvas.addEventListener("pointercancel", letGo, { signal });
-	canvas.addEventListener("click", turnOver, { signal });
-	canvas.addEventListener("touchstart", keepFinger, { signal, passive: false });
+		},
+		onLook(at) {
+			if (!still) {
+				pointer.copy(at);
+			}
+		},
+	});
 
 	const sizes = new ResizeObserver(resize);
 	const views = new IntersectionObserver(([entry]) => {
@@ -347,25 +302,23 @@ export function createTicketScene({ canvas, context, room, still, inks, onTorn }
 	views.observe(canvas);
 
 	return {
-		/** Prints `ticket`. A new `sheet` number is another piece of paper: it slides in, whole. */
-		show(ticket: Ticket, sheet: number) {
+		/**
+		 * Prints `ticket`. A new `sheet` number is another piece of paper. `isTorn` only matters the first time: later,
+		 * the scene is the one that tears.
+		 */
+		show(ticket: Ticket, sheet: number, isTorn: boolean) {
 			const isFirst = shown === null;
-			const isNewSheet = shown?.sheet !== sheet;
-			shown = { ticket, sheet };
 
-			if (isNewSheet) {
-				if (hold.kind === "torn") {
-					stub = newStub();
-				}
-
-				hold = { kind: "whole" };
-				torn = 0;
-				turned = 0;
-				arrived = 0;
-				isFrontUp = false;
+			if (shown?.sheet !== sheet) {
+				takeNewSheet();
 			}
 
+			shown = { ticket, sheet };
 			print();
+
+			if (isFirst && isTorn) {
+				startTorn();
+			}
 
 			if (isFirst || still) {
 				run();
