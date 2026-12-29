@@ -44,11 +44,18 @@ function readInks(element: Element) {
 	};
 }
 
-/** A canvas doesn't wait for a font: it would print with another one. */
+/** The font itself, without the ones that stand in for it. */
+const alone = (families: string) => families.split(",")[0];
+
+/**
+ * A canvas doesn't wait for a font: it would print with another one. The stand-in is left out, because Next.js makes it
+ * from the machine's Arial, and loading it fails where there is none, as on Linux. A font that can't load is no reason
+ * to go without the 3D ticket either.
+ */
 const loadFonts = () =>
-	Promise.all(
-		[`400 20px ${PRINT}`, `700 20px ${PRINT}`, `700 20px ${TYPED}`].map((font) =>
-			document.fonts.load(font),
+	Promise.allSettled(
+		[`400 20px ${alone(PRINT)}`, `700 20px ${alone(PRINT)}`, `700 20px ${alone(TYPED)}`].map(
+			(font) => document.fonts.load(font),
 		),
 	);
 

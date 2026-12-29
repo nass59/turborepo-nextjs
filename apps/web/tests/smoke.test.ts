@@ -157,7 +157,7 @@ describe("the ticket", () => {
 		expect(errors).toEqual([]);
 	});
 
-	/** A machine without a graphics card, such as the CI's, only draws in 3D when it is told to do it in software. */
+	/** Drawn in software, so it is the same picture on every machine, with or without a graphics card. */
 	const IN_3D = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 	const STILL_DESKTOP = {
 		viewport: { width: 1440, height: 900 },
@@ -264,6 +264,15 @@ describe("the ticket", () => {
 		await pull(page, 280);
 
 		expect(await stubs(page).count()).toBe(1);
+	});
+
+	it("starts in 3D even when its fonts don't load", async () => {
+		const page = await newPage(STILL_DESKTOP, IN_3D);
+		await page.route("**/*.woff2", (route) => route.abort());
+
+		await page.goto(`${origin}/ticket`);
+
+		await start3d(page);
 	});
 
 	it("tears flat without WebGL, and a double click tears only one stub", async () => {
