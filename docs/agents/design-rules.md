@@ -34,7 +34,7 @@ The values are in `packages/design-system/src/styles/purpose.css`. A test checks
 | Duration | `150` (feedback) `300` (something moves) |
 | Easing | `out` `in-out` `spring` (something the visitor just caused) |
 
-One font for all text, Bricolage Grotesque, loaded in `apps/web/config/fonts.ts`.
+Bricolage Grotesque for text, Beranda for titles, loaded in `apps/web/config/fonts.ts`.
 
 Widths and heights are free, from Tailwind's scale. For a value that comes from data, such as a position on a timeline, set a CSS variable: `style={{ "--at": at }}`.
 

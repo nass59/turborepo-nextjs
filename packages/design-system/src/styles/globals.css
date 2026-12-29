@@ -9,6 +9,7 @@
 
 @theme inline {
 	/* The root layout loads the font: apps/web/config/fonts.ts. */
+	--font-title: var(--font-beranda), var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 	--font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 

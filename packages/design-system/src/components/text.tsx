@@ -2,12 +2,12 @@ import type { FixedLook } from "@workspace/design-system/lib/fixed-look";
 import type { ComponentProps } from "react";
 import { cn } from "cn";
 
-const BOLD = "font-extrabold tracking-tight";
-const TITLE = `text-balance ${BOLD}`;
+const FACE = "font-normal font-title";
+const TITLE = `text-balance ${FACE}`;
 
 /** Each size with the element it usually is. */
 const SIZES = {
-	hero: { element: "h1", classes: `hero-title ${BOLD}` },
+	hero: { element: "h1", classes: `hero-title ${FACE}` },
 	poster: { element: "h1", classes: `${TITLE} text-6xl/none md:text-8xl/none` },
 	title: { element: "h1", classes: `${TITLE} text-4xl/none md:text-6xl/none` },
 	heading: { element: "h2", classes: `${TITLE} text-4xl/tight` },

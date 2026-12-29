@@ -1,10 +1,16 @@
-/* The site's font, which Next.js loads there (apps/web/config/fonts.ts). */
+/* The site's fonts, which Next.js loads there (apps/web/config/fonts.ts). */
 @font-face {
 	font-family: "Bricolage Grotesque";
 	font-weight: 200 800;
 	src: url("../../web/config/fonts/bricolage-grotesque-latin.woff2") format("woff2");
 }
 
+@font-face {
+	font-family: "Beranda";
+	src: url("../../web/config/fonts/beranda.ttf") format("truetype");
+}
+
 :root {
+	--font-beranda: "Beranda";
 	--font-bricolage: "Bricolage Grotesque";
 }
