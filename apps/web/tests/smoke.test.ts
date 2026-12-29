@@ -179,7 +179,8 @@ describe("the pool of a missing page", () => {
 	/** Small, because the pool is slow to draw without a graphics card, as in CI. */
 	const DESKTOP = { viewport: { width: 800, height: 640 } } as const;
 
-	it("lets a float be thrown, and keeps the way back", async () => {
+	// It takes 24 seconds in CI, where every move of the mouse waits for a slow frame.
+	it("lets a float be thrown, and keeps the way back", { timeout: 60_000 }, async () => {
 		const { page } = await open("/nope", DESKTOP, IN_3D);
 		await start3d(page);
 		const water = { clip: { x: 180, y: 410, width: 200, height: 190 } };
