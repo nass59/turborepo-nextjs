@@ -21,6 +21,7 @@ import {
 	settle,
 	sizeIn,
 	type Spot,
+	wakeOf,
 } from "../floating";
 import { listenToHands, type Swimmer, waterUnder } from "./hands";
 import { createInflatables, type Inflatable } from "./inflatables";
@@ -143,10 +144,10 @@ export function createPoolScene({ canvas, context, words, still }: Options) {
 			water.press(x, z, 1, 0.4);
 		}
 
-		for (const { x, z, vx, vz, radius } of floats) {
-			// Now and then a float at rest makes a ring too, about once a second.
-			const ring = Math.random() < 0.02 ? 0.05 : 0;
-			water.press(x, z, radius * 1.05, Math.min(0.2, Math.hypot(vx, vz) * 0.035) + ring);
+		for (const float of floats) {
+			// A float at rest makes a ring too, about once a second.
+			const ring = Math.random() < seconds * 1.2 ? 0.05 : 0;
+			water.press(float.x, float.z, float.radius * 1.05, wakeOf(float, seconds) + ring);
 		}
 
 		water.flow(seconds, time);

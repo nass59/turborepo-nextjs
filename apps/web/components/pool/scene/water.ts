@@ -82,6 +82,8 @@ const SEA = { day: new Color("#1fa3ba"), night: new Color("#142a66") };
 const PALE = { day: new Color("#86e4d3"), night: new Color("#285a94") };
 
 const STEP = 1 / 60;
+/** Wider than the ripples, which end in calm water, so a very wide window has no edge. */
+const WIDTH = SPAN * 4;
 
 /** The pool's water. It shows the ripples, and the shadow of each float on the bottom. */
 export function addWater(scene: Object3D, floats: number, sun: Vector3) {
@@ -109,7 +111,7 @@ export function addWater(scene: Object3D, floats: number, sun: Vector3) {
 		vertexShader: VERTEX,
 		fragmentShader: fragment(floats),
 	});
-	scene.add(new Mesh(new PlaneGeometry(SPAN, SPAN).rotateX(-Math.PI / 2), material));
+	scene.add(new Mesh(new PlaneGeometry(WIDTH, WIDTH).rotateX(-Math.PI / 2), material));
 	let waiting = 0;
 
 	return {

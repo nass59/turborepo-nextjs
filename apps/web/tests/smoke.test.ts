@@ -175,20 +175,23 @@ it("gives the map's title a poster's size", async () => {
 });
 
 describe("the pool of a missing page", () => {
-	const DESKTOP = { viewport: { width: 1440, height: 900 } } as const;
+	/** Small, because the pool is slow to draw without a graphics card, as in CI. */
+	const DESKTOP = { viewport: { width: 800, height: 640 } } as const;
 
 	it("lets a float be thrown, and keeps the way back", async () => {
 		const { page } = await open("/nope", DESKTOP, IN_3D);
 		await start3d(page);
-		const water = { clip: { x: 400, y: 480, width: 300, height: 300 } };
+		const water = { clip: { x: 180, y: 410, width: 200, height: 190 } };
 		const before = await page.screenshot(water);
 
 		// The red 4, pulled down to the empty water.
-		await page.mouse.move(500, 470);
+		await page.mouse.move(275, 340);
 		await page.mouse.down();
-		await page.mouse.move(540, 650, { steps: 8 });
+		await page.mouse.move(285, 510, { steps: 8 });
 		await expect
-			.poll(async () => difference(page, [before, await page.screenshot(water)]))
+			.poll(async () => difference(page, [before, await page.screenshot(water)]), {
+				timeout: 15_000,
+			})
 			.toBeGreaterThan(0.1);
 		await page.mouse.up();
 
@@ -232,6 +235,24 @@ it("opens an Island's page from the 3D map once, even when pressed twice", async
 	await page.goBack();
 	await page.waitForURL(`${origin}/`);
 	expect(errors).toEqual([]);
+});
+
+it("gives the keyboard back to the Island's name when Escape stops its page from opening", async () => {
+	const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, IN_3D);
+	await start3d(page);
+	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
+	const name = map.getByRole("link", { name: "Montalba", exact: true });
+	await name.press("Enter");
+	const visit = map.getByRole("link", { name: "Visit Montalba" });
+	await visit.press("Enter");
+	// The names hide while the page opens.
+	await name.waitFor({ state: "hidden" });
+
+	await page.keyboard.press("Escape");
+
+	await visit.waitFor({ state: "detached" });
+	expect(await name.evaluate((link) => link === document.activeElement)).toBe(true);
+	expect(new URL(page.url()).pathname).toBe("/");
 });
 
 describe("the ticket", () => {

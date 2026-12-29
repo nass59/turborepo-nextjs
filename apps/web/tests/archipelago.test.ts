@@ -65,6 +65,7 @@ describe("opening an Island's page", () => {
 		const { x, z } = AT.montalba;
 
 		for (const [i, { slug }] of ISLANDS.entries()) {
+			// Safe: `places` has one entry for each Island.
 			const before = places(0)[i]!;
 			const after = places(1)[i]!;
 			const moved = Math.hypot(after.x - x, after.z - z) - Math.hypot(before.x - x, before.z - z);

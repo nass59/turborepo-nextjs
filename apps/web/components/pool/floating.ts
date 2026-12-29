@@ -144,6 +144,13 @@ export function moveFloats(floats: readonly Floating[], moment: Moment): Spot[] 
 	return splashes;
 }
 
+/**
+ * How deep a float presses the water during a frame. Shorter frames press less each, so the waves are the same on any
+ * screen.
+ */
+export const wakeOf = ({ vx, vz }: Floating, seconds: number) =>
+	Math.min(0.2, Math.hypot(vx, vz) * 0.035) * seconds * 60;
+
 /** Puts every float at its home, then lets those that touch find their place. */
 export function settle(floats: readonly Floating[], words: Spot | null) {
 	for (const float of floats) {

@@ -7,6 +7,7 @@ import {
 	settle,
 	sizeIn,
 	type Spot,
+	wakeOf,
 } from "@/components/pool/floating";
 import { CELLS, createRipples } from "@/components/pool/ripples";
 
@@ -70,6 +71,15 @@ describe("moveFloats", () => {
 		play([held], 2, { words, held: { float: held, to: { x: -5, z: -5 } } });
 
 		expect(held.x >= words.x + 0.99 || held.z >= words.z + 0.99).toBe(true);
+	});
+});
+
+describe("wakeOf", () => {
+	it("presses the water as much in a second on a fast screen as on a slow one", () => {
+		const moving = float({ vx: 3 });
+
+		expect(wakeOf(moving, 1 / 120) * 120).toBeCloseTo(wakeOf(moving, 1 / 60) * 60);
+		expect(wakeOf(moving, 1 / 60)).toBeGreaterThan(0);
 	});
 });
 

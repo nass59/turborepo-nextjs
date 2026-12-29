@@ -109,7 +109,13 @@ export function Archipelago({ title }: { title: string }) {
 
 	function seeWholeMap() {
 		if (chosen) {
-			names.current.get(chosen.slug)?.focus({ preventScroll: true });
+			const name = names.current.get(chosen.slug);
+
+			if (name) {
+				// The scene hides the names while a page opens, and a hidden link can't take the focus.
+				name.style.visibility = "";
+				name.focus({ preventScroll: true });
+			}
 		}
 
 		watch("map");
