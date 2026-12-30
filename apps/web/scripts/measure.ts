@@ -6,7 +6,15 @@ import { forgetServedPages, startServer } from "../tests/server.ts";
 
 // How heavy the pages are and how fast the map is, on this machine. docs/performance.md says how to read it.
 //   pnpm turbo run build --filter=web && node apps/web/scripts/measure.ts
-const PATHS = ["/", "/islands/maravelle", "/islands/isla-perdida", "/ticket", "/nope"];
+const PATHS = [
+	"/",
+	"/islands/maravelle",
+	"/islands/isla-perdida",
+	"/ticket",
+	"/about",
+	"/baggage",
+	"/nope",
+];
 const PHONE = {
 	viewport: { width: 390, height: 844 },
 	deviceScaleFactor: 3,

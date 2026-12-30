@@ -24,6 +24,8 @@ It takes about 30 seconds and gives two tables: the pages (sizes, LCP, CLS, INP)
 | HTML of the home page (gzip) | 28 kB | 33 kB |
 | HTML of an Island's page (gzip) | 13 to 15 kB | 18 kB |
 | HTML of the ticket's page (gzip) | 9 kB | 11 kB |
+| HTML of the About page (gzip) | 12 kB | 14 kB |
+| HTML of the baggage rules (gzip) | 13 kB | 15 kB |
 | Scripts an Island's page starts with (gzip) | 221 kB | 250 kB |
 | The drawing of one Island (gzip) | 1 to 2 kB | 3 kB |
 | The whole map, draw calls for one image | 147 | 170 |

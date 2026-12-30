@@ -8,7 +8,7 @@ import { installMeter } from "./drawing-meter";
 import { startServer } from "./server";
 
 // What a page may cost: docs/performance.md says where the numbers come from, and what to do when one is passed.
-const PAGE_KB = { "/": 33, "/ticket": 11, island: 18 };
+const PAGE_KB = { "/": 33, "/ticket": 11, "/about": 14, "/baggage": 15, island: 18 };
 const SCRIPTS_KB = 250;
 const DRAWING_KB = 3;
 const MAP = { calls: 170, triangles: 130_000 };
@@ -32,6 +32,8 @@ const zippedKb = async (path: string) => {
 it.each([
 	{ path: "/", most: PAGE_KB["/"] },
 	{ path: "/ticket", most: PAGE_KB["/ticket"] },
+	{ path: "/about", most: PAGE_KB["/about"] },
+	{ path: "/baggage", most: PAGE_KB["/baggage"] },
 	...ISLANDS.map(({ slug }) => ({ path: `/islands/${slug}`, most: PAGE_KB.island })),
 ])("keeps $path under $most kB of HTML", async ({ path, most }) => {
 	expect(await zippedKb(path)).toBeLessThan(most);

@@ -108,10 +108,13 @@ const PLACES = new Map<IslandSlug, Island["place"]>(
 	ISLANDS.map(({ slug, place }) => [slug, place]),
 );
 
+/** Where an Island lies, in km east and south of the airline's base. */
+export const placeOf = (slug: IslandSlug) => PLACES.get(slug) ?? BASE;
+
 /** How long a direct Flight takes, to the nearest 5 minutes: 360 km/h, plus 8 minutes to take off and land. */
 export function flightMinutes(from: IslandSlug, to: IslandSlug) {
-	const a = PLACES.get(from) ?? BASE;
-	const b = PLACES.get(to) ?? BASE;
+	const a = placeOf(from);
+	const b = placeOf(to);
 	const km = Math.hypot(a.east - b.east, a.south - b.south);
 
 	return Math.round((km / 6 + 8) / 5) * 5;
