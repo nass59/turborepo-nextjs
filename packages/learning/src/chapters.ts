@@ -1,26 +1,34 @@
 import type { StaticImageData } from "next/image";
 import type { ChapterSlug } from "./addresses";
-import type { Doc, Source } from "./docs";
+import type { Doc, Snippet } from "./docs";
 import islandsAfter from "./pictures/islands-after.webp";
 import islandsBefore from "./pictures/islands-before.webp";
 import mapAfter from "./pictures/map-after.webp";
 import mapBefore from "./pictures/map-before.webp";
 
-type Moment = {
+type Moment = Snippet & {
 	/** What the Passenger sees. */
 	picture: StaticImageData;
 	alt: string;
 	text: string;
-	/** A few lines, shortened, and the file they come from. */
-	code: string;
-	source: Source;
 };
 
-type Tool = {
+/** A choice we made. */
+type Choice = {
+	/** What we do, as a sentence that stands alone. */
+	way: string;
+	/** What we could have done. */
+	instead: string;
+	why: string;
+};
+
+export type Tool = {
 	name: string;
 	doc: Doc;
 	/** What it does here, and why it rather than something simpler. */
 	why: string;
+	/** Only where a few lines say it better. */
+	snippet?: Snippet;
 };
 
 /** Something we tried, and whether it was worth it. The numbers come from docs/performance.md. */
@@ -38,7 +46,7 @@ export type Chapter = {
 	need: string;
 	before: Moment;
 	after: Moment;
-	why: string[];
+	choices: Choice[];
 	tools: Tool[];
 	learned: Lesson[];
 };
@@ -53,7 +61,7 @@ export const CHAPTERS: Chapter[] = [
 			picture: islandsBefore,
 			alt: "An almost empty page: a title and one sentence about the airline.",
 			text: "One page, and one sentence on it.",
-			source: { commit: "c726ef3", path: "apps/web/app/page.tsx" },
+			source: { commit: "c726ef3", path: "apps/web/app/page.tsx", lines: [7, 7] },
 			code: `<Text size="title">
 	Small planes between small islands
 </Text>`,
@@ -62,28 +70,43 @@ export const CHAPTERS: Chapter[] = [
 			picture: islandsAfter,
 			alt: "The page of Montalba: its name, a drawing of its volcano, and what to go for.",
 			text: "Six pages: what the island is like, what to go for, and where its direct flights go.",
-			source: { commit: "94f3c28", path: "apps/web/app/islands/[slug]/page.tsx" },
-			code: `export const generateStaticParams = () =>
-	ISLANDS.map(({ slug }) => ({ slug }));
-
-export default async function IslandPage({ params }) {
+			source: {
+				commit: "94f3c28",
+				path: "apps/web/app/islands/[slug]/page.tsx",
+				lines: [24, 59],
+			},
+			code: `export default async function IslandPage({ params }) {
 	const island = findIsland((await params).slug);
 
-	if (!island) {
-		notFound();
-	}
-	// …
+	return <IslandHero title={island.name} />; // …
 }`,
 		},
-		why: [
-			"One file makes all six pages. A seventh island is one more entry in a list, and no new page to write.",
-			"There is no database yet, on purpose. Islands don't move. Flights will: they change while the site is running, and that is when a database earns its place.",
+		choices: [
+			{
+				way: "One file makes all six pages",
+				instead: "a file for each island",
+				why: "The six pages have the same shape, and only the words and the drawing change. A seventh island is one more entry in a list, and no new page to write.",
+			},
+			{
+				way: "The islands are a list in the code",
+				instead: "a database",
+				why: "Islands don't move, so a list is enough, and the site runs with nothing to install. Flights will change while the site is running: that is when a database earns its place.",
+			},
 		],
 		tools: [
 			{
 				name: "generateStaticParams",
 				doc: "generateStaticParams",
 				why: "Gives Next.js the six addresses, so it builds the six pages before anyone asks. Writing them at each visit would repeat the same work for the same answer.",
+				snippet: {
+					source: {
+						commit: "94f3c28",
+						path: "apps/web/app/islands/[slug]/page.tsx",
+						lines: [16, 16],
+					},
+					code: `export const generateStaticParams = () =>
+	ISLANDS.map(({ slug }) => ({ slug }));`,
+				},
 			},
 			{
 				name: "Server Components",
@@ -94,6 +117,16 @@ export default async function IslandPage({ params }) {
 				name: "notFound",
 				doc: "notFound",
 				why: "An address with a typo shows the missing page, and tells search engines not to list it. Otherwise the code after it would have to work without an island.",
+				snippet: {
+					source: {
+						commit: "94f3c28",
+						path: "apps/web/app/islands/[slug]/page.tsx",
+						lines: [27, 29],
+					},
+					code: `if (!island) {
+	notFound();
+}`,
+				},
 			},
 		],
 		learned: [
@@ -116,30 +149,27 @@ export default async function IslandPage({ params }) {
 			picture: mapBefore,
 			alt: "The islands as a list of small drawings, each with its name.",
 			text: "Six drawings in a list.",
-			source: { commit: "e49a9ad", path: "apps/web/app/page.tsx" },
+			source: { commit: "e49a9ad", path: "apps/web/app/page.tsx", lines: [17, 17] },
 			code: `<IslandList islands={ISLANDS} />`,
 		},
 		after: {
 			picture: mapAfter,
 			alt: "The six islands in 3D on a blue sea, seen from above.",
 			text: "The whole archipelago in 3D. Press an island to fly there, steer the plane, or change the time of day.",
-			source: {
-				commit: "94f3c28",
-				path: "apps/web/components/archipelago/archipelago.tsx",
-			},
-			code: `const context = canvas.getContext("webgl2");
-
-if (!context) {
-	return; // The flat map stays.
-}
-
-import("./scene/scene").then(({ createScene }) =>
-	createScene({ canvas, context }),
-);`,
+			source: { commit: "94f3c28", path: "apps/web/app/page.tsx", lines: [11, 11] },
+			code: `<Archipelago title="Fly between the six islands…" />`,
 		},
-		why: [
-			"3D is heavy, and some browsers can't draw it. So the server first sends a flat map, with a real link on each island.",
-			"The 3D map then takes its place. If anything fails on the way, the flat map stays and every link still works.",
+		choices: [
+			{
+				way: "A flat map first, then the 3D one over it",
+				instead: "an empty screen until the 3D is ready",
+				why: "3D takes time to arrive, and some browsers can't draw it. The server sends a flat map that shows at once, and the 3D map takes its place when it is ready. If it never is, the flat map stays.",
+			},
+			{
+				way: "Each island on the map is a real link",
+				instead: "a shape that only a mouse can press",
+				why: "It works with the keyboard, with a screen reader, in a new tab, and even without JavaScript. The 3D map only adds the flight to the island.",
+			},
 		],
 		tools: [
 			{
@@ -151,11 +181,39 @@ import("./scene/scene").then(({ createScene }) =>
 				name: "import(), for loading later",
 				doc: "lazyLoading",
 				why: "three.js is about 150 kB, compressed. Imported at the top of the file, everyone would download it, even with a browser that can't draw it. This way it comes after the page, and only if it is of use.",
+				snippet: {
+					source: {
+						commit: "94f3c28",
+						path: "apps/web/components/archipelago/archipelago.tsx",
+						lines: [181, 213],
+					},
+					code: `const context = canvas.getContext("webgl2");
+
+if (!context) {
+	return; // The flat map stays.
+}
+
+import("./scene/scene").then(({ createScene }) =>
+	createScene({ canvas, context }),
+);`,
+				},
 			},
 			{
 				name: "View transitions",
 				doc: "viewTransitions",
 				why: "The name on an island's card moves to the top of its page, so you see that you have arrived. It takes one component on each side, and no animation library.",
+				snippet: {
+					source: {
+						commit: "94f3c28",
+						path: "apps/web/components/island-hero.tsx",
+						lines: [24, 30],
+					},
+					code: `// Around the title of the island's page. The card
+// on the map has the same one, with the same name.
+<ViewTransition name={\`island-\${island}\`} share="auto">
+	<h1>…</h1>
+</ViewTransition>`,
+				},
 			},
 			{
 				name: "three.js",

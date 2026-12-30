@@ -19,7 +19,15 @@ export type Source = {
 	commit: string;
 	/** From the root of the repo. */
 	path: string;
+	/** The first and the last line. */
+	lines: [number, number];
 };
 
-export const sourceUrl = ({ commit, path }: Source) =>
-	`https://github.com/nass59/turborepo-nextjs/blob/${commit}/${path.split("/").map(encodeURIComponent).join("/")}`;
+/** A few lines of code, shortened, and where they come from. */
+export type Snippet = { code: string; source: Source };
+
+export function sourceUrl({ commit, path, lines: [first, last] }: Source) {
+	const file = path.split("/").map(encodeURIComponent).join("/");
+
+	return `https://github.com/nass59/turborepo-nextjs/blob/${commit}/${file}#L${first}-L${last}`;
+}

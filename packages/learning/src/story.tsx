@@ -1,16 +1,18 @@
 import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
+import { cn } from "@workspace/design-system/lib/utils";
 import type { ReactNode } from "react";
 import { BeforeAfter } from "./before-after";
-import { CHAPTERS, type Lesson } from "./chapters";
+import { CHAPTERS, type Lesson, type Tool } from "./chapters";
 import { DOCS } from "./docs";
+import { Snippet } from "./snippet";
 import { StoryLink } from "./story-link";
 
 /** All the Chapters in order. */
 export function Story() {
 	return (
 		<Stack gap={16}>
-			{CHAPTERS.map(({ slug, title, need, before, after, why, tools, learned }, index) => (
+			{CHAPTERS.map(({ slug, title, need, before, after, choices, tools, learned }, index) => (
 				<section
 					aria-labelledby={`${slug}-title`}
 					className="scroll-mt-8 border-text border-t-2 pt-6"
@@ -26,24 +28,23 @@ export function Story() {
 							<Text size="lead">{need}</Text>
 						</Stack>
 						<BeforeAfter after={after} before={before} withCode />
-						<Part title="Why this way">
-							<div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
-								{why.map((reason) => (
-									<Text key={reason}>{reason}</Text>
+						<Part title="The way we chose, and why">
+							<ul className="grid gap-8 md:grid-cols-2">
+								{choices.map(({ way, instead, why }) => (
+									<li className="border-line border-t-2 pt-3" key={way}>
+										<Stack gap={2}>
+											<h4 className="font-bold text-lg">{way}</h4>
+											<Text tone="quiet">Instead of {instead}.</Text>
+											<Text>{why}</Text>
+										</Stack>
+									</li>
 								))}
-							</div>
+							</ul>
 						</Part>
 						<Part title="What we used">
 							<ul className="grid gap-8 md:grid-cols-2">
-								{tools.map((tool) => (
-									<li className="border-line border-t-2 pt-3" key={tool.name}>
-										<Stack gap={2}>
-											<h4 className="text-lg">
-												<StoryLink href={DOCS[tool.doc]}>{tool.name}</StoryLink>
-											</h4>
-											<Text>{tool.why}</Text>
-										</Stack>
-									</li>
+								{codeFirst(tools).map((tool) => (
+									<ToolItem key={tool.name} {...tool} />
 								))}
 							</ul>
 						</Part>
@@ -67,6 +68,32 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 			<h3 className="font-bold text-xl">{title}</h3>
 			{children}
 		</Stack>
+	);
+}
+
+/** So that the ones without code, half as wide, fill the last rows side by side. */
+const codeFirst = (tools: Tool[]) => [
+	...tools.filter(({ snippet }) => snippet),
+	...tools.filter(({ snippet }) => !snippet),
+];
+
+/** With code, a whole row: the words on one side, the code on the other. Without, half a row. */
+function ToolItem({ name, doc, why, snippet }: Tool) {
+	return (
+		<li
+			className={cn(
+				"grid min-w-0 gap-x-8 gap-y-4 border-line border-t-2 pt-3",
+				snippet && "md:col-span-2 md:grid-cols-2",
+			)}
+		>
+			<Stack gap={2}>
+				<h4 className="text-lg">
+					<StoryLink href={DOCS[doc]}>{name}</StoryLink>
+				</h4>
+				<Text>{why}</Text>
+			</Stack>
+			{snippet && <Snippet {...snippet} label={`The code for ${name}`} />}
+		</li>
 	);
 }
 

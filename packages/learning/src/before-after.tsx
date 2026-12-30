@@ -2,8 +2,7 @@ import { Text } from "@workspace/design-system/components/text";
 import { cn } from "@workspace/design-system/lib/utils";
 import Image from "next/image";
 import type { Chapter } from "./chapters";
-import { sourceUrl } from "./docs";
-import { StoryLink } from "./story-link";
+import { Snippet } from "./snippet";
 
 type BeforeAfterProps = Pick<Chapter, "before" | "after"> & {
 	/** One above the other, where there is no room for two. */
@@ -36,21 +35,7 @@ export function BeforeAfter({
 					/>
 					<Text>{text}</Text>
 					{withCode && (
-						<figure className="flex flex-col gap-2">
-							<pre
-								aria-label={`The code, ${name.toLowerCase()}`}
-								className="overflow-x-auto rounded-panel bg-soft p-4 font-mono text-sm outline-none outline-focus focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
-								role="region"
-								tabIndex={0}
-							>
-								<code className="bg-transparent p-0 text-text">{code.replaceAll("\t", "  ")}</code>
-							</pre>
-							<figcaption className="text-sm">
-								<StoryLink href={sourceUrl(source)}>
-									The whole {source.path.split("/").at(-1)} on GitHub
-								</StoryLink>
-							</figcaption>
-						</figure>
+						<Snippet code={code} label={`The code, ${name.toLowerCase()}`} source={source} />
 					)}
 				</div>
 			))}

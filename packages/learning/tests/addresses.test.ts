@@ -19,8 +19,12 @@ describe("the pages of a Chapter", () => {
 	});
 });
 
-it("links to a file whose folder has brackets in its name", () => {
-	const url = sourceUrl({ commit: "94f3c28", path: "app/islands/[slug]/page.tsx" });
+it("links to the lines of a file, even with brackets in its path", () => {
+	const url = sourceUrl({
+		commit: "94f3c28",
+		path: "app/islands/[slug]/page.tsx",
+		lines: [16, 18],
+	});
 
-	expect(url).toMatch(/\/blob\/94f3c28\/app\/islands\/%5Bslug%5D\/page\.tsx$/);
+	expect(url).toMatch(/\/blob\/94f3c28\/app\/islands\/%5Bslug%5D\/page\.tsx#L16-L18$/);
 });
