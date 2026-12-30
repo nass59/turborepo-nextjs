@@ -79,7 +79,6 @@ export function copies(
 
 	mesh.castShadow = true;
 	mesh.receiveShadow = true;
-	mesh.frustumCulled = false;
 	parent.add(mesh);
 
 	return mesh;
@@ -122,6 +121,22 @@ export function makeKit() {
 			return whole;
 		},
 	};
+}
+
+/**
+ * One shape made of the painted parts `fill` puts in the kit. What moves as a whole is built this way: apart, each part
+ * would be one more call to the graphics card, and another one for its shadow.
+ */
+export function assemble(parent: Object3D, fill: (kit: Kit) => void) {
+	const kit = makeKit();
+	fill(kit);
+	const shape = kit.finish();
+
+	if (!shape) {
+		throw new Error("nothing was added to the kit");
+	}
+
+	return solid(shape, matte("#ffffff", { vertexColors: true }), parent);
 }
 
 /** Frees the graphics memory of everything under `root`. */

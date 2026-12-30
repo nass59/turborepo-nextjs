@@ -317,7 +317,7 @@ describe("the pool of a missing page", () => {
 	});
 });
 
-it("lets Escape stop a page opened from an Island's name, and gives the keyboard back to it", async () => {
+it("lets Escape stop a page that opens, and gives the keyboard back to the Island's name", async () => {
 	const page = await newPage({ viewport: { width: 800, height: 640 } }, IN_3D);
 	// CI draws slowly: with the real half second, the page would open before Escape is pressed.
 	await page.addInitScript((opening) => {
@@ -329,12 +329,12 @@ it("lets Escape stop a page opened from an Island's name, and gives the keyboard
 	await page.goto(origin);
 	await start3d(page);
 	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
-	// Hidden too: on the way to the Island, its name can leave the screen, for up to 20 s in CI.
+	// Hidden too: once the Island is chosen, its name leaves the screen.
 	const name = map.getByRole("link", { name: "Montalba", exact: true, includeHidden: true });
 	await name.press("Enter");
 	const visit = map.getByRole("link", { name: "Visit Montalba" });
 	await visit.waitFor();
-	await name.press("Enter");
+	await visit.press("Enter");
 	// The names hide while the page opens.
 	await name.waitFor({ state: "hidden" });
 

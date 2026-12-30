@@ -14,7 +14,7 @@ import {
 	SRGBColorSpace,
 	type Vector3,
 } from "three";
-import { matte, solid } from "./build";
+import { assemble, matte, solid } from "./build";
 
 /** What the site is built with: the makers' own logos, unchanged, in public/marks. */
 const MARKS: {
@@ -76,12 +76,13 @@ function markBoat(name: string, lamp: Material, onReady: () => void) {
 	const boat = new Group();
 	const hull = new Group();
 	boat.add(hull);
-	solid(hullShape(1, 0.3), matte("#e4513a"), hull);
-	solid(hullShape(1.06, 0.08), matte("#fff8e7"), hull).position.y = 0.3;
-	solid(hullShape(0.86, 0.02), matte("#b07c4f"), hull).position.y = 0.38;
-	solid(new BoxGeometry(0.5, 0.26, 0.42), matte("#ffc93c"), hull).position.set(-0.75, 0.52, 0);
-	const mast = solid(new CylinderGeometry(0.04, 0.05, 2.5, 6), matte("#b07c4f"), boat);
-	mast.position.y = 1.45;
+	assemble(hull, (kit) => {
+		kit.add(hullShape(1, 0.3), "#e4513a");
+		kit.add(hullShape(1.06, 0.08), "#fff8e7", { y: 0.3 });
+		kit.add(hullShape(0.86, 0.02), "#b07c4f", { y: 0.38 });
+		kit.add(new BoxGeometry(0.5, 0.26, 0.42), "#ffc93c", { x: -0.75, y: 0.52 });
+		kit.add(new CylinderGeometry(0.04, 0.05, 2.5, 6), "#b07c4f", { y: 1.45 });
+	});
 	const rig = new Group();
 	boat.add(rig);
 	const sheet = new PlaneGeometry(1.45, 1.45, 6, 1);
