@@ -6,6 +6,8 @@ For any interface code: pages and components. `pnpm lint` checks these rules and
 
 They come from the map on the home page: its sea, sand, sun and night. No page brings a palette of its own.
 
+An Island is the one exception: it has a colour of its own, for its card on the map and the top of its page only. They are in `apps/web/components/island-colours.module.css`, and a test checks that their text is readable. Buttons stay yellow there too.
+
 Named by what they are for, never by how they look. Each has one value for light and one for dark, so never write `dark:`.
 
 | Name | For |
@@ -30,7 +32,7 @@ The values are in `packages/design-system/src/styles/purpose.css`. A test checks
 | Scale | Values |
 |---|---|
 | Spacing (padding, margin, gap, position) | `0` `1` `2` `3` `4` `6` `8` `12` `16` `24` |
-| Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `5xl` (a card over the map) `6xl` `8xl` (a poster title). The title over the map grows with the screen: the `hero-title` class |
+| Text size | `sm` `base` `lg` `xl` `2xl` `4xl` `5xl` (a card over the map) `6xl` `8xl` (a poster title). The title over the pool of a missing page grows with the screen: the `hero-title` class |
 | Corners | `none` `control` (a button or a field) `panel` (a card) `float` (a card over the map) `full` |
 | Duration | `150` (feedback) `300` (something moves) |
 | Easing | `out` `in-out` `spring` (something the visitor just caused) |
@@ -40,6 +42,14 @@ Bricolage Grotesque for text, Beranda for titles, loaded in `apps/web/config/fon
 Widths and heights are free, from Tailwind's scale. For a value that comes from data, such as a position on a timeline, set a CSS variable: `style={{ "--at": at }}`.
 
 **A value is missing?** Add it to `SCALES` in `packages/lint-rules/src/design.ts`, and explain why in the pull request. Don't write it by hand, and don't turn a rule off with a comment.
+
+## Logos
+
+The Logos are drawings with their own colours, the same by day and by night. They are in `packages/design-system/src/logos`: `TitleLogo`, `AirlineLogo` and `IslandLogo`. Each is hidden from screen readers, so write the name as text beside it, with `sr-only`.
+
+`spare-logos.tsx` keeps the ones that were liked but not chosen. Look at them in Storybook, under Logos, before drawing a new one.
+
+The logos on the boats are the makers' own, in `apps/web/public/marks`. Never change or redraw them, and never use them as the airline's.
 
 ## Pages assemble components
 

@@ -6,6 +6,7 @@
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
 @import "./purpose.css";
+@import "./logos.css";
 
 @theme inline {
 	/* The root layout loads the font: apps/web/config/fonts.ts. */

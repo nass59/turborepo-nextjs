@@ -12,7 +12,7 @@ export type View = { eye: Point; look: Point; angle: number };
 export const WIDE_FROM = 5 / 4;
 
 export const WHOLE_MAP = {
-	wide: { eye: { x: -1.2, y: 36, z: 34 }, look: { x: -1.2, y: 0, z: -3.4 }, angle: 32 },
+	wide: { eye: { x: 0.3, y: 43, z: 40.5 }, look: { x: 0.3, y: 0, z: -3.9 }, angle: 32 },
 	tall: { eye: { x: -0.6, y: 82, z: 46 }, look: { x: -0.6, y: 0, z: -5 }, angle: 46 },
 } as const satisfies Record<string, View>;
 

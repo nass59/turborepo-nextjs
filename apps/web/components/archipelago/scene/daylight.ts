@@ -4,6 +4,7 @@ import {
 	Fog,
 	HemisphereLight,
 	type MeshBasicMaterial,
+	type MeshLambertMaterial,
 	type Scene,
 	Vector3,
 } from "three";
@@ -68,9 +69,11 @@ type Lit = {
 	sea: ReturnType<typeof addSea>;
 	windows: MeshBasicMaterial;
 	beam: MeshBasicMaterial;
+	/** The sails that carry a logo: lanterns light them by night. */
+	sails: MeshLambertMaterial[];
 };
 
-export function addDaylight({ scene, sea, windows, beam }: Lit) {
+export function addDaylight({ scene, sea, windows, beam, sails }: Lit) {
 	const sky = new Color();
 	const fog = new Fog(sky);
 	scene.background = sky;
@@ -118,6 +121,10 @@ export function addDaylight({ scene, sea, windows, beam }: Lit) {
 		const lamps = mix(a.lamps, b.lamps, t);
 		windows.color.set("#2b5f6b").lerp(new Color("#ffdb70"), lamps);
 		beam.opacity = clamp(lamps - 0.4) * 0.4;
+
+		for (const sail of sails) {
+			sail.emissiveIntensity = lamps * 0.6;
+		}
 	}
 
 	/** Keeps the shadows sharp around what the camera looks at. */

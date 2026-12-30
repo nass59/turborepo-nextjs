@@ -1,0 +1,89 @@
+/*
+ * The colours of each Island, for its card on the map and the top of its page, by day and by night. The map turns to
+ * `--field` while a page opens: archipelago/fields.ts holds the same values.
+ */
+.maravelle {
+	--field: #ff9d8a;
+	--disc: #ffd0a8;
+	--on-field: #10333b;
+}
+
+:global(.dark) .maravelle {
+	--field: #6b2a3f;
+	--disc: #8f4256;
+	--on-field: #fff8e7;
+}
+
+.soleya {
+	--field: #ffe6a3;
+	--disc: #ffcf57;
+	--on-field: #10333b;
+}
+
+:global(.dark) .soleya {
+	--field: #5a4527;
+	--disc: #8a6a35;
+	--on-field: #fff8e7;
+}
+
+.montalba {
+	--field: #1f6b45;
+	--disc: #5fae6a;
+	--on-field: #fff8e7;
+}
+
+:global(.dark) .montalba {
+	--field: #123f2c;
+	--disc: #22694a;
+	--on-field: #fff8e7;
+}
+
+.brisa-cay {
+	--field: #a9def2;
+	--disc: #e6f7fc;
+	--on-field: #10333b;
+}
+
+:global(.dark) .brisa-cay {
+	--field: #1f4c78;
+	--disc: #3a73a5;
+	--on-field: #fff8e7;
+}
+
+.cocorane {
+	--field: #6b3a20;
+	--disc: #b5713f;
+	--on-field: #fff8e7;
+}
+
+:global(.dark) .cocorane {
+	--field: #3d2114;
+	--disc: #6b3f26;
+	--on-field: #fff8e7;
+}
+
+.isla-perdida {
+	--field: #1a2c6b;
+	--disc: #3f66b0;
+	--on-field: #fff8e7;
+}
+
+:global(.dark) .isla-perdida {
+	--field: #0b1338;
+	--disc: #223d80;
+	--on-field: #fff8e7;
+}
+
+.card {
+	--float: var(--field);
+	--on-float: var(--on-field);
+}
+
+/* The header lies on top of the page: on a dark Island, its text is light. */
+body:has(.montalba:not(.card)) header,
+body:has(.cocorane:not(.card)) header,
+body:has(.isla-perdida:not(.card)) header {
+	--text: #fff8e7;
+	--focus: #fff8e7;
+	color: var(--text);
+}
