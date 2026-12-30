@@ -9,6 +9,8 @@ import { isLocalNoise, startServer } from "./server";
 const PAGES = [
 	{ path: "/", title: "Fly between the six islands of the Tamarinds" },
 	{ path: "/ticket", title: "One ticket, any two islands" },
+	{ path: "/about", title: "Up, a look at the sea, and down" },
+	{ path: "/baggage", title: "Three bags, one small plane" },
 	...ISLANDS.map(({ slug, name }) => ({ path: `/islands/${slug}`, title: name })),
 ];
 
@@ -140,6 +142,17 @@ it("says that the airline is fictional", async () => {
 	const { page } = await open("/", undefined, FLAT);
 
 	expect(await page.getByRole("contentinfo").textContent()).toContain("fictional");
+});
+
+it.each([
+	{ link: "About", path: "/about" },
+	{ link: "Baggage rules", path: "/baggage" },
+])("leads to $path from the footer", async ({ link, path }) => {
+	const { page } = await open("/ticket");
+
+	await page.getByRole("contentinfo").getByRole("link", { name: link }).click();
+
+	await page.waitForURL(origin + path);
 });
 
 it("links every Island from the map without JavaScript", async () => {
