@@ -2,6 +2,7 @@
 
 import { cn } from "@workspace/design-system/lib/utils";
 import { useEffect, useState } from "react";
+import styles from "./archipelago.module.css";
 
 const ARROWS = [
 	{ key: "ArrowLeft", points: "M14 5 7 12l7 7M7 12h11" },
@@ -34,19 +35,19 @@ function usePressedArrow() {
 export function MapHint({
 	canPick,
 	canSteer,
-	swipe,
+	canSwipe,
 }: {
 	canPick: boolean;
 	canSteer: boolean;
-	/** The class that shows the swipe on a phone only, or null when there is none. */
-	swipe: string | null | undefined;
+	/** Where one Island shows at a time: there, a swipe and the arrows go to the next one. */
+	canSwipe: boolean;
 }) {
 	const pressed = usePressedArrow();
 
 	return (
 		<div className="flex items-center gap-6 font-bold text-base">
-			{swipe && (
-				<p className={cn(swipe, "items-center gap-2")}>
+			{canSwipe && (
+				<p className={cn(styles.onTour, "items-center gap-2")}>
 					<svg aria-hidden className="size-8" viewBox="0 0 32 32">
 						<path
 							d="M9 4 5 8l4 4M5 8h7M23 4l4 4-4 4M27 8h-7"
@@ -87,7 +88,7 @@ export function MapHint({
 				</p>
 			)}
 			{canSteer && (
-				<p className="hidden items-center gap-2 md:flex">
+				<p className={cn(canSwipe && styles.offTour, "hidden items-center gap-2 md:flex")}>
 					<span className="sr-only">Arrow keys:</span>
 					{ARROWS.map(({ key, points }) => (
 						<kbd

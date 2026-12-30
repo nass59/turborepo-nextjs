@@ -67,6 +67,23 @@ describe("a swipe on the map", () => {
 		expect(stops.at(-1)).toBe(3);
 	});
 
+	it("goes by one Island for an arrow key, and stops at the last one", () => {
+		const { roaming } = start();
+
+		roaming.goBy(-1);
+		roaming.settle();
+		const west = roaming.island();
+
+		for (let i = 0; i < 9; i++) {
+			roaming.goBy(1);
+		}
+
+		roaming.settle();
+
+		expect(west).toBe("cocorane");
+		expect(roaming.island()).toBe("soleya");
+	});
+
 	it("ignores a finger that hardly moves", () => {
 		const { stops, swipe, click } = start();
 

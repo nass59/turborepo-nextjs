@@ -1,5 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { FIRST_STOP, logoOpacity, stopAfterSwipe, TOUR } from "@/components/archipelago/tour";
+import {
+	FIRST_STOP,
+	isTour,
+	logoOpacity,
+	stopAfterSwipe,
+	TOUR,
+} from "@/components/archipelago/tour";
 import { ISLANDS } from "@/lib/islands";
 
 describe("the tour of the Islands on a phone", () => {
@@ -20,6 +27,14 @@ describe("the tour of the Islands on a phone", () => {
 		{ swipe: "one before the first Island", from: 0, stop: -0.2, speed: -4, ends: 0 },
 	])("ends $swipe at stop $ends", ({ from, stop, speed, ends }) => {
 		expect(stopAfterSwipe(from, stop, speed)).toBe(ends);
+	});
+
+	it("is for narrow screens only, up to the limit of the style sheet", () => {
+		const styles = readFileSync("components/archipelago/archipelago.module.css", "utf8");
+
+		expect(styles).toContain("@container (max-aspect-ratio: 65 / 100)");
+		expect(isTour(520, 800), "exactly 65 / 100").toBe(true);
+		expect(isTour(521, 800)).toBe(false);
 	});
 
 	it("shows a Logo at its stop, and none between two", () => {

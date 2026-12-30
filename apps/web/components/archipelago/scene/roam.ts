@@ -1,5 +1,5 @@
 import type { IslandSlug } from "@/lib/islands";
-import { clamp } from "../terrain";
+import { clamp, mix } from "../terrain";
 import { FIRST_STOP, frameOf, stopAfterSwipe, TOUR } from "../tour";
 
 /** A finger that moves less than this is a tap. */
@@ -10,7 +10,6 @@ const STIFFNESS = 130;
 const LAST = TOUR.length - 1;
 
 const islandAt = (stop: number) => TOUR[clamp(Math.round(stop), 0, LAST)] ?? FIRST_STOP;
-const mix = (from: number, to: number, share: number) => from + (to - from) * share;
 
 type Finger = { id: number; x: number; from: number; last: number; time: number };
 

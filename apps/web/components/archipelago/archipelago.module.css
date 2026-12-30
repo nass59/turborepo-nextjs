@@ -150,13 +150,17 @@
 }
 
 /* One Island at a time (tour.ts), once the 3D map is there: before that, the whole flat map shows. */
-.swipe {
+.onTour {
 	display: none;
 }
 
 @container (max-aspect-ratio: 65 / 100) {
-	.swipe {
+	.onTour {
 		display: flex;
+	}
+
+	.offTour {
+		display: none;
 	}
 
 	/* A swipe sideways is for the map. Up or down scrolls the page, and two fingers still zoom. */

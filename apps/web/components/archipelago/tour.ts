@@ -1,11 +1,13 @@
 import { ISLANDS, type IslandSlug } from "@/lib/islands";
-import { SHAPES } from "./terrain";
+import { clamp, SHAPES } from "./terrain";
 import { AT } from "./view";
 
 // On a phone, the map shows one Island at a time, and a swipe goes to the next one.
 
-/** Below this width for a height of 1. The container queries in archipelago.module.css agree. */
-export const TOUR_BELOW = 0.65;
+/** Up to this width for a height of 1. `max-aspect-ratio` in archipelago.module.css has the same limit, included. */
+const NARROWEST_MAP = 65 / 100;
+
+export const isTour = (width: number, height: number) => width / height <= NARROWEST_MAP;
 
 /** The Islands from west to east. */
 export const TOUR = ISLANDS.map(({ slug }) => slug).sort((a, b) => AT[a].x - AT[b].x);
@@ -37,9 +39,9 @@ export function stopAfterSwipe(from: number, stop: number, speed: number) {
 	const thrown = stop + speed * 0.25 - start;
 	const step = Math.abs(thrown) > LEAVES ? Math.sign(thrown) : 0;
 
-	return Math.min(Math.max(start + step, 0), TOUR.length - 1);
+	return clamp(start + step, 0, TOUR.length - 1);
 }
 
 /** An Island's Logo shows near its stop only: between two stops, it would cross the title. */
 export const logoOpacity = (stop: number) =>
-	Math.min(Math.max(1 - (Math.abs(stop - Math.round(stop)) - 0.08) / 0.2, 0), 1);
+	clamp(1 - (Math.abs(stop - Math.round(stop)) - 0.08) / 0.2);

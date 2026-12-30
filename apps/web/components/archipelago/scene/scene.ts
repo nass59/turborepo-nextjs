@@ -4,7 +4,7 @@ import { type Course, ease, fly, type Flying } from "../flight";
 import { DAY, MORNING, NIGHT } from "../hours";
 import { AT_REST, openingAt, placeWhileOpening } from "../opening";
 import { clamp, SHAPES } from "../terrain";
-import { TILT, TOUR_BELOW } from "../tour";
+import { isTour, TILT } from "../tour";
 import { AT, namePoint, sideOf, verticalAngle, WHOLE_MAP, WIDE_FROM } from "../view";
 import { disposeAll } from "./build";
 import { addDaylight } from "./daylight";
@@ -103,7 +103,7 @@ export function createScene({
 	let size = { width: 1, height: 1 };
 	/** The camera follows the finger exactly, once it is back above the map. */
 	let isFollowing = false;
-	const isNarrow = () => size.width / size.height < TOUR_BELOW;
+	const isNarrow = () => isTour(size.width, size.height);
 	const roaming = addRoaming({
 		element: canvas.parentElement ?? canvas,
 		isActive: () => isNarrow() && watching === "map" && !opening,

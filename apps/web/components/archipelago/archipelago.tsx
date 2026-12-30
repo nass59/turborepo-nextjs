@@ -360,7 +360,7 @@ export function Archipelago({ title }: { title: string }) {
 								<MapHint
 									canPick={watching === "map"}
 									canSteer={scene !== null && !scene.still}
-									swipe={scene && watching === "map" ? styles.swipe : null}
+									canSwipe={scene !== null && watching === "map"}
 								/>
 							</div>
 						)}
