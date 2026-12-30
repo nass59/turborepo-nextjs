@@ -9,13 +9,13 @@ import { TextLink } from "@/components/text-link";
 import { siteConfig } from "@/config/site";
 import { AIR_ROUTES, findIsland, flightMinutes, ISLANDS } from "@/lib/islands";
 
-const ROUTES = AIR_ROUTES.map(([from, to]) => ({
+const FLIGHT_TIMES = AIR_ROUTES.map(([from, to]) => ({
 	key: `${from}-${to}`,
 	name: `${findIsland(from)?.name} – ${findIsland(to)?.name}`,
 	minutes: flightMinutes(from, to),
 }));
 
-const LONGEST = Math.max(...ROUTES.map(({ minutes }) => minutes));
+const LONGEST = Math.max(...FLIGHT_TIMES.map(({ minutes }) => minutes));
 
 export const metadata: Metadata = {
 	title: "About",
@@ -51,7 +51,7 @@ export default function AboutPage() {
 						<Stack gap={6}>
 							<Text size="heading">Where we fly</Text>
 							<ul>
-								{ROUTES.map(({ key, name, minutes }) => (
+								{FLIGHT_TIMES.map(({ key, name, minutes }) => (
 									<li
 										className="flex justify-between gap-4 border-line border-t py-3 text-lg"
 										key={key}

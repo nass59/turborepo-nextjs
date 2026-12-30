@@ -1,0 +1,27 @@
+{
+	"name": "@workspace/learning",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*": "./src/*.tsx"
+	},
+	"scripts": {
+		"check-links": "node scripts/check-links.ts",
+		"clean": "git clean -xdf .cache .turbo node_modules",
+		"test": "vp test",
+		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
+	},
+	"dependencies": {
+		"@workspace/design-system": "workspace:*",
+		"next": "^16.5.3",
+		"react": "~19.2.9"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.15",
+		"@types/react": "~19.2.18",
+		"@workspace/typescript-config": "workspace:*",
+		"typescript": "^7.0.2",
+		"vite-plus": "^1.8.0"
+	}
+}

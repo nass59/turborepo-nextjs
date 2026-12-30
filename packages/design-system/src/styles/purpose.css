@@ -150,6 +150,11 @@
 	line-height: 0.94;
 }
 
+/* Words that go down the edge of the screen. */
+@utility reads-down {
+	writing-mode: vertical-rl;
+}
+
 /* The light of a whole day, from morning to night, as the map shows it. */
 @utility daytime {
 	background-image: linear-gradient(90deg, #ffb59c, #6fd3e6 33%, #ff7d54 66%, #14265c);

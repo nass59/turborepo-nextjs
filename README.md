@@ -31,6 +31,7 @@ pnpm check-dependencies   # Validate the workspace with Sherif
 apps/web                    The airline's website
 apps/storybook              Component playground
 packages/design-system      Shared components and colours, on ui-sdk
+packages/learning           The Story and "Behind this page", which can be removed
 packages/lint-rules         The repo's own lint rules
 packages/typescript-config  Shared TypeScript configs
 ```
