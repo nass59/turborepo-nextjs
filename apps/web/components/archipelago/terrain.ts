@@ -71,7 +71,7 @@ export const SHAPES: Record<IslandSlug, Shape> = {
 	"brisa-cay": {
 		rx: 1.5,
 		rz: 1.2,
-		nameHeight: 2.9,
+		nameHeight: 3.3,
 		top: (x, z) => 0.4 * hump(x, z, 0.1, -0.2, 0.7),
 	},
 	cocorane: {
@@ -109,4 +109,17 @@ export function groundHeight(slug: IslandSlug, x: number, z: number) {
 
 /** Montalba's waterfall, down the side that faces the visitor. */
 export const isWaterfall = (slug: IslandSlug, x: number, z: number) =>
-	slug === "montalba" && z > 0.4 && Math.abs(x - 0.25 - Math.sin(z * 2.2) * 0.12) < 0.13 + z * 0.03;
+	slug === "montalba" && z > 0.4 && Math.abs(x - 0.25 - Math.sin(z * 2.2) * 0.12) < 0.12 + z * 0.1;
+
+/** Where the beach meets the water, going out from an Island's middle. Angle 0 is east, a quarter turn is south. */
+export function shoreAt(slug: IslandSlug, angle: number) {
+	const { rx, rz } = SHAPES[slug];
+	const step = 0.02;
+	let out = step;
+
+	while (out < rx + rz && groundHeight(slug, Math.cos(angle) * out, Math.sin(angle) * out) > 0) {
+		out += step;
+	}
+
+	return { x: Math.cos(angle) * out, z: Math.sin(angle) * out, out };
+}

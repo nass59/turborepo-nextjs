@@ -8,7 +8,7 @@ import {
 	openingAt,
 	placeWhileOpening,
 } from "@/components/archipelago/opening";
-import { groundHeight, SHAPES } from "@/components/archipelago/terrain";
+import { groundHeight, SHAPES, shoreAt } from "@/components/archipelago/terrain";
 import {
 	AT,
 	namePoint,
@@ -70,6 +70,17 @@ describe("groundHeight", () => {
 
 		expect(groundHeight(slug, 0, 0)).toBeGreaterThan(0);
 		expect(groundHeight(slug, rx * 1.35, 0)).toBeLessThan(0);
+	});
+});
+
+describe("shoreAt", () => {
+	it.each(ISLANDS)("finds where the beach of $name meets the water, all around", ({ slug }) => {
+		for (let angle = 0; angle < Math.PI * 2; angle += 0.4) {
+			const { x, z } = shoreAt(slug, angle);
+
+			expect(groundHeight(slug, x, z)).toBeLessThanOrEqual(0);
+			expect(groundHeight(slug, x * 0.96, z * 0.96)).toBeGreaterThan(0);
+		}
 	});
 });
 

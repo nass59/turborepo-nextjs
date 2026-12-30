@@ -5,7 +5,6 @@ import {
 	PlaneGeometry,
 	ShaderMaterial,
 	ShadowMaterial,
-	Vector2,
 	Vector3,
 	Vector4,
 } from "three";
@@ -28,7 +27,7 @@ varying vec2 w;
 uniform float time, haziness;
 uniform vec3 deep, pale, foam, haze, eye;
 uniform vec4 land[${ISLANDS.length}];
-uniform vec2 reef;
+uniform vec3 reef;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -56,7 +55,7 @@ void main() {
 	c = mix(c, foam, smoothstep(1.07, 1.03, d));
 
 	// The reef around Isla Perdida, with its lagoon.
-	float r = length((w - reef) * vec2(1., 1.12)) + wobble * .8;
+	float r = length((w - reef.xy) * vec2(1., 1.12)) / reef.z + wobble * .8;
 	c = mix(c, mix(pale, foam, .35 + .5 * step(.55, noise(w * 5.))), smoothstep(.22, .12, abs(r - 3.)));
 	c = mix(c, pale, step(r, 2.9) * step(1.12, d) * .75);
 
@@ -81,7 +80,7 @@ export function addSea(scene: Object3D) {
 				({ slug }) => new Vector4(AT[slug].x, AT[slug].z, SHAPES[slug].rx, SHAPES[slug].rz),
 			),
 		},
-		reef: { value: new Vector2(AT["isla-perdida"].x, AT["isla-perdida"].z) },
+		reef: { value: new Vector3(AT["isla-perdida"].x, AT["isla-perdida"].z, 1) },
 	};
 	const water = new ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT });
 	scene.add(new Mesh(new PlaneGeometry(400, 400).rotateX(-Math.PI / 2), water));
@@ -104,7 +103,7 @@ export function addSea(scene: Object3D) {
 			uniforms.land.value[order.get(slug) ?? 0]?.set(x, z, rx * size, rz * size);
 
 			if (slug === "isla-perdida") {
-				uniforms.reef.value.set(x, z);
+				uniforms.reef.value.set(x, z, size);
 			}
 		},
 	};
