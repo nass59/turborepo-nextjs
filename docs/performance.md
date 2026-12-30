@@ -11,7 +11,7 @@ pnpm turbo run build --filter=web && node apps/web/scripts/measure.ts
 It takes about 30 seconds and gives two tables: the pages (sizes, LCP, CLS, INP) and the map (draw calls, triangles, time per image, memory). Run it alone: another heavy program changes the times.
 
 - **Sizes, draw calls and triangles** are the same on every run and every machine. Compare them freely.
-- **Times** depend on the machine. Compare two runs on the same one, and don't trust a difference below 1 ms.
+- **Times** depend on the machine, and change from run to run: the same map took 5 to 7 ms. To compare two versions, build both and take turns (old, new, old, new), at least four times each. Build with `--force`, and check the draw calls: Turbo can say it restored a build and leave the other one in place.
 - **"JS + card"** waits for the graphics card after each image. It isn't what a visitor waits for, but it shows a gain that 60 images a second hides.
 - **The phone** is a phone's screen on this computer. Its slower processor shows in how long the map takes to start, not in the time per image: Chromium slows a page by pausing it, which misses tasks of about 1 ms. Its graphics card is the computer's. No real phone has been measured yet.
 
@@ -44,6 +44,8 @@ A budget is passed? First look for what can be drawn with less: the list below. 
 - **One shape for what moves as a whole** (`assemble` in `scene/build.ts`). The clouds, the plane, its trail, the boats and the lighthouse were more than 100 separate parts, and most were drawn a second time for their shadow. The trees and houses, already copies of one shape, were not the problem.
 - **Culling by Island.** three.js skips the copies on an Island that is out of view.
 - **Drawings in SVG files** (`app/drawings`). Inline, each was in the page twice: as HTML and in React's data. `<use>` lets the file read the page's CSS variables, so day and night still work. The browser keeps the files from page to page. On a phone the home page still downloads the six it hides, 9 kB in all.
+
+In time, on a fast computer, four turns each: JavaScript took 1.9 ms an image instead of 2.4, less in all four. With the graphics card it took less in three turns out of four, about 5.1 ms instead of 5.8. On a phone's screen the times say nothing either way. The gain that is sure is the number of calls; what it is worth on a real phone is still to be measured.
 
 Pictures of the map and the Islands' pages, before and after, differ on 0.04% of their pixels at most, on the edges of shapes.
 
