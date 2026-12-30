@@ -34,7 +34,7 @@ export const islaPerdida: Build = ({ kit, group, random }) => {
 		});
 	}
 
-	// Turtles come up the beach, with their tracks behind them.
+	// Turtles come up the beach.
 	for (const [angle, up] of [
 		[1.25, 0.88],
 		[1.55, 0.8],
@@ -48,7 +48,7 @@ export const islaPerdida: Build = ({ kit, group, random }) => {
 				x,
 				z,
 				y: groundHeight("isla-perdida", x, z) + 0.01,
-				turn: angle + Math.PI / 2 + SOUTH,
+				turn: Math.PI - angle,
 			}),
 		);
 	}

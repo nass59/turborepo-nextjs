@@ -80,7 +80,7 @@ export const montalba: Build = ({ kit, lights, group, random }) => {
 	const steam = springs.flatMap(({ x, z, size }, i) =>
 		[0, 0.5].map((start) => ({
 			x,
-			y: 0.25,
+			y: groundHeight("montalba", x, z) + 0.12,
 			z,
 			size: size * 0.5,
 			rise: 0.6,

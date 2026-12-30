@@ -1,5 +1,5 @@
 import type { IslandSlug } from "@/lib/islands";
-import { isWaterfall } from "../terrain";
+import { cyclePath, isWaterfall } from "../terrain";
 
 // What the land of each Island is made of. Its own objects, such as a harbour, are in landmarks/.
 
@@ -36,6 +36,8 @@ type Look = {
 /** Maravelle's city hall, in the middle of its town. */
 export const CITY_HALL = { x: 0.35, z: 0.75 };
 
+const fromCyclePath = ({ x, z }: Spot) => Math.abs(z - cyclePath(x));
+
 export const LOOKS: Record<IslandSlug, Look> = {
 	maravelle: {
 		ground: {
@@ -66,14 +68,15 @@ export const LOOKS: Record<IslandSlug, Look> = {
 			high: "#a5cf6d",
 			special: ({ x, z }) => (Math.abs(z) > 0.42 || Math.abs(x) > 2.9 ? "#fff3d6" : null),
 		},
-		palms: { tries: 30, size: 0.9 },
+		palms: { tries: 40, size: 0.9, here: (spot) => fromCyclePath(spot) > 0.14 },
 		town: {
-			tries: 60,
+			tries: 160,
 			most: 9,
 			tall: 0.2,
 			walls: ["#fffaf0", "#bdeee0", "#ffd9a0"],
 			roofs: ["#d8a85c", "#c9954a"],
-			here: ({ x, z }) => Math.abs(z) < 0.45 && Math.abs(x) < 2.8,
+			here: (spot) =>
+				Math.abs(spot.z) < 0.5 && Math.abs(spot.x) < 2.8 && fromCyclePath(spot) > 0.27,
 		},
 	},
 	montalba: {
@@ -146,7 +149,11 @@ export const LOOKS: Record<IslandSlug, Look> = {
 					return null;
 				}
 
-				return y > 1.6 ? "#4d7d3a" : Math.sin(x * 3 + z * 5) > 0 ? "#b0603a" : "#a35533";
+				if (y > 1.6) {
+					return "#4d7d3a";
+				}
+
+				return Math.sin(x * 3 + z * 5) > 0 ? "#b0603a" : "#a35533";
 			},
 		},
 		palms: { tries: 40 },

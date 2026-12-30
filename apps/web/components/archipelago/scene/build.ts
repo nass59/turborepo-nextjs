@@ -39,39 +39,6 @@ export type Copy = {
 	color?: string;
 };
 
-/** Many copies of one shape, drawn at once: the map has more than a thousand palms, bushes and houses. */
-export function copies(
-	geometry: BufferGeometry,
-	material: Material,
-	list: Copy[],
-	parent: Object3D,
-) {
-	const mesh = new InstancedMesh(geometry, material, list.length);
-	const one = new Object3D();
-	// Turned first, then bent.
-	one.rotation.order = "ZYX";
-
-	for (const [i, { x, y, z, size, turn, lean = 0, color }] of list.entries()) {
-		const [width, height, depth] = typeof size === "number" ? [size, size, size] : size;
-		one.position.set(x, y, z);
-		one.rotation.set(0, turn, lean);
-		one.scale.set(width, height, depth);
-		one.updateMatrix();
-		mesh.setMatrixAt(i, one.matrix);
-
-		if (color) {
-			mesh.setColorAt(i, new Color(color));
-		}
-	}
-
-	mesh.castShadow = true;
-	mesh.receiveShadow = true;
-	mesh.frustumCulled = false;
-	parent.add(mesh);
-
-	return mesh;
-}
-
 type Place = {
 	x?: number;
 	y?: number;
@@ -83,6 +50,7 @@ type Place = {
 
 function matrixOf({ x = 0, y = 0, z = 0, turn = 0, lean = 0, size = 1 }: Place) {
 	const one = new Object3D();
+	// Turned first, then bent.
 	one.rotation.order = "ZYX";
 	one.position.set(x, y, z);
 	one.rotation.set(0, turn, lean);
@@ -90,6 +58,31 @@ function matrixOf({ x = 0, y = 0, z = 0, turn = 0, lean = 0, size = 1 }: Place) 
 	one.updateMatrix();
 
 	return one.matrix;
+}
+
+/** Many copies of one shape, drawn at once: the map has more than a thousand palms, bushes and houses. */
+export function copies(
+	geometry: BufferGeometry,
+	material: Material,
+	list: Copy[],
+	parent: Object3D,
+) {
+	const mesh = new InstancedMesh(geometry, material, list.length);
+
+	for (const [i, copy] of list.entries()) {
+		mesh.setMatrixAt(i, matrixOf(copy));
+
+		if (copy.color) {
+			mesh.setColorAt(i, new Color(copy.color));
+		}
+	}
+
+	mesh.castShadow = true;
+	mesh.receiveShadow = true;
+	mesh.frustumCulled = false;
+	parent.add(mesh);
+
+	return mesh;
 }
 
 /** Small painted parts that end up as one shape, so that a harbour costs as little to draw as a box. */

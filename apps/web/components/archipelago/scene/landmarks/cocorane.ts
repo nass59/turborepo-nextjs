@@ -4,11 +4,12 @@ import { type Build, BOX, CREAM, DOME, POST, SUN, WOOD } from "./parts";
 export const cocorane: Build = ({ kit, lights }) => {
 	// The distillery: a long hall, a chimney, copper stills and barrels.
 	const place = { x: 1.55, z: 1.05 };
-	const hall = kit.at({
+	const hallPlace = {
 		...place,
 		y: groundHeight("cocorane", place.x, place.z) - 0.1,
 		turn: 0.15,
-	});
+	};
+	const hall = kit.at(hallPlace);
 	hall.add(BOX, "#c4623f", { size: [0.82, 0.42, 0.4] });
 	hall.add(BOX, "#7a4327", { y: 0.42, size: [0.9, 0.05, 0.48] });
 	hall.add(BOX, "#8f4f2c", { y: 0.46, size: [0.86, 0.07, 0.26] });
@@ -26,14 +27,10 @@ export const cocorane: Build = ({ kit, lights }) => {
 		hall.add(POST, WOOD, { x, z: 0.32, y: 0.07 + (i === 2 ? 0.12 : 0), size: [0.11, 0.12, 0.11] });
 	}
 
+	const shining = lights.at(hallPlace);
+
 	for (const x of [-0.26, 0.26]) {
-		lights.add(BOX, SUN, {
-			x: place.x + x,
-			z: place.z + 0.19,
-			y: 0.45,
-			size: [0.1, 0.09, 0.05],
-			turn: 0.15,
-		});
+		shining.add(BOX, SUN, { x, y: 0.2, z: 0.2, size: [0.1, 0.1, 0.02] });
 	}
 
 	// The terraces where the cocoa dries.
