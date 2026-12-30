@@ -1,26 +1,11 @@
-import type { ReactNode } from "react";
 import type { IslandSlug } from "@/lib/islands";
-import { brisaCay } from "./brisa-cay";
-import { cocorane } from "./cocorane";
 import { Plane } from "./drawing";
-import { islaPerdida } from "./isla-perdida";
+import { DRAWING, drawingFile } from "./file";
 import land from "./land.module.css";
-import { maravelle } from "./maravelle";
-import { montalba } from "./montalba";
-import { soleya } from "./soleya";
 
 /** The water's edge. Each layer of the slab is this shape, a little lower. */
 const EDGE =
 	"M30 330C20 280 90 268 140 250S250 262 320 244 470 238 520 270 590 300 572 344 480 400 400 398 300 424 210 408 40 390 30 330z";
-
-const MODELS: Record<IslandSlug, ReactNode> = {
-	maravelle,
-	soleya,
-	montalba,
-	"brisa-cay": brisaCay,
-	cocorane,
-	"isla-perdida": islaPerdida,
-};
 
 type IslandModelProps = {
 	island: IslandSlug;
@@ -29,8 +14,8 @@ type IslandModelProps = {
 };
 
 /**
- * A model of an Island on its slab of sea, in front of the sun: what the map shows in 3D, as a flat drawing. Decorative:
- * the text beside it says the same.
+ * A model of an Island on its slab of sea, in front of the sun: what the map shows in 3D, as a flat drawing. Its
+ * land is a file of its own, which the browser keeps from page to page. Decorative: the text beside it says the same.
  */
 export function IslandModel({ island, plane = false }: IslandModelProps) {
 	return (
@@ -40,7 +25,7 @@ export function IslandModel({ island, plane = false }: IslandModelProps) {
 			<path className="fill-sand" d={EDGE} transform="translate(0 32)" />
 			<path className="fill-depth" d={EDGE} transform="translate(0 20)" />
 			<path className="fill-sea stroke-foam" d={EDGE} strokeWidth="6" />
-			{MODELS[island]}
+			<use href={`/drawings/${drawingFile(island)}#${DRAWING}`} />
 			{plane && <Plane scale={1.1} x={136} y={104} />}
 		</svg>
 	);

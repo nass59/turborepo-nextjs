@@ -9,7 +9,7 @@ import {
 	MeshBasicMaterial,
 	type Object3D,
 } from "three";
-import { matte, solid } from "./build";
+import { assemble } from "./build";
 
 /** A cone of light, bright at the lamp and gone at the far end. */
 function lightBeam() {
@@ -37,12 +37,14 @@ export function addLighthouse(island: Object3D) {
 	tower.scale.setScalar(1.35);
 	island.add(tower);
 
-	for (let i = 0; i < 5; i++) {
-		const ring = new CylinderGeometry(0.2 - i * 0.02, 0.22 - i * 0.02, 0.3, 12);
-		solid(ring, matte(i % 2 ? "#e4513a" : "#fff8e7"), tower).position.y = i * 0.3 + 0.1;
-	}
+	assemble(tower, (kit) => {
+		for (let i = 0; i < 5; i++) {
+			const ring = new CylinderGeometry(0.2 - i * 0.02, 0.22 - i * 0.02, 0.3, 12);
+			kit.add(ring, i % 2 ? "#e4513a" : "#fff8e7", { y: i * 0.3 + 0.1 });
+		}
 
-	solid(new ConeGeometry(0.19, 0.2, 12), matte("#e4513a"), tower).position.y = 1.85;
+		kit.add(new ConeGeometry(0.19, 0.2, 12), "#e4513a", { y: 1.85 });
+	});
 	const lamp = new CylinderGeometry(0.11, 0.11, 0.22, 10).translate(0, 1.66, 0);
 	tower.add(new Mesh(lamp, new MeshBasicMaterial({ color: "#ffe28a" })));
 
