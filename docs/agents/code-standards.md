@@ -64,6 +64,7 @@ The tools are set by ADR 0016: Vitest for logic, one browser smoke check.
 
 - **Pick the right structure up front** (a `Map` for lookups, not `.find()` in a loop). It costs nothing.
 - **No micro-optimisation without a measurement.** Memoisation, caching or hand-tuned loops need a comment saying what was measured.
+- **Budgets** for the pages and the map, how to measure them, and what was already tried: [performance](../performance.md).
 - **Web performance** follows the `nextjs-app-architecture` skill: Server Components by default, `"use client"` only on the small piece that needs it.
 
 ## Architecture
