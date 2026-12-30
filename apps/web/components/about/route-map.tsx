@@ -1,6 +1,4 @@
-import { AIR_ROUTES, findIsland, ISLANDS, type IslandSlug } from "@/lib/islands";
-
-const placeOf = (slug: IslandSlug) => (findIsland(slug) ?? ISLANDS[0]).place;
+import { AIR_ROUTES, ISLANDS, placeOf } from "@/lib/islands";
 
 /** Where an Island's code is written: on the side its Air routes don't cross. */
 function labelAt({ east, south }: { east: number; south: number }) {

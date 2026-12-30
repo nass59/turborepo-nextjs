@@ -53,7 +53,8 @@ function Height({ at, cm }: { at: number; cm: number }) {
 }
 
 function Backpack({ x, width, height }: Box) {
-	const top = FLOOR - height;
+	const handle = 11;
+	const top = FLOOR - height + handle;
 	const middle = x + width / 2;
 
 	return (
@@ -63,7 +64,7 @@ function Backpack({ x, width, height }: Box) {
 				d={`M${middle - 9} ${top + 4}q0-12 9-12t9 12`}
 				strokeWidth="5"
 			/>
-			<rect className="fill-sun" height={height} rx="16" width={width} x={x} y={top} />
+			<rect className="fill-sun" height={height - handle} rx="16" width={width} x={x} y={top} />
 			<path
 				className="fill-coral"
 				d={`M${x} ${top + 30}v-14q0-16 16-16h${width - 32}q16 0 16 16v14z`}

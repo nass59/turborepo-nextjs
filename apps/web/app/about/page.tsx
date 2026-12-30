@@ -39,8 +39,8 @@ export default function AboutPage() {
 							enough to see the reefs.
 						</Point>
 						<Point title="Direct flights">
-							You board on one island and step out on the next. Most routes start in Maravelle,
-							where our planes sleep.
+							You board on one island and step out on the next. Most of our air routes start in
+							Maravelle, where our planes sleep.
 						</Point>
 						<Point title="Everyone's plane">
 							The same flight carries visitors, schoolteachers, the post and the bread. On Brisa
