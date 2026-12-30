@@ -2,7 +2,7 @@ import { Stack } from "@workspace/design-system/components/stack";
 import { Text } from "@workspace/design-system/components/text";
 import type { ReactNode } from "react";
 import { BeforeAfter } from "./before-after";
-import { CHAPTERS } from "./chapters";
+import { CHAPTERS, type Lesson } from "./chapters";
 import { DOCS } from "./docs";
 import { StoryLink } from "./story-link";
 
@@ -26,14 +26,13 @@ export function Story() {
 							<Text size="lead">{need}</Text>
 						</Stack>
 						<BeforeAfter after={after} before={before} withCode />
-						<div className="grid gap-8 md:grid-cols-2">
-							<Part title="Why this way">
-								<Paragraphs texts={why} />
-							</Part>
-							<Part title="What we learned">
-								<Paragraphs texts={learned} />
-							</Part>
-						</div>
+						<Part title="Why this way">
+							<div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+								{why.map((reason) => (
+									<Text key={reason}>{reason}</Text>
+								))}
+							</div>
+						</Part>
 						<Part title="What we used">
 							<ul className="grid gap-8 md:grid-cols-2">
 								{tools.map((tool) => (
@@ -45,6 +44,13 @@ export function Story() {
 											<Text>{tool.why}</Text>
 										</Stack>
 									</li>
+								))}
+							</ul>
+						</Part>
+						<Part title="What we learned">
+							<ul className="grid gap-8 md:grid-cols-2">
+								{learned.map((lesson) => (
+									<LessonCard key={lesson.title} {...lesson} />
 								))}
 							</ul>
 						</Part>
@@ -64,5 +70,25 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 	);
 }
 
-const Paragraphs = ({ texts }: { texts: string[] }) =>
-	texts.map((text) => <Text key={text}>{text}</Text>);
+/** The verdict first, then the numbers, then the reason. */
+function LessonCard({ title, isKept, numbers, text }: Lesson) {
+	return (
+		<li className="flex flex-col gap-4 rounded-panel border-2 border-line bg-surface p-4 md:p-6">
+			<div className="flex flex-col gap-1">
+				<Text as="span" size="small" tone={isKept ? "confirmed" : "refused"}>
+					<strong>{isKept ? "✓ We kept it" : "✗ We dropped it"}</strong>
+				</Text>
+				<h4 className="font-bold text-lg">{title}</h4>
+			</div>
+			<dl className="grid grid-cols-2 gap-4">
+				{numbers.map(({ label, value }) => (
+					<div className="flex flex-col-reverse justify-end" key={label}>
+						<dt className="text-quiet text-sm">{label}</dt>
+						<dd className="font-bold text-2xl">{value}</dd>
+					</div>
+				))}
+			</dl>
+			<Text>{text}</Text>
+		</li>
+	);
+}

@@ -19,7 +19,11 @@ type SidePanelProps = {
 /** A panel that slides over the page from the right. A `SidePanelButton` opens it. */
 export function SidePanel({ title, open, onOpenChange, children }: SidePanelProps) {
 	/** Next.js keeps the page it leaves: without this, Back would show the panel still open. */
-	function closeOnLink({ target }: MouseEvent) {
+	function closeOnLink({ target, metaKey, ctrlKey, shiftKey, altKey }: MouseEvent) {
+		if (metaKey || ctrlKey || shiftKey || altKey) {
+			return;
+		}
+
 		if (target instanceof Element && target.closest("a")) {
 			onOpenChange(false);
 		}

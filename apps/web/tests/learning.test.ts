@@ -65,10 +65,12 @@ it("leads from the panel to its Chapter, and Back shows the page with the panel 
 	expect(await page.getByRole("dialog").count()).toBe(0);
 });
 
-it("has no button on a page without a Chapter", async () => {
-	const { button } = await open("/about");
+it("leads to the Story from a page without a Chapter, which has no button", async () => {
+	const { page, button } = await open("/about");
 
 	expect(await button.count()).toBe(0);
+	await page.getByRole("link", { name: "How this site is built" }).click();
+	await page.waitForURL(`${origin}/story`);
 });
 
 it("opens the Story when the panel can't load", async () => {
@@ -78,4 +80,17 @@ it("opens the Story when the panel can't load", async () => {
 	await button.click();
 
 	await page.waitForURL(`${origin}/story`);
+});
+
+it("keeps the panel open when its link opens in another tab", async () => {
+	const { page, button } = await open("/islands/montalba");
+	await button.click();
+
+	await page
+		.getByRole("link", { name: "See the code and why" })
+		.click({ modifiers: ["ControlOrMeta"] });
+	// Longer than the panel takes to close.
+	await page.waitForTimeout(800);
+
+	expect(await page.getByRole("dialog").isVisible()).toBe(true);
 });

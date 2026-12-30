@@ -23,6 +23,14 @@ type Tool = {
 	why: string;
 };
 
+/** Something we tried, and whether it was worth it. The numbers come from docs/performance.md. */
+export type Lesson = {
+	title: string;
+	isKept: boolean;
+	numbers: { label: string; value: string }[];
+	text: string;
+};
+
 export type Chapter = {
 	slug: ChapterSlug;
 	title: string;
@@ -32,8 +40,7 @@ export type Chapter = {
 	after: Moment;
 	why: string[];
 	tools: Tool[];
-	/** What went wrong or was dropped, with its numbers. They come from docs/performance.md. */
-	learned: string[];
+	learned: Lesson[];
 };
 
 /** The Story, from the first page to the latest feature. */
@@ -90,7 +97,15 @@ export default async function IslandPage({ params }) {
 			},
 		],
 		learned: [
-			"At first the drawings were written into the page, and each was sent twice: as HTML, and again in the data React starts from. Maravelle's page weighed 326 kB. With the drawings in files of their own it weighed 99 kB, and the browser keeps those files from page to page.",
+			{
+				title: "Give each drawing a file of its own",
+				isKept: true,
+				numbers: [
+					{ label: "Maravelle's page before", value: "326 kB" },
+					{ label: "After", value: "99 kB" },
+				],
+				text: "A good choice: the page is three times lighter. At first the drawings were written into it, and each was sent twice, as HTML and again in the data React starts from. Now the browser downloads a drawing once, and keeps it for the next pages. Compressed, as it travels, the page went from 35 to 15 kB.",
+			},
 		],
 	},
 	{
@@ -149,8 +164,24 @@ import("./scene/scene").then(({ createScene }) =>
 			},
 		],
 		learned: [
-			"At first every part of a cloud, a boat or the plane was drawn on its own: 326 calls to the graphics card for one image of the map. Joining the parts that always move together left 147.",
-			"We also tried to redraw the shadows only every second image. It was 10% faster on average, but the slowest images were as slow as before, and those are the ones you notice. We dropped it.",
+			{
+				title: "Join the parts that move together",
+				isKept: true,
+				numbers: [
+					{ label: "Draw calls before", value: "326" },
+					{ label: "After", value: "147" },
+				],
+				text: "A good choice: the map looks the same for less than half the work. A draw call is one order to the graphics card. Every part of a cloud, a boat or the plane used to need its own; now each of them is one shape. The code behind each image takes 1.9 ms instead of 2.4.",
+			},
+			{
+				title: "Redraw the shadows every second image",
+				isKept: false,
+				numbers: [
+					{ label: "Average image", value: "10% faster" },
+					{ label: "Slowest image", value: "No gain" },
+				],
+				text: "Not worth it: the average looked better, but a map stutters because of its slowest images, and those didn't change. We went back to shadows in every image.",
+			},
 		],
 	},
 ];

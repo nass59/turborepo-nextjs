@@ -5,14 +5,17 @@ import { usePathname } from "next/navigation";
 import { type ComponentType, lazy, Suspense, useEffect, useState } from "react";
 import { isInStory } from "./addresses";
 import type { ChapterPanelProps } from "./chapter-panel";
+import { StoryLink } from "./story-link";
 
 /** Its scripts didn't load, such as after a new version of the site: the same Chapters are in the Story. */
-function StoryInstead({ open }: ChapterPanelProps) {
+function StoryInstead({ open, onOpenChange }: ChapterPanelProps) {
 	useEffect(() => {
 		if (open) {
+			// Closed first: Back can show this page as it was left, and its button must still work.
+			onOpenChange(false);
 			location.assign("/story");
 		}
-	}, [open]);
+	}, [open, onOpenChange]);
 
 	return null;
 }
@@ -57,5 +60,18 @@ export function BehindThisPage() {
 				</Suspense>
 			)}
 		</>
+	);
+}
+
+/** The way to the Story from every other page: the airline's own menus can't lead there. */
+export function StoryInvitation() {
+	if (usePathname() === "/story") {
+		return null;
+	}
+
+	return (
+		<p className="mt-12 text-center text-sm">
+			<StoryLink href="/story">How this site is built</StoryLink>
+		</p>
 	);
 }
