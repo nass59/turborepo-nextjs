@@ -1,9 +1,11 @@
 /*
- * The map as wide and as tall as its section. Places come as shares of the map's height (`project` in view.ts), so
- * `cqh` turns them into lengths, and the server's places fit any screen.
+ * The map as wide and as tall as its section. Places come as shares of the side it fills (`project` in view.ts), so
+ * `--side` turns them into lengths, and the server's places fit any screen.
  */
 .map {
 	container-type: size;
+	/* A swipe sideways is for the map, and one up or down for the page. */
+	touch-action: pan-y;
 }
 
 .card {
@@ -31,7 +33,9 @@
 /* The same limit as WIDE_FROM in view.ts. */
 .placed {
 	/* An Island's Logo is smaller on a phone, where the Islands are close to each other. */
-	--logo: 5.5rem;
+	--logo: clamp(5.5rem, 13cqw, 10rem);
+	/* The same as sideOf in view.ts. */
+	--side: min(100cqw, 115cqh);
 	--x: var(--tall-x);
 	--y: var(--tall-y);
 	--width: var(--tall-width);
@@ -44,6 +48,7 @@
 @container (min-aspect-ratio: 5 / 4) {
 	.placed {
 		--logo: 10rem;
+		--side: 100cqh;
 		--x: var(--wide-x);
 		--y: var(--wide-y);
 		--width: var(--wide-width);
@@ -55,17 +60,17 @@
 .name {
 	--edge: calc(var(--logo) / 2 + 0.5rem);
 	transform: translate(
-			clamp(var(--edge), 50cqw + var(--now-x, var(--x)) * 100cqh, 100cqw - var(--edge)),
-			calc(var(--now-y, var(--y)) * 100cqh)
+			clamp(var(--edge), 50cqw + var(--now-x, var(--x)) * var(--side), 100cqw - var(--edge)),
+			calc(50cqh + var(--now-y, var(--y)) * var(--side))
 		)
 		translate(-50%, -100%);
 }
 
 /* An Island before the 3D map is there, or without it: sand around green, in shallow water. */
 .flat {
-	width: calc(var(--width) * 100cqh);
-	height: calc(var(--height) * 100cqh);
-	transform: translate(calc(50cqw + var(--x) * 100cqh), calc(var(--y) * 100cqh))
+	width: calc(var(--width) * var(--side));
+	height: calc(var(--height) * var(--side));
+	transform: translate(calc(50cqw + var(--x) * var(--side)), calc(50cqh + var(--y) * var(--side)))
 		translate(-50%, -50%);
 	border: 0.9cqh solid var(--sand);
 	border-radius: 50%;
@@ -117,6 +122,8 @@
 
 @container (max-aspect-ratio: 5 / 4) {
 	.title {
+		/* A tall map has room for a larger one. */
+		--width: clamp(min(100%, 25rem), max(46cqw, min(70cqw, 45cqh)), 57rem);
 		animation-name: title-tall;
 	}
 }
@@ -141,5 +148,30 @@
 	.title,
 	.afterTitle {
 		animation: none;
+	}
+}
+
+/* One Island at a time (tour.ts): only then is there something to swipe. */
+.swipe {
+	display: none;
+}
+
+@container (max-aspect-ratio: 65 / 100) {
+	.swipe {
+		display: flex;
+	}
+
+	.placed {
+		--logo: min(58cqw, 18rem);
+	}
+
+	.name .logo {
+		opacity: var(--logo-opacity, 1);
+	}
+
+	/* In the middle, above the Island. */
+	.title {
+		--width: min(100%, 36rem);
+		margin-inline: auto;
 	}
 }

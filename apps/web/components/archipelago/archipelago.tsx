@@ -27,6 +27,7 @@ import { OPENING_MS } from "./opening";
 import { MapHint } from "./map-hint";
 import type { MapScene, Watching } from "./scene/scene";
 import { useTitleOpening } from "./title-opening";
+import { logoOpacity } from "./tour";
 import { namePoint, outline, project, WHOLE_MAP } from "./view";
 
 type Place = { x: number; y: number; width?: number; height?: number };
@@ -169,6 +170,11 @@ export function Archipelago({ title }: { title: string }) {
 		}
 	});
 
+	/** Without a render for each step of the finger. */
+	const showStop = useEffectEvent((stop: number) => {
+		map.current?.style.setProperty("--logo-opacity", logoOpacity(stop).toFixed(2));
+	});
+
 	useEffect(() => {
 		const element = canvas.current;
 		// Asked for here, because three.js writes an error in the console when there is no WebGL.
@@ -196,6 +202,7 @@ export function Archipelago({ title }: { title: string }) {
 					onName: (slug, place) => placeName(slug, place),
 					onPick: (slug) => pressIsland(slug),
 					onSteer: () => steer(),
+					onStop: (stop) => showStop(stop),
 				});
 				setScene(created);
 			})
@@ -349,7 +356,11 @@ export function Archipelago({ title }: { title: string }) {
 					<div className="ml-auto flex flex-col items-end gap-3">
 						{!chosen && (
 							<div className={styles.afterTitle}>
-								<MapHint canPick={watching === "map"} canSteer={scene !== null && !scene.still} />
+								<MapHint
+									canPick={watching === "map"}
+									canSteer={scene !== null && !scene.still}
+									swipe={scene && watching === "map" ? styles.swipe : null}
+								/>
 							</div>
 						)}
 						{scene && (
