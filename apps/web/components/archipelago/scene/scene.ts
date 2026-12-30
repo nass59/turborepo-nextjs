@@ -4,7 +4,8 @@ import { type Course, ease, fly, type Flying } from "../flight";
 import { DAY, MORNING, NIGHT } from "../hours";
 import { AT_REST, openingAt, placeWhileOpening } from "../opening";
 import { clamp, SHAPES } from "../terrain";
-import { AT, namePoint, WHOLE_MAP, WIDE_FROM } from "../view";
+import { isTour, TILT } from "../tour";
+import { AT, namePoint, sideOf, verticalAngle, WHOLE_MAP, WIDE_FROM } from "../view";
 import { disposeAll } from "./build";
 import { addDaylight } from "./daylight";
 import { addLand } from "./land";
@@ -12,6 +13,7 @@ import { addLighthouse } from "./lighthouse";
 import { addMarkBoats } from "./mark-boats";
 import { addPlane } from "./plane";
 import { pointerOn } from "./pointer";
+import { addRoaming } from "./roam";
 import { addSea } from "./sea";
 import { addBoats, addClouds } from "./traffic";
 
@@ -31,7 +33,12 @@ type Options = {
 	onPick: (slug: IslandSlug) => void;
 	/** The visitor pressed an arrow key. */
 	onSteer: () => void;
+	/** On a phone, where the visitor is on the tour of the Islands, also between two stops. */
+	onStop: (stop: number) => void;
 };
+
+/** Half of the sea's width the tall camera sees, where it looks. */
+const TALL_HALF = 20.7;
 
 export type MapScene = ReturnType<typeof createScene>;
 
@@ -49,8 +56,20 @@ const islandAt = ({ x, z }: Vector3) =>
 		return Math.hypot((x - AT[slug].x) / rx, (z - AT[slug].z) / rz) < 1.2;
 	})?.slug;
 
+/** The camera's vertical angle close to an Island or to the plane, on a tall screen. */
+const CLOSE_AND_TALL = 46;
+
 /** Draws the map in `canvas`, and moves it until `dispose`. Nothing is drawn before the first `setHour`. */
-export function createScene({ canvas, context, fields, still, onName, onPick, onSteer }: Options) {
+export function createScene({
+	canvas,
+	context,
+	fields,
+	still,
+	onName,
+	onPick,
+	onSteer,
+	onStop,
+}: Options) {
 	const renderer = new WebGLRenderer({ canvas, context, antialias: true });
 	renderer.shadowMap.enabled = true;
 	const scene = new Scene();
@@ -81,11 +100,34 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 	let time = 0;
 	let isWide = true;
 	let markSize = 1;
-	const wantedMarkSize = () => (watching === "map" && !isWide ? 1.7 : 1);
+	let size = { width: 1, height: 1 };
+	/** The camera follows the finger exactly, once it is back above the map. */
+	let isFollowing = false;
+	const isNarrow = () => isTour(size.width, size.height);
+	const roaming = addRoaming({
+		element: canvas.parentElement ?? canvas,
+		isActive: () => isNarrow() && watching === "map" && !opening,
+		stride: () => size.width * 0.8,
+		onMove: () => still && run(),
+		onStop,
+	});
+	const isRoaming = () => watching === "map" && isNarrow();
+
+	function wantedMarkSize() {
+		if (watching !== "map" || isWide) {
+			return 1;
+		}
+
+		// Larger only where the whole map is small.
+		return isNarrow() ? 1.1 : 1 + 0.7 * clamp((1000 - size.width) / 500);
+	}
+
 	const eye = new Vector3();
 	const look = new Vector3();
 	const wantedEye = new Vector3();
 	const wantedLook = new Vector3();
+	let angle: number = WHOLE_MAP.wide.angle;
+	let wantedAngle = angle;
 
 	function course(): Course {
 		if (side !== 0) {
@@ -98,6 +140,10 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 
 		if (goal) {
 			return { kind: "goal", ...goal, circle: 2.5 };
+		}
+
+		if (isRoaming()) {
+			return { kind: "goal", ...AT[roaming.island()], circle: 4.6 };
 		}
 
 		return watching === "map" ? { kind: "goal", x: 0, z: -1, circle: 7 } : { kind: "free" };
@@ -134,10 +180,27 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 	const watchedIsland = () => (watching === "map" || watching === "plane" ? null : AT[watching]);
 
 	function aimCamera() {
+		wantedAngle = isWide ? WHOLE_MAP.wide.angle : CLOSE_AND_TALL;
+
 		if (watching === "map") {
 			const view = isWide ? WHOLE_MAP.wide : WHOLE_MAP.tall;
 			wantedEye.copy(view.eye);
 			wantedLook.copy(view.look);
+			wantedAngle = verticalAngle(view.angle, sideOf(size.width, size.height), size.height);
+
+			if (isRoaming()) {
+				const { x, z, half } = roaming.place();
+				const side = (size.width * TALL_HALF) / half;
+				// The title is at the top: the middle of what is left is lower than the middle of the screen.
+				const lower = (size.height * 0.055 * 2 * TALL_HALF) / side / TILT.depth;
+				const moveX = x - view.look.x;
+				const moveZ = z - view.look.z - lower;
+				wantedEye.x += moveX;
+				wantedLook.x += moveX;
+				wantedEye.z += moveZ;
+				wantedLook.z += moveZ;
+				wantedAngle = verticalAngle(view.angle, side, size.height);
+			}
 
 			return;
 		}
@@ -147,12 +210,12 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 		if (island && Math.hypot(island.x - plane.x, island.z - plane.z) < ARRIVED) {
 			// The card covers the left of a wide screen, and the bottom of a tall one.
 			const x = island.x - (isWide ? 2.6 : 0);
-			const angle = time * 0.06;
+			const around = time * 0.06;
 			wantedLook.set(x, isWide ? 0.6 : -1.4, island.z);
 			wantedEye.set(
-				x + Math.sin(angle) * 14,
+				x + Math.sin(around) * 14,
 				isWide ? 10.5 : 15,
-				island.z + Math.cos(angle) * 14 + (isWide ? 1 : 6),
+				island.z + Math.cos(around) * 14 + (isWide ? 1 : 6),
 			);
 
 			return;
@@ -173,17 +236,27 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 	function placeNames() {
 		for (const { slug, point } of names) {
 			seen.copy(point).project(camera);
-			const isOut = seen.z > 1 || Math.abs(seen.x) > 1.05 || Math.abs(seen.y) > 1.05;
+			const isElsewhere = isRoaming() && roaming.island() !== slug;
+			const edge = isRoaming() ? 1 : 1.05;
+			const isOut = isElsewhere || seen.z > 1 || Math.abs(seen.x) > edge || Math.abs(seen.y) > 1.05;
 			// Close up, a name far away is noise, and one at the top would cover the header.
 			const isInTheWay =
 				watching !== "map" && (camera.position.distanceTo(point) > 40 || seen.y > 0.8);
-			const place = { x: (seen.x * camera.aspect) / 2, y: (1 - seen.y) / 2 };
+			const side = sideOf(size.width, size.height);
+			const place = {
+				x: (seen.x * size.width) / side / 2,
+				y: (-seen.y * size.height) / side / 2,
+			};
 			onName(slug, isOut || isInTheWay || opening ? null : place);
 		}
 	}
 
 	/** Nothing hides the Island you came to see, or the plane you steer. */
 	function clearings() {
+		if (isRoaming()) {
+			return [{ ...AT[roaming.island()], radius: 7 }];
+		}
+
 		if (watching === "map") {
 			return [];
 		}
@@ -209,9 +282,29 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 		marks.move(time, eye, markSize);
 		beam.rotation.y = time * 0.7;
 
+		if (still) {
+			roaming.settle();
+		} else {
+			roaming.step(seconds);
+		}
+
 		aimCamera();
 		eye.lerp(wantedEye, 1 - Math.exp(-1.7 * seconds));
 		look.lerp(wantedLook, 1 - Math.exp(-1.7 * seconds));
+		angle = ease(angle, wantedAngle, 1.7, seconds);
+
+		if (isRoaming()) {
+			isFollowing ||= still || eye.distanceTo(wantedEye) < 0.8;
+
+			if (isFollowing) {
+				eye.copy(wantedEye);
+				look.copy(wantedLook);
+				angle = ease(angle, wantedAngle, 12, still ? 1 : seconds);
+			}
+		}
+
+		camera.fov = angle;
+		camera.updateProjectionMatrix();
 		camera.position.copy(eye);
 		camera.lookAt(look);
 		camera.updateMatrixWorld();
@@ -255,16 +348,15 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 		}
 
 		const wasWide = isWide;
+		size = { width: clientWidth, height: clientHeight };
 		camera.aspect = clientWidth / clientHeight;
 		isWide = camera.aspect >= WIDE_FROM;
-		camera.fov = isWide ? WHOLE_MAP.wide.angle : WHOLE_MAP.tall.angle;
-		camera.updateProjectionMatrix();
 		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 		renderer.setSize(clientWidth, clientHeight, false);
 		daylight.setHaziness(isWide ? 1.1 : 2.6);
 
-		// A turned phone gets its new view at once.
-		if (wasWide !== isWide) {
+		// A turned phone gets its new view at once, and the whole map always fits.
+		if (wasWide !== isWide || watching === "map") {
 			jumpToView();
 		}
 
@@ -278,6 +370,7 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 		aimCamera();
 		eye.copy(wantedEye);
 		look.copy(wantedLook);
+		angle = wantedAngle;
 	}
 
 	const ray = new Raycaster();
@@ -308,6 +401,24 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 			return;
 		}
 
+		// One Island at a time, the arrows go to the next one, like a swipe.
+		if (isRoaming()) {
+			if (!event.repeat) {
+				roaming.goBy(pressed === SIDES.ArrowRight ? 1 : -1);
+			}
+
+			// No loop draws a still map.
+			if (still) {
+				run();
+			}
+
+			return;
+		}
+
+		if (still) {
+			return;
+		}
+
 		side = pressed;
 		goal = null;
 
@@ -330,8 +441,9 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 	const { signal } = listening;
 	canvas.addEventListener("click", press, { signal });
 
+	addEventListener("keydown", steer, { signal });
+
 	if (!still) {
-		addEventListener("keydown", steer, { signal });
 		addEventListener("keyup", straighten, { signal });
 		// The key can be released in another window.
 		addEventListener("blur", release, { signal });
@@ -366,6 +478,14 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 		},
 		watch(next: Watching) {
 			watching = next;
+			isFollowing = false;
+
+			// Back on the map, the Island is still in front.
+			if (next !== "map" && next !== "plane") {
+				roaming.goTo(next);
+				roaming.settle();
+			}
+
 			goal = null;
 			opening = null;
 		},
@@ -378,6 +498,7 @@ export function createScene({ canvas, context, fields, still, onName, onPick, on
 			wantedHour = null;
 			cancelAnimationFrame(request);
 			listening.abort();
+			roaming.dispose();
 			sizes.disconnect();
 			views.disconnect();
 			disposeAll(scene);

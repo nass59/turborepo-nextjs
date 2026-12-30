@@ -5,15 +5,16 @@ import { SHAPES } from "./terrain";
 // the server can already put each Island's link where the 3D model will appear.
 
 export type Point = { x: number; y: number; z: number };
-/** A camera: where it is, what it looks at, and its vertical angle in degrees. */
+/** A camera: where it is, what it looks at, and its angle in degrees, along the side the map fills. */
 export type View = { eye: Point; look: Point; angle: number };
 
 /** From this width for a height of 1, the map is seen as `wide`. The container query in archipelago.module.css agrees. */
 export const WIDE_FROM = 5 / 4;
 
+/** The Islands fill the height of a wide map, and the width of a tall one, from a phone to a large window. */
 export const WHOLE_MAP = {
 	wide: { eye: { x: 0.3, y: 43, z: 40.5 }, look: { x: 0.3, y: 0, z: -3.9 }, angle: 32 },
-	tall: { eye: { x: -0.6, y: 82, z: 46 }, look: { x: -0.6, y: 0, z: -5 }, angle: 46 },
+	tall: { eye: { x: -1, y: 73.7, z: 47.6 }, look: { x: -1, y: 0, z: -4 }, angle: 25.9 },
 } as const satisfies Record<string, View>;
 
 const UNITS_PER_KM = 0.13;
@@ -48,21 +49,29 @@ function unit(a: Point): Point {
 }
 
 /**
- * Where a point shows, as shares of the map's height: `x` from the middle, `y` from the top. The width of the screen
- * doesn't matter, because a camera's angle is vertical.
+ * Where a point shows, from the middle of the map, as shares of the side the map fills: its height when `wide`, its
+ * width when `tall`. The other side doesn't matter.
  */
 export function project({ eye, look, angle }: View, point: Point) {
 	const forward = unit(minus(look, eye));
 	const right = unit(cross(forward, { x: 0, y: 1, z: 0 }));
 	const up = cross(right, forward);
 	const toPoint = minus(point, eye);
-	const halfHeight = dot(toPoint, forward) * Math.tan((angle * Math.PI) / 360);
+	const halfSide = dot(toPoint, forward) * Math.tan((angle * Math.PI) / 360);
 
 	return {
-		x: dot(toPoint, right) / halfHeight / 2,
-		y: (1 - dot(toPoint, up) / halfHeight) / 2,
+		x: dot(toPoint, right) / halfSide / 2,
+		y: -dot(toPoint, up) / halfSide / 2,
 	};
 }
+
+/** The side the map fills, in pixels: `--side` in archipelago.module.css. A tall map that is nearly wide isn't larger than a wide one. */
+export const sideOf = (width: number, height: number) =>
+	width / height >= WIDE_FROM ? height : Math.min(width, 1.15 * height);
+
+/** A camera's vertical angle, which is the one three.js asks for, when `angle` covers `side` out of `height`. */
+export const verticalAngle = (angle: number, side: number, height: number) =>
+	(Math.atan((Math.tan((angle * Math.PI) / 360) * height) / side) * 360) / Math.PI;
 
 /** An Island's flat outline when the whole map is in view, in the same shares as `project`. */
 export function outline(view: View, slug: IslandSlug) {

@@ -219,6 +219,25 @@ it("opens the map's title once per visit, until a key is pressed", async () => {
 	expect(await place(), "a reload shows it in its place at once").toBe(true);
 });
 
+it("keeps each Island's link free on a phone without 3D", async () => {
+	const { page } = await open("/", { viewport: { width: 360, height: 740 } }, FLAT);
+	const links = page.getByRole("region", { name: "Map of the Tamarinds" }).getByRole("listitem");
+
+	const covered = await links.getByRole("link").evaluateAll((all) =>
+		all.flatMap((link) => {
+			const { left, top, width, height } = link.getBoundingClientRect();
+			const isFree = [0.1, 0.5, 0.9].every((share) =>
+				link.contains(document.elementFromPoint(left + width * share, top + height / 2)),
+			);
+
+			return isFree ? [] : [link.textContent];
+		}),
+	);
+
+	expect(await links.count()).toBe(6);
+	expect(covered).toEqual([]);
+});
+
 it("remembers a title that opened before React started", async () => {
 	const page = await newPage(undefined, FLAT);
 	let startReact = () => {};
@@ -244,6 +263,32 @@ it("remembers a title that opened before React started", async () => {
 	await expect.poll(openings, { timeout: 10_000 }).toEqual([]);
 	await page.reload({ waitUntil: "commit" });
 	expect(await openings(), "a reload doesn't open it again").toEqual([]);
+});
+
+it("changes Island on a phone with the arrow keys, not with the time of day", async () => {
+	const phone = { viewport: { width: 390, height: 640 }, reducedMotion: "reduce" } as const;
+	const { page } = await open("/", phone, IN_3D);
+	await start3d(page);
+	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
+	const slider = map.getByRole("slider", { name: "Time of day" });
+	const shown = () => map.getByRole("link").allTextContents();
+	const before = await slider.inputValue();
+	const thumb = await slider.boundingBox();
+
+	// From the track, on the right of the thumb, to far on its left.
+	const y = (thumb?.y ?? 0) + (thumb?.height ?? 0) / 2;
+	await page.mouse.move((thumb?.x ?? 0) + 50, y);
+	await page.mouse.down();
+	await page.mouse.move((thumb?.x ?? 0) - 90, y, { steps: 5 });
+	await page.mouse.up();
+
+	await expect.poll(() => slider.inputValue()).not.toBe(before);
+	expect(await shown(), "the slider doesn't swipe").toEqual(["Maravelle"]);
+
+	// The slider has the focus, and its own arrow keys.
+	await slider.blur();
+	await page.keyboard.press("ArrowRight");
+	await expect.poll(shown).toEqual(["Isla Perdida"]);
 });
 
 describe("the pool of a missing page", () => {

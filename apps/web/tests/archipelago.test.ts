@@ -9,15 +9,26 @@ import {
 	placeWhileOpening,
 } from "@/components/archipelago/opening";
 import { groundHeight, SHAPES } from "@/components/archipelago/terrain";
-import { AT, namePoint, project, WHOLE_MAP } from "@/components/archipelago/view";
+import {
+	AT,
+	namePoint,
+	outline,
+	project,
+	sideOf,
+	verticalAngle,
+	WHOLE_MAP,
+} from "@/components/archipelago/view";
 import { ISLANDS } from "@/lib/islands";
 
-const VIEWS = Object.entries(WHOLE_MAP).map(([name, view]) => ({ name, view }));
-
-describe.each(VIEWS)("the $name view", ({ view }) => {
-	it("puts each name where the 3D camera sees it", () => {
-		const aspect = 1.6;
-		const camera = new PerspectiveCamera(view.angle, aspect, 0.1, 220);
+describe("the whole map", () => {
+	it.each([
+		{ name: "wide", view: WHOLE_MAP.wide, aspect: 1.6 },
+		{ name: "tall", view: WHOLE_MAP.tall, aspect: 0.5 },
+		{ name: "tall", view: WHOLE_MAP.tall, aspect: 1.2 },
+	])("puts each name where the $name camera sees it, at $aspect", ({ view, aspect }) => {
+		const share = sideOf(aspect, 1);
+		const angle = verticalAngle(view.angle, share, 1);
+		const camera = new PerspectiveCamera(angle, aspect, 0.1, 220);
 		camera.position.copy(view.eye);
 		camera.lookAt(view.look.x, view.look.y, view.look.z);
 		camera.updateMatrixWorld();
@@ -27,18 +38,29 @@ describe.each(VIEWS)("the $name view", ({ view }) => {
 			const seen = new Vector3(x, y, z).project(camera);
 			const place = project(view, { x, y, z });
 
-			expect(place.x).toBeCloseTo((seen.x * aspect) / 2);
-			expect(place.y).toBeCloseTo((1 - seen.y) / 2);
+			expect(place.x).toBeCloseTo((seen.x * aspect) / share / 2);
+			expect(place.y).toBeCloseTo(-seen.y / share / 2);
 		}
 	});
 
-	it("shows every Island between the top and the bottom", () => {
+	it("shows every Island between the top and the bottom of a wide screen", () => {
 		for (const { slug } of ISLANDS) {
-			const { y } = project(view, namePoint(slug));
-
-			expect(y, slug).toBeGreaterThan(0.1);
-			expect(y, slug).toBeLessThan(0.9);
+			expect(Math.abs(project(WHOLE_MAP.wide, namePoint(slug)).y), slug).toBeLessThan(0.4);
 		}
+	});
+
+	it("shows every Island whole on a tall screen, and fills its width", () => {
+		const sides = ISLANDS.map(({ slug }) => {
+			const { x, width } = outline(WHOLE_MAP.tall, slug);
+
+			return { left: x - width / 2, right: x + width / 2 };
+		});
+		const left = Math.min(...sides.map((side) => side.left));
+		const right = Math.max(...sides.map((side) => side.right));
+
+		expect(left).toBeGreaterThan(-0.5);
+		expect(right).toBeLessThan(0.5);
+		expect(right - left).toBeGreaterThan(0.85);
 	});
 });
 

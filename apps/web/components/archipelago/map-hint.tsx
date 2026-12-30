@@ -2,6 +2,7 @@
 
 import { cn } from "@workspace/design-system/lib/utils";
 import { useEffect, useState } from "react";
+import styles from "./archipelago.module.css";
 
 const ARROWS = [
 	{ key: "ArrowLeft", points: "M14 5 7 12l7 7M7 12h11" },
@@ -31,11 +32,41 @@ function usePressedArrow() {
 }
 
 /** What to do on the map, drawn like the controls of a game. */
-export function MapHint({ canPick, canSteer }: { canPick: boolean; canSteer: boolean }) {
+export function MapHint({
+	canPick,
+	canSteer,
+	canSwipe,
+}: {
+	canPick: boolean;
+	canSteer: boolean;
+	/** Where one Island shows at a time: there, a swipe and the arrows go to the next one. */
+	canSwipe: boolean;
+}) {
 	const pressed = usePressedArrow();
 
 	return (
 		<div className="flex items-center gap-6 font-bold text-base">
+			{canSwipe && (
+				<p className={cn(styles.onTour, "items-center gap-2")}>
+					<svg aria-hidden className="size-8" viewBox="0 0 32 32">
+						<path
+							d="M9 4 5 8l4 4M5 8h7M23 4l4 4-4 4M27 8h-7"
+							fill="none"
+							stroke="currentColor"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							strokeWidth="2.500"
+						/>
+						<path
+							d="M14 20V10a2 2 0 0 1 4 0v6l5 1.500a2.500 2.500 0 0 1 2 3L24 26a3 3 0 0 1-3 2.500h-4a4 4 0 0 1-3-1.500l-4.500-5a1.800 1.800 0 0 1 2.500-2.500z"
+							className="fill-float stroke-on-float"
+							strokeLinejoin="round"
+							strokeWidth="2.500"
+						/>
+					</svg>
+					Swipe
+				</p>
+			)}
 			{canPick && (
 				<p className="flex items-center gap-2">
 					<svg aria-hidden className="size-8" viewBox="0 0 32 32">
@@ -57,7 +88,7 @@ export function MapHint({ canPick, canSteer }: { canPick: boolean; canSteer: boo
 				</p>
 			)}
 			{canSteer && (
-				<p className="hidden items-center gap-2 md:flex">
+				<p className={cn(canSwipe && styles.offTour, "hidden items-center gap-2 md:flex")}>
 					<span className="sr-only">Arrow keys:</span>
 					{ARROWS.map(({ key, points }) => (
 						<kbd
