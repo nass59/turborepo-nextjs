@@ -407,6 +407,15 @@ export function createScene({
 				roaming.goBy(pressed === SIDES.ArrowRight ? 1 : -1);
 			}
 
+			// No loop draws a still map.
+			if (still) {
+				run();
+			}
+
+			return;
+		}
+
+		if (still) {
 			return;
 		}
 
@@ -432,8 +441,9 @@ export function createScene({
 	const { signal } = listening;
 	canvas.addEventListener("click", press, { signal });
 
+	addEventListener("keydown", steer, { signal });
+
 	if (!still) {
-		addEventListener("keydown", steer, { signal });
 		addEventListener("keyup", straighten, { signal });
 		// The key can be released in another window.
 		addEventListener("blur", release, { signal });

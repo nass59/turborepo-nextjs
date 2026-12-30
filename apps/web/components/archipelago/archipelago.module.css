@@ -4,8 +4,6 @@
  */
 .map {
 	container-type: size;
-	/* A swipe sideways is for the map, and one up or down for the page. */
-	touch-action: pan-y;
 }
 
 .card {
@@ -151,7 +149,7 @@
 	}
 }
 
-/* One Island at a time (tour.ts): only then is there something to swipe. */
+/* One Island at a time (tour.ts), once the 3D map is there: before that, the whole flat map shows. */
 .swipe {
 	display: none;
 }
@@ -161,7 +159,12 @@
 		display: flex;
 	}
 
-	.placed {
+	/* A swipe sideways is for the map. Up or down scrolls the page, and two fingers still zoom. */
+	.map[data-moves] > * {
+		touch-action: pan-y pinch-zoom;
+	}
+
+	.map[data-moves] .placed {
 		--logo: min(58cqw, 18rem);
 	}
 

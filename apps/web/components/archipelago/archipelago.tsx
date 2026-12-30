@@ -240,6 +240,7 @@ export function Archipelago({ title }: { title: string }) {
 	return (
 		<section
 			aria-label="Map of the Tamarinds"
+			data-moves={scene ? "" : undefined}
 			className={cn(styles.map, "relative -mt-16 h-svh min-h-160 overflow-hidden bg-field")}
 			onKeyDown={(event) => event.key === "Escape" && seeWholeMap()}
 			ref={map}

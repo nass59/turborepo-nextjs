@@ -95,9 +95,9 @@ export function addRoaming({ element, isActive, stride, onMove, onStop }: Option
 		onMove();
 	}
 
-	/** The end of a swipe is not a press on the Island under the finger. */
+	/** The end of a swipe is not a press on the Island under the finger. A keyboard's click has no `detail`. */
 	function skipClick(event: MouseEvent) {
-		if (hasDragged) {
+		if (hasDragged && event.detail > 0) {
 			event.preventDefault();
 			event.stopPropagation();
 			hasDragged = false;

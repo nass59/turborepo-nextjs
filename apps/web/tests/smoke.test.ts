@@ -217,6 +217,25 @@ it("opens the map's title once per visit, until a key is pressed", async () => {
 	expect(await place(), "a reload shows it in its place at once").toBe(true);
 });
 
+it("keeps each Island's link free on a phone without 3D", async () => {
+	const { page } = await open("/", { viewport: { width: 360, height: 740 } }, FLAT);
+	const links = page.getByRole("region", { name: "Map of the Tamarinds" }).getByRole("listitem");
+
+	const covered = await links.getByRole("link").evaluateAll((all) =>
+		all.flatMap((link) => {
+			const { left, top, width, height } = link.getBoundingClientRect();
+			const isFree = [0.1, 0.5, 0.9].every((share) =>
+				link.contains(document.elementFromPoint(left + width * share, top + height / 2)),
+			);
+
+			return isFree ? [] : [link.textContent];
+		}),
+	);
+
+	expect(await links.count()).toBe(6);
+	expect(covered).toEqual([]);
+});
+
 describe("the pool of a missing page", () => {
 	/** Small, because the pool is slow to draw without a graphics card, as in CI. */
 	const DESKTOP = { viewport: { width: 800, height: 640 } } as const;
