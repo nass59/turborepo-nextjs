@@ -322,8 +322,14 @@ it("lets Escape stop a page that opens, and gives the keyboard back to the Islan
 	// CI draws slowly: with the real half second, the page would open before Escape is pressed.
 	await page.addInitScript((opening) => {
 		const start = window.setTimeout.bind(window);
-		const slower = (run: () => void, delay?: number) =>
-			start(run, delay === opening ? 6000 : delay);
+		const slower = (run: () => void, delay?: number) => {
+			if (delay === opening) {
+				document.documentElement.dataset.opening = "";
+			}
+
+			return start(run, delay === opening ? 6000 : delay);
+		};
+
 		Object.assign(window, { setTimeout: slower });
 	}, OPENING_MS);
 	await page.goto(origin);
@@ -335,8 +341,7 @@ it("lets Escape stop a page that opens, and gives the keyboard back to the Islan
 	const visit = map.getByRole("link", { name: "Visit Montalba" });
 	await visit.waitFor();
 	await visit.press("Enter");
-	// The names hide while the page opens.
-	await name.waitFor({ state: "hidden" });
+	await page.locator("html[data-opening]").waitFor();
 
 	await page.keyboard.press("Escape");
 
