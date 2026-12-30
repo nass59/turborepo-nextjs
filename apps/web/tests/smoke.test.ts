@@ -163,6 +163,7 @@ it("turns the site to night with the window's shade, and keeps it on the next vi
 	await page.reload();
 	await page.getByRole("switch", { name: "Night", checked: true }).waitFor();
 	expect(await page.locator("html").getAttribute("class")).toContain("dark");
+	// Safe: every page has a header with the airline's link.
 	const colours = await page.evaluate(() =>
 		["header a", "body"].map((part) => getComputedStyle(document.querySelector(part)!).color),
 	);
@@ -171,6 +172,7 @@ it("turns the site to night with the window's shade, and keeps it on the next vi
 
 it("gives the header back its own colour after a dark Island", async () => {
 	const { page } = await open("/islands/montalba", { colorScheme: "light" }, FLAT);
+	// Safe: every page has a header with the airline's link.
 	const colourOf = (part: string) =>
 		page.evaluate((selector) => getComputedStyle(document.querySelector(selector)!).color, part);
 	const text = await colourOf("body");
@@ -215,6 +217,33 @@ it("opens the map's title once per visit, until a key is pressed", async () => {
 	await page.reload({ waitUntil: "commit" });
 	await page.getByRole("heading", { level: 1 }).waitFor();
 	expect(await place(), "a reload shows it in its place at once").toBe(true);
+});
+
+it("remembers a title that opened before React started", async () => {
+	const page = await newPage(undefined, FLAT);
+	let startReact = () => {};
+
+	const opened = new Promise<void>((resolve) => {
+		startReact = resolve;
+	});
+	await page.route("**/*.js", async (route) => {
+		await opened;
+		await route.continue();
+	});
+	const openings = () =>
+		page
+			.getByRole("heading", { level: 1 })
+			.evaluate((title) => title.getAnimations().map(({ playState }) => playState));
+
+	await page.goto(origin, { waitUntil: "commit" });
+	await expect.poll(openings, { timeout: 10_000 }).toEqual(["finished"]);
+	// What waits for the title ends a little after it.
+	await page.waitForTimeout(500);
+	startReact();
+
+	await expect.poll(openings, { timeout: 10_000 }).toEqual([]);
+	await page.reload({ waitUntil: "commit" });
+	expect(await openings(), "a reload doesn't open it again").toEqual([]);
 });
 
 describe("the pool of a missing page", () => {

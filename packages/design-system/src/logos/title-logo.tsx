@@ -3,7 +3,7 @@ import { LETTERS } from "@workspace/design-system/lib/logo-letters";
 import { CREAM, Letters, NAVY, PlaneMark, RED, SUN } from "@workspace/design-system/logos/parts";
 
 /** "Tamarinds", with the archipelago seen through its letters. */
-export function TamarindsWord({ id }: { id: string }) {
+function TamarindsWord({ id }: { id: string }) {
 	return (
 		<>
 			<linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
