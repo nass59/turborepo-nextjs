@@ -30,4 +30,4 @@ Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agent
 
 ### Pull requests
 
-One or two pull requests per Chapter (ADR 0022). A description says what changed and how it was checked, nothing more. Local tooling or environment trouble goes to `docs/agents/agent-learnings.md`, with no secrets or personal data.
+One or two pull requests per Chapter (ADR 0022). A description says what changed and how it was checked, nothing more. Add a `## Learnings` section only when the change taught something worth reusing. Decisions that are costly to reverse go to `docs/adr/`. Local tooling or environment trouble goes to `docs/agents/agent-learnings.md`, with no secrets or personal data.
