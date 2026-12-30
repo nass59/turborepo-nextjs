@@ -1,13 +1,16 @@
 import {
 	type BufferGeometry,
 	Color,
+	Float32BufferAttribute,
 	InstancedMesh,
 	type Material,
+	Matrix4,
 	Mesh,
 	MeshLambertMaterial,
 	type MeshLambertMaterialParameters,
 	Object3D,
 } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // The pieces everything on the map is built with.
 
@@ -31,8 +34,31 @@ export type Copy = {
 	z: number;
 	size: number | [number, number, number];
 	turn: number;
+	/** How far the wind bends it to the west. */
+	lean?: number;
 	color?: string;
 };
+
+type Place = {
+	x?: number;
+	y?: number;
+	z?: number;
+	turn?: number;
+	lean?: number;
+	size?: number | [number, number, number];
+};
+
+function matrixOf({ x = 0, y = 0, z = 0, turn = 0, lean = 0, size = 1 }: Place) {
+	const one = new Object3D();
+	// Turned first, then bent.
+	one.rotation.order = "ZYX";
+	one.position.set(x, y, z);
+	one.rotation.set(0, turn, lean);
+	one.scale.set(...(typeof size === "number" ? ([size, size, size] as const) : size));
+	one.updateMatrix();
+
+	return one.matrix;
+}
 
 /** Many copies of one shape, drawn at once: the map has more than a thousand palms, bushes and houses. */
 export function copies(
@@ -42,18 +68,12 @@ export function copies(
 	parent: Object3D,
 ) {
 	const mesh = new InstancedMesh(geometry, material, list.length);
-	const one = new Object3D();
 
-	for (const [i, { x, y, z, size, turn, color }] of list.entries()) {
-		const [width, height, depth] = typeof size === "number" ? [size, size, size] : size;
-		one.position.set(x, y, z);
-		one.rotation.y = turn;
-		one.scale.set(width, height, depth);
-		one.updateMatrix();
-		mesh.setMatrixAt(i, one.matrix);
+	for (const [i, copy] of list.entries()) {
+		mesh.setMatrixAt(i, matrixOf(copy));
 
-		if (color) {
-			mesh.setColorAt(i, new Color(color));
+		if (copy.color) {
+			mesh.setColorAt(i, new Color(copy.color));
 		}
 	}
 
@@ -63,6 +83,45 @@ export function copies(
 	parent.add(mesh);
 
 	return mesh;
+}
+
+/** Small painted parts that end up as one shape, so that a harbour costs as little to draw as a box. */
+export type Kit = {
+	add: (geometry: BufferGeometry, color: string, place?: Place) => void;
+	/** The same kit, from another place. */
+	at: (place: Place) => Kit;
+};
+
+export function makeKit() {
+	const parts: BufferGeometry[] = [];
+
+	const from = (origin: Matrix4): Kit => ({
+		add(geometry, color, place = {}) {
+			const part = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+			part.deleteAttribute("uv");
+			part.applyMatrix4(new Matrix4().multiplyMatrices(origin, matrixOf(place)));
+			const count = part.getAttribute("position").count;
+			const paint = new Color(color).toArray();
+			const colours = Array.from({ length: count }, () => paint).flat();
+			part.setAttribute("color", new Float32BufferAttribute(colours, 3));
+			parts.push(part);
+		},
+		at: (place) => from(new Matrix4().multiplyMatrices(origin, matrixOf(place))),
+	});
+
+	return {
+		...from(new Matrix4()),
+		/** One geometry with every part, or null when nothing was added. */
+		finish() {
+			const whole = parts.length > 0 ? mergeGeometries(parts) : null;
+
+			for (const part of parts) {
+				part.dispose();
+			}
+
+			return whole;
+		},
+	};
 }
 
 /** Frees the graphics memory of everything under `root`. */

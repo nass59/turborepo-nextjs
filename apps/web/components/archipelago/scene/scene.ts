@@ -75,7 +75,7 @@ export function createScene({
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(WHOLE_MAP.wide.angle, 1, 0.1, 220);
 	const sea = addSea(scene);
-	const { windows, islands } = addLand(scene);
+	const { windows, islands, live } = addLand(scene);
 	const { beam, light } = addLighthouse(
 		islands.find(({ slug }) => slug === "brisa-cay")?.group ?? scene,
 	);
@@ -277,6 +277,7 @@ export function createScene({
 		showPlane(plane, watching !== "map", seconds, time);
 		drift(seconds, clearings());
 		sail(time);
+		live(time);
 		// The whole map is small on a phone.
 		markSize = still ? wantedMarkSize() : ease(markSize, wantedMarkSize(), 1.7, seconds);
 		marks.move(time, eye, markSize);

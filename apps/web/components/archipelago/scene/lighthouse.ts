@@ -34,6 +34,7 @@ function lightBeam() {
 export function addLighthouse(island: Object3D) {
 	const tower = new Group();
 	tower.position.set(0.25, 0.4, -0.25);
+	tower.scale.setScalar(1.35);
 	island.add(tower);
 
 	for (let i = 0; i < 5; i++) {
