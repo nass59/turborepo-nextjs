@@ -30,6 +30,8 @@
 
 /* The same limit as WIDE_FROM in view.ts. */
 .placed {
+	/* An Island's Logo is smaller on a phone, where the Islands are close to each other. */
+	--logo: 5.5rem;
 	--x: var(--tall-x);
 	--y: var(--tall-y);
 	--width: var(--tall-width);
@@ -41,6 +43,7 @@
 
 @container (min-aspect-ratio: 5 / 4) {
 	.placed {
+		--logo: 10rem;
 		--x: var(--wide-x);
 		--y: var(--wide-y);
 		--width: var(--wide-width);
@@ -50,8 +53,9 @@
 
 /* Its bottom middle is on its point; near an edge, it stays whole. The 3D map moves it with --now-x and --now-y. */
 .name {
+	--edge: calc(var(--logo) / 2 + 0.5rem);
 	transform: translate(
-			clamp(3.25rem, 50cqw + var(--now-x, var(--x)) * 100cqh, 100cqw - 3.25rem),
+			clamp(var(--edge), 50cqw + var(--now-x, var(--x)) * 100cqh, 100cqw - var(--edge)),
 			calc(var(--now-y, var(--y)) * 100cqh)
 		)
 		translate(-50%, -100%);
@@ -69,20 +73,14 @@
 	box-shadow: 0 0 2cqh 2.5cqh var(--disc);
 }
 
-/* An Island's Logo: 88 px on a phone, where the Islands are close to each other. */
+/* An Island's Logo. */
 .logo {
-	width: 5.5rem;
+	width: var(--logo);
 	transition: scale 0.15s var(--ease-out);
 }
 
 .name:hover .logo {
 	scale: 1.08;
-}
-
-@container (min-aspect-ratio: 5 / 4) {
-	.logo {
-		width: 10rem;
-	}
 }
 
 /* The title opens in the middle of the map, larger, then goes to its place at the top left (title-opening.ts). */

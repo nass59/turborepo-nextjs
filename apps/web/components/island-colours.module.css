@@ -79,11 +79,9 @@
 	--on-float: var(--on-field);
 }
 
-/* The header lies on top of the page: on a dark Island, its text is light. */
-body:has(.montalba:not(.card)) header,
-body:has(.cocorane:not(.card)) header,
-body:has(.isla-perdida:not(.card)) header {
-	--text: #fff8e7;
-	--focus: #fff8e7;
-	color: var(--text);
+/* The header lies on top of an Island's page, and takes the colour of its text. */
+.header {
+	--text: var(--on-field);
+	--focus: var(--on-field);
+	color: var(--on-field);
 }

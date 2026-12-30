@@ -42,10 +42,4 @@ describe.each(ISLANDS)("the colours of $name", ({ slug }) => {
 		expect(contrast(field, colourOf(selector, "--on-field"))).toBeGreaterThanOrEqual(4.5);
 		expect(FIELDS[slug][look]).toBe(field);
 	});
-
-	it("give the header the text colour of the page", () => {
-		const isLight = colourOf(`.${slug}`, "--on-field") === "#fff8e7";
-
-		expect(css.includes(`body:has(.${slug}:not(.card)) header`)).toBe(isLight);
-	});
 });

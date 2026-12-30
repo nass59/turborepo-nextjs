@@ -169,6 +169,20 @@ it("turns the site to night with the window's shade, and keeps it on the next vi
 	expect(new Set(colours).size, "the airline's name has the text's colour").toBe(1);
 });
 
+it("gives the header back its own colour after a dark Island", async () => {
+	const { page } = await open("/islands/montalba", { colorScheme: "light" }, FLAT);
+	const colourOf = (part: string) =>
+		page.evaluate((selector) => getComputedStyle(document.querySelector(selector)!).color, part);
+	const text = await colourOf("body");
+	expect(await colourOf("header a"), "light on the green of Montalba").not.toBe(text);
+
+	await page.getByRole("link", { name: "Get a ticket" }).click();
+	await page.waitForURL(`${origin}/ticket`);
+	await page.getByRole("combobox", { name: "From" }).waitFor();
+
+	expect(await colourOf("header a")).toBe(text);
+});
+
 it("gives the map's title a poster's size", async () => {
 	const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, FLAT);
 	const drawing = page.getByRole("heading", { level: 1 }).locator("svg");
