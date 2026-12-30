@@ -84,6 +84,7 @@ export function installMeter() {
 			const script = performance.now() - start;
 
 			// Reading one pixel back is the one wait that no browser skips.
+			// Safe: `drawn` was checked above, but TypeScript can't see that the calls inside `run` set it.
 			if (meter.waits) {
 				const { RGBA, UNSIGNED_BYTE }: WebGL2RenderingContext = drawn;
 				(drawn as WebGL2RenderingContext).readPixels(

@@ -46,10 +46,18 @@ async function inBrowser<T>(use: (browser: Browser) => Promise<T>) {
 	}
 }
 
+type Vitals = { lcp: number; cls: number; inp: number };
+
+declare global {
+	interface Window {
+		vitals: Vitals;
+	}
+}
+
 /** Main content, layout shifts and the slowest answer to a press, as the browser itself reports them. */
 function watchVitals() {
-	const vitals = { lcp: 0, cls: 0, inp: 0 };
-	Object.assign(window, { vitals });
+	const vitals: Vitals = { lcp: 0, cls: 0, inp: 0 };
+	window.vitals = vitals;
 	new PerformanceObserver((list) => {
 		vitals.lcp = list.getEntries().at(-1)?.startTime ?? vitals.lcp;
 	}).observe({ type: "largest-contentful-paint", buffered: true });
@@ -61,6 +69,7 @@ function watchVitals() {
 					: 0;
 		}
 	}).observe({ type: "layout-shift", buffered: true });
+	// Safe: browsers know `durationThreshold`, its type does not.
 	new PerformanceObserver((list) => {
 		vitals.inp = Math.max(vitals.inp, ...list.getEntries().map(({ duration }) => duration));
 	}).observe({ type: "event", buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
@@ -85,9 +94,7 @@ async function measurePage(origin: string, path: string) {
 		const loaded = await Promise.all(sizes);
 		const sum = (type: string) =>
 			kB(loaded.filter((one) => one.type === type).reduce((all, { size }) => all + size, 0));
-		const vitals = await page.evaluate(
-			() => (window as unknown as { vitals: { lcp: number; cls: number; inp: number } }).vitals,
-		);
+		const vitals = await page.evaluate(() => window.vitals);
 
 		return {
 			page: path,
