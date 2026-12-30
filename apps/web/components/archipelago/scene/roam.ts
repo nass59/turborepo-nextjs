@@ -41,7 +41,9 @@ export function addRoaming({ element, isActive, stride, onMove, onStop }: Option
 	}
 
 	function down(event: PointerEvent) {
-		const isControl = event.target instanceof Element && event.target.closest("input, button");
+		// The time of day has its own drag.
+		const isControl =
+			event.target instanceof Element && event.target.closest("[data-no-swipe]") !== null;
 		hasDragged = false;
 
 		if (isActive() && !isControl && event.isPrimary && event.button === 0) {

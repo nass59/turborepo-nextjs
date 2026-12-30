@@ -265,6 +265,32 @@ it("remembers a title that opened before React started", async () => {
 	expect(await openings(), "a reload doesn't open it again").toEqual([]);
 });
 
+it("changes Island on a phone with the arrow keys, not with the time of day", async () => {
+	const phone = { viewport: { width: 390, height: 640 }, reducedMotion: "reduce" } as const;
+	const { page } = await open("/", phone, IN_3D);
+	await start3d(page);
+	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
+	const slider = map.getByRole("slider", { name: "Time of day" });
+	const shown = () => map.getByRole("link").allTextContents();
+	const before = await slider.inputValue();
+	const thumb = await slider.boundingBox();
+
+	// From the track, on the right of the thumb, to far on its left.
+	const y = (thumb?.y ?? 0) + (thumb?.height ?? 0) / 2;
+	await page.mouse.move((thumb?.x ?? 0) + 50, y);
+	await page.mouse.down();
+	await page.mouse.move((thumb?.x ?? 0) - 90, y, { steps: 5 });
+	await page.mouse.up();
+
+	await expect.poll(() => slider.inputValue()).not.toBe(before);
+	expect(await shown(), "the slider doesn't swipe").toEqual(["Maravelle"]);
+
+	// The slider has the focus, and its own arrow keys.
+	await slider.blur();
+	await page.keyboard.press("ArrowRight");
+	await expect.poll(shown).toEqual(["Isla Perdida"]);
+});
+
 describe("the pool of a missing page", () => {
 	/** Small, because the pool is slow to draw without a graphics card, as in CI. */
 	const DESKTOP = { viewport: { width: 800, height: 640 } } as const;

@@ -187,6 +187,7 @@ export function Archipelago({ title }: { title: string }) {
 		let created: MapScene | null = null;
 		let hasLeft = false;
 		const all = names.current;
+		const section = map.current;
 
 		import("./scene/scene")
 			.then(({ createScene }) => {
@@ -218,6 +219,8 @@ export function Archipelago({ title }: { title: string }) {
 			created?.dispose();
 			setScene(null);
 			setWatching("map");
+			// Next.js keeps the page it leaves: a swipe cut short would leave the Logos invisible.
+			section?.style.removeProperty("--logo-opacity");
 
 			for (const name of all.values()) {
 				name.style.visibility = "";
@@ -365,7 +368,7 @@ export function Archipelago({ title }: { title: string }) {
 							</div>
 						)}
 						{scene && (
-							<div className="pointer-events-auto">
+							<div className="pointer-events-auto" data-no-swipe>
 								<DaySlider
 									label="Time of day"
 									names={HOUR_NAMES}
