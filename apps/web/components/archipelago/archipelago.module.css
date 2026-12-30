@@ -6,11 +6,6 @@
 	container-type: size;
 }
 
-/* The title breaks into three lines, like on a poster: 9.2 times its own size (`hero-title`). */
-.words {
-	max-width: clamp(19.5rem, 42.3vw, 41.4rem);
-}
-
 .card {
 	animation: arrive 0.5s var(--ease-out);
 }
@@ -19,6 +14,11 @@
 	from {
 		opacity: 0;
 		transform: translateY(1.5rem);
+	}
+	/* On a phone it comes up under the finger: the second tap of a double tap is for the name below. */
+	from,
+	99% {
+		pointer-events: none;
 	}
 }
 
@@ -30,6 +30,8 @@
 
 /* The same limit as WIDE_FROM in view.ts. */
 .placed {
+	/* An Island's Logo is smaller on a phone, where the Islands are close to each other. */
+	--logo: 5.5rem;
 	--x: var(--tall-x);
 	--y: var(--tall-y);
 	--width: var(--tall-width);
@@ -41,6 +43,7 @@
 
 @container (min-aspect-ratio: 5 / 4) {
 	.placed {
+		--logo: 10rem;
 		--x: var(--wide-x);
 		--y: var(--wide-y);
 		--width: var(--wide-width);
@@ -50,12 +53,12 @@
 
 /* Its bottom middle is on its point; near an edge, it stays whole. The 3D map moves it with --now-x and --now-y. */
 .name {
+	--edge: calc(var(--logo) / 2 + 0.5rem);
 	transform: translate(
-			clamp(3.75rem, 50cqw + var(--now-x, var(--x)) * 100cqh, 100cqw - 3.75rem),
+			clamp(var(--edge), 50cqw + var(--now-x, var(--x)) * 100cqh, 100cqw - var(--edge)),
 			calc(var(--now-y, var(--y)) * 100cqh)
 		)
 		translate(-50%, -100%);
-	box-shadow: 0 3px 0 rgb(16 51 59 / 19%);
 }
 
 /* An Island before the 3D map is there, or without it: sand around green, in shallow water. */
@@ -68,4 +71,75 @@
 	border-radius: 50%;
 	background: var(--land);
 	box-shadow: 0 0 2cqh 2.5cqh var(--disc);
+}
+
+/* An Island's Logo. */
+.logo {
+	width: var(--logo);
+	transition: scale 0.15s var(--ease-out);
+}
+
+.name:hover .logo {
+	scale: 1.08;
+}
+
+/* The title opens in the middle of the map, larger, then goes to its place at the top left (title-opening.ts). */
+.title {
+	--width: clamp(min(100%, 25rem), 46cqw, 57rem);
+	width: var(--width);
+	transform-origin: top left;
+	animation: title-wide 2.2s var(--ease-in-out) both;
+}
+
+@keyframes title-wide {
+	0% {
+		opacity: 0;
+		transform: translate(calc(50cqw - 3rem - var(--width) * 0.7), 22cqh) scale(1.4);
+	}
+	18%,
+	55% {
+		opacity: 1;
+		transform: translate(calc(50cqw - 3rem - var(--width) * 0.7), 20cqh) scale(1.4);
+	}
+}
+
+@keyframes title-tall {
+	0% {
+		opacity: 0;
+		transform: translateY(32cqh);
+	}
+	18%,
+	55% {
+		opacity: 1;
+		transform: translateY(30cqh);
+	}
+}
+
+@container (max-aspect-ratio: 5 / 4) {
+	.title {
+		animation-name: title-tall;
+	}
+}
+
+/* What waits for the title to be in its place. */
+.afterTitle {
+	animation: title-after 0.4s 1.9s var(--ease-out) both;
+}
+
+@keyframes title-after {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Seen before in this visit (title-seen.tsx). */
+:global(html[data-title-seen]) :is(.title, .afterTitle) {
+	animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.title,
+	.afterTitle {
+		animation: none;
+	}
 }

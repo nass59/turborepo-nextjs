@@ -169,13 +169,52 @@ it("turns the site to night with the window's shade, and keeps it on the next vi
 	expect(new Set(colours).size, "the airline's name has the text's colour").toBe(1);
 });
 
+it("gives the header back its own colour after a dark Island", async () => {
+	const { page } = await open("/islands/montalba", { colorScheme: "light" }, FLAT);
+	const colourOf = (part: string) =>
+		page.evaluate((selector) => getComputedStyle(document.querySelector(selector)!).color, part);
+	const text = await colourOf("body");
+	expect(await colourOf("header a"), "light on the green of Montalba").not.toBe(text);
+
+	await page.getByRole("link", { name: "Get a ticket" }).click();
+	await page.waitForURL(`${origin}/ticket`);
+	await page.getByRole("combobox", { name: "From" }).waitFor();
+
+	expect(await colourOf("header a")).toBe(text);
+});
+
 it("gives the map's title a poster's size", async () => {
 	const { page } = await open("/", { viewport: { width: 1440, height: 900 } }, FLAT);
-	const title = page.getByRole("heading", { level: 1 });
+	const drawing = page.getByRole("heading", { level: 1 }).locator("svg");
 
-	expect(
-		await title.evaluate((h1) => Number.parseFloat(getComputedStyle(h1).fontSize)),
-	).toBeCloseTo(66.24, 1);
+	expect(await drawing.evaluate((svg) => svg.clientWidth)).toBeCloseTo(662, -1);
+});
+
+it("opens the map's title once per visit, until a key is pressed", async () => {
+	const { page } = await open("/", undefined, FLAT);
+	const place = () =>
+		page
+			.getByRole("heading", { level: 1 })
+			.evaluate((title) => new DOMMatrix(getComputedStyle(title).transform).isIdentity);
+	// Holds the opening, which a slow machine could let end before the test looks at it.
+	await page.evaluate(() => {
+		for (const animation of document.getAnimations()) {
+			animation.pause();
+			animation.currentTime = 900;
+		}
+	});
+	expect(await place(), "it opens away from its place").toBe(false);
+
+	await page.keyboard.press("Shift");
+	await expect.poll(place, { message: "a key ends it" }).toBe(true);
+
+	await page.setViewportSize({ width: 500, height: 900 });
+	await page.setViewportSize({ width: 1200, height: 700 });
+	expect(await place(), "turning the screen doesn't open it again").toBe(true);
+
+	await page.reload({ waitUntil: "commit" });
+	await page.getByRole("heading", { level: 1 }).waitFor();
+	expect(await place(), "a reload shows it in its place at once").toBe(true);
 });
 
 describe("the pool of a missing page", () => {

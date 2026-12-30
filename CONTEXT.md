@@ -8,7 +8,7 @@ Until its first version is online, the live site still shows the Experiments. Th
 
 **Next Airlines**:
 The fictional company whose website this is. It is not affiliated with Next.js or Vercel.
-_Avoid_: Next Isle, Next Air
+_Avoid_: Next Isle, Next Air, Nextjs Airlines
 
 **The Tamarinds**:
 The invented archipelago where Next Airlines flies. All of it is in one time zone.
@@ -17,6 +17,10 @@ _Avoid_: The network, the region
 **Island**:
 A place in the Tamarinds that Next Airlines flies to and from.
 _Avoid_: Destination, airport, city
+
+**Logo**:
+The name of an Island, or of the Tamarinds, drawn in lettering and colours of its own. An Island's Logo has a simple version for the map and a full one for when the Island is chosen.
+_Avoid_: Wordmark, emblem, badge
 
 **Air route**:
 A pair of Islands linked by direct Flights. It has no date and no time.

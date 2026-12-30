@@ -75,6 +75,10 @@ export function disposeAll(root: Object3D) {
 		part.geometry.dispose();
 
 		for (const material of [part.material].flat()) {
+			if (material instanceof MeshLambertMaterial) {
+				material.map?.dispose();
+			}
+
 			material.dispose();
 		}
 

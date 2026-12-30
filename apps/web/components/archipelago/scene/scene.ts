@@ -9,6 +9,7 @@ import { disposeAll } from "./build";
 import { addDaylight } from "./daylight";
 import { addLand } from "./land";
 import { addLighthouse } from "./lighthouse";
+import { addMarkBoats } from "./mark-boats";
 import { addPlane } from "./plane";
 import { pointerOn } from "./pointer";
 import { addSea } from "./sea";
@@ -20,8 +21,8 @@ export type Watching = "map" | "plane" | IslandSlug;
 type Options = {
 	canvas: HTMLCanvasElement;
 	context: WebGL2RenderingContext;
-	/** The sea at the top of an Island's page, by day and by night: `--field` in purpose.css. */
-	field: { day: string; night: string };
+	/** The top of each Island's page, by day and by night. */
+	fields: Record<IslandSlug, { day: string; night: string }>;
 	/** One picture that doesn't move, for a visitor who asked for less motion. */
 	still: boolean;
 	/** Where an Island's name shows now, in the shares of `project`, or null when it is out of view. */
@@ -49,7 +50,7 @@ const islandAt = ({ x, z }: Vector3) =>
 	})?.slug;
 
 /** Draws the map in `canvas`, and moves it until `dispose`. Nothing is drawn before the first `setHour`. */
-export function createScene({ canvas, context, field, still, onName, onPick, onSteer }: Options) {
+export function createScene({ canvas, context, fields, still, onName, onPick, onSteer }: Options) {
 	const renderer = new WebGLRenderer({ canvas, context, antialias: true });
 	renderer.shadowMap.enabled = true;
 	const scene = new Scene();
@@ -62,10 +63,12 @@ export function createScene({ canvas, context, field, still, onName, onPick, onS
 	const drift = addClouds(scene);
 	const sail = addBoats(scene);
 	const showPlane = addPlane(scene);
-	const daylight = addDaylight({ scene, sea, windows, beam: light });
+	// A still map is drawn again when a logo arrives.
+	const marks = addMarkBoats(scene, windows, () => still && run());
+	const daylight = addDaylight({ scene, sea, windows, beam: light, sails: marks.sails });
 
 	const fieldNow = new Color();
-	const fieldAtNight = new Color(field.night);
+	const fieldAtNight = new Color();
 
 	let watching: Watching = "map";
 	/** The Island whose page is about to show, and for how long it has been coming forward. */
@@ -77,6 +80,8 @@ export function createScene({ canvas, context, field, still, onName, onPick, onS
 	let hour: number = DAY;
 	let time = 0;
 	let isWide = true;
+	let markSize = 1;
+	const wantedMarkSize = () => (watching === "map" && !isWide ? 1.7 : 1);
 	const eye = new Vector3();
 	const look = new Vector3();
 	const wantedEye = new Vector3();
@@ -117,6 +122,8 @@ export function createScene({ canvas, context, field, still, onName, onPick, onS
 			}
 		}
 
+		const field = fields[opening?.slug ?? "maravelle"];
+		fieldAtNight.set(field.night);
 		fieldNow.set(field.day).lerp(fieldAtNight, clamp(hour - DAY, 0, NIGHT - DAY) / (NIGHT - DAY));
 
 		for (const colour of [sea.deep.value, sea.pale.value, sea.haze.value]) {
@@ -197,6 +204,9 @@ export function createScene({ canvas, context, field, still, onName, onPick, onS
 		showPlane(plane, watching !== "map", seconds, time);
 		drift(seconds, clearings());
 		sail(time);
+		// The whole map is small on a phone.
+		markSize = still ? wantedMarkSize() : ease(markSize, wantedMarkSize(), 1.7, seconds);
+		marks.move(time, eye, markSize);
 		beam.rotation.y = time * 0.7;
 
 		aimCamera();
@@ -334,6 +344,7 @@ export function createScene({ canvas, context, field, still, onName, onPick, onS
 	});
 	resize();
 	jumpToView();
+	markSize = wantedMarkSize();
 	sizes.observe(canvas);
 	views.observe(canvas);
 
@@ -363,6 +374,8 @@ export function createScene({ canvas, context, field, still, onName, onPick, onS
 			opening = { slug, milliseconds: 0 };
 		},
 		dispose() {
+			// A logo that arrives later must not draw again.
+			wantedHour = null;
 			cancelAnimationFrame(request);
 			listening.abort();
 			sizes.disconnect();

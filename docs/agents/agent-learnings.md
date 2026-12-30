@@ -4,6 +4,8 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-30: a command that ends with `| tail` or `; tail` gives the exit code of `tail`: a failed `pnpm test` was reported as a success. Keep the code (`pnpm test > log 2>&1; echo $?`) and read the count of failed tests.
+- 2026-12-30: a finished CSS animation with `animation-fill-mode: both` is still in `document.getAnimations()`. Check its `playState`, or what the page shows, to know that it is over.
 - 2026-12-29: `verify.ts` counts a 404 answer as a problem in every round, so it exits with 1 on the missing page even when all is well. Read its report for any other ✗.
 - 2026-12-29: `document.fonts.load()` with the whole `style.fontFamily` of a `next/font` rejects with "NetworkError" on a machine without Arial, such as the CI's: the "Fallback" family is `local("Arial")`. It never fails on macOS. Load the first family only.
 - 2026-12-29: when a browser test only fails in CI, make its error say what the page wrote in its console (`page.consoleMessages()`) before guessing at the cause: two guesses about WebGL cost two runs, and the console named the fonts.

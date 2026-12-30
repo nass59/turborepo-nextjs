@@ -50,6 +50,11 @@ export default defineConfig({
 				files: ["packages/lint-rules/src/**"],
 				rules: off({ ...NO_RAW_COLOURS, ...DESIGN_RULES }),
 			},
+			{
+				// A Logo is a picture with its own colours, the same on every page.
+				files: ["packages/design-system/src/logos/**"],
+				rules: off(NO_RAW_COLOURS),
+			},
 		],
 	},
 	fmt: { ignorePatterns, useTabs: true },

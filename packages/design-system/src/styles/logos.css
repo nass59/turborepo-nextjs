@@ -1,0 +1,44 @@
+/* The details of a full Logo move a little. They rest for a visitor who asked for less motion. */
+@utility logo-glow {
+	@media (prefers-reduced-motion: no-preference) {
+		animation: logo-glow 2.4s ease-in-out infinite alternate;
+	}
+}
+
+@utility logo-fall {
+	@media (prefers-reduced-motion: no-preference) {
+		animation: logo-flow 1.2s linear infinite;
+	}
+}
+
+@utility logo-reef {
+	@media (prefers-reduced-motion: no-preference) {
+		animation: logo-flow 90s linear infinite;
+		--flow: -1002;
+	}
+}
+
+/* The engine on the airline's logo: it spins up, and slows down when it is left alone. */
+@utility logo-blades {
+	transform-box: fill-box;
+	transform-origin: center;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition: rotate 1.2s var(--ease-out);
+	}
+}
+
+@keyframes logo-glow {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0.65;
+	}
+}
+
+@keyframes logo-flow {
+	to {
+		stroke-dashoffset: var(--flow, -24);
+	}
+}
