@@ -4,6 +4,7 @@ Lessons from local work in this repo: tooling, git, the dev server, the agent's 
 
 Append one dated line per lesson, newest first, with the workaround. Never write secrets, tokens, email addresses, personal names, machine names or absolute paths from a home folder here: this file is public.
 
+- 2026-12-30: Playwright's `getByRole` skips elements that are hidden, so an action on one waits, without a word, until it shows again. A name on the map leaves the screen while the camera moves: use `includeHidden: true` there. A test that takes 8 s or 30 s for the same steps is a race, not a slow machine: time each step.
 - 2026-12-30: a command that ends with `| tail` or `; tail` gives the exit code of `tail`: a failed `pnpm test` was reported as a success. Keep the code (`pnpm test > log 2>&1; echo $?`) and read the count of failed tests.
 - 2026-12-30: a finished CSS animation with `animation-fill-mode: both` is still in `document.getAnimations()`. Check its `playState`, or what the page shows, to know that it is over.
 - 2026-12-29: `verify.ts` counts a 404 answer as a problem in every round, so it exits with 1 on the missing page even when all is well. Read its report for any other ✗.

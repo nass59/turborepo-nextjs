@@ -329,7 +329,8 @@ it("lets Escape stop a page opened from an Island's name, and gives the keyboard
 	await page.goto(origin);
 	await start3d(page);
 	const map = page.getByRole("region", { name: "Map of the Tamarinds" });
-	const name = map.getByRole("link", { name: "Montalba", exact: true });
+	// Hidden too: on the way to the Island, its name can leave the screen, for up to 20 s in CI.
+	const name = map.getByRole("link", { name: "Montalba", exact: true, includeHidden: true });
 	await name.press("Enter");
 	const visit = map.getByRole("link", { name: "Visit Montalba" });
 	await visit.waitFor();
