@@ -1,0 +1,53 @@
+/*
+ * What the land of each Island is made of, in its drawing: the same differences as on the map, whose own colours are in
+ * archipelago/scene/looks.ts. An Island that isn't here keeps the colours of purpose.css.
+ */
+.soleya {
+	--sand: #fff3d6;
+	--land: #a5cf6d;
+}
+
+:global(.dark) .soleya {
+	--sand: #aaa5c0;
+	--land: #54807a;
+}
+
+.montalba {
+	--sand: #d9c091;
+	--land: #2f8f55;
+	--shade: #17603b;
+	--leaf: #49a862;
+}
+
+:global(.dark) .montalba {
+	--sand: #8a84a0;
+	--land: #255c5c;
+	--shade: #17424a;
+	--leaf: #37786f;
+}
+
+.cocorane {
+	--sand: #f0c98d;
+	--land: #5a9a45;
+	--shade: #3f7d3c;
+	--leaf: #7dba55;
+}
+
+:global(.dark) .cocorane {
+	--sand: #8f88a6;
+	--land: #35706a;
+	--shade: #24525a;
+	--leaf: #458a7a;
+}
+
+.isla-perdida {
+	--sand: #fff0cf;
+	--land: #2f9c86;
+	--shade: #17706b;
+}
+
+:global(.dark) .isla-perdida {
+	--sand: #8f88a6;
+	--land: #2a6a7c;
+	--shade: #1a4a60;
+}

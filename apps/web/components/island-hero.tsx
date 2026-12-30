@@ -6,7 +6,7 @@ import { ViewTransition } from "react";
 import type { IslandSlug } from "@/lib/islands";
 import { Container } from "./container";
 import colours from "./island-colours.module.css";
-import { IslandModel } from "./island-model";
+import { IslandModel } from "./island-model/island-model";
 
 type IslandHeroProps = { island: IslandSlug; label: string; title: string; lead: string };
 
