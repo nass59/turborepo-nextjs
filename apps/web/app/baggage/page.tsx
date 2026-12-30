@@ -16,7 +16,7 @@ export default function BaggagePage() {
 	return (
 		<Stack gap={12}>
 			<PageHero
-				lead="One of each comes with every ticket, at no extra cost. The planes are small, so the sizes matter."
+				lead="Every passenger may bring one of each, at no extra cost. The planes are small, so the sizes matter."
 				title="Three bags, one small plane"
 			>
 				<BagsToScale />

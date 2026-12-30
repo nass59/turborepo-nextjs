@@ -1,0 +1,13 @@
+{
+	"extends": "@workspace/typescript-config/nextjs.json",
+	"compilerOptions": {
+		"jsx": "react-jsx",
+		"allowImportingTsExtensions": true,
+		"types": ["node", "next/image-types/global"],
+		"paths": {
+			"@workspace/design-system/*": ["../design-system/src/*"]
+		}
+	},
+	"include": ["**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules"]
+}

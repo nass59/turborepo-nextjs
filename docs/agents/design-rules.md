@@ -75,6 +75,7 @@ Storybook shows each component with its props and its states: `pnpm --filter sto
 | `Text` | Every title and paragraph: a `size`, a `tone`, and `as` when the heading level differs |
 | `ActionButton` | What someone presses next, in yellow; `quiet` for what they don't need, `floating` for the same over the map. `disabled` keeps the focus and ignores presses |
 | `DaySlider` | The time of day, over the map |
+| `SidePanel`, `SidePanelButton` | More about a page, over it from the right, and the small tab that opens it. Load the panel only when it is wanted: it is 60 kB |
 | `TicketText`, `TicketChoice` | A box to fill in on a ticket: write in it, or choose from a list |
 | `WindowSwitch` | Day or night, as a plane's window with a shade. The header has the only one |
 

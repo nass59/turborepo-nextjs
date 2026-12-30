@@ -1,6 +1,7 @@
 @layer ui-sdk;
 
-@source "../";
+/* Every package that draws something, this one included. */
+@source "../../../*/src/**/*.tsx";
 
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
