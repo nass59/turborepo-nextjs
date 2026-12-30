@@ -1,7 +1,7 @@
 import { Text } from "@workspace/design-system/components/text";
 import Link from "next/link";
 import { directFrom, type ISLANDS } from "@/lib/islands";
-import { IslandModel } from "./island-model";
+import { IslandModel } from "./island-model/island-model";
 
 type ListedIsland = (typeof ISLANDS)[number];
 

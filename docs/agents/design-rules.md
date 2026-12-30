@@ -8,6 +8,8 @@ They come from the map on the home page: its sea, sand, sun and night. No page b
 
 An Island is the one exception: it has a colour of its own, for its card on the map and the top of its page only. They are in `apps/web/components/island-colours.module.css`, and a test checks that their text is readable. Buttons stay yellow there too.
 
+The land of an Island's drawing also has colours of its own, in `apps/web/components/island-model/land.module.css`. When the land changes on the map, change the drawing too.
+
 Named by what they are for, never by how they look. Each has one value for light and one for dark, so never write `dark:`.
 
 | Name | For |

@@ -49,6 +49,9 @@
 	--sun: #ffc93c;
 	--mint: #86e4d3;
 	--window: #24505a;
+	--rose: #f7a1c4;
+	--soil: #a04f30;
+	--rock: #8b8f8c;
 }
 
 .dark {
@@ -85,6 +88,9 @@
 	--sun: #ffe9a8;
 	--mint: #5f95b8;
 	--window: #ffdb70;
+	--rose: #a878b4;
+	--soil: #6a4560;
+	--rock: #5c6187;
 }
 
 @theme inline {
@@ -120,6 +126,9 @@
 	--color-sun: var(--sun);
 	--color-mint: var(--mint);
 	--color-window: var(--window);
+	--color-rose: var(--rose);
+	--color-soil: var(--soil);
+	--color-rock: var(--rock);
 }
 
 @theme {

@@ -41,7 +41,7 @@ describe.each([
 	{ look: "dark", colours: coloursOf(".dark") },
 ])("the colours in $look", ({ colours }) => {
 	it("give every name a value", () => {
-		expect(Object.keys(colours)).toHaveLength(32);
+		expect(Object.keys(colours)).toHaveLength(35);
 		expect(Object.keys(colours)).toEqual(Object.keys(light));
 	});
 
