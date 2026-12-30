@@ -9,6 +9,10 @@ import { directFrom, findIsland, ISLANDS } from "@/lib/islands";
 
 type Props = PageProps<"/islands/[slug]">;
 
+// Next.js asks for a frame that every Island's page could share. There is none: the title, the colours and the drawing are
+// all the Island's own. The pages are still built ahead of time.
+export const instant = false;
+
 export const generateStaticParams = () => ISLANDS.map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
