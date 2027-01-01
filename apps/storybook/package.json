@@ -41,6 +41,6 @@
 		"typescript": "^7.0.2",
 		"vite": "^7.0.5",
 		"vite-tsconfig-paths": "^5.1.4",
-		"vitest": "^3.2.4"
+		"vitest": "^4.0.0"
 	}
 }
